@@ -10,13 +10,13 @@ test('one click downloads the signed release, then initiates safe restart',async
  const end=source.indexOf('private sealed record DesktopUpdateManifest',start);
  const download=source.slice(start,end);
  assert.ok(start>0&&end>start);
- assert.match(download,/if \(!panelUnlocked \|\| downloadingUpdate\) return/);
+ assert.match(download,/if \(!CanUseNativeUpdate \|\| downloadingUpdate\) return/);
  assert.match(download,/if \(offeredUpdate is null\) return/);
  assert.match(download,/SHA256\.HashDataAsync\(packageStream\)/);
  assert.ok(download.indexOf('SHA256.HashDataAsync(packageStream)')<download.indexOf('File.Move(pendingTemporaryPath, PendingUpdatePath, true)'));
  assert.ok(download.indexOf('File.Move(pendingTemporaryPath, PendingUpdatePath, true)')<download.lastIndexOf('await RestartIntoPreparedUpdateAsync();'),'first install can use staged cache, newly downloaded update must verify before restart');
  assert.match(download,/if \(File\.Exists\(PendingUpdatePath\)\)/,'already downloaded packages should retry install');
- assert.match(download,/updateButton.Enabled = panelUnlocked/,'a blocked restart can be retried without redownloading');
+ assert.match(download,/updateButton.Enabled = CanUseNativeUpdate/,'a blocked restart can be retried without redownloading');
  assert.doesNotMatch(download,/Application\.Restart|MessageBox\.Show/,'no second dialog or unverified Application.Restart');
 });
 test('camera must acknowledge saved recording before native helper or close',async()=>{
@@ -38,8 +38,10 @@ test('camera must acknowledge saved recording before native helper or close',asy
    'type = "desktop.update.abort"',
    'PublishUpdateState("staged"',
  ]) assert.ok(method.includes(token),'Missing safe update stage: '+token);
- assert.ok(method.indexOf('if (!recorderReady)')<method.indexOf('if (!StartPreparedUpdateIfAny())'),'helper must never start before final save');
- assert.ok(method.indexOf('if (!StartPreparedUpdateIfAny())')<method.indexOf('Close();'),'helper must start before closing window');
+ const afterUnlock=method.slice(method.indexOf('if (!panelUnlocked || !File.Exists(PendingUpdatePath)'));
+ assert.match(method,/if \(!panelEverUnlocked && File\.Exists\(PendingUpdatePath\) && !IsDisposed\)/);
+ assert.ok(afterUnlock.indexOf('if (!recorderReady)')<afterUnlock.indexOf('if (!StartPreparedUpdateIfAny())'),'after PIN unlock the helper must wait for the final save');
+ assert.ok(afterUnlock.indexOf('if (!StartPreparedUpdateIfAny())')<afterUnlock.indexOf('Close();'),'helper must start before closing window');
  assert.ok(method.includes('return false;'),'failed preparation should leave the program running');
 });
 test('real JS recorder finishes and acknowledges or explicitly refuses update',async()=>{

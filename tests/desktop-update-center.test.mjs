@@ -4,14 +4,14 @@ import {readFile} from 'node:fs/promises';
 
 const source=await readFile(new URL('../desktop-client/Program.cs',import.meta.url),'utf8');
 
-test('Windows update center is visible only after account and PIN access',()=>{
- assert.match(source,/updateBar\.Visible = panelUnlocked && HasUpdateOffer;/);
+test('Native update center is available before first login and after PIN unlock',()=>{
+ assert.match(source,/updateBar\.Visible = CanUseNativeUpdate && HasUpdateOffer;/);
  assert.match(source,/updateInfo\.Text = \$"Zainstalowana \{DesktopVersion\}/);
  assert.match(source,/lastSuccessfulUpdateCheckUtc/);
  assert.match(source,/checkIntervalMinutes = 10/);
  assert.match(source,/Interval = 10 \* 60 \* 1000/);
  assert.match(source,/checkUpdateButton\.Click \+= async/);
- assert.match(source,/if \(panelUnlocked\) await CheckForUpdateAsync\(\)/);
+ assert.match(source,/if \(CanUseNativeUpdate\) await CheckForUpdateAsync\(\)/);
 });
 
 test('unlocked panel does not trigger unattended download',()=>{
@@ -22,7 +22,7 @@ test('unlocked panel does not trigger unattended download',()=>{
  assert.ok(check);
  assert.doesNotMatch(check,/DownloadAndPrepareOfferedUpdateAsync/);
  assert.match(source,/updateButton\.Click \+= async \(_, _\) => await DownloadAndPrepareOfferedUpdateAsync\(\)/);
- assert.match(source,/if \(!panelUnlocked \|\| downloadingUpdate\) return/);
+ assert.match(source,/if \(!CanUseNativeUpdate \|\| downloadingUpdate\) return/);
  assert.match(source,/if \(offeredUpdate is null\) return/);
 });
 
@@ -41,7 +41,7 @@ test('manual checks distinguish installed build, latest offer and transient erro
 test('staged update can be cancelled without accessing recordings',()=>{
  const cancel=source.split('private void CancelPreparedUpdate()')[1]?.split('private async Task DownloadAndPrepareOfferedUpdateAsync()')[0];
  assert.ok(cancel);
- assert.match(cancel,/if \(!panelUnlocked \|\| downloadingUpdate\) return/);
+ assert.match(cancel,/if \(!CanUseNativeUpdate \|\| downloadingUpdate\) return/);
  assert.match(cancel,/File\.Delete\(PendingUpdatePath\)/);
  assert.match(cancel,/offeredUpdate = null/);
  assert.deepEqual(cancel.match(/File\.Delete\([^)]+\)/g),['File.Delete(PendingUpdatePath)']);
@@ -104,12 +104,22 @@ test('network checks fail fast and slow home downloads have a bounded retry path
  assert.match(source,/if \(offeredUpdate is null && !File\.Exists\(PendingUpdatePath\)\) await CheckForUpdateAsync\(\)/);
 });
 
-test('Windows announces background offers without bypassing the account and PIN gate', () => {
+test('Windows announces background offers without unlocking the camera panel', () => {
  const notification=source.split('updateNotification.BalloonTipClicked +=')[1]?.split('FormBorderStyle =')[0];
  assert.ok(notification);
- assert.match(notification,/if \(panelUnlocked && !updatePromptOpen\) await DownloadAndPrepareOfferedUpdateAsync\(\)/);
+ assert.match(notification,/if \(CanUseNativeUpdate && !updatePromptOpen\) await DownloadAndPrepareOfferedUpdateAsync\(\)/);
  const offer=source.split('private void ShowUpdateOffer(string version)')[1]?.split('private void PromptForAvailableUpdate()')[0];
  assert.match(offer,/NotifyForAvailableUpdate\(version\)/);
  assert.match(offer,/lastNotifiedUpdateVersion == version/);
  assert.doesNotMatch(offer,/DownloadAndPrepareOfferedUpdateAsync/);
+});
+
+test('before login the native updater can apply a verified package without clearing user data', () => {
+ assert.match(source,/CanUseNativeUpdate => panelUnlocked \|\| !panelEverUnlocked/);
+ assert.match(source,/panelEverUnlocked \|= panelUnlocked/);
+ const restart=source.split('private async Task<bool> RestartIntoPreparedUpdateAsync()')[1]?.split('private async Task DownloadAndPrepareOfferedUpdateAsync()')[0];
+ assert.match(restart,/if \(!panelEverUnlocked && File\.Exists\(PendingUpdatePath\) && !IsDisposed\)[\s\S]*?StartPreparedUpdateIfAny\(\)[\s\S]*?Close\(\)/);
+ assert.match(restart,/if \(!panelUnlocked \|\| !File\.Exists\(PendingUpdatePath\)/);
+ assert.match(restart,/updatePrepared\.Task\.WaitAsync\(TimeSpan\.FromMinutes\(2\)\)/);
+ assert.match(source,/if \(!File\.Exists\(PendingUpdatePath\) \|\| AnotherDesktopIsRunning\(\)\) return false/);
 });

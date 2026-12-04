@@ -25,17 +25,20 @@ test('one click starts the native update without a second confirmation dialog',(
  const end=native.indexOf('private sealed record DesktopUpdateManifest',begin);
  const flow=native.slice(begin,end);
  assert.ok(!flow.includes('MessageBox.Show'), 'the update button must not require a second click');
- assert.ok(flow.includes('if (!panelUnlocked || downloadingUpdate) return;'));
+ assert.ok(flow.includes('if (!CanUseNativeUpdate || downloadingUpdate) return;'));
  assert.ok(flow.includes('if (offeredUpdate is null) return;'));
  assert.ok(flow.includes('File.Move(pendingTemporaryPath, PendingUpdatePath, true)'));
  assert.ok(!flow.includes('Application.Restart'));
  assert.ok(flow.includes('await RestartIntoPreparedUpdateAsync();'),'install automatically after verified download');
  assert.ok(native.includes('Interval = 10 * 60 * 1000'));
 });
-test('native update notification and start require the unlocked account panel',()=>{
- assert.ok(native.includes('updateBar.Visible = panelUnlocked && HasUpdateOffer;'),'update center must be available only after account and PIN unlock');
+test('native pre-login updates do not unlock WebView controls',()=>{
+ assert.ok(native.includes('updateBar.Visible = CanUseNativeUpdate && HasUpdateOffer;'));
+ assert.ok(native.includes('CanUseNativeUpdate => panelUnlocked || !panelEverUnlocked;'));
  assert.ok(native.includes('updateButton.Visible = offeredUpdate is not null || File.Exists(PendingUpdatePath);'),'offer must appear only for a newer version or already verified pending package');
- assert.ok(native.includes('webView.CoreWebView2.NavigationStarting += (_, _) => { panelUnlocked = false; updateBar.Visible = false; accountOAuthCancellation?.Cancel(); }'),'navigation and logout must re-lock native controls');
+ assert.match(native,/NavigationStarting \+= \(_, _\) => \{\s*panelUnlocked = false;\s*updateBar\.Visible = CanUseNativeUpdate && HasUpdateOffer;/);
+ const request=native.slice(native.indexOf('if (type.GetString() == "desktop.update.request")'),native.indexOf('if (type.GetString() == "desktop.update.prepared")'));
+ assert.ok(request.includes('if (!panelUnlocked) return;'),'WebView update requests still require PIN unlock');
  const query=native.slice(native.indexOf('if (type.GetString() == "desktop.update.query")'),native.indexOf('if (type.GetString() == "desktop.update.request")'));
  assert.ok(!query.includes('updateBar.Visible = false'));
 });
