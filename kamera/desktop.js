@@ -66,6 +66,30 @@ if (desktopRequested) {
       <p class="muted">Podgląd obrazu nie potwierdza zapisanego nagrania.</p>
     </section>
 `;
+  // Compact navigation is intentionally limited to the installed Windows panel.
+  if (document.documentElement.dataset.clientRuntime === "windows") {
+    const nav = shell.querySelector(".desktopNav");
+    const secondary = document.createElement("details");
+    secondary.className = "desktopMore";
+    const summary = document.createElement("summary");
+    summary.title = "Więcej narzędzi";
+    summary.innerHTML = '<i aria-hidden="true">···</i><span>Więcej narzędzi</span>';
+    secondary.append(summary);
+    const tools = document.createElement("div");
+    tools.className = "desktopMoreTools";
+    for (const selector of ['[data-hs-go="map"]', '[data-hs-go="schedule"]', '[data-desktop-view="diagnostics"]', '[data-hs-go="ctrl"]', '[data-hs-go="updates"]']) {
+      const shortcut = nav.querySelector(selector);
+      shortcut.title = shortcut.querySelector("b").textContent;
+      tools.append(shortcut);
+    }
+    secondary.append(tools);
+    nav.querySelector(".hsNavSep")?.replaceWith(secondary);
+    const profile = nav.querySelector('[data-hs-go="account"]');
+    profile.querySelector("b").textContent = "Mój profil";
+    profile.title = "Mój profil";
+    nav.append(profile);
+    nav.querySelector('[data-desktop-view="live"] b').textContent = "Podgląd";
+  }
   const navPaths = {
     live: '<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',
     controls: '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
