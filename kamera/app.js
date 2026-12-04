@@ -38,7 +38,7 @@ import { createWebUpdates } from "./core/web-updates.mjs?v=3";
 import { freshUpdateURL } from "./core/update-navigation.mjs?v=1";
 import { NativeAgentClient } from "./communication/native-agent-client.mjs";
 import { createAgentTelemetry } from "./communication/agent-telemetry.mjs?v=2";
-import { createReconnectingChannel } from "./core/reconnecting-channel.mjs?v=1";
+import { createReconnectingChannel } from "./core/reconnecting-channel.mjs?v=2";
 import { createNeonSignalClient } from "./core/neon-signal-client.mjs";
 import { captureEventFrame } from "./workspace-panels.mjs?v=5";
 import { CommandClient, CommandDispatcher } from "./communication/commands.mjs";
@@ -88,7 +88,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "290"; // musi się zgadzać z version.json
+const VERSION = "291"; // musi się zgadzać z version.json
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
 const localRecClient = {
@@ -949,7 +949,7 @@ const signalClient = usesNeonAccounts && !RECEIVER_ONLY ? createNeonSignalClient
 function reconnectingChannel({ onSignal, onSubscribed, onChannelRetry, label }) {
   return createReconnectingChannel({
     client: signalClient,
-    name: CHANNEL,
+    getName: () => CHANNEL,
     onSignal,
     onSubscribed,
     delayForAttempt: retryDelay,
@@ -2469,7 +2469,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "290";
+  const SERVICE_WORKER_BUILD = "291";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{

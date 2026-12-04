@@ -1,6 +1,7 @@
 export function createReconnectingChannel({
   client,
   name,
+  getName = () => name,
   onSignal,
   onSubscribed,
   onRetry = () => {},
@@ -58,7 +59,11 @@ export function createReconnectingChannel({
 
     let next;
     try {
-      next = client.channel(name, { config: { broadcast: { self: false } } });
+      // The application constructs the controller before access is unlocked.
+      // Resolve its name when connecting, not while building the controller.
+      const topic = getName();
+      if (typeof topic !== "string" || !topic) throw new Error("Camera channel is not initialized.");
+      next = client.channel(topic, { config: { broadcast: { self: false } } });
       channel = next;
       next.on("broadcast", { event: "signal" }, ({ payload } = {}) => {
         if (!active || channel !== next) return;

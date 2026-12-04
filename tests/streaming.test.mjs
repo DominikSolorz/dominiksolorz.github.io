@@ -133,6 +133,7 @@ test('the production panel and PWA shell load the tested reconnect module',async
     readFile(new URL('../kamera/app.js',import.meta.url),'utf8'),
     readFile(new URL('../kamera/sw.js',import.meta.url),'utf8'),
   ]);
-  assert.ok(app.includes('./core/reconnecting-channel.mjs?v=1'));
-  assert.ok(worker.includes('./core/reconnecting-channel.mjs?v=1'));
+  const path=app.match(/["'](\.\/core\/reconnecting-channel\.mjs\?v=\d+)["']/)?.[1];
+  assert.ok(path,'panel must use a versioned reconnect module');
+  assert.ok(worker.includes('"'+path+'"'),'PWA caches the same versioned module as the panel');
 });
