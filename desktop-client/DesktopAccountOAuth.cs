@@ -52,9 +52,18 @@ internal sealed class DesktopAccountOAuth : IDisposable
         var payload = JsonSerializer.SerializeToUtf8Bytes(new { url, nonce, port });
         return ReturnUrl + "desktop-auth.html#" + Convert.ToBase64String(payload).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
-    internal static string NeonBootstrapUrl(string nonce, int port)
+    internal static bool IsNeonAuthorizeUrl(string value)
     {
-        var payload = JsonSerializer.SerializeToUtf8Bytes(new { nonce, port });
+        return value.Length <= 8192 && Uri.TryCreate(value, UriKind.Absolute, out var uri)
+            && uri.Scheme == "https" && uri.Port == 443 && uri.UserInfo.Length == 0 && uri.Fragment.Length == 0
+            && uri.Host == "ep-super-water-bh3zxt4a.neonauth.c-10.eu-central-1.aws.neon.tech"
+            && uri.AbsolutePath == "/homesecurity/auth/sign-in/social/init"
+            && TryQuery(uri.Query, out var values) && values.Count == 1 && SafeCode(values.GetValueOrDefault("token"));
+    }
+
+    internal static string NeonBootstrapUrl(string url, string nonce, int port)
+    {
+        var payload = JsonSerializer.SerializeToUtf8Bytes(new { url, nonce, port });
         return ReturnUrl + "desktop-neon-auth.html#" + Convert.ToBase64String(payload).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
     internal Task<Result> SignInAsync(string authorizeUrl, Action<string> openBrowser, CancellationToken cancellation = default) =>
@@ -62,8 +71,10 @@ internal sealed class DesktopAccountOAuth : IDisposable
             ? SignInCoreAsync((nonce, port) => BootstrapUrl(authorizeUrl, nonce, port), openBrowser, cancellation)
             : Task.FromResult(new Result(null, "AUTH_URL_REJECTED"));
 
-    internal Task<Result> SignInNeonAsync(Action<string> openBrowser, CancellationToken cancellation = default) =>
-        SignInCoreAsync(NeonBootstrapUrl, openBrowser, cancellation);
+    internal Task<Result> SignInNeonAsync(string authorizeUrl, Action<string> openBrowser, CancellationToken cancellation = default) =>
+        IsNeonAuthorizeUrl(authorizeUrl)
+            ? SignInCoreAsync((nonce, port) => NeonBootstrapUrl(authorizeUrl, nonce, port), openBrowser, cancellation)
+            : Task.FromResult(new Result(null, "AUTH_URL_REJECTED"));
 
     private async Task<Result> SignInCoreAsync(Func<string, int, string> bootstrap, Action<string> openBrowser, CancellationToken cancellation)
     {
