@@ -18,6 +18,9 @@ Jeżeli nie wiesz, od którego pliku zacząć, wybierz jeden z trzech obszarów:
 | **APLIKACJA DESKTOPOWA** | [aplikacja-desktopowa/README.md](aplikacja-desktopowa/README.md) |
 | **APLIKACJA MOBILNA** | [aplikacja-mobilna/README.md](aplikacja-mobilna/README.md) |
 | **STRONA WWW** | [strona-www/README.md](strona-www/README.md) |
+| **BAZA I LOGOWANIE NEON** | [neon/README.md](neon/README.md) |
+| **TESTY I PUBLIKACJA** | [tests/README.md](tests/README.md) · [GitHub Actions](.github/workflows/README.md) |
+| **DOKUMENTACJA** | [docs/README.md](docs/README.md) |
 
 Automaty GitHub mają ten sam podział w [.github/workflows/README.md](.github/workflows/README.md) i polskie prefiksy nazw w GitHub Actions.
 
@@ -34,7 +37,7 @@ Automaty GitHub mają ten sam podział w [.github/workflows/README.md](.github/w
 | Windows: instalator, aktualizacje, uruchamianie | `desktop-client/Program.cs`, `desktop-client/installer/`, `.github/workflows/desktop-scheduled-release.yml` |
 | Lokalny agent, nagrywanie i Dysk Google | `agent/`, `agent-client/`, `agent-contracts/`, `drive-sync/` |
 | Stronę wyłącznie informacyjną Vercel | `hosting/public-site/`, `vercel.json` |
-| Supabase | `supabase/migrations/`, `supabase/functions/` |
+| Konto i sygnalizacja kamery w Neon | [neon/README.md](neon/README.md) · `kamera/neon-web-account.mjs` · `kamera/core/neon-signal-client.mjs` |
 | Testy i publikację | `tests/`, `scripts/`, `.github/workflows/` |
 
 **Krótkie nazwy zadań dla agentów:** [AGENT-SHORTCUTS.md](AGENT-SHORTCUTS.md).
