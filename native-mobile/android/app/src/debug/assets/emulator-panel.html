@@ -5,6 +5,7 @@
 <nav class="mobileBottomNav" aria-label="Test routingu"><button data-mobile-view="home">Monitoring</button><button data-mobile-view="camera">Kamery</button><button data-mobile-view="recordings">Nagrania</button><button data-mobile-view="settings">Ustawienia</button></nav>
 <script>
 document.querySelectorAll('[data-mobile-view]').forEach(b=>b.onclick=()=>{document.body.dataset.mobileView=b.dataset.mobileView;});
+window.hsMobileBack=()=>{if(document.body.dataset.mobileView!=="camera") return null;document.querySelector('[data-mobile-view="home"]').click();return "home";};
 
 const canvas=document.getElementById('testSource'),ctx=canvas.getContext('2d');let frames=0,timer,statsTimer,peer1,peer2;
 window.testMedia={ready:false,frames:0,decoded:0,error:null};

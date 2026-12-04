@@ -5757,3 +5757,39 @@ html.mobileOwnerMode body #app #mobileOverview .hsMonitoringTitle{margin:0 0 2px
     max-width:100%;white-space:normal;overflow-wrap:anywhere
   }
 }
+
+/* Menu z lewej wywoływane przyciskiem; cofanie nie chowa menu. */
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileAppHeader:has(.mobileHeaderControls){
+  grid-template-columns:auto minmax(0,1fr) auto!important
+}
+.mobileHeaderControls{display:flex;align-items:center;gap:2px;min-width:0}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileHeaderControls :is(#mobileMenuBtn,#mobileBackHome,.mobileSettingsBack){
+  width:44px!important;height:44px!important;flex:0 0 44px;border-radius:999px!important
+}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileHeaderControls :is(#mobileMenuBtn,#mobileBackHome,.mobileSettingsBack):focus-visible{
+  outline:2px solid #ff5265;outline-offset:-2px
+}
+@media(max-width:430px){
+  html.mobileOwnerMode body #app .mobileAppHeader:has(#mobileBackHome:not([hidden])) .mobileBrandSub{display:none!important}
+  html.mobileOwnerMode body #app .mobileAppHeader:has(#mobileBackHome:not([hidden])) .mobileBrandName{white-space:normal!important}
+  html.mobileOwnerMode body #app .mobileAppHeader:has(#mobileBackHome:not([hidden])) .mobileBrandBlock>div{min-width:0}
+}
+html.mobileOwnerMode body #app #mobileSideMenu{
+  position:fixed;inset:0 auto 0 0;margin:0;width:min(22rem,88vw);height:100%;
+  max-width:none;max-height:none;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+  padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));
+  border:0;border-right:1px solid #464149;border-radius:0 20px 20px 0;background:#171619;color:#f6f5f6;
+  box-shadow:12px 0 36px #0008
+}
+html.mobileOwnerMode body #app #mobileSideMenu:not([open]){display:none}
+html.mobileOwnerMode body #app #mobileSideMenu::backdrop{background:#0009}
+html.mobileOwnerMode:has(#mobileSideMenu[open]) body{overflow:hidden}
+#mobileSideMenu .mobileDrawerHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#mobileSideMenu .mobileDrawerHead h2{margin:0;font-size:1.35rem}
+#mobileSideMenu .mobileDrawerClose{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #4d484e;border-radius:50%;background:#272529;color:inherit;font:inherit;font-size:1.45rem}
+#mobileSideMenu .mobileFunctionLinks{display:grid;gap:6px}
+#mobileSideMenu :is(.mobileDrawerClose,.mobileFunctionLinks :is(button,a)):focus-visible{outline:2px solid #ff5265;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+  #mobileSideMenu[open]{animation:hsMobileDrawerOpen 160ms ease-out}
+  @keyframes hsMobileDrawerOpen{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+}

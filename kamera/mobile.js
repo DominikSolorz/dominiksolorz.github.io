@@ -44,7 +44,7 @@ if (isMobileOwnerApp) {
   const mobileHeader = document.createElement("section");
   mobileHeader.className = "mobileAppHeader";
   mobileHeader.innerHTML = `
-    <button id="mobileMenuBtn" type="button" aria-label="Otwórz menu" aria-controls="mobileMenuPage" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button id="mobileMenuBtn" type="button" aria-label="Otwórz menu" aria-controls="mobileSideMenu" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="mobileBrandBlock"><img class="mobileBrandLogo" src="assets/hs-logo.webp" width="48" height="48" alt="HOME SECURITY"><div><span class="mobileBrandName">HOME <b>SECURITY</b></span><small class="mobileBrandSub">System Monitoringu Domowego</small><h1 id="mobilePageTitle">Pulpit</h1><p class="mobileOnlineLine"><i></i><span id="mobileOnline">Sprawdzam połączenie…</span></p></div></div>
     <div class="hsHeadActions"><button id="hsPhoneBell" class="hsPhoneBell" type="button" aria-label="Zdarzenia">${ICONS.bell}<span id="hsPhoneBellBadge" class="hsPhoneBadge" hidden>0</span></button><button id="hsPhoneAvatar" class="hsPhoneAvatar" type="button" data-open-mobile-profile aria-label="Mój profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c1.3-3.3 3.8-4.8 6.5-4.8s5.2 1.5 6.5 4.8"/></svg></button></div>`;
   app?.insertBefore(mobileHeader, app.firstChild);
@@ -77,6 +77,28 @@ if (isMobileOwnerApp) {
       <a href="https://dominiksolorz.github.io/kamera/dokumenty.html" target="_blank" rel="noopener">Instrukcja i dokumenty ↗</a>
       <a href="https://dominiksolorz.github.io/kamera/usun-konto.html" target="_blank" rel="noopener">Usuń konto i dane ↗</a>
     </div><div class="mobileAccountOptions"></div>`);
+  const menuTrigger = byId('mobileMenuBtn');
+  const menuDrawer = document.createElement('dialog');
+  menuDrawer.id = 'mobileSideMenu';
+  menuDrawer.setAttribute('aria-labelledby', 'mobileSideMenuTitle');
+  menuDrawer.innerHTML = '<header class="mobileDrawerHead"><h2 id="mobileSideMenuTitle">Menu</h2><button type="button" class="mobileDrawerClose" aria-label="Zamknij menu" autofocus>×</button></header>';
+  menuDrawer.append(menuPage.querySelector('.mobileFunctionLinks').cloneNode(true));
+  app.append(menuDrawer);
+  menuDrawer.querySelector('.mobileDrawerClose').addEventListener('click', () => menuDrawer.close());
+  menuDrawer.addEventListener('close', () => {
+    menuTrigger.setAttribute('aria-expanded', 'false');
+    if (!app.hidden && document.activeElement === document.body) menuTrigger.focus();
+  });
+  menuDrawer.addEventListener('click', event => {
+    if (event.target.closest('button,a') && event.target !== menuDrawer) {
+      if (!event.target.closest('.mobileDrawerClose') && menuDrawer.open) menuDrawer.close();
+    } else if (event.target === menuDrawer) {
+      const r = menuDrawer.getBoundingClientRect();
+      if (event.clientX > r.right || event.clientX < r.left || event.clientY > r.bottom || event.clientY < r.top) menuDrawer.close();
+    }
+  });
+  const drawerGuard = new MutationObserver(() => { if (app.hidden && menuDrawer.open) menuDrawer.close(); });
+  drawerGuard.observe(app, { attributes:true, attributeFilter:['hidden'] });
   const updatesPage = makePage('mobileUpdatesPage','Aktualizacje','Sprawdź dostępność nowej wersji panelu.',
     '<p id="mobileBuild"></p><button type="button" data-web-update>Sprawdź aktualizacje</button><p id="mobileUpdateStatus" role="status" aria-live="polite"></p><button type="button" data-open-project-gallery>Projekty interfejsu</button>');
   makePage('mobilePlaybackPage','Mini-okno kamery','Ustaw zachowanie podglądu po przełączeniu aplikacji.','<div class="mobileOptionsBody"></div>');
@@ -91,10 +113,12 @@ if (isMobileOwnerApp) {
   document.dispatchEvent(new Event('hs-web-update-ui-ready'));
   const backHome=document.createElement('button');
   backHome.type='button';backHome.id='mobileBackHome';backHome.hidden=true;
-  backHome.setAttribute('aria-label','Wróć do pulpitu');
-  backHome.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="hsSrOnly">Wróć do pulpitu</span>';
-  // Projekt: na podstronach nagłówek ma strzałkę „wstecz” i tytuł ekranu zamiast menu i logo.
-  mobileHeader.prepend(backHome);
+  backHome.setAttribute('aria-label','Wstecz');
+  backHome.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="hsSrOnly">Wstecz</span>';
+  const headerControls = document.createElement('div');
+  headerControls.className = 'mobileHeaderControls';
+  menuTrigger.before(headerControls);
+  headerControls.append(menuTrigger, backHome);
 
   const deviceSheet = document.createElement("section");
   deviceSheet.id = "mobileAppearancePage";
@@ -165,12 +189,12 @@ if (isMobileOwnerApp) {
   backSettings.type = "button";
   backSettings.className = "mobileSettingsBack";
   backSettings.setAttribute("aria-label", "Kategorie ustawień");
-  backSettings.innerHTML = backHome.innerHTML.replace("Wróć do pulpitu", "Kategorie ustawień");
+  backSettings.innerHTML = backHome.innerHTML.replace("Wstecz", "Kategorie ustawień");
   const mediaTabs = document.createElement("div");
   mediaTabs.className = "mobileMediaTabs";
   mediaTabs.innerHTML = '<button type="button" data-setting-section="image">Obraz</button><button type="button" data-setting-section="sound">Dźwięk</button>';
   document.querySelector(".mainCol")?.prepend(mediaTabs);
-  mobileHeader.prepend(backSettings);
+  headerControls.append(backSettings);
   backSettings.addEventListener("click", () => { document.body.dataset.mobileSettings = "root"; byId("mobilePageTitle").textContent = "Ustawienia"; });
 
   const overview = document.createElement("section");
@@ -330,17 +354,15 @@ if (isMobileOwnerApp) {
   }
   const managed = [...new Set([...Object.values(views).flat(),"viewEventsCard"])];
 
+  const viewHistory = [];
   function renderView(view) {
     byId("mobilePageTitle").textContent = ({ home: "Monitoring", camera: "Kamery", alerts: "Zdarzenia", recordings: "Nagrania", settings: "Ustawienia", cloud:"Chmura",menu:"Menu",appearance:"Wygląd",updates:"Aktualizacje",playback:"Mini-okno" })[view] || "Panel";
     const visible = new Set(views[view] || views.home);
     document.body.dataset.mobileView = view;
     document.querySelectorAll(".hsTabBar [data-hs-tab]").forEach(b => b.classList.toggle("active", b.dataset.hsTab === view));
-    document.querySelectorAll(".hsSideNav [data-hs-side]").forEach(b => b.classList.toggle("active", b.dataset.hsSide === view));
     document.body.dataset.mobileSettings = view === "settings" ? "root" : "";
-    backHome.hidden = view === 'home' || view === 'menu';
-    byId('mobileMenuBtn').hidden = !(view === 'home' || view === 'menu');
-    byId('mobileMenuBtn').setAttribute('aria-expanded',String(view==='menu'));
-    byId('mobileMenuBtn').setAttribute('aria-label',view==='menu'?'Zamknij menu':'Otwórz menu');
+    backHome.hidden = view === 'home' && viewHistory.length === 0;
+    if (menuDrawer.open) menuDrawer.close();
     settingsHome.classList.toggle("mobileHidden", view !== "settings");
     document.getElementById("mobileOverviewStatus").textContent = view === "camera"
       ? "Podgląd kamery został otwarty."
@@ -358,16 +380,37 @@ if (isMobileOwnerApp) {
   }
 
   const router = createRouter({ routes: Object.keys(views), render: renderView });
-  const setView = view => router.navigate(view);
+  const setView = view => {
+    if (!Object.hasOwn(views, view)) return false;
+    if (router.current === view) return true;
+    if (router.current) {
+      viewHistory.push(router.current);
+      if (viewHistory.length > 30) viewHistory.shift();
+    }
+    return router.navigate(view);
+  };
+  const goBack = () => {
+    if (app.hidden || document.body.classList.contains('accessPending')) return null;
+    if (menuDrawer.open) { menuDrawer.close(); return router.current || 'home'; }
+    if (router.current === 'settings' && !['','root'].includes(document.body.dataset.mobileSettings || '')) {
+      backSettings.click();
+      return 'settings';
+    }
+    if (!viewHistory.length && (router.current === 'home' || !router.current)) return null;
+    const previous = viewHistory.pop() || 'home';
+    router.navigate(previous);
+    return previous;
+  };
+  if (isNativeShell) window.hsMobileBack = goBack;
   document.addEventListener("hs-open-program-settings", event => { event.preventDefault(); setView("settings"); });
-  let beforeMenu='home';
-  byId('mobileMenuBtn').addEventListener('click',()=>{
-    if(router.current==='menu')return setView(beforeMenu);
-    beforeMenu=router.current||'home';setView('menu');
+  menuTrigger.addEventListener('click',()=>{
+    if (menuDrawer.open) { menuDrawer.close(); return; }
+    if (app.hidden) return;
+    menuDrawer.showModal();
+    menuTrigger.setAttribute('aria-expanded', 'true');
   });
-  backHome.addEventListener('click',()=>setView('home'));
+  backHome.addEventListener('click',goBack);
   byId('hsPhoneBell')?.addEventListener('click',()=>setView('alerts'));
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&router.current==='menu')setView(beforeMenu);});
   app.addEventListener('click',event=>{
     const button=event.target.closest('[data-open-mobile-view]');
     if(button)setView(button.dataset.openMobileView);

@@ -93,7 +93,7 @@ public final class MainActivity extends ComponentActivity {
                 if(NavigationPolicy.isPanel(url)) {
                     applyPhoneRoute();
                     // Remove duplicate web navigation; account and PIN gates are untouched.
-                    web.evaluateJavascript("(()=>{if(document.getElementById('hs-native-chrome'))return;const s=document.createElement('style');s.id='hs-native-chrome';s.textContent='.mobileBottomNav,.mobileAppHeader{display:none!important}body.mobileOwnerMode{padding-bottom:0!important}';document.head.append(s)})()",null);
+                    web.evaluateJavascript("(()=>{if(document.getElementById('hs-native-chrome'))return;const s=document.createElement('style');s.id='hs-native-chrome';s.textContent='.mobileBottomNav{display:none!important}body.mobileOwnerMode{padding-bottom:0!important}';document.head.append(s)})()",null);
                 }
             }
             @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError failure) { if(request.isForMainFrame()) showError(); }
@@ -114,7 +114,21 @@ public final class MainActivity extends ComponentActivity {
         findViewById(R.id.retryPanel).setOnClickListener(v->{ if(engineUpdateRequired) openEngineUpdate(); else openPanel(currentRoute,true); });
         findViewById(R.id.errorGoHome).setOnClickListener(v->showHome());
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() { if(!showingHome) showHome(); else finish(); }
+            @Override public void handleOnBackPressed() {
+                if(showingHome) { finish(); return; }
+                if(pageFailed || !NavigationPolicy.isPanel(web.getUrl())) { showHome(); return; }
+                web.evaluateJavascript("(()=>typeof window.hsMobileBack==='function' ? window.hsMobileBack() : null)()", result -> {
+                    if(result==null) { showHome(); return; }
+                    switch(result) {
+                        case "\"home\"": currentRoute="home"; selectTab(R.id.navHome); break;
+                        case "\"camera\"": currentRoute="camera"; selectTab(R.id.navLive); break;
+                        case "\"recordings\"": currentRoute="recordings"; selectTab(R.id.navRecordings); break;
+                        case "\"settings\"": currentRoute="settings"; selectTab(R.id.navAccount); break;
+                        case "null": showHome(); break;
+                        default: break;
+                    }
+                });
+            }
         });
         if(state!=null && !state.getBoolean("native.home",true)) {
             currentRoute=state.getString("native.route","home");

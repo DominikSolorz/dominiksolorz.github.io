@@ -127,6 +127,8 @@ public class MobileEmulatorTest {
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
             control("navLive").click();
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='camera'")),20000);
+            device.pressBack();
+            waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
             device.pressBack();waitFor(()->visible(scenario,R.id.homeScreen),10000);
         }
     }

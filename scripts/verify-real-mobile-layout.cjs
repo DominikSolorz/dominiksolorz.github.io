@@ -92,6 +92,24 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.ok(menu.x+menu.width<=brand.x&&brand.x+brand.width<=bell.x,'Menu, brand and bell must not overlap '+JSON.stringify({width,menu,brand,bell}));
    const originalVideo=await page.locator('#video').evaluateHandle(el=>el);
    await shot('04-real-dashboard');
+   const drawer=page.locator('#mobileSideMenu');
+   const hamburger=page.locator('#mobileMenuBtn');
+   await hamburger.click();
+   assert.equal(await drawer.isVisible(),true,'Hamburger opens the left drawer');
+   assert.ok((await drawer.boundingBox()).x<=1,'Drawer starts at the left edge');
+   assert.equal(await page.locator('#mobileOverview').isVisible(),true,'Drawer must not replace the current page');
+   await page.keyboard.press('Escape');
+   await drawer.waitFor({state:'hidden'});
+   await hamburger.click();
+   await drawer.locator('[data-open-mobile-view="alerts"]').click();
+   await drawer.waitFor({state:'hidden'});
+   assert.equal(await page.locator('body').getAttribute('data-mobile-view'),'alerts');
+   await hamburger.click();
+   await drawer.locator('[data-open-mobile-view="updates"]').click();
+   await page.locator('#mobileBackHome').click();
+   assert.equal(await page.locator('body').getAttribute('data-mobile-view'),'alerts','Back restores the previous screen');
+   await page.locator('#mobileBackHome').click();
+   assert.equal(await page.locator('#mobileOverview').isVisible(),true);
    assert.equal(await page.locator('#mobileOverview [data-open-mobile-view="settings"], #mobileMenuPage [data-open-mobile-view="settings"], [data-hs-side="settings"]').count(),0, 'Settings must no longer appear outside Profile');
    for(const view of ['camera','recordings','cloud']){
     await page.locator('#mobileOverview [data-open-mobile-view="'+view+'"]').click();
@@ -103,7 +121,7 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     await shot('05-real-'+view);
     await page.locator('#mobileBackHome').click();
    }
-   await page.locator('#mobileMenuBtn').click();
+   await page.locator('.hsTabBar [data-hs-tab="menu"]').click();
    assert.equal(await page.locator('#mobileMenuPage').isVisible(),true);
    assert.equal(await page.locator('#mobileOverview').isVisible(),false,'Menu replaces dashboard instead of overlaying it');
    await shot('06-menu');
@@ -115,12 +133,12 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Function page must not overflow the phone');
     await shot('07-'+view);
     await page.locator('#mobileBackHome').click();
-    await page.locator('#mobileMenuBtn').click();
+    assert.equal(await page.locator('#mobileMenuPage').isVisible(),true,'Back returns to More');
    }
    await page.locator('.hsTabBar [data-hs-tab="home"]').click();
    assert.equal(await page.locator('#mobileOverview').isVisible(),true);
    // Profile is opened from the menu ("Więcej"), as in the owner's design.
-   await page.locator('#mobileMenuBtn').click();
+   await page.locator('.hsTabBar [data-hs-tab="menu"]').click();
    await page.locator('#mobileMenuPage [data-open-mobile-profile]').click();
    await page.locator('.accountDialog').waitFor({state:'visible'});
    await page.locator('.accountDialog .profileSettingsTab').click();
