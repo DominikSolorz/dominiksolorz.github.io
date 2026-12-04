@@ -91,11 +91,19 @@ internal static class Program
         catch { /* Diagnostyka nigdy nie może zatrzymać kamery. */ }
     }
 
+    private static bool AnotherDesktopIsRunning()
+    {
+        using var current = Process.GetCurrentProcess();
+        var windows = Process.GetProcessesByName(current.ProcessName);
+        try { return windows.Any(process => process.Id != current.Id); }
+        finally { foreach (var process in windows) process.Dispose(); }
+    }
+
     private static bool StartPreparedUpdateIfAny()
     {
         try
         {
-            if (!File.Exists(PendingUpdatePath)) return false;
+            if (!File.Exists(PendingUpdatePath) || AnotherDesktopIsRunning()) return false;
             var pending = JsonSerializer.Deserialize<PendingUpdate>(File.ReadAllText(PendingUpdatePath));
             var exe = Environment.ProcessPath;
             if (pending is null || string.IsNullOrWhiteSpace(exe) || string.IsNullOrWhiteSpace(pending.Version) ||
@@ -288,6 +296,8 @@ internal static class Program
         private readonly AgentRuntime agentRuntime = new();
         private bool downloadingUpdate;
         private bool panelUnlocked;
+        private bool panelEverUnlocked;
+        private bool CanUseNativeUpdate => panelUnlocked || !panelEverUnlocked;
         private DesktopUpdateManifest? offeredUpdate;
         private bool HasUpdateOffer => offeredUpdate is not null || File.Exists(PendingUpdatePath);
         // Check at startup, every 10 minutes and when the owner returns to the app.
@@ -338,13 +348,13 @@ internal static class Program
             if (status == "staged")
             {
                 updateButton.Text = "↻ Zainstaluj teraz";
-                updateButton.Enabled = panelUnlocked && !downloadingUpdate;
+                updateButton.Enabled = CanUseNativeUpdate && !downloadingUpdate;
             }
             cancelUpdateButton.Visible = File.Exists(PendingUpdatePath);
             checkUpdateButton.Enabled = !checkingUpdate && !downloadingUpdate && !File.Exists(PendingUpdatePath);
-            // Stay silent while current/checking/offline with no known update.
-            // Login and PIN remain required even when an offer exists.
-            updateBar.Visible = panelUnlocked && HasUpdateOffer;
+            // The desktop control can repair a broken login before the camera
+            // panel has ever unlocked. The WebView's controls remain PIN-gated.
+            updateBar.Visible = CanUseNativeUpdate && HasUpdateOffer;
             LayoutUpdateCenter();
         }
 
@@ -364,7 +374,7 @@ internal static class Program
                 if (IsDisposed || offeredUpdate is null || downloadingUpdate) return;
                 if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
                 Activate();
-                if (panelUnlocked && !updatePromptOpen) await DownloadAndPrepareOfferedUpdateAsync();
+                if (CanUseNativeUpdate && !updatePromptOpen) await DownloadAndPrepareOfferedUpdateAsync();
             };
             FormBorderStyle = FormBorderStyle.Sizable;
             KeyPreview = true;
@@ -376,7 +386,7 @@ internal static class Program
             updateButton.Visible = false;
             checkUpdateButton.FlatAppearance.BorderColor = Color.FromArgb(120, 140, 185);
             cancelUpdateButton.FlatAppearance.BorderColor = Color.FromArgb(173, 103, 115);
-            checkUpdateButton.Click += async (_, _) => { if (panelUnlocked) await CheckForUpdateAsync(); };
+            checkUpdateButton.Click += async (_, _) => { if (CanUseNativeUpdate) await CheckForUpdateAsync(); };
             cancelUpdateButton.Click += (_, _) => CancelPreparedUpdate();
             updateCheckTimer.Tick += async (_, _) => await CheckForUpdateAsync();
             Activated += async (_, _) =>
@@ -491,7 +501,8 @@ internal static class Program
                         }
                         if (type.GetString() == "desktop.update.visibility") {
                             panelUnlocked = root.TryGetProperty("visible", out var visible) && visible.ValueKind == JsonValueKind.True;
-                            updateBar.Visible = panelUnlocked && HasUpdateOffer;
+                            panelEverUnlocked |= panelUnlocked;
+                            updateBar.Visible = CanUseNativeUpdate && HasUpdateOffer;
                             // Unlocking does NOT authorize an update download.
                             webView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(updateState));
                             if (panelUnlocked) PromptForAvailableUpdate();
@@ -521,7 +532,11 @@ internal static class Program
                 var safe = PanelDiagnostics.Project(e.WebMessageAsJson);
                 if (safe is not null) WriteDiagnostic("panel-state", safe);
             };
-            webView.CoreWebView2.NavigationStarting += (_, _) => { panelUnlocked = false; updateBar.Visible = false; accountOAuthCancellation?.Cancel(); };
+            webView.CoreWebView2.NavigationStarting += (_, _) => {
+                panelUnlocked = false;
+                updateBar.Visible = CanUseNativeUpdate && HasUpdateOffer;
+                accountOAuthCancellation?.Cancel();
+            };
             webView.CoreWebView2.ProcessFailed += (_, e) => WriteDiagnostic("webview-process-failed", new { reason = e.Reason.ToString(), kind = e.ProcessFailedKind.ToString() });
 
             webView.CoreWebView2.NewWindowRequested += (_, e) => {
@@ -649,7 +664,7 @@ internal static class Program
             if (IsDisposed || lastNotifiedUpdateVersion == version) return;
             updateNotification.Visible = true;
             updateNotification.ShowBalloonTip(7000, $"HOME SECURITY Desktop {version}",
-                panelUnlocked ? "Kliknij, aby pobrać i zainstalować aktualizację."
+                CanUseNativeUpdate ? "Kliknij, aby pobrać i zainstalować aktualizację."
                     : "Kliknij, aby otworzyć aplikację. Zaloguj się i potwierdź instalację.",
                 ToolTipIcon.Info);
             lastNotifiedUpdateVersion = version;
@@ -691,7 +706,7 @@ internal static class Program
 
         private void CancelPreparedUpdate()
         {
-            if (!panelUnlocked || downloadingUpdate) return;
+            if (!CanUseNativeUpdate || downloadingUpdate) return;
             try
             {
                 if (!File.Exists(PendingUpdatePath)) return;
@@ -714,6 +729,20 @@ internal static class Program
         // If anything fails, leave the verified package staged for retry and keep Windows running.
         private async Task<bool> RestartIntoPreparedUpdateAsync()
         {
+            if (!panelEverUnlocked && File.Exists(PendingUpdatePath) && !IsDisposed)
+            {
+                // No camera panel has run in this window. Native recorder state
+                // is not modified and the versioned background agent keeps running.
+                if (!StartPreparedUpdateIfAny())
+                {
+                    PublishUpdateState("staged", "Nie udało się uruchomić aktualizacji. Zamknij inne okna HOME SECURITY i spróbuj ponownie.");
+                    return false;
+                }
+                WriteDiagnostic("update-restart-before-login", new { installed = DesktopVersion });
+                PublishUpdateState("installing", "Instaluję aktualizację i uruchamiam program ponownie…");
+                Close();
+                return true;
+            }
             if (!panelUnlocked || !File.Exists(PendingUpdatePath) ||
                 webView.CoreWebView2 is null || !AgentWebViewBridge.Trusted(webView.CoreWebView2.Source))
             {
@@ -769,7 +798,12 @@ internal static class Program
 
         private async Task DownloadAndPrepareOfferedUpdateAsync()
         {
-            if (!panelUnlocked || downloadingUpdate) return;
+            if (!CanUseNativeUpdate || downloadingUpdate) return;
+            if (AnotherDesktopIsRunning())
+            {
+                PublishUpdateState("available", "Zamknij inne okna HOME SECURITY przed instalacją aktualizacji.");
+                return;
+            }
             // A previous download may already be verified; the same button retries
             // the safe restart, never redownloads or silently abandons a package.
             if (File.Exists(PendingUpdatePath))
@@ -780,7 +814,7 @@ internal static class Program
                 {
                     downloadingUpdate = false;
                     if (!IsDisposed)
-                        updateButton.Enabled = panelUnlocked && File.Exists(PendingUpdatePath);
+                        updateButton.Enabled = CanUseNativeUpdate && File.Exists(PendingUpdatePath);
                 }
                 return;
             }
@@ -856,7 +890,7 @@ internal static class Program
                     updateProgress.Visible = false;
                     checkUpdateButton.Enabled = !File.Exists(PendingUpdatePath);
                     if (File.Exists(PendingUpdatePath))
-                        updateButton.Enabled = panelUnlocked;
+                        updateButton.Enabled = CanUseNativeUpdate;
                 }
             }
         }
