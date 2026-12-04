@@ -1,6 +1,7 @@
 import { createFaceCounter } from './face-counter.mjs';
+import { createLocalFaceHistory, faceEventsBetween } from './face-history.mjs';
 
-export function mountFaceOverlay({ root, video, isLive }) {
+export function mountFaceOverlay({ root, video, isLive, profile = null }) {
   const panel = document.createElement('section');
   panel.className = 'face-local-overlay';
   panel.setAttribute('aria-label', 'Lokalna analiza twarzy');
@@ -38,6 +39,69 @@ export function mountFaceOverlay({ root, video, isLive }) {
   let lastStream = null;
   let canvas = null, context = null;
   let guides = null;
+  let saveHistory = false;
+  const eventHistory = createLocalFaceHistory();
+  let profileStatus, profileToggle, profileMode;
+  function syncProfile() {
+    if (!profileToggle || !profileMode) return;
+    profileToggle.setAttribute('aria-pressed', String(Boolean(worker)));
+    profileToggle.textContent = worker ? 'Wyłącz analizę' : 'Włącz analizę';
+    profileMode.value = mode.value;
+  }
+  if (profile) {
+    const title = document.createElement('h4');
+    title.textContent = 'Analiza jednej twarzy';
+    const description = document.createElement('p');
+    description.textContent = 'Opcjonalna analiza na tym komputerze. Nie wysyła obrazu ani punktów twarzy.';
+    profileToggle = document.createElement('button');
+    profileToggle.type = 'button';
+    profileToggle.addEventListener('click', () => toggle.click());
+    const viewLabel = document.createElement('label');
+    viewLabel.textContent = 'Widok analizy: ';
+    profileMode = mode.cloneNode(true);
+    profileMode.hidden = false;
+    profileMode.addEventListener('change', () => {
+      mode.value = profileMode.value;
+      drawMesh(null);
+    });
+    viewLabel.append(profileMode);
+    const historyLabel = document.createElement('label');
+    const historyToggle = document.createElement('input');
+    historyToggle.type = 'checkbox';
+    historyToggle.addEventListener('change', () => {
+      saveHistory = historyToggle.checked;
+      profileStatus.textContent = saveHistory ? 'Zapisuję tylko czas i rodzaj zdarzenia. Maksymalnie 500 wpisów.' : 'Zapisywanie nowych zdarzeń wyłączone.';
+    });
+    historyLabel.append(historyToggle, ' Zapisuj zdarzenia na tym komputerze');
+    const list = document.createElement('ol');
+    list.hidden = true;
+    const show = document.createElement('button');
+    show.type = 'button'; show.textContent = 'Pokaż ostatnie zdarzenia';
+    const clear = document.createElement('button');
+    clear.type = 'button'; clear.textContent = 'Wyczyść lokalną historię';
+    profileStatus = document.createElement('p');
+    profileStatus.setAttribute('role','status');
+    async function readHistory() {
+      try {
+        const rows = await eventHistory.latest();
+        list.replaceChildren(...rows.map(({at, kind}) => {
+          const item = document.createElement('li');
+          item.textContent = new Date(at).toLocaleString('pl-PL') + ' · ' + (kind === 'blink' ? 'Mrugnięcie' : 'Otwarcie ust');
+          return item;
+        }));
+        list.hidden = !rows.length;
+        profileStatus.textContent = rows.length ? '' : 'Brak zapisanych zdarzeń.';
+      } catch { profileStatus.textContent = 'Nie udało się odczytać lokalnej historii.'; }
+    }
+    show.addEventListener('click',()=>{ void readHistory(); });
+    clear.addEventListener('click',async()=>{
+      if (!confirm('Wyczyścić lokalną historię analizy twarzy? Nie wpłynie to na nagrania.')) return;
+      try { await eventHistory.clear(); await readHistory(); }
+      catch { profileStatus.textContent = 'Nie udało się wyczyścić historii.'; }
+    });
+    profile.replaceChildren(title, description, profileToggle, viewLabel, historyLabel, show, clear, profileStatus, list);
+    syncProfile();
+  }
 
   function paint(status) {
     const { visible, blinks, mouthOpens, mouth, eyes } = counter.snapshot();
@@ -98,6 +162,7 @@ export function mountFaceOverlay({ root, video, isLive }) {
     counter.interrupt();
     toggle.setAttribute('aria-pressed', 'false');
     toggle.textContent = 'Włącz';
+    syncProfile();
     if (canvas) { canvas.width = canvas.height = 1; }
     canvas = context = null;
     reset.hidden = display.hidden = !message;
@@ -152,6 +217,7 @@ export function mountFaceOverlay({ root, video, isLive }) {
     try {
       const current = worker = new Worker(new URL('./face-score-worker.js', import.meta.url));
       initializedAt = performance.now();
+      syncProfile();
       current.onerror = () => { if (current === worker) stop('Nie udało się uruchomić analizy.'); };
       current.onmessage = ({ data }) => {
         if (current !== worker) return;
@@ -162,7 +228,13 @@ export function mountFaceOverlay({ root, video, isLive }) {
         if (!isLive() || document.visibilityState === 'hidden' || lastStream !== video.srcObject) {
           counter.interrupt(); meshCanvas.hidden = true; return;
         }
-        counter.sample(data.time, data.scores);
+        const before = counter.snapshot();
+        const after = counter.sample(data.time, data.scores);
+        if (saveHistory) for (const event of faceEventsBetween(before,after,Date.now())) {
+          void eventHistory.record(event).catch(() => {
+            if (profileStatus) profileStatus.textContent = 'Nie udało się zapisać lokalnego zdarzenia.';
+          });
+        }
         drawMesh(data.mesh);
         paint(data.faces > 1 ? 'W kadrze jest więcej niż jedna twarz' : data.faces === 1 && !data.scores ? 'Nie widać wyraźnie oczu' : undefined);
       };
@@ -171,7 +243,7 @@ export function mountFaceOverlay({ root, video, isLive }) {
     } catch { stop('Nie udało się uruchomić analizy.'); }
   }
   toggle.addEventListener('click', () => worker ? stop() : start());
-  mode.addEventListener('change', () => drawMesh(null));
+  mode.addEventListener('change', () => { syncProfile(); drawMesh(null); });
   reset.addEventListener('click', () => { counter.reset(); paint(); });
   window.addEventListener('pagehide', () => stop(), { once: true });
   return { stop };
