@@ -88,6 +88,23 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('#hsPhoneLiveTile').click();
    assert.equal(await page.locator('body').getAttribute('data-mobile-view'),'home','Live viewer starts inside Monitoring');
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true');
+   if(width===390){
+    const fullscreen=page.getByRole('button',{name:'Pełny ekran',exact:true});
+    assert.equal(await fullscreen.isVisible(),true,'Fullscreen control is visible while waiting for an image');
+    assert.equal(await fullscreen.isEnabled(),false,'Fullscreen requires an active preview');
+    await page.evaluate(()=>{
+     // Simulate only the remote-ready signal. No real camera, account or browser chrome is used.
+     Object.defineProperty(document,'fullscreenEnabled',{configurable:true,value:false});
+     document.querySelector('#topStatus').classList.add('live');
+    });
+    await fullscreen.click();
+    assert.equal(await page.locator('.hsOnlyLive').evaluate(el=>el.classList.contains('hsHomeInFullscreen')),true);
+    assert.equal(await page.locator('.hsOnlyLive').evaluate(el=>Math.abs(el.getBoundingClientRect().height-innerHeight)<=2),true);
+    await page.getByRole('button',{name:'Zamknij pełny ekran',exact:true}).click();
+    assert.equal(await page.locator('.hsOnlyLive.hsHomeInFullscreen').count(),0);
+    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true','Leaving fullscreen never stops playback');
+    await page.evaluate(()=>document.querySelector('#topStatus').classList.remove('live'));
+   }
    await page.locator('#hsPhoneLiveTile').click();
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
    assert.equal(await page.locator('.hsTabBar').isVisible(),true,'Tablet and phone both keep bottom navigation');

@@ -215,6 +215,7 @@ if (isMobileOwnerApp) {
         <span class="hsChip"><i class="hsDot" id="hsPhoneCamDot"></i>Kamera główna</span><span class="hsLiveBadge" id="hsPhoneLiveBadge" hidden>• NA ŻYWO</span>
       </button>
       <button type="button" class="hsHomeFrameToggle" id="hsHomeFrameToggle" aria-pressed="false" aria-label="Pokaż cały kadr" hidden>Cały kadr</button>
+      <button type="button" class="hsHomeFullscreen" id="hsHomeFullscreen" aria-pressed="false" aria-label="Pełny ekran" title="Pełny ekran" disabled>${ICONS.full}</button>
     </section>`;
   const mapCard = mountLocationMap();
   mapCard.classList.add("hsPhoneMapCard");
@@ -223,6 +224,55 @@ if (isMobileOwnerApp) {
   const homeTile=byId("hsPhoneLiveTile");
   const homePlaceholder=overview.querySelector(".hsPhoneLiveEmpty");
   const homeFrame=byId("hsHomeFrameToggle");
+  const homeArea=homeFrame.parentElement;
+  const homeVideo=homeTile.querySelector("video");
+  const homeFullscreen=byId("hsHomeFullscreen");
+  const inHomeFullscreen=()=>document.fullscreenElement===homeArea ||
+    Boolean(homeVideo.webkitDisplayingFullscreen) || homeArea.classList.contains("hsHomeInFullscreen");
+  const syncFullscreen=()=>{
+    const active=inHomeFullscreen();
+    const label=active ? "Zamknij pełny ekran" : "Pełny ekran";
+    homeFullscreen.setAttribute("aria-label",label);
+    homeFullscreen.setAttribute("aria-pressed",String(active));
+    homeFullscreen.title=label;
+  };
+  const fullFallback=(active)=>{
+    homeArea.classList.toggle("hsHomeInFullscreen",active);
+    syncFullscreen();
+  };
+  const leaveHomeFullscreen=()=>{
+    if(document.fullscreenElement===homeArea) void document.exitFullscreen().catch(()=>{});
+    else if(homeVideo.webkitDisplayingFullscreen && typeof homeVideo.webkitExitFullscreen==="function") {
+      try { homeVideo.webkitExitFullscreen(); } catch (_) { /* browser handles its native player */ }
+    } else fullFallback(false);
+  };
+  homeFullscreen.addEventListener("click",()=>{
+    if(inHomeFullscreen()) { leaveHomeFullscreen(); return; }
+    if(homeFullscreen.disabled || app.hidden) return;
+    if(document.fullscreenEnabled && typeof homeArea.requestFullscreen==="function") {
+      try {
+        Promise.resolve(homeArea.requestFullscreen()).catch(()=>{
+          if(!app.hidden && document.body.dataset.mobileView==="home" && !homeFullscreen.disabled) fullFallback(true);
+        });
+        return;
+      } catch (_) { /* unsupported for this embedding */ }
+    }
+    if(typeof homeVideo.webkitEnterFullscreen==="function" && homeVideo.webkitSupportsFullscreen!==false && homeVideo.readyState>=1) {
+      try { homeVideo.webkitEnterFullscreen(); return; } catch (_) { /* use the app viewport */ }
+    }
+    fullFallback(true);
+  });
+  const fullscreenGuard=new MutationObserver(()=>{ if(app.hidden && inHomeFullscreen()) leaveHomeFullscreen(); });
+  fullscreenGuard.observe(app,{attributes:true,attributeFilter:["hidden"]});
+  document.addEventListener("fullscreenchange",syncFullscreen);
+  for(const name of ["webkitbeginfullscreen","webkitendfullscreen"]) homeVideo.addEventListener(name,syncFullscreen);
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && homeArea.classList.contains("hsHomeInFullscreen")) {
+      event.preventDefault();
+      fullFallback(false);
+      homeFullscreen.focus();
+    }
+  });
   homeFrame.addEventListener("click",()=>{
     const fit=homeFrame.getAttribute("aria-pressed") !== "true";
     homeFrame.setAttribute("aria-pressed",String(fit));
@@ -230,12 +280,13 @@ if (isMobileOwnerApp) {
     homeFrame.setAttribute("aria-label",fit ? "Wypełnij ekran obrazem" : "Pokaż cały kadr");
     homeFrame.parentElement.dataset.frame=fit ? "fit" : "fill";
   });
-  mirrorLivePreview(byId("video"), homeTile.querySelector("video"), homePlaceholder);
+  mirrorLivePreview(byId("video"), homeVideo, homePlaceholder);
   let homePreview=false;
   const syncHomePreview=()=>{
     const live=homePreview && Boolean(byId("topStatus")?.classList.contains("live"));
     byId("hsPhoneLiveBadge").hidden=!live;
     homeFrame.hidden=!live;
+    homeFullscreen.disabled=!live && !inHomeFullscreen();
     byId("hsPhoneCamDot").classList.toggle("on",live);
     byId("hsHomePreviewAction").textContent=homePreview ? "Zatrzymaj podgląd" : "Włącz podgląd";
     byId("hsHomePreviewStatus").textContent=homePreview&&!live ? (byId("placeholder")?.textContent.trim() || "Łączenie z kamerą…") : "";
@@ -346,6 +397,7 @@ if (isMobileOwnerApp) {
     backHome.hidden = view === 'home' && viewHistory.length === 0;
     if (menuDrawer.open) menuDrawer.close();
     settingsHome.classList.toggle("mobileHidden", view !== "settings");
+    if(view!=="home" && inHomeFullscreen()) leaveHomeFullscreen();
     if(view!=="home" && homePreview) setHomePreview(false);
     managed.forEach(id => {
       const el = byId(id);
@@ -372,6 +424,7 @@ if (isMobileOwnerApp) {
   };
   const goBack = () => {
     if (app.hidden || document.body.classList.contains('accessPending')) return null;
+    if(inHomeFullscreen()) { leaveHomeFullscreen(); return "home"; }
     if (menuDrawer.open) { menuDrawer.close(); return router.current || 'home'; }
     if (router.current === 'settings' && !['','root'].includes(document.body.dataset.mobileSettings || '')) {
       backSettings.click();
