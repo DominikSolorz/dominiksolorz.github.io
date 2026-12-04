@@ -106,8 +106,8 @@ public final class MainActivity extends ComponentActivity {
         findViewById(R.id.openLive).setOnClickListener(v->openPanel("home",false));
         findViewById(R.id.openRecordings).setOnClickListener(v->openPanel("recordings",false));
         findViewById(R.id.openSettings).setOnClickListener(v->openPanel("settings",false));
-        findViewById(R.id.navHome).setOnClickListener(v->showHome());
-        findViewById(R.id.navLive).setOnClickListener(v->openPanel("home",false));
+        findViewById(R.id.navHome).setOnClickListener(v->openPanel("home",false));
+        findViewById(R.id.navLive).setOnClickListener(v->openPanel("camera",false));
         findViewById(R.id.navRecordings).setOnClickListener(v->openPanel("recordings",false));
         findViewById(R.id.navAccount).setOnClickListener(v->openPanel("settings",false));
         findViewById(R.id.refreshPanel).setOnClickListener(v->{ if(showingHome) openPanel("home",false); else openPanel(currentRoute,true); });
@@ -162,7 +162,7 @@ public final class MainActivity extends ComponentActivity {
     private void showPanel() {
         web.onResume();
         showingHome=false; home.setVisibility(View.GONE); error.setVisibility(View.GONE); web.setVisibility(View.VISIBLE);
-        selectTab(currentRoute.equals("recordings")?R.id.navRecordings:currentRoute.equals("settings")?R.id.navAccount:R.id.navLive);
+        selectTab(currentRoute.equals("recordings")?R.id.navRecordings:currentRoute.equals("settings")?R.id.navAccount:currentRoute.equals("camera")?R.id.navLive:R.id.navHome);
     }
     private void openPanel(String route,boolean refresh) {
         boolean reuse=web.getUrl()!=null && !pageFailed && !refresh;
@@ -184,7 +184,7 @@ public final class MainActivity extends ComponentActivity {
     }
     private void applyPhoneRoute() {
         String route=org.json.JSONObject.quote(currentRoute);
-        web.evaluateJavascript("(()=>{const route="+route+";window.__hsNativeRouteObserver?.disconnect();const select=()=>{const b=document.querySelector('button[data-mobile-view=\"'+route+'\"]');if(!b)return false;b.click();document.querySelectorAll('video').forEach(v=>{if(!v.srcObject)return;if(route==='home')v.play().catch(()=>{});else v.pause()});return true;};if(!select()){const observer=new MutationObserver(()=>{if(select())observer.disconnect()});window.__hsNativeRouteObserver=observer;observer.observe(document.body,{childList:true,subtree:true});}})()",null);
+        web.evaluateJavascript("(()=>{const route="+route+";window.__hsNativeRouteObserver?.disconnect();const select=()=>{const b=document.querySelector('button[data-mobile-view=\"'+route+'\"]');if(!b)return false;b.click();document.querySelectorAll('video').forEach(v=>{if(!v.srcObject)return;if(route==='home'||route==='camera')v.play().catch(()=>{});else v.pause()});return true;};if(!select()){const observer=new MutationObserver(()=>{if(select())observer.disconnect()});window.__hsNativeRouteObserver=observer;observer.observe(document.body,{childList:true,subtree:true});}})()",null);
     }
     private void showEngineUpdate() {
         engineUpdateRequired=true; pageFailed=true; loading.setVisibility(View.GONE);web.setVisibility(View.GONE);error.setVisibility(View.VISIBLE);

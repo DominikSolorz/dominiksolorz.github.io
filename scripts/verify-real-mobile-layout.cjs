@@ -16,8 +16,8 @@ const artifacts=process.env.HS_MOBILE_PROOF;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  if(artifacts)fs.mkdirSync(artifacts,{recursive:true});
  try{
-  for(const [width,height] of [[390,844],[320,568],[844,390],[1280,900]]){
-   const page=await browser.newPage({viewport:{width,height},isMobile:width<1000,hasTouch:width<1000,serviceWorkers:'block',userAgent:width>=1000?'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1'});
+  for(const [width,height] of [[390,844],[320,568],[844,390],[820,1180],[1280,900]]){
+   const page=await browser.newPage({viewport:{width,height},isMobile:width<1000,hasTouch:width<1000,serviceWorkers:'block',userAgent:width>=1000?'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/130.0.6723.37 Mobile/15E148 Safari/604.1'});
    const errors=[];page.on('pageerror',error=>errors.push(error.message));
    if(!process.env.HS_REAL_MOBILE_LIVE)await page.route('https://dominiksolorz.github.io/kamera/**',route=>{
     const relative=decodeURIComponent(new URL(route.request().url()).pathname.slice('/kamera/'.length))||'index.html';
@@ -72,12 +72,20 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('#lock [data-k=ok]').click();
    await page.locator('#app').waitFor({state:'visible'});
    await page.locator('#mobileOverview').waitFor({state:'visible'});
-   // Dashboard per owner design: protection card, five tiles in one row, live preview, modes, events.
+   // Monitoring puts the preview first. Narrow phones have two shortcut rows.
+   assert.equal(await page.locator('.hsMonitoringTitle').textContent(),'Monitoring');
    assert.equal(await page.locator('.mobileOverviewActions button').count(),5);
-   assert.equal(await page.locator('.mobileOverviewActions').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),5);
+   assert.equal(await page.locator('.mobileOverviewActions button').evaluateAll(nodes=>new Set(nodes.map(el=>el.offsetTop)).size), width<=480?2:1);
+   const preview=await page.locator('.hsPhoneLive').boundingBox();
+   const shortcuts=await page.locator('.mobileOverviewActions').boundingBox();
+   assert.ok(preview.y+preview.height<=shortcuts.y,'The monitoring preview must precede shortcuts');
+   const inView=await page.locator('.hsPhoneLive .hsLink').boundingBox();
+   assert.ok(inView.x>=preview.x&&inView.x+inView.width<=preview.x+preview.width+1,'No cropped camera link');
    assert.equal(await page.locator('#hsGuardSwitch[role="switch"]').count(),1);
    assert.equal(await page.locator('.hsPhoneModes [data-hs-mode]').count(),4);
    assert.equal(await page.locator('.hsTabBar [data-hs-tab]').count(),5);
+   assert.equal(await page.locator('.hsTabBar').isVisible(),true,'Tablet and phone both keep bottom navigation');
+   assert.equal((await page.locator('.hsTabBar [data-hs-tab="home"]').textContent()).trim(),'Monitoring');
    assert.equal(await page.locator('.mobileBottomNav').count(),0);
    assert.equal(await page.locator('.mobileAppHeader #deviceLayoutBtn').count(),0);
    const brand=await page.locator('.mobileBrandName').boundingBox(),menu=await page.locator('#mobileMenuBtn').boundingBox(),bell=await page.locator('#hsPhoneBell').boundingBox();
@@ -109,7 +117,7 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     await page.locator('#mobileBackHome').click();
     await page.locator('#mobileMenuBtn').click();
    }
-   await page.locator('#mobileMenuBtn').click();
+   await page.locator('.hsTabBar [data-hs-tab="home"]').click();
    assert.equal(await page.locator('#mobileOverview').isVisible(),true);
    // Profile is opened from the menu ("Więcej"), as in the owner's design.
    await page.locator('#mobileMenuBtn').click();
@@ -125,7 +133,7 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('.mobileSettingsBack').click();
    await shot('08-program-settings-from-profile');
    assert.deepEqual(errors,[]);
-   console.log(`PASS ${width}x${height}: real home/login, wrong and correct PIN, protection card and five tiles, separate menu/cloud/settings, no bottom navigation, profile and preserved video node`);
+   console.log(`PASS ${width}x${height}: real home/login, wrong and correct PIN, protection card and five tiles, separate menu/cloud/settings, one bottom navigation, profile and preserved video node`);
    await page.close();
   }
  }finally{await browser.close();}

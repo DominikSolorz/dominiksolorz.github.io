@@ -16,8 +16,8 @@
     <string name="how_it_works">Komputer nadaje.\nTelefon pokazuje.</string>
     <string name="how_it_works_description">Komputer z kamerą pozostaje uruchomiony. Tutaj sprawdzasz obraz i obsługujesz swój panel.</string>
     <string name="preview_note">Wersja %1$s · Panel wymaga internetu</string>
-    <string name="nav_home">Dom</string>
-    <string name="nav_live">Podgląd</string>
+    <string name="nav_home">Monitoring</string>
+    <string name="nav_live">Kamery</string>
     <string name="nav_account">Konto</string>
     <string name="refresh">Otwórz lub odśwież podgląd</string>
     <string name="loading">Otwieram Twój panel…</string>
