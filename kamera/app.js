@@ -29,7 +29,7 @@ import { serve as serveRecordings, createClient as createRecClient } from "./rec
 import { mountDvr } from "./dvr-ui.js?v=110";
 import { accountClient, usesNeonAccounts } from "./auth.js?v=17";
 import { currentAccountUser, requestPasswordReset, changeCurrentPin } from "./auth.js?v=17";
-import { mountAccountUI } from "./account-ui.mjs?v=4";
+import { mountAccountUI } from "./account-ui.mjs?v=5";
 import { audioConstraints, applyAudioProfile, audioStatus } from './audio-profile.mjs?v=2';
 import { createCleanAudioStream } from './audio-cleaner.mjs?v=3';
 import { preferCameraMicrophone } from './audio-source.mjs?v=1';
@@ -88,7 +88,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "291"; // musi się zgadzać z version.json
+const VERSION = "292"; // musi się zgadzać z version.json
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
 const localRecClient = {
@@ -2274,8 +2274,23 @@ function showPcLibrary() {
   if (!pcLibrary) pcLibrary = mountLibrary($("pcLibrary"), { days: () => archive.local.days(), day: d => archive.localHours(d), share: f => archive.shareLocal(f) });
   else pcLibrary.refresh();
 }
+let faceOverlayStarted = false;
+function offerLiveFaceOverlay() {
+  if (!CAN_MANAGE_CAMERA || faceOverlayStarted) return;
+  faceOverlayStarted = true;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = './face-local/face-overlay.css';
+  document.head.append(css);
+  void import('./face-local/face-overlay.mjs').then(({ mountFaceOverlay }) => {
+    mountFaceOverlay({ root: $('stage'), video, profile: $('faceProfileSettings'),
+      isLive: () => CAN_MANAGE_CAMERA && sender.live && !viewingArchive && prefs.mode !== 'off' && prefs.mode !== 'rec-only',
+    });
+  }).catch(() => css.remove()); // Optional analysis can never interrupt camera startup or recording.
+}
 function showSender() {
   applyControlVisibility();
+  offerLiveFaceOverlay();
   document.body.classList.add("cameraPc"); // bez animacji i rozmyć — mniej pracy dla procesora i karty graficznej
   $("sendPanel").hidden = false; $("watchPanel").hidden = true; $("viewEventsCard").hidden = true; $("layout").classList.add("sender");
   // Jedna kolumna: kamera, oś czasu, Start/Stop/Restart, sterowanie — ustawienia na dole.
@@ -2469,7 +2484,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "291";
+  const SERVICE_WORKER_BUILD = "292";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{
@@ -2992,6 +3007,11 @@ if (RECEIVER_ONLY) {
     if (url) document.dispatchEvent(new CustomEvent("hs-profile-avatar", { detail: { url } }));
   }).catch(() => {});
   mountAccountUI({
+    faceSettings: CAN_MANAGE_CAMERA,
+    openSettings: () => {
+      const route = new CustomEvent("hs-open-program-settings", { cancelable: true });
+      if (document.dispatchEvent(route)) setWorkspace("settings");
+    },
     avatar: usesNeonAccounts ? null : {
       load: async userId => { await sameAccount(userId); return loadAvatarUrl(userId); },
       save: async (blob, userId) => {

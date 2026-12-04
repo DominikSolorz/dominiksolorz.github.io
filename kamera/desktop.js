@@ -53,7 +53,6 @@ if (desktopRequested) {
       <button type="button" data-desktop-view="events"><i>♧</i><span><b>Zdarzenia</b><small>zdarzenia z kamery</small></span><em class="hsNavBadge" id="hsNavEvents" hidden>0</em><kbd>6</kbd></button>
       <button type="button" class="hsNavLink" data-hs-go="map"><i>${navIcon('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>')}</i><span><b>Mapa</b><small>pozycja i adresy</small></span></button>
       <button type="button" class="hsNavLink" data-hs-go="schedule"><i>${navIcon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M5 3 2 6M19 3l3 3"/>')}</i><span><b>Harmonogram</b><small>godziny nagrywania</small></span></button>
-      <button type="button" data-desktop-view="settings"><i>◌</i><span><b>Ustawienia</b><small>obraz, dźwięk i zapis</small></span><kbd>4</kbd></button>
       <button type="button" data-desktop-view="diagnostics"><i>⌁</i><span><b>Diagnostyka</b><small>stan systemu</small></span><kbd>5</kbd></button>
       <hr class="hsNavSep">
       <button type="button" class="hsNavLink" data-hs-go="ctrl"><i>${navIcon('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/><path d="M4 12h6M14 12h6"/><circle cx="12" cy="12" r="2.2"/>')}</i><span><b>Sterowanie</b><small>tryb pracy i zapis</small></span></button>
@@ -219,7 +218,7 @@ if (desktopRequested) {
   $("hsSideStatus").addEventListener("click", () => setActive("diagnostics"));
   $("hsStatusPill").addEventListener("click", () => setActive("controls"));
   $("hsHeadEvents").addEventListener("click", () => setActive("events"));
-  $("hsHeadSettings").addEventListener("click", () => setActive("settings"));
+  $("hsHeadSettings")?.remove();
   $("hsHeadTheme").addEventListener("click", () => {
     const light = !document.documentElement.classList.contains("hsLight");
     document.documentElement.classList.toggle("hsLight", light);
@@ -613,6 +612,7 @@ if (desktopRequested) {
   };
   const router = createRouter({ routes: ["live", "controls", "events", "archive", "settings", "diagnostics"], render: renderRoute });
   const setActive = view => router.navigate(view);
+  document.addEventListener("hs-open-program-settings", event => { event.preventDefault(); setActive("settings"); });
   homeGuide.querySelectorAll("[data-home-view]").forEach(button => button.addEventListener("click", () => setActive(button.dataset.homeView)));
   document.addEventListener('hs-panel-ready',()=>{if(router.current==='archive')document.dispatchEvent(new Event('hs-open-recordings'));});
   shell.querySelectorAll("[data-desktop-view]").forEach(button => button.addEventListener("click", () => setActive(button.dataset.desktopView)));
@@ -731,7 +731,7 @@ if (desktopRequested) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); $("desktopSearchInput")?.focus(); return; }
     if (event.key === "Escape") { setActive("live"); return; }
     if (event.ctrlKey || event.metaKey || event.target.matches("input,select,textarea")) return;
-    const view = { 1: "live", 2: "controls", 3: "archive", 4: "settings", 5: "diagnostics", 6: "events" }[event.key];
+    const view = { 1: "live", 2: "controls", 3: "archive", 5: "diagnostics", 6: "events" }[event.key];
     if (view && (event.altKey || !event.shiftKey)) { event.preventDefault(); setActive(view); }
   });
 

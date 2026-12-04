@@ -22,6 +22,8 @@ try {
   node (Join-Path $repoRoot 'scripts/optimize-marketing-images.mjs') $variants
   if ($LASTEXITCODE -ne 0) { throw 'Generating WebP variants for the Windows panel failed.' }
 } finally { Pop-Location }
+node (Join-Path $repoRoot 'desktop-client/build-face-assets.mjs') (Join-Path $releaseRoot 'Panel/face-local/vendor')
+if ($LASTEXITCODE -ne 0) { throw 'Bundling local face analysis assets failed.' }
 $panelAssets = Join-Path $releaseRoot 'Panel/assets'
 Copy-Item -Path (Join-Path $variants 'kamera/assets/*.webp') -Destination $panelAssets -Force
 Remove-Item -LiteralPath $variants -Recurse -Force
