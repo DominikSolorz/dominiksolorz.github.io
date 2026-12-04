@@ -98,12 +98,16 @@ jobs:
           disable-animations: true
           script: |
             adb install -r "$RUNNER_TEMP/android-dist/HOME-SECURITY-Android-$HOME_SECURITY_ANDROID_VERSION_NAME.apk"
+            # Grant only the notification permission on this isolated emulator.
+            # Otherwise its system dialog remains on top while the package is replaced.
+            adb shell pm grant pl.solorz.homesecurity android.permission.POST_NOTIFICATIONS
             adb shell am start -W -n pl.solorz.homesecurity/.MainActivity
             adb shell pidof pl.solorz.homesecurity
             adb install -r "$RUNNER_TEMP/upgrade-probe.apk"
             adb shell dumpsys package pl.solorz.homesecurity | grep "versionCode=$((HOME_SECURITY_ANDROID_VERSION_CODE+1)) "
             adb shell am start -W -n pl.solorz.homesecurity/.MainActivity
             adb shell pidof pl.solorz.homesecurity
+            adb shell dumpsys jobscheduler pl.solorz.homesecurity | grep -F 'pl.solorz.homesecurity/.UpdateCheckJob'
       - name: Remove private key from runner
         if: always()
         shell: bash
