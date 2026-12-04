@@ -53,14 +53,14 @@ async function signInWithGoogle() {
       url.searchParams.set("neon_auth_session_verifier", verifier);
       history.replaceState(history.state, "", url.href);
       try {
-        const result = await accountClient.auth.getSession();
+        const result = await accountClient.auth.getSession({ forceFetch: true });
         if (result.error) throw result.error;
         if (!result.data?.session) throw new Error("Nie potwierdzono sesji konta Google.");
-        await continueWithSession();
       } finally {
         url.searchParams.delete("neon_auth_session_verifier");
         history.replaceState(history.state, "", url.href);
       }
+      await continueWithSession();
       return;
     }
     const { data, error } = await accountClient.auth.signInWithOAuth({
@@ -118,7 +118,7 @@ export async function currentAccountUser() {
   const { data: { user }, error } = await accountClient.auth.getUser();
   // A visitor opening the login form normally has no session yet.
   // Only this explicit client state is anonymous; all other errors still fail closed.
-  if (error?.name === 'AuthSessionMissingError') return null;
+  if (error?.name === 'AuthSessionMissingError' || (usesNeonAccounts && error?.code === "session_not_found")) return null;
   if (error) throw error;
   // Server-confirmed user, not user-editable metadata or the browser's token text.
   const googleIdentity = user?.identities?.some(identity => identity.provider === "google");
