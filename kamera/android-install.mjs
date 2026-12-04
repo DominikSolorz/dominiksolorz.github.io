@@ -19,7 +19,7 @@ if (button && status) {
   window.addEventListener('appinstalled', installed);
   button.addEventListener('click', async () => {
     if (!pendingInstall) {
-      status.textContent = 'Otwórz menu Chrome (trzy kropki) i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Jeśli masz już ikonę HOME SECURITY, uruchom ją. Na komputerze otwórz tę stronę na swoim Androidzie.';
+      status.textContent = 'Jeśli Twoja przeglądarka daje taką możliwość, wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Bez tej opcji użyj zwykłego odnośnika do panelu.';
       return;
     }
     const prompt = pendingInstall;
@@ -34,7 +34,7 @@ if (button && status) {
         status.textContent = 'Instalacja została anulowana. Możesz nadal otworzyć aplikację przyciskiem poniżej.';
       }
     } catch {
-      status.textContent = 'Nie udało się otworzyć instalacji. Spróbuj przez menu Chrome: „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.';
+      status.textContent = 'Nie udało się otworzyć instalacji. Nadal możesz otworzyć panel w przeglądarce bez instalowania.';
     } finally {
       button.disabled = false;
     }
@@ -44,7 +44,7 @@ if (button && status) {
     navigator.serviceWorker.getRegistration(new URL('./', location.href).href)
       .then(registration => registration || navigator.serviceWorker.register('./sw.js'))
       .catch(() => {
-        status.textContent = 'Instalacja wymaga połączenia z internetem i obsługiwanej przeglądarki. Otwórz tę stronę w Chrome na Androidzie i spróbuj ponownie.';
+        status.textContent = 'Nie udało się przygotować instalacji. Możesz nadal używać panelu w przeglądarce.';
       });
   }
 }
