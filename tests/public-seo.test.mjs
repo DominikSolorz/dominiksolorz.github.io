@@ -66,6 +66,9 @@ test('installed PWA identity and callback allow-list destination survive documen
  for(const href of manifest.shortcuts.map(item=>item.url))assert.equal(new URL(href,'https://dominiksolorz.github.io/kamera/').pathname,'/kamera/panel.html');
  const auth=await read('kamera/auth.js');
  const callback=auth.match(/const callbackUrl = (\(\) => [^;]+);/)[1];
- const fn=vm.runInNewContext(callback,{URL,location:{href:'https://dominiksolorz.github.io/kamera/panel.html?auth=register'}});
+ const location={href:'https://dominiksolorz.github.io/kamera/panel.html?auth=register'};
+ const fn=vm.runInNewContext(callback,{URL,location,usesNeonAccounts:false});
  assert.equal(fn(),'https://dominiksolorz.github.io/kamera/');
+ const neon=vm.runInNewContext(callback,{URL,location,usesNeonAccounts:true});
+ assert.equal(neon(),'https://dominiksolorz.github.io/kamera/panel.html?auth=login&konto=neon');
 });
