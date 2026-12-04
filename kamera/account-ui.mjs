@@ -220,7 +220,7 @@ export function mountAccountUI({ loadProfile, saveProfile, requestReset, changeP
   dialog.append(hero);
   if (openSettings) {
     const sections = document.createElement('nav');
-    sections.className = 'profileSections';
+    sections.className = 'profileCard profileSections';
     sections.setAttribute('aria-label','Zakładki profilu');
     const active = document.createElement('span');
     active.textContent = 'Profil';
