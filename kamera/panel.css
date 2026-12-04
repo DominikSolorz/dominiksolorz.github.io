@@ -5871,7 +5871,7 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverv
 .hsHomeFullscreen svg{width:24px;height:24px}
 .hsHomeFullscreen:disabled{opacity:.52}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive:is(.hsHomeInFullscreen,:fullscreen){
-  width:100%;height:100vh;height:100dvh;max-width:none!important;margin:0!important;background:#000!important
+  width:100%;height:100dvh;max-width:none!important;margin:0!important;background:#000!important
 }
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive.hsHomeInFullscreen{
   position:fixed;inset:0;z-index:190
