@@ -21,7 +21,7 @@ test('unlocked panel does not trigger unattended download',()=>{
  const check=source.split('private async Task CheckForUpdateAsync()')[1]?.split('// Download only after explicit owner click')[0];
  assert.ok(check);
  assert.doesNotMatch(check,/DownloadAndPrepareOfferedUpdateAsync/);
- assert.match(source,/updateButton\.Click \+= async \(_, _\) => await DownloadAndPrepareOfferedUpdateAsync\(\)/);
+ assert.match(source,/updateButton\.Click \+= async \(_, _\) => await ConfirmAndInstallUpdateAsync\(\)/);
  assert.match(source,/if \(!CanUseNativeUpdate \|\| downloadingUpdate\) return/);
  assert.match(source,/if \(offeredUpdate is null\) return/);
 });
@@ -62,7 +62,7 @@ test('failed manifest discovery retries the check instead of a no-op download',(
  assert.ok(handler,'native update request handler must exist');
  assert.match(handler,/if \(!panelUnlocked\) return/,'locked panels cannot trigger update checks');
  assert.match(handler,/if \(offeredUpdate is null && !File\.Exists\(PendingUpdatePath\)\) await CheckForUpdateAsync\(\)/,'retry must recheck the manifest without an offered version');
- assert.match(handler,/else await DownloadAndPrepareOfferedUpdateAsync\(\)/,'offered versions still download after explicit click');
+ assert.match(handler,/else await ConfirmAndInstallUpdateAsync\(\)/,'offered versions still download after explicit click');
 });
 
 test('Windows checks at startup, every 10 minutes, and after returning to the window',()=>{
@@ -75,21 +75,19 @@ test('Windows checks at startup, every 10 minutes, and after returning to the wi
  assert.doesNotMatch(source,/co 6 godzin/,'new releases should not be hidden behind six-hour messaging');
 });
 
-test('new Windows version triggers a clear native prompt once per version only after unlock',()=>{
- const prompt=source.split('private void PromptForAvailableUpdate()')[1]?.split('private void CancelPreparedUpdate()')[0];
+test('Windows asks for restart consent only from the explicit install controls',()=>{
+ const prompt=source.split('private async Task ConfirmAndInstallUpdateAsync()')[1]?.split('private void CancelPreparedUpdate()')[0];
  assert.ok(prompt);
- assert.match(prompt,/if \(!panelUnlocked \|\| offeredUpdate is null \|\| downloadingUpdate/);
+ assert.match(prompt,/if \(!CanUseNativeUpdate \|\| downloadingUpdate \|\| updatePromptOpen/);
  assert.match(prompt,/File\.Exists\(PendingUpdatePath\)/);
- assert.match(prompt,/lastPromptedUpdateVersion == version/);
- assert.match(prompt,/lastPromptedUpdateVersion = version/);
  assert.match(prompt,/MessageBox\.Show\(this,/);
  assert.match(prompt,/MessageBoxButtons\.YesNo/);
- assert.match(prompt,/MessageBoxDefaultButton\.Button2/,'defer is the default to protect recordings');
- assert.match(prompt,/answer == DialogResult\.Yes\)[\s\S]*await DownloadAndPrepareOfferedUpdateAsync\(\)/);
+ assert.match(prompt,/MessageBoxDefaultButton\.Button2/,'defer is the default');
+ assert.match(prompt,/if \(answer != DialogResult\.Yes[\s\S]*await DownloadAndPrepareOfferedUpdateAsync\(\)/);
  const visibility=source.split('if (type.GetString() == "desktop.update.visibility")')[1]?.split('if (type.GetString() == "desktop.update.query")')[0];
- assert.match(visibility,/if \(panelUnlocked\) PromptForAvailableUpdate\(\)/);
- assert.match(source,/private void ShowUpdateOffer\(string version\)[\s\S]*PromptForAvailableUpdate\(\)/);
- assert.doesNotMatch(prompt,/Application\.Restart/,'a notice never forces a restart');
+ const activate=source.split('Activated +=')[1]?.split('FormClosed +=')[0];
+ assert.doesNotMatch(visibility,/ConfirmAndInstallUpdateAsync|DownloadAndPrepareOfferedUpdateAsync/);
+ assert.doesNotMatch(activate,/ConfirmAndInstallUpdateAsync|DownloadAndPrepareOfferedUpdateAsync/);
 });
 
 test('network checks fail fast and slow home downloads have a bounded retry path',()=>{
@@ -107,11 +105,12 @@ test('network checks fail fast and slow home downloads have a bounded retry path
 test('Windows announces background offers without unlocking the camera panel', () => {
  const notification=source.split('updateNotification.BalloonTipClicked +=')[1]?.split('FormBorderStyle =')[0];
  assert.ok(notification);
- assert.match(notification,/if \(CanUseNativeUpdate && !updatePromptOpen\) await DownloadAndPrepareOfferedUpdateAsync\(\)/);
- const offer=source.split('private void ShowUpdateOffer(string version)')[1]?.split('private void PromptForAvailableUpdate()')[0];
+ assert.match(notification,/Activate\(\)/);
+ assert.doesNotMatch(notification,/ConfirmAndInstallUpdateAsync|DownloadAndPrepareOfferedUpdateAsync/);
+ const offer=source.split('private void ShowUpdateOffer(string version)')[1]?.split('private async Task ConfirmAndInstallUpdateAsync()')[0];
  assert.match(offer,/NotifyForAvailableUpdate\(version\)/);
  assert.match(offer,/lastNotifiedUpdateVersion == version/);
- assert.doesNotMatch(offer,/DownloadAndPrepareOfferedUpdateAsync/);
+ assert.doesNotMatch(offer,/ConfirmAndInstallUpdateAsync|DownloadAndPrepareOfferedUpdateAsync|MessageBox.Show/);
 });
 
 test('before login the native updater can apply a verified package without clearing user data', () => {

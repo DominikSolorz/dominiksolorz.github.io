@@ -50,7 +50,7 @@ test('Windows cannot apply an arbitrary file or continue with a corrupt pending 
 test('background updates verify integrity and never stop recording',async()=>{
  const src=await read('desktop-client/Program.cs');
  const update=src.slice(src.indexOf('private async Task DownloadAndPrepareOfferedUpdateAsync()'),src.indexOf('private sealed record DesktopUpdateManifest'));
- assert.ok(src.includes('updateButton.Click += async (_, _) => await DownloadAndPrepareOfferedUpdateAsync()'));
+ assert.ok(src.includes('updateButton.Click += async (_, _) => await ConfirmAndInstallUpdateAsync()'));
  assert.ok(update.includes('if (!CanUseNativeUpdate || downloadingUpdate) return;'));
  assert.ok(update.includes('if (offeredUpdate is null) return;'));
  assert.ok(update.indexOf('SHA256.HashDataAsync(packageStream)')<update.indexOf('File.Move(pendingTemporaryPath, PendingUpdatePath, true)'));
@@ -66,7 +66,7 @@ test('background updates verify integrity and never stop recording',async()=>{
  assert.ok(update.includes('if (File.Exists(PendingUpdatePath))'),'a staged package must be recognized');
  assert.ok(update.includes('await RestartIntoPreparedUpdateAsync();'),'repeated click should install without another download');
  assert.ok(update.includes('if (offeredUpdate is null) return;'),'no new or verified release means no install');
- assert.ok(!update.includes('MessageBox.Show'),'one click must not require a second confirmation');
+ assert.ok(!update.includes('MessageBox.Show'),'the already confirmed download must not ask again');
 });
 
 test('a changed Windows app or agent is checked for an official release on push, not only four times a day',async()=>{
