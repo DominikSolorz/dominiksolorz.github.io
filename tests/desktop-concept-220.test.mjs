@@ -101,7 +101,7 @@ test('real desktop UI preview is a downloadable CI artifact rather than a fake r
 
 test('native Windows navigation groups secondary tools and preserves matching cached assets',async()=>{
  const [desktop,css,html,sw]=await Promise.all(['kamera/desktop.js','kamera/panel.css','kamera/panel.html','kamera/sw.js'].map(read));
- const compact=desktop.match(/if \(document\.documentElement\.dataset\.clientRuntime === "windows"\) \{([\s\S]*?)\n  \}\n  const navPaths/)?.[1];
+ const compact=desktop.replace(/\r\n/g,'\n').match(/if \(document\.documentElement\.dataset\.clientRuntime === "windows"\) \{([\s\S]*?)\n  \}\n  const navPaths/)?.[1];
  assert.ok(compact,'the compact menu must not run in desktop browsers or PWA');
  assert.match(compact,/createElement\("details"\)/);
  assert.match(compact,/createElement\("summary"\)/);
