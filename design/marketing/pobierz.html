@@ -46,6 +46,19 @@
 .hsDownloads .downloadDeviceNote{font-size:12px;margin:0 0 12px}
 @media(max-width:700px){.hsDownloads{padding:32px 18px 42px}.hsDownloads .downloadGrid{grid-template-columns:1fr;gap:20px}.hsDownloads #android{order:-1}.marketingPage .hsDownloads .downloadCard{padding:23px}.hsDownloads>.mktPageTitle{font-size:36px;margin-top:20px}.hsDownloads>.mktPageLead{font-size:15px}.downloadDeviceScene{height:195px}.downloadTablet img{height:144px}.downloadPhone img{height:143px}.downloadSteps{grid-template-columns:1fr;padding:18px}.downloadSteps p{font-size:17px}.hsDownloads #ios{grid-column:auto}.hsDownloads #android-install-status{min-height:0}.hsDownloads>.mktEyebrow{display:none}.hsDownloads .downloadContents{gap:8px}.hsDownloads .downloadContents a{font-size:13px;padding:8px 12px}.hsDownloads .downloadContents a:last-child{display:none}}
 @media(prefers-reduced-motion:no-preference){.hsDownloads .mktButton{transition:background .18s,box-shadow .18s}}
+
+.hsDownloads .hsReadyCheck{margin:0 0 1.65rem;scroll-margin-top:6rem;text-align:left}
+.hsDownloads .hsReadyEyebrow{margin:0 0 .4rem;color:#ff9da7;font-size:.78rem;font-weight:750;letter-spacing:.1em}
+.hsDownloads .hsReadyCheck h2{margin:0 0 .65rem;font-size:clamp(1.45rem,3vw,2rem)}
+.hsDownloads .hsReadyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.hsDownloads .hsReadyGrid article{min-width:0;padding:1rem;border:1px solid var(--download-rim);border-radius:1rem;background:#1a171c}
+.hsDownloads .hsReadyGrid h3{margin:0 0 .45rem;font-size:1.04rem}
+.hsDownloads .hsReadyGrid p,.hsDownloads .hsReadyGrid li{margin:.35rem 0;color:#e3c9ce;line-height:1.55}
+.hsDownloads .hsReadyGrid ol{padding-left:1.3rem}
+.hsDownloads .hsReadyGrid summary{display:list-item;min-height:44px;padding:.7rem 0;cursor:pointer;color:#ffd2d7;font-weight:680;line-height:1.45}
+.hsDownloads .hsReadyGrid summary:focus-visible,.hsDownloads .hsReadyGrid a:focus-visible{outline:2px solid #ffbdc7;outline-offset:3px}
+.hsDownloads .hsReadyGrid a{color:#ffd2d7;text-underline-offset:.18em}
+@media(max-width:700px){.hsDownloads .hsReadyGrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main id="mkt-content" class="mktPageMain hsDownloads">
 <p class="mktBreadcrumb"><a href="./">Strona główna</a> / Pobierz</p>
@@ -53,6 +66,18 @@
 <h1 class="mktPageTitle">Twój dom.<br>Zawsze pod kontrolą.</h1>
 <p class="mktPageLead">Otwórz panel bez instalacji w swojej przeglądarce, np. Chrome, Operze GX, Firefoksie, Edge lub Safari. Instalatory są oddzielnym wyborem. Nadawanie i nagrywanie zostają na komputerze z kamerą.</p>
 <nav class="downloadContents" aria-label="Wybór wersji HOME SECURITY"><a id="open-browser-panel" href="panel.html?konto=neon&amp;panel=owner">Otwórz w przeglądarce ↗</a><a href="#windows">Windows</a><a href="#android">Android</a><a href="#ios">iPhone i iPad</a><a href="#pierwszy-start">Pierwsze uruchomienie</a></nav>
+<section id="przed-instalacja" class="hsReadyCheck" aria-labelledby="hs-ready-title">
+  <p class="hsReadyEyebrow">ZANIM POBIERZESZ</p>
+  <h2 id="hs-ready-title">Sprawdź swój zestaw</h2>
+  <div class="hsReadyGrid">
+    <article><h3>Czego potrzebujesz?</h3><p>Komputera z Windows x64, kamery widocznej w systemie i środowiska WebView2. Na telefonie otwórz aktualną przeglądarkę, zaloguj się i wpisz PIN.</p>
+      <details><summary>Co musi być włączone podczas podglądu?</summary><p>Komputer z kamerą i aplikacja muszą działać. Do zdalnego podglądu oba urządzenia potrzebują dostępu do internetu i możliwości zestawienia transmisji. Telefon jest odbiornikiem, nie nadajnikiem. <a href="wymagania.html">Pełne wymagania</a>.</p></details>
+    </article>
+    <article><h3>Gdzie trafiają nagrania?</h3><p>Najpierw wybierz folder na komputerze i sprawdź wolne miejsce. Dysk Google jest opcjonalny: wymaga połączenia i autoryzacji.</p>
+      <details><summary>Jak sprawdzić, czy nagranie naprawdę się zapisało?</summary><ol><li>Na komputerze sprawdź, czy licznik nagrywania rośnie.</li><li>Odtwórz krótki zapis z wybranego folderu.</li><li>Jeśli włączyłeś Dysk Google, sprawdź osobno, czy plik jest w chmurze i daje się odtworzyć.</li></ol><p>Sam obraz na telefonie nie potwierdza zapisu pliku. <a href="instrukcja.html#komputer">Instrukcja zapisu</a>.</p></details>
+    </article>
+  </div>
+</section>
 <div class="downloadGrid">
 <section id="windows" class="downloadCard" aria-labelledby="windows-title">
 <div class="downloadDeviceScene" aria-hidden="true"><div class="downloadLaptop"><span class="downloadDeviceBar">◇ HOME SECURITY · PODGLĄD</span><img src="assets/site-kam01.webp" alt="" width="480" height="300"><span class="downloadDeviceNav">Podgląd · Kamery · Nagrania · Ustawienia</span></div></div><p class="downloadDeviceNote">Wizualizacja panelu</p><div class="downloadPlatform"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4l9-1v8H2zm11-1.2L23 1v10H13zM2 13h9v8l-9-1zm11 0h10v10l-10-1.8z"/></svg>NA KOMPUTER</div>

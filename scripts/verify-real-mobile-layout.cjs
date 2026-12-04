@@ -70,6 +70,15 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     await demo.getByRole('button',{name:'Wstrzymaj',exact:true}).click();
     assert.equal(await clip.evaluate(el=>el.paused),true);
     assert.ok((await page.locator('#hs-urzadzenia').textContent()).includes('nie obsługuje logowania Neon'));
+    await page.getByRole('link',{name:/Czego potrzebuję i gdzie zapisują się nagrania/}).click();
+    assert.equal(new URL(page.url()).hash,'#przed-instalacja');
+    const prep=page.locator('#przed-instalacja');
+    assert.equal(await prep.getByRole('heading',{name:'Sprawdź swój zestaw'}).isVisible(),true);
+    const recording=prep.locator('details').filter({hasText:'Jak sprawdzić, czy nagranie naprawdę się zapisało?'});
+    await recording.locator('summary').press('Enter');
+    assert.equal(await recording.evaluate(el=>el.open),true,'The recording checklist works with keyboard activation');
+    assert.ok((await recording.textContent()).includes('Sam obraz na telefonie nie potwierdza zapisu pliku'));
+
 
     await page.goto(entry,{waitUntil:'networkidle'});
    }
