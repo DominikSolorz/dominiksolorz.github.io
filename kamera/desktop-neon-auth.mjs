@@ -1,4 +1,4 @@
-import { createNeonWebAccountClient } from './neon-web-account.mjs';
+import { validNeonAuthorizeUrl } from './desktop-oauth.mjs';
 
 const key = 'hs-desktop-neon-oauth';
 const callbackPath = '/kamera/desktop-neon-auth.html';
@@ -38,17 +38,16 @@ async function start() {
     return;
   }
   const raw = location.hash.slice(1);
-  if (!/^[A-Za-z0-9_-]{1,512}$/.test(raw)) throw new Error('Missing handoff');
+  if (!/^[A-Za-z0-9_-]{1,16384}$/.test(raw)) throw new Error('Missing handoff');
   const handoff = JSON.parse(atob(raw.replace(/-/g, '+').replace(/_/g, '/')));
   if (!validDesktopNeonRoute(handoff)) throw new Error('Invalid handoff');
+  if (!validNeonAuthorizeUrl(handoff.url)) {
+    status.textContent = 'Zaktualizuj aplikację HOME SECURITY Desktop i rozpocznij logowanie ponownie.';
+    return;
+  }
   sessionStorage.setItem(key, JSON.stringify({ nonce: handoff.nonce, port: handoff.port, at: Date.now() }));
   history.replaceState(null, '', callbackPath);
-  const client = await createNeonWebAccountClient();
-  const result = await client.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: new URL(callbackPath + '?return=1', location.origin).href },
-  });
-  if (result.error) throw result.error;
+  location.replace(handoff.url);
 }
 
 if (typeof document !== 'undefined') {
