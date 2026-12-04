@@ -75,6 +75,8 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.deepEqual(await page.locator('#mobileOverview > *').evaluateAll(nodes=>nodes.map(el=>el.classList.contains('hsOnlyLive'))),[true],'Monitoring contains only the live window');
    assert.equal(await page.locator('.hsTabBar [data-hs-tab]').count(),3);
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
+   await page.waitForFunction(()=>{const tile=document.querySelector('#hsPhoneLiveTile')?.getBoundingClientRect();const nav=document.querySelector('.hsTabBar')?.getBoundingClientRect();return !!tile && !!nav && tile.left<=2 && tile.right>=innerWidth-2 && Math.abs(tile.bottom-nav.top)<=3;});
+   assert.equal(await page.locator('.hsOnlyLive').getAttribute('data-frame'),'fill');
    await page.locator('#hsPhoneLiveTile').click();
    assert.equal(await page.locator('body').getAttribute('data-mobile-view'),'home','Live viewer starts inside Monitoring');
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true');
@@ -122,6 +124,7 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.equal(await page.locator('#mobileMenuPage').isVisible(),true);
    assert.equal(await page.locator('#mobileOverview').isVisible(),false,'Menu replaces dashboard instead of overlaying it');
    assert.equal(await page.locator('#mobileMenuPage .mobileFunctionLinks').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2,'More has two columns of tiles');
+   assert.equal(await page.locator('#mobileMenuPage .mobileMenuTileIcon').count(),await page.locator('#mobileMenuPage .mobileFunctionLinks > button').count(),'Every tool card has an icon');
    await shot('06-menu');
    for(const view of ['appearance','updates','playback']){
     await page.locator('#mobileMenuPage [data-open-mobile-view="'+view+'"]').click();

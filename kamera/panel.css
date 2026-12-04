@@ -5799,7 +5799,8 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverv
   background:none!important;border:0!important;box-shadow:none!important;padding:0!important
 }
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive .hsPhoneLiveTile{
-  aspect-ratio:16/10!important;min-height:180px;max-height:68svh;isolation:isolate
+  aspect-ratio:auto!important;height:var(--hs-home-height,calc(100svh - 130px));min-height:100px;
+  border-radius:0!important;border-inline:0!important;isolation:isolate
 }
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive .hsPhoneLiveEmpty{
   padding:44px 12px 12px
@@ -5808,10 +5809,20 @@ html.mobileOwnerMode body #app>.hsPhoneMapCard{height:0;min-height:0;margin:0;pa
 html.mobileOwnerMode body #app>.hsPhoneMapCard>.mobileMapOpen{display:none!important}
 
 /* Mobile finishing: a centered live canvas, compact drawer, and a readable profile. */
-html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view="home"] #app #mobileOverview:not(.mobileHidden){
-  min-block-size:max(215px,calc(100svh - 160px - env(safe-area-inset-bottom)));justify-content:center;align-items:center!important
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view="home"] #app{
+  width:100%;max-width:none!important;margin-inline:0;padding:0!important;box-sizing:border-box
 }
-html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive{max-width:min(100%,760px)!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view="home"] #app :is(.layout,.mainCol){
+  width:100%;max-width:none!important;margin:0!important;padding:0!important;min-width:0;box-sizing:border-box
+}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view="home"] #app #mobileOverview:not(.mobileHidden){padding:0!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive{position:relative;max-width:100%!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive[data-frame="fill"] video{object-fit:cover!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive .hsHomeFrameToggle{
+  position:absolute;z-index:11;right:max(12px,env(safe-area-inset-right));bottom:12px;
+  min-height:44px;padding:8px 14px;border:1px solid #ffffff50;border-radius:999px;
+  background:#121014de;color:#fff;font-size:13px;font-weight:650
+}
 html.mobileOwnerMode body #app #mobileSideMenu .mobileFunctionLinks>:is(button,a){
   display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:46px;
   padding:7px 10px;margin:0;border:1px solid transparent;border-radius:10px;
@@ -5828,10 +5839,14 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileMenuP
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px
 }
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileMenuPage .mobileFunctionLinks>button{
-  min-height:78px!important;align-items:flex-start!important;justify-content:space-between!important;
-  padding:12px 10px!important;line-height:1.25!important;border-radius:14px!important;text-align:left!important
+  display:flex!important;flex-direction:column;min-height:clamp(97px,27vw,140px)!important;
+  align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;
+  padding:13px 10px!important;line-height:1.22!important;border-radius:17px!important;text-align:left!important
 }
 html.mobileOwnerMode body #app #mobileMenuPage .mobileFunctionLinks>button span{color:#ff6073;flex:none}
+html.mobileOwnerMode body #app #mobileMenuPage .mobileFunctionLinks>button span:not(.mobileMenuTileIcon){display:none}
+html.mobileOwnerMode body #app #mobileMenuPage .mobileMenuTileIcon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#ff40591c}
+html.mobileOwnerMode body #app #mobileMenuPage .mobileMenuTileIcon svg{width:24px;height:24px}
 html.mobileOwnerMode body #app #mobileMenuPage .mobileFunctionLinks>a{grid-column:1/-1}
 html.mobileOwnerMode .accountWorkspace .profileSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
 html.mobileOwnerMode .accountWorkspace .profileSections :is(span,button){min-width:0;text-align:center;margin:0}
