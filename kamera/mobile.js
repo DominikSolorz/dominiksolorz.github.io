@@ -187,6 +187,7 @@ if (isMobileOwnerApp) {
       <button type="button" data-open-mobile-view="recordings"><b>${iconMarkup('archive')}</b><span><strong>Nagrania</strong><small id="hsTileRec">—</small></span></button>
       <button type="button" data-open-mobile-view="alerts"><b>${iconMarkup('alerts')}<em id="hsTileEventsBadge" class="hsPhoneBadge" hidden>0</em></b><span><strong>Zdarzenia</strong><small id="hsTileEvents">—</small></span></button>
       <button type="button" data-open-mobile-view="cloud"><b>${iconMarkup('cloud')}</b><span><strong>Chmura</strong><small>Miejsce zapisu</small></span></button>
+      <button type="button" data-open-mobile-profile><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></b><span><strong>Profil</strong><small>Konto</small></span></button>
     </section>
     <section class="hsPhoneLive" aria-labelledby="hsPhoneLiveTitle">
       <header class="hsCardHead"><h2 id="hsPhoneLiveTitle"><span class="hsHeadIco">${ICONS.record}</span>Podgląd kamer na żywo</h2><button type="button" class="hsLink" data-hs-go="camera">Wszystkie ›</button></header>
