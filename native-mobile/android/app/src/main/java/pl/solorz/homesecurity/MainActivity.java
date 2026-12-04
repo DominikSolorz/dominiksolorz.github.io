@@ -47,6 +47,11 @@ public final class MainActivity extends ComponentActivity {
         ((TextView)findViewById(R.id.versionNote)).setText(getString(R.string.preview_note,BuildConfig.VERSION_NAME));
         findViewById(R.id.nativeRoot).addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->fitHomeContent());
         updater=new AppUpdater(this);
+        UpdateNotifications.schedule(this);
+        if (UpdateNotifications.shouldAskPermission(this)) {
+            UpdateNotifications.permissionAsked(this);
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4213);
+        }
         findViewById(R.id.checkAppUpdate).setOnClickListener(v->updater.check(true));
         web = findViewById(R.id.ownerWeb); status = findViewById(R.id.nativeStatus);
         home = findViewById(R.id.homeScreen); error = findViewById(R.id.errorScreen);
@@ -212,6 +217,19 @@ public final class MainActivity extends ComponentActivity {
     }
     @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("native.home",showingHome); state.putString("native.route",currentRoute); web.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onPause() { if(updater!=null)updater.pause(); if(!showingHome) web.setVisibility(View.INVISIBLE); web.onPause(); background=true; super.onPause(); }
-    @Override protected void onResume() { super.onResume(); if(updater!=null)updater.resume(); if(web!=null) { web.onResume(); if(!showingHome && !pageFailed) web.setVisibility(View.VISIBLE); if(background && !showingHome) status.setText(R.string.returned); background=false; } }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if (updater != null) updater.resume(UpdateNotifications.consumeClick(this, getIntent()));
+        if (web != null) {
+            web.onResume();
+            if (!showingHome && !pageFailed) web.setVisibility(View.VISIBLE);
+            if (background && !showingHome) status.setText(R.string.returned);
+            background = false;
+        }
+    }
     @Override protected void onDestroy() { if(updater!=null)updater.close(); web.destroy(); super.onDestroy(); }
 }
