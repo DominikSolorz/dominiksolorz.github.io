@@ -2,11 +2,11 @@
   "enabled": true,
   "schema": 1,
   "packageName": "pl.solorz.homesecurity",
-  "versionCode": 3012,
-  "versionName": "0.3.6",
-  "url": "https://github.com/DominikSolorz/dominiksolorz.github.io/releases/download/android-0.3.6/HOME-SECURITY-Android-0.3.6.apk",
-  "sha256": "23ec928de380889de705e3c21f805524fefcbab8efa655604b9b6211980b168d",
-  "size": 4744008,
+  "versionCode": 3014,
+  "versionName": "0.3.7",
+  "url": "https://github.com/DominikSolorz/dominiksolorz.github.io/releases/download/android-0.3.7/HOME-SECURITY-Android-0.3.7.apk",
+  "sha256": "902a4589749435bd8e94c64d588491131216b0b3f0bc5a7c71277c430bbbb60b",
+  "size": 4744996,
   "signingCertificateSha256": "7707e0ab9616e88ea2e98416d7e6b98f30fdb79f8bd673b083f95b02a4e07d47",
-  "sourceCommit": "afc7ce614316784c139c7f80100bb0378c5f175e"
+  "sourceCommit": "bd75dc481c7b1e7397c6b5972322cf346f6d0dd6"
 }
