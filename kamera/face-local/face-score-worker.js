@@ -37,7 +37,11 @@ self.onmessage = async ({ data }) => {
     let scores = null;
     if (group?.length === 1 && reliableEyes(results.faceLandmarks?.[0], frame.width, frame.height)) {
       const byName = new Map(group[0].categories.map(({ categoryName, score }) => [categoryName, score]));
-      scores = { leftEye: byName.get('eyeBlinkLeft'), rightEye: byName.get('eyeBlinkRight'), jaw: byName.get('jawOpen') };
+      const points = results.faceLandmarks[0];
+      const distance = (a,b) => Math.hypot((points[a].x-points[b].x)*frame.width,(points[a].y-points[b].y)*frame.height);
+      const aperture = (upper, lower, cornerA, cornerB) => distance(upper,lower) / Math.max(1,distance(cornerA,cornerB));
+      scores = { leftEye: byName.get('eyeBlinkLeft'), rightEye: byName.get('eyeBlinkRight'), jaw: byName.get('jawOpen'),
+        leftAperture: aperture(386,374,362,263), rightAperture: aperture(159,145,33,133) };
     }
     self.postMessage({ type: 'score', time, scores, faces: group?.length ?? 0 });
   } catch (error) {
