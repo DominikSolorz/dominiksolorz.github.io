@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const file = name => readFile(new URL('../' + name, import.meta.url), 'utf8');
+const [template, page, desktopRaw, theme] = await Promise.all([
+  file('design/marketing/pobierz.html'),
+  file('kamera/pobierz.html'),
+  file('kamera/desktop-update.json'),
+  file('kamera/tech-theme.css'),
+]);
+const style = html => html.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+const downloadStyle = style(template);
+
+test('download palette uses the current red brand on every primary platform action', () => {
+  assert.ok(downloadStyle);
+  assert.equal(style(page), downloadStyle, 'the checked-in generated page must include its template CSS');
+  assert.match(theme, /--hs-red2:\s*#ff2947\b/i);
+  assert.match(downloadStyle, /--download-accent:\s*var\(--hs-red2,#ff2947\)/i);
+  assert.match(downloadStyle, /\.hsDownloads \.mktButton:not\(\.mktButtonQuiet\)\{background:linear-gradient\(180deg,#d51b34,#ad0c23\)/i);
+  assert.doesNotMatch(downloadStyle, /#(?:27e9e3|3bf1e7|3e6e7c|183743|08131e)/i, 'old teal design must not override red');
+});
+
+test('the download page keeps platform links, current manifest metadata, and the Android installer module', () => {
+  const desktop = JSON.parse(desktopRaw);
+  for (const id of ['windows', 'android', 'ios']) {
+    assert.match(page, new RegExp('<section id="' + id + '" class="downloadCard"'));
+  }
+  assert.ok(page.includes('href="downloads/HOME-SECURITY-Desktop-Setup-' + desktop.version + '.exe" download'));
+  assert.ok(page.includes('name="home-security-desktop" content="' + desktop.version + '"'));
+  assert.match(page, /id="android-apk" href="https:\/\/github\.com\/[^"]+\.apk"/);
+  assert.match(page, /id="android-install"/);
+  assert.match(page, /src="android-install\.mjs\?v=\d+"/);
+  assert.match(page, /href="panel\.html\?panel=owner&amp;ui=phone"/);
+});
