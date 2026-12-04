@@ -312,7 +312,6 @@ internal static class Program
 
         private DateTimeOffset? lastSuccessfulUpdateCheckUtc;
         private DateTimeOffset? lastAttemptedUpdateCheckUtc;
-        private string? lastPromptedUpdateVersion;
         private object updateState = new { type = "desktop.update.state", status = "none" };
         private TaskCompletionSource<bool>? updatePrepared;
         private string? updatePreparationId;
@@ -371,12 +370,11 @@ internal static class Program
             var brandIconPath = Path.Combine(AppContext.BaseDirectory, "home-security.ico");
             Icon = File.Exists(brandIconPath) ? new Icon(brandIconPath) : SystemIcons.Shield;
             updateNotification.Icon = Icon;
-            updateNotification.BalloonTipClicked += async (_, _) =>
+            updateNotification.BalloonTipClicked += (_, _) =>
             {
                 if (IsDisposed || offeredUpdate is null || downloadingUpdate) return;
                 if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
                 Activate();
-                if (CanUseNativeUpdate && !updatePromptOpen) await DownloadAndPrepareOfferedUpdateAsync();
             };
             FormBorderStyle = FormBorderStyle.Sizable;
             KeyPreview = true;
@@ -397,17 +395,13 @@ internal static class Program
                 if (webView.CoreWebView2 is null || checkingUpdate || downloadingUpdate) return;
                 if (lastAttemptedUpdateCheckUtc.HasValue &&
                     DateTimeOffset.UtcNow - lastAttemptedUpdateCheckUtc.Value < TimeSpan.FromMinutes(2))
-                {
-                    PromptForAvailableUpdate();
                     return;
-                }
                 await CheckForUpdateAsync();
-                PromptForAvailableUpdate();
             };
             FormClosed += (_, _) => { updateCheckTimer.Dispose(); updateNotification.Dispose(); agentRuntime.Dispose(); };
             updateBar.Resize += (_, _) => LayoutUpdateCenter();
             updateButton.FlatAppearance.BorderColor = Color.FromArgb(255, 112, 128);
-            updateButton.Click += async (_, _) => await DownloadAndPrepareOfferedUpdateAsync();
+            updateButton.Click += async (_, _) => await ConfirmAndInstallUpdateAsync();
             Controls.Add(webView);
             Controls.Add(updateBar);
             Shown += async (_, _) => await StartPanelAsync();
@@ -507,7 +501,6 @@ internal static class Program
                             updateBar.Visible = CanUseNativeUpdate && HasUpdateOffer;
                             // Unlocking does NOT authorize an update download.
                             webView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(updateState));
-                            if (panelUnlocked) PromptForAvailableUpdate();
                             return;
                         }
                         if (type.GetString() == "desktop.update.query") {
@@ -521,7 +514,7 @@ internal static class Program
                             // The web sidebar also uses this action for retry after a failed manifest check.
                             // With no offered version, retry discovery instead of silently doing nothing.
                             if (offeredUpdate is null && !File.Exists(PendingUpdatePath)) await CheckForUpdateAsync();
-                            else await DownloadAndPrepareOfferedUpdateAsync();
+                            else await ConfirmAndInstallUpdateAsync();
                             return;
                         }
                         if (type.GetString() == "desktop.update.prepared") {
@@ -656,9 +649,7 @@ internal static class Program
             updateButton.Text = $"↻ Zaktualizuj do wersji {version}";
             updateButton.Enabled = true;
             PublishUpdateState("available", "NOWA WERSJA. Wybierz „Zaktualizuj”, aby ją pobrać, bezpiecznie domknąć nagranie, zainstalować i automatycznie uruchomić program ponownie.");
-            if (!ContainsFocus || WindowState == FormWindowState.Minimized || !panelUnlocked)
-                NotifyForAvailableUpdate(version);
-            PromptForAvailableUpdate();
+            NotifyForAvailableUpdate(version);
         }
 
         private void NotifyForAvailableUpdate(string version)
@@ -666,44 +657,34 @@ internal static class Program
             if (IsDisposed || lastNotifiedUpdateVersion == version) return;
             updateNotification.Visible = true;
             updateNotification.ShowBalloonTip(7000, $"HOME SECURITY Desktop {version}",
-                CanUseNativeUpdate ? "Kliknij, aby pobrać i zainstalować aktualizację."
-                    : "Kliknij, aby otworzyć aplikację. Zaloguj się i potwierdź instalację.",
+                "Nowa wersja jest dostępna. Możesz nadal korzystać z programu. Kliknij, aby otworzyć aplikację.",
                 ToolTipIcon.Info);
             lastNotifiedUpdateVersion = version;
         }
 
-        // Announce every NEW version once per running desktop session.
-        // The owner can defer it; the normal toolbar remains available afterwards.
-        // Only a confirmed click may download. No modal before account + PIN unlock.
-        private void PromptForAvailableUpdate()
+        // Only the explicit install controls open this confirmation. A notice or PIN unlock never does.
+        private async Task ConfirmAndInstallUpdateAsync()
         {
-            if (!panelUnlocked || offeredUpdate is null || downloadingUpdate ||
-                File.Exists(PendingUpdatePath) || !IsHandleCreated || IsDisposed || updatePromptOpen ||
-                WindowState == FormWindowState.Minimized || !ContainsFocus) return;
-            var version = offeredUpdate.Version;
-            if (lastPromptedUpdateVersion == version) return;
-            BeginInvoke(new Action(async () =>
+            if (!CanUseNativeUpdate || downloadingUpdate || updatePromptOpen || IsDisposed) return;
+            var staged = File.Exists(PendingUpdatePath);
+            var offer = offeredUpdate;
+            if (!staged && offer is null) return;
+            updatePromptOpen = true;
+            DialogResult answer;
+            try
             {
-                if (IsDisposed || !panelUnlocked || downloadingUpdate || updatePromptOpen || !ContainsFocus ||
-                    lastPromptedUpdateVersion == version || offeredUpdate?.Version != version || File.Exists(PendingUpdatePath)) return;
-                lastPromptedUpdateVersion = version;
-                updatePromptOpen = true;
-                DialogResult answer;
-                try
-                {
-                    answer = MessageBox.Show(this,
-                    $"Dostępna jest aktualizacja HOME SECURITY Desktop {version}.\n\n" +
-                    $"Zainstalowana wersja: {DesktopVersion}.\n\n" +
-                    "Pobrać i zainstalować teraz? Przed restartem ostatni fragment nagrania zostanie zapisany. " +
-                    "Program zamknie się, zaktualizuje i uruchomi ponownie. Jeśli nie można zapisać nagrania, instalacja nie ruszy.",
-                    "HOME SECURITY · Dostępna aktualizacja",
+                answer = MessageBox.Show(this,
+                    (staged ? "Zainstalować pobraną aktualizację teraz?" : $"Pobrać i zainstalować HOME SECURITY Desktop {offer?.Version} teraz?") +
+                    "\n\nJeśli trwa nagranie, program najpierw zapisze bieżący fragment, a potem uruchomi się ponownie. " +
+                    "Jeśli zapis się nie powiedzie, instalacja się nie rozpocznie. Możesz wybrać Nie i dalej korzystać z programu.",
+                    "HOME SECURITY · Potwierdź aktualizację",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Information,
                     MessageBoxDefaultButton.Button2);
-                }
-                finally { updatePromptOpen = false; }
-                if (answer == DialogResult.Yes)
-                    await DownloadAndPrepareOfferedUpdateAsync();
-            }));
+            }
+            finally { updatePromptOpen = false; }
+            if (answer != DialogResult.Yes || IsDisposed || !CanUseNativeUpdate) return;
+            if (staged != File.Exists(PendingUpdatePath) || (!staged && !ReferenceEquals(offer, offeredUpdate))) return;
+            await DownloadAndPrepareOfferedUpdateAsync();
         }
 
         private void CancelPreparedUpdate()
