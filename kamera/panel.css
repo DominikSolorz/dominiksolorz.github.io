@@ -5654,3 +5654,12 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 html.desktopMode body .desktopQuickSearch .desktopSearch{display:flex!important;width:100%!important;max-width:none;margin:0!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopWindowsSidebar .hsSideStatus{min-height:44px;margin:auto 12px 12px;padding:8px;align-items:center;justify-content:center;flex-direction:row}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopWindowsSidebar .hsSideStatus::before,.desktopWindowsSidebar .hsSideStatus small,.desktopSidebarCollapsed .desktopWindowsSidebar .hsSideStatus>span:last-child{display:none}
+
+/* Windows: jeden obraz w centrum, pozostałe informacje poniżej. */
+html.desktopMode body #app .desktopOverview.desktopCameraFocus:not([hidden]){
+  width:100%;max-width:1120px;margin-inline:auto;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"live" "control" "timeline" "stats" "side" "bottom";
+}
+.desktopCameraFocus .cameraWorkspaceGrid>.desktopCameraLive[hidden]{display:none!important}
+.desktopCameraFocus .cameraWorkspaceGrid>.desktopCameraLive>.stage{min-height:clamp(240px,45dvh,520px)!important}
+.desktopCameraFocus .cameraSourceViewport{min-height:clamp(210px,42dvh,480px)}
+.desktopAccountInSidebar .topbar :is(#hsHeadTheme,#hsHeadHelp){display:none}
