@@ -40,3 +40,17 @@ test('accepts only one detector face and exposes just the three required scores'
   assert.equal(readOneFace({faceBlendshapes:[]}),null);
   assert.equal(readOneFace({faceBlendshapes:[{categories},{categories}]}),null);
 });
+
+test('calibrated eyelids count a brief bilateral partial blink below the raw threshold', () => {
+  const c=createFaceCounter(), both=(signal,open)=>({leftEye:signal,rightEye:signal,jaw:0,leftAperture:open,rightAperture:open});
+  for(let t=0;t<=200;t+=40)c.sample(t,both(.1,.30));
+  c.sample(240,both(.21,.22));
+  assert.equal(c.sample(280,both(.12,.30)).blinks,1);
+});
+test('adaptive detection ignores slight jitter and one-eye closures', () => {
+  const c=createFaceCounter(), sample=(l,r,s=.18)=>({leftEye:s,rightEye:s,jaw:0,leftAperture:l,rightAperture:r});
+  for(let t=0;t<=200;t+=40)c.sample(t,sample(.30,.30,.1));
+  c.sample(240,sample(.27,.26)); c.sample(280,sample(.30,.30,.1));
+  c.sample(320,sample(.15,.30)); c.sample(360,sample(.30,.30,.1));
+  assert.equal(c.snapshot().blinks,0);
+});
