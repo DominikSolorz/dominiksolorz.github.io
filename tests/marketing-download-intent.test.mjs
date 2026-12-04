@@ -17,3 +17,23 @@ test('brochure does not fetch installer metadata until download; click verifies 
  assert.deepEqual(navigations,['https://example.test/kamera/downloads/HOME-SECURITY-Desktop-Setup-1.9.2.exe']);
  assert.equal(link.href,navigations[0]);
 });
+
+test('Android download follows the latest signed APK manifest without trusting arbitrary URLs',async()=>{
+ const code=(await readFile(new URL('../kamera/marketing-downloads.mjs',import.meta.url),'utf8')).replaceAll('export function','function').replaceAll('import.meta.url',JSON.stringify('https://example.test/kamera/marketing-downloads.mjs'));
+ const links=[],requests=[];
+ const label={textContent:'Wersja 0.3.3 · Android'};
+ let click;
+ const link={addEventListener:(name,fn)=>{if(name==='click')click=fn;},after(node){this.nextElementSibling=node;}};
+ const document={querySelectorAll:()=>[],getElementById:id=>id==='android-apk'?link:label,createElement:()=>({className:'',setAttribute(){}})};
+ const live={enabled:true,packageName:'pl.solorz.homesecurity',versionName:'0.3.5',sha256:'a'.repeat(64),url:'https://github.com/DominikSolorz/dominiksolorz.github.io/releases/download/android-0.3.5/HOME-SECURITY-Android-0.3.5.apk'};
+ vm.runInNewContext(code,{document,window:{location:{assign:url=>links.push(url)}},URL,Date,AbortSignal,fetch:async(url)=>{requests.push(url.href);return {ok:true,json:async()=>live};}});
+ assert.deepEqual(requests,[]);
+ await click({preventDefault(){}});
+ assert.match(requests[0],/\/kamera\/android-update\.json\?check=/);
+ assert.deepEqual(links,[live.url]);
+ assert.equal(label.textContent,'Wersja 0.3.5 · Android');
+ live.url='https://unrelated.example/app.apk';
+ link.nextElementSibling={classList:{contains:()=>true}};
+ await click({preventDefault(){}});
+ assert.equal(links.length,1);
+});
