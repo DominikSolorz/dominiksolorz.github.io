@@ -2,10 +2,10 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
 import { desktopGoogleCode } from './desktop-oauth.mjs?v=1';
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
-import { NEON_WEB_ACCOUNTS, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
+import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
 
 const { createClient } = window.supabase;
-export const usesNeonAccounts = NEON_WEB_ACCOUNTS && !window.chrome?.webview;
+export const usesNeonAccounts = isNeonAccountRoute(location.search) && !window.chrome?.webview;
 export const accountClient = usesNeonAccounts ? await createNeonWebAccountClient() : createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: window.chrome?.webview ? "pkce" : "implicit", storageKey: "home-security-account-v1" },
 });
@@ -19,7 +19,7 @@ const section = name => document.querySelectorAll("[data-auth-step]").forEach(el
 // Zostawiamy adres bez parametrów. Jest zgodny z dozwolonym adresem strony
 // w Supabase, a po potwierdzeniu zdarzenie SIGNED_IN otworzy konfigurację.
 // Keep the existing allow-listed callback URL. The public entry forwards account returns.
-const callbackUrl = () => new URL(usesNeonAccounts ? "./panel.html?auth=confirmed" : "./", location.href).href;
+const callbackUrl = () => new URL(usesNeonAccounts ? "./panel.html?auth=login&konto=neon" : "./", location.href).href;
 const postCode = value => /^\d{2}-\d{3}$/.test(value);
 let pendingConfirmationEmail = "";
 const ENTRY_TICKET = "hs-device-entry-v1";
