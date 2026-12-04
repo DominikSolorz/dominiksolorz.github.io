@@ -2976,7 +2976,7 @@ if (RECEIVER_ONLY) {
     if (url) document.dispatchEvent(new CustomEvent("hs-profile-avatar", { detail: { url } }));
   }).catch(() => {});
   mountAccountUI({
-    avatar: {
+    avatar: usesNeonAccounts ? null : {
       load: async userId => { await sameAccount(userId); return loadAvatarUrl(userId); },
       save: async (blob, userId) => {
         await sameAccount(userId);
@@ -2994,7 +2994,7 @@ if (RECEIVER_ONLY) {
         await accountClient.storage.from(AVATAR_BUCKET).remove([`${userId}/avatar`]);
       }
     },
-    loadActivity: async userId => {
+    loadActivity: usesNeonAccounts ? null : async userId => {
       await sameAccount(userId);
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
       const [list, count, security] = await Promise.all([
@@ -3037,7 +3037,10 @@ if (RECEIVER_ONLY) {
       } catch (error) { if (wasLive) await archive.abortUpdate(); throw error; }
       sender.stop(); viewer.stop(); lock(); ACCESS_KEY = null;
       sessionStorage.removeItem("hs-device-entry-v1");
-      location.replace(`${location.origin}${location.pathname}?auth=login`);
+      const loginUrl = new URL(location.pathname, location.origin);
+      loginUrl.searchParams.set("auth", "login");
+      if (usesNeonAccounts) loginUrl.searchParams.set("konto", "neon");
+      location.replace(loginUrl.href);
     },
     onError: toastMsg,
   });
