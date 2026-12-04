@@ -121,6 +121,7 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('.hsTabBar [data-hs-tab="menu"]').click();
    assert.equal(await page.locator('#mobileMenuPage').isVisible(),true);
    assert.equal(await page.locator('#mobileOverview').isVisible(),false,'Menu replaces dashboard instead of overlaying it');
+   assert.equal(await page.locator('#mobileMenuPage .mobileFunctionLinks').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2,'More has two columns of tiles');
    await shot('06-menu');
    for(const view of ['appearance','updates','playback']){
     await page.locator('#mobileMenuPage [data-open-mobile-view="'+view+'"]').click();
@@ -138,6 +139,8 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('.hsTabBar [data-hs-tab="menu"]').click();
    await page.locator('#mobileMenuPage [data-open-mobile-profile]').click();
    await page.locator('.accountDialog').waitFor({state:'visible'});
+   assert.equal(await page.locator('.accountDialog .profileDetails > div').first().evaluate(el=>getComputedStyle(el).display),'grid','Mobile profile data uses a balanced two-column row');
+   assert.equal(await page.locator('.accountDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Mobile profile does not scroll sideways');
    await page.locator('.accountDialog .profileSettingsTab').click();
    await page.locator('#mobileSettingsHome').waitFor({state:'visible'});
    assert.equal(await originalVideo.evaluate(node=>node===document.getElementById('video')),true,'Profile navigation must preserve the camera node');
