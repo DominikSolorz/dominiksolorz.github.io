@@ -88,6 +88,8 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('#hsPhoneLiveTile').click();
    assert.equal(await page.locator('body').getAttribute('data-mobile-view'),'home','Live viewer starts inside Monitoring');
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true');
+   const stop=page.getByRole('button',{name:'Zatrzymaj podgląd na tym urządzeniu'});
+   assert.equal(await stop.isVisible(),true,'Receiver can stop in the waiting or active state');
    if(width===390){
     const fullscreen=page.getByRole('button',{name:'Pełny ekran',exact:true});
     assert.equal(await fullscreen.isVisible(),true,'Fullscreen control is visible while waiting for an image');
@@ -137,8 +139,11 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true','Leaving fullscreen never stops playback');
     await page.evaluate(()=>document.querySelector('#topStatus').classList.remove('live'));
    }
-   await page.locator('#hsPhoneLiveTile').click();
+   await page.locator('#hsPhoneLiveTile').evaluate(el=>el.click());
+   assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true','Another tap on the image cannot stop the viewer');
+   await stop.click();
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
+   assert.equal(await stop.isVisible(),false);
    assert.equal(await page.locator('.hsTabBar').isVisible(),true,'Tablet and phone both keep bottom navigation');
    assert.equal((await page.locator('.hsTabBar [data-hs-tab="home"]').textContent()).trim(),'Monitoring');
    assert.equal(await page.locator('.mobileBottomNav').count(),0);
