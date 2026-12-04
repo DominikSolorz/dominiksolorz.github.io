@@ -468,11 +468,8 @@ internal static class Program
                         var neonOAuth = type.GetString() == "desktop.auth.neon";
                         if (neonOAuth || type.GetString() == "desktop.auth.google") {
                             if (!root.TryGetProperty("id", out var authId) || authId.ValueKind != JsonValueKind.String || !Guid.TryParse(authId.GetString(), out var parsedAuthId)) return;
-                            string? authorizeUrl = null;
-                            if (!neonOAuth) {
-                                if (!root.TryGetProperty("url", out var authUrl) || authUrl.ValueKind != JsonValueKind.String) return;
-                                authorizeUrl = authUrl.GetString();
-                            }
+                            if (!root.TryGetProperty("url", out var authUrl) || authUrl.ValueKind != JsonValueKind.String) return;
+                            var authorizeUrl = authUrl.GetString()!;
                             var requestId = authId.GetString()!;
                             if (accountOAuthRequest is not null) return;
                             accountOAuthRequest = requestId;
@@ -482,8 +479,8 @@ internal static class Program
                             try {
                                 void OpenBrowser(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
                                 var result = neonOAuth
-                                    ? await accountOAuth.SignInNeonAsync(OpenBrowser, cancellation.Token)
-                                    : await accountOAuth.SignInAsync(authorizeUrl!, OpenBrowser, cancellation.Token);
+                                    ? await accountOAuth.SignInNeonAsync(authorizeUrl, OpenBrowser, cancellation.Token)
+                                    : await accountOAuth.SignInAsync(authorizeUrl, OpenBrowser, cancellation.Token);
                                 // Never log the authorization URL, one-use code, state or account tokens.
                                 if (!IsDisposed && webView.CoreWebView2.Source == source && AgentWebViewBridge.Trusted(source)) {
                                     webView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new { type = "desktop.auth.google.result", id = requestId, code = result.Code, error = result.Error }));
