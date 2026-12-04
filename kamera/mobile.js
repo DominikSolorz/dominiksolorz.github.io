@@ -397,7 +397,7 @@ if (isMobileOwnerApp) {
 
   const topStatus = byId("topStatus");
   const updateStatus = () => {
-    paintPhone();
+    syncHomePreview();
     const label = byId("mobileOnline");
     const connected = topStatus?.classList.contains("live");
     mobileHeader.classList.toggle("online", Boolean(connected));
