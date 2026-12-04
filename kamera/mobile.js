@@ -71,7 +71,6 @@ if (isMobileOwnerApp) {
       <button type="button" data-open-mobile-view="alerts">Zdarzenia <span>›</span></button>
       <button type="button" data-open-mobile-map>Mapa <span>›</span></button>
       <button type="button" data-open-mobile-view="cloud">Chmura i miejsce zapisu <span>›</span></button>
-      <button type="button" data-open-mobile-view="settings">Ustawienia <span>›</span></button>
       <button type="button" data-open-mobile-view="appearance">Wygląd i urządzenie <span>›</span></button>
       <button type="button" data-open-mobile-view="updates">Aktualizacje i wersja <span>›</span></button>
       <button type="button" data-open-mobile-view="playback">Mini-okno kamery <span>›</span></button>
@@ -188,7 +187,6 @@ if (isMobileOwnerApp) {
       <button type="button" data-open-mobile-view="recordings"><b>${iconMarkup('archive')}</b><span><strong>Nagrania</strong><small id="hsTileRec">—</small></span></button>
       <button type="button" data-open-mobile-view="alerts"><b>${iconMarkup('alerts')}<em id="hsTileEventsBadge" class="hsPhoneBadge" hidden>0</em></b><span><strong>Zdarzenia</strong><small id="hsTileEvents">—</small></span></button>
       <button type="button" data-open-mobile-view="cloud"><b>${iconMarkup('cloud')}</b><span><strong>Chmura</strong><small>Miejsce zapisu</small></span></button>
-      <button type="button" data-open-mobile-view="settings"><b>${iconMarkup('settings')}</b><span><strong>Ustawienia</strong><small>System</small></span></button>
     </section>
     <section class="hsPhoneLive" aria-labelledby="hsPhoneLiveTitle">
       <header class="hsCardHead"><h2 id="hsPhoneLiveTitle"><span class="hsHeadIco">${ICONS.record}</span>Podgląd kamer na żywo</h2><button type="button" class="hsLink" data-hs-go="camera">Wszystkie ›</button></header>
@@ -202,7 +200,7 @@ if (isMobileOwnerApp) {
     </section>
     <section class="hsPhoneStats" aria-label="Stan urządzenia">
       <div class="hsPhoneStat"><span class="hsStatIco">${ICONS.storage}</span><div><b>Pamięć</b><strong id="hsPhoneStorage">—</strong><span class="hsBar"><i id="hsPhoneStorageBar"></i></span></div><em id="hsPhoneStoragePct"></em></div>
-      <button type="button" class="hsPhoneStat" data-hs-go="settings"><span class="hsStatIco">${ICONS.signal}</span><div><b>Połączenie</b><strong><i class="hsDot" id="hsPhoneNetDot"></i><span id="hsPhoneNet">—</span></strong></div><span class="hsChevron">${ICONS.chevron}</span></button>
+      <button type="button" class="hsPhoneStat" data-open-mobile-profile><span class="hsStatIco">${ICONS.signal}</span><div><b>Połączenie</b><strong><i class="hsDot" id="hsPhoneNetDot"></i><span id="hsPhoneNet">—</span></strong></div><span class="hsChevron">${ICONS.chevron}</span></button>
     </section>
     <section class="hsPhoneModes" aria-label="Tryby pracy">
       <button type="button" data-hs-mode="record">${ICONS.record}<span>Na żywo + zapis</span></button>
@@ -240,7 +238,7 @@ if (isMobileOwnerApp) {
   sideNav.innerHTML = [
     ['data-hs-side="home"','Pulpit',ICONS.home],['data-hs-side="camera"','Kamery',ICONS.record],['data-hs-side="recordings"','Nagrania',ICONS.play],
     ['data-hs-side="alerts"','Zdarzenia',ICONS.bell],['data-open-mobile-map','Mapa',SIDE_PIN],
-    ['data-hs-side="cloud"','Chmura',SIDE_CLOUD],['data-hs-side="settings"','Ustawienia',ICONS.gear],['data-open-mobile-profile','Profil',SIDE_USER]
+    ['data-hs-side="cloud"','Chmura',SIDE_CLOUD],['data-open-mobile-profile','Profil',SIDE_USER]
   ].map(([attr,label,icon]) => `<button type="button" ${attr}>${icon}<span>${label}</span></button>`).join("")
     + '<a href="https://dominiksolorz.github.io/kamera/pomoc.html" target="_blank" rel="noopener"><span>Pomoc ↗</span></a><a href="https://dominiksolorz.github.io/kamera/o-systemie.html" target="_blank" rel="noopener"><span>Strona WWW ↗</span></a>';
   if (!isNativeShell) app?.append(sideNav);
@@ -374,6 +372,7 @@ if (isMobileOwnerApp) {
 
   const router = createRouter({ routes: Object.keys(views), render: renderView });
   const setView = view => router.navigate(view);
+  document.addEventListener("hs-open-program-settings", event => { event.preventDefault(); setView("settings"); });
   let beforeMenu='home';
   byId('mobileMenuBtn').addEventListener('click',()=>{
     if(router.current==='menu')return setView(beforeMenu);
