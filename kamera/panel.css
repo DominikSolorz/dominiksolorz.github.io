@@ -5626,3 +5626,40 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 .desktopMoreTools{display:grid;min-width:0;gap:4px;padding-top:4px}
 .desktopSidebarCollapsed .desktopMore>summary{justify-content:center;padding:0 4px}
 .desktopSidebarCollapsed .desktopMore>summary>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Profil w stopce bocznego paska Windows. Popover pozostaje dostępny po zwinięciu paska. */
+.desktopMode .desktopAccountMoved,.desktopMode .desktopNav [data-hs-go="account"][hidden]{display:none!important}
+.desktopSidebar:has(.desktopProfileDock){padding-bottom:66px}
+.desktopProfileDock{box-sizing:border-box;position:fixed;inset:auto auto 0 0;width:var(--desktop-sidebar,240px);z-index:2;padding:8px 10px 10px;border-top:1px solid var(--hs-line,#39363b);background:var(--hs-panel,#171619);color:var(--hs-text,#fafafa)}
+.desktopProfileTrigger{display:flex;align-items:center;gap:10px;width:100%;padding:5px 8px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.desktopProfileTrigger:hover{background:var(--hs-panel2,#252329)}
+.desktopProfileAvatar{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#922d38;color:#fff}
+.desktopProfileAvatar svg{width:20px;height:20px}
+.desktopSidebarCollapsed .desktopProfileTrigger{justify-content:center;padding-inline:0}
+.desktopSidebarCollapsed .desktopProfileName{display:none}
+.desktopProfileMenu{position:fixed;inset:auto auto 67px 10px;box-sizing:border-box;width:min(240px,calc(100vw - 20px));max-height:calc(100dvh - 80px);margin:0;padding:6px;overflow:auto;border:1px solid var(--hs-line2,#47444b);border-radius:12px;background:var(--hs-panel2,#222126);color:var(--hs-text,#fafafa);box-shadow:0 12px 30px #0005}
+.desktopProfileMenu:popover-open{display:grid;gap:2px}
+.desktopProfileMenu :is(button,a){display:flex;align-items:center;min-height:44px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.desktopProfileMenu :is(button,a):hover,.desktopProfileMenu :is(button,a):focus-visible{background:color-mix(in srgb,currentColor 10%,transparent)}
+.desktopProfileMenu [data-profile-action="logout"]{border-top:1px solid var(--hs-line,#49434a)}
+
+/* Wyszukiwanie i stan monitoringu w lewym pasku Windows. */
+.desktopSearchDock{flex:none;padding:0 12px 6px}
+.desktopSearchTrigger{display:flex;align-items:center;gap:8px;width:100%;padding:0 9px;border:1px solid var(--hs-line,#39363b);border-radius:8px;background:var(--hs-panel2,#252329);color:inherit;text-align:left;cursor:pointer}
+.desktopSearchTrigger svg{width:20px;height:20px;flex:none}
+.desktopSearchTrigger kbd{margin-left:auto;color:var(--hs-muted,currentColor);font-size:11px}
+.desktopSidebarCollapsed .desktopSearchTrigger{justify-content:center;padding-inline:0}
+.desktopSidebarCollapsed .desktopSearchTrigger :is(span,kbd){display:none}
+.desktopQuickSearch{position:fixed;inset:80px auto auto 12px;box-sizing:border-box;width:min(350px,calc(100vw - 24px));margin:0;padding:8px;border:1px solid var(--hs-line2,#47444b);border-radius:12px;background:var(--hs-panel,#171619);box-shadow:0 12px 30px #0005}
+html.desktopMode body .desktopQuickSearch .desktopSearch{display:flex!important;width:100%!important;max-width:none;margin:0!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopWindowsSidebar .hsSideStatus{min-height:44px;margin:auto 12px 12px;padding:8px;align-items:center;justify-content:center;flex-direction:row}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopWindowsSidebar .hsSideStatus::before,.desktopWindowsSidebar .hsSideStatus small,.desktopSidebarCollapsed .desktopWindowsSidebar .hsSideStatus>span:last-child{display:none}
+
+/* Windows: jeden obraz w centrum, pozostałe informacje poniżej. */
+html.desktopMode body #app .desktopOverview.desktopCameraFocus:not([hidden]){
+  width:100%;max-width:1120px;margin-inline:auto;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"live" "control" "timeline" "stats" "side" "bottom";
+}
+.desktopCameraFocus .cameraWorkspaceGrid>.desktopCameraLive[hidden]{display:none!important}
+.desktopCameraFocus .cameraWorkspaceGrid>.desktopCameraLive>.stage{min-height:clamp(240px,45dvh,520px)!important}
+.desktopCameraFocus .cameraSourceViewport{min-height:clamp(210px,42dvh,480px)}
+.desktopAccountInSidebar .topbar :is(#hsHeadTheme,#hsHeadHelp){display:none}

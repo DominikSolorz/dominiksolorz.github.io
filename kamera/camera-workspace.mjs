@@ -1,9 +1,9 @@
 import {createCameraCatalog,createCameraConnections,cameraColumns} from './core/camera-catalog.mjs?v=2';
 import {cameraSourceAdapters} from './core/camera-sources.mjs?v=2';
 
-export function mountCameraWorkspace({root,primaryTile,primaryVideo,ownerId,storage=localStorage,native=false,mediaDevices=navigator.mediaDevices,onState=()=>{}}){
+export function mountCameraWorkspace({root,primaryTile,primaryVideo,ownerId,storage=localStorage,native=false,singleView=false,mediaDevices=navigator.mediaDevices,onState=()=>{}}){
   const catalog=createCameraCatalog({storage,ownerId});
-  let page=0,editing=null,disposed=false;const pageSize=9,tiles=new Map(),states=new Map();
+  let page=0,editing=null,disposed=false,selectedCamera='primary';const pageSize=9,tiles=new Map(),states=new Map();
   const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   root.classList.add('cameraWorkspace');
   const tools=el('header','cameraWorkspaceToolbar');
@@ -13,13 +13,16 @@ export function mountCameraWorkspace({root,primaryTile,primaryVideo,ownerId,stor
   const layout=document.createElement('select');layout.setAttribute('aria-label','Układ podglądów');
   for(const [value,text] of [['auto','Układ automatyczny'],['1','Jedna kolumna'],['2','Dwie kolumny'],['3','Trzy kolumny']]){const o=el('option',null,text);o.value=value;layout.append(o);}
   const add=el('button','cameraPrimaryAction','＋ Dodaj kamerę');add.type='button';
-  actions.append(layout,add);tools.append(heading,actions);
+  const cameraPicker=el('select');cameraPicker.setAttribute('aria-label','Kamera w podglądzie');
+  actions.append(singleView?cameraPicker:layout,add);tools.append(heading,actions);
   const grid=el('div','cameraWorkspaceGrid');grid.setAttribute('aria-label','Podglądy kamer');
   const foot=el('footer','cameraWorkspaceFooter');
   const pagination=el('div','cameraPagination');const previous=el('button',null,'← Poprzednie'),next=el('button',null,'Następne →'),pageLabel=el('span');
   previous.type=next.type='button';pagination.append(previous,pageLabel,next);
   const scope=el('p','cameraRecordingScope','Zapis i archiwum dotyczą obecnie kamery głównej. Dodatkowe źródła w tym widoku służą do podglądu.');
-  foot.append(scope,el('p','cameraRecordingScope','Konfiguracja: do 128 dodatkowych źródeł. Siatka: 9 kamer na stronę. Jednocześnie: do 9 dodatkowych podglądów.'),pagination);root.replaceChildren(tools,grid,foot);
+  foot.append(scope);
+  if(!singleView)foot.append(el('p','cameraRecordingScope','Konfiguracja: do 128 dodatkowych źródeł. Siatka: 9 kamer na stronę. Jednocześnie: do 9 dodatkowych podglądów.'),pagination);
+  root.replaceChildren(tools,grid,foot);
 
   const dialog=el('dialog','cameraSetupDialog');dialog.setAttribute('aria-label','Konfiguracja kamery');
   dialog.innerHTML=`<form class="cameraSetupForm"><header><div><span class="cameraEyebrow">URZĄDZENIA</span><h2 id="cameraSetupTitle">Dodaj kamerę</h2></div><button type="button" data-close aria-label="Zamknij konfigurację kamery">×</button></header>
@@ -80,11 +83,17 @@ export function mountCameraWorkspace({root,primaryTile,primaryVideo,ownerId,stor
     if(disposed)return;const cameras=catalog.list();
     for(const camera of cameras){if(!tiles.has(camera.id))tiles.set(camera.id,makeTile(camera));const tile=tiles.get(camera.id);tile.name.textContent=camera.name;tile.location.textContent=camera.location||'Dodatkowe źródło';tile.node.style.setProperty('--camera-fit',camera.fit);tile.settings.setAttribute('aria-label',`Ustawienia kamery ${camera.name}`);tile.full.setAttribute('aria-label',`Pełny ekran: ${camera.name}`);refreshTile(camera.id);}
     const all=[{id:'primary',node:primaryTile},...cameras.map(c=>({id:c.id,node:tiles.get(c.id).node}))];
+    if(singleView){
+      if(!all.some(item=>item.id===selectedCamera))selectedCamera='primary';
+      cameraPicker.replaceChildren(...[['primary','Kamera główna'],...cameras.map(camera=>[camera.id,camera.name])].map(([value,label])=>new Option(label,value)));
+      cameraPicker.value=selectedCamera;
+    }
     const pages=Math.max(1,Math.ceil(all.length/pageSize));page=Math.max(0,Math.min(page,pages-1));
     // Retain every video node; navigation and page changes do not destroy streams.
-    for(const item of all){if(item.node.parentElement!==grid)grid.append(item.node);item.node.hidden=!all.slice(page*pageSize,(page+1)*pageSize).includes(item);}
+    const visibleTiles=singleView?all.filter(item=>item.id===selectedCamera):all.slice(page*pageSize,(page+1)*pageSize);
+    for(const item of all){if(item.node.parentElement!==grid)grid.append(item.node);item.node.hidden=!visibleTiles.includes(item);}
     const visible=Math.min(pageSize,all.length-page*pageSize);
-    grid.style.setProperty('--camera-columns',layout.value==='auto'?cameraColumns(visible):layout.value);
+    grid.style.setProperty('--camera-columns',singleView?1:layout.value==='auto'?cameraColumns(visible):layout.value);
     root.dataset.count=String(all.length);counter.textContent=`${all.length} ${all.length===1?'kamera':'kamer'} · ${cameras.length} dodatkowych`;
     pageLabel.textContent=`Strona ${page+1} z ${pages}`;previous.disabled=page===0;next.disabled=page===pages-1;pagination.hidden=pages===1;
   }
@@ -114,11 +123,18 @@ export function mountCameraWorkspace({root,primaryTile,primaryVideo,ownerId,stor
     try{
       const input={name:controls.name.value,location:controls.location.value,kind:controls.kind.value,deviceId:controls.deviceId.value,url:controls.url.value,quality:controls.quality.value,fit:controls.fit.value};
       const camera=editing?catalog.update(editing,input):catalog.add(input);
-      if(editing)connections.stop(editing);page=Math.floor((catalog.list().findIndex(c=>c.id===camera.id)+1)/pageSize);dialog.close();render();
+      if(editing)connections.stop(editing);selectedCamera=camera.id;page=Math.floor((catalog.list().findIndex(c=>c.id===camera.id)+1)/pageSize);dialog.close();render();
       try{await connections.connect(camera,tiles.get(camera.id).media);}catch(error){states.set(camera.id,{status:'error',message:error.message});refreshTile(camera.id);}
     }catch(error){result.textContent=error.message||'Nie udało się zapisać konfiguracji.';}
   });
   dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dialog.close());dialog.querySelector('[data-detect]').onclick=detect;controls.kind.onchange=()=>{syncKind();if(controls.kind.value==='system')void detect();};
   add.onclick=()=>void openSetup();layout.onchange=render;previous.onclick=()=>{page--;render();};next.onclick=()=>{page++;render();};
-  render();return{catalog,connections,openSetup,render,dispose(){disposed=true;connections.dispose();deviceOptionsObserver.disconnect();dialog.remove();removal.remove();}};
+  cameraPicker.onchange=()=>{selectedCamera=cameraPicker.value;render();};
+  function openSelectedFullscreen(){
+    const tile=singleView&&tiles.get(selectedCamera);
+    if(!tile)return false;
+    tile.full.click();
+    return true;
+  }
+  render();return{catalog,connections,openSetup,openSelectedFullscreen,render,dispose(){disposed=true;connections.dispose();deviceOptionsObserver.disconnect();dialog.remove();removal.remove();}};
 }

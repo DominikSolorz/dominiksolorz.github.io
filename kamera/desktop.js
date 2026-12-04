@@ -7,7 +7,7 @@ import { createRouter } from "./core/router.mjs";
 import { createViewMemory } from './core/view-memory.mjs?v=1';
 import { systemStore } from "./core/store.mjs";
 import { operatorStatus } from "./core/operator-status.mjs?v=1";
-import { mountCameraWorkspace } from './camera-workspace.mjs?v=3';
+import { mountCameraWorkspace } from './camera-workspace.mjs?v=4';
 import { mountEventWorkspace, mountDiagnosticWorkspace, mirrorLivePreview, diagnosticCards } from "./workspace-panels.mjs?v=5";
 import { mountLocationMap } from "./mobile-map.mjs?v=8";
 import { ICONS, mountRecentEvents, mountLiveOverlay, systemStatus } from "./home-dashboard.mjs?v=3";
@@ -22,6 +22,7 @@ const desktopRequested = !isTransmitter && document.documentElement.classList.co
 
 if (desktopRequested) {
   const $ = id => document.getElementById(id);
+  const windowsPanel = document.documentElement.dataset.clientRuntime === "windows";
   let cameraWorkspace = null;
   document.documentElement.classList.add("desktopMode");
   document.body.classList.add("desktopMode");
@@ -69,6 +70,17 @@ if (desktopRequested) {
   // Compact navigation is intentionally limited to the installed Windows panel.
   if (document.documentElement.dataset.clientRuntime === "windows") {
     const nav = shell.querySelector(".desktopNav");
+    shell.classList.add("desktopWindowsSidebar");
+    if (typeof HTMLElement.prototype.showPopover === "function") {
+      const searchDock = document.createElement("div");
+      searchDock.className = "desktopSearchDock";
+      searchDock.innerHTML = `<button type="button" class="desktopSearchTrigger" popovertarget="desktopQuickSearch" aria-label="Szukaj zdarzeń i nagrań" aria-keyshortcuts="Control+K" title="Szukaj (Ctrl+K)">
+        ${navIcon('<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>')}<span>Szukaj</span><kbd>Ctrl K</kbd>
+      </button><div id="desktopQuickSearch" class="desktopQuickSearch" popover aria-label="Filtr zdarzeń i nagrań"></div>`;
+      searchDock.querySelector("[popover]").append(search);
+      search.querySelector("input").autofocus = true;
+      nav.before(searchDock);
+    }
     const secondary = document.createElement("details");
     secondary.className = "desktopMore";
     const summary = document.createElement("summary");
@@ -128,6 +140,8 @@ if (desktopRequested) {
   const syncUpdateAccess = () => {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
+    const quickSearch = $("desktopQuickSearch");
+    if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
   const updateAccessObserver = new MutationObserver(syncUpdateAccess);
@@ -188,6 +202,7 @@ if (desktopRequested) {
   const ctrlBar = $("ctrlBar");
   const overview = document.createElement("section");
   overview.className = "desktopOverview";
+  if (windowsPanel) overview.classList.add("desktopCameraFocus");
   overview.setAttribute("aria-label", "Pulpit podglądu kamer");
   overview.innerHTML = `
     <section class="desktopLiveScene" aria-label="Obraz z kamery na żywo">
@@ -314,9 +329,9 @@ if (desktopRequested) {
     if(cameraWorkspace||!ownerId||$('app')?.hidden||document.body.classList.contains('accessPending'))return;
     try{
       cameraWorkspace=mountCameraWorkspace({root:overview.querySelector('.desktopLiveScene'),primaryTile:liveTile,primaryVideo:$('video'),ownerId,native:window.__HOME_SECURITY_DESKTOP__===true,
-        onState:(id,state)=>systemStore.component('camera:'+id,state)});
+        singleView:windowsPanel,onState:(id,state)=>systemStore.component('camera:'+id,state)});
       const select=overview.querySelector('.cameraWorkspaceActions select');
-      if(select&&!overview.querySelector('.hsGridBtns')){
+      if(!windowsPanel&&select&&!overview.querySelector('.hsGridBtns')){
         const box=document.createElement('div');box.className='hsGridBtns';box.setAttribute('role','group');box.setAttribute('aria-label','Układ podglądu kamer');
         const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${p}</svg>`;
         const opts=[['auto','Układ automatyczny','<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>'],['1','Jedna kolumna','<rect x="3" y="4" width="18" height="16" rx="2"/>'],['2','Dwie kolumny','<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/>'],['3','Trzy kolumny','<rect x="2" y="4" width="5.5" height="16" rx="1.2"/><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"/><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"/>']];
@@ -604,7 +619,7 @@ if (desktopRequested) {
     if (heading) { if (view === "live") heading.innerHTML = "Witaj w <em>HOME SECURITY</em>"; else heading.textContent = label[1]; }
     context.dataset.view = view;
     const pageIcon = context.querySelector(".hsPageIcon"); if (pageIcon) pageIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${navPaths[view] || navPaths.live}</svg>`;
-    scenes.hidden = view !== "live";
+    scenes.hidden = windowsPanel || view !== "live";
     context.after(scenes);
     const subtitle = context.querySelector(".hsSubtitle");
     if (subtitle) subtitle.textContent = label[2];
@@ -649,11 +664,45 @@ if (desktopRequested) {
     else if (go === "map") document.querySelector(".mobileMapOpen")?.click();
   }));
   document.addEventListener("hs-recordings-closed", () => setActive("live"));
-  // Konto jak na wzorze: awatar, „Administrator · Konto główne”, strzałka i menu (Mój profil, Wyloguj).
+  const mountWindowsAccount = (actions, profile, logout) => {
+    const footer = document.createElement("div");
+    footer.className = "desktopProfileDock";
+    footer.innerHTML = `<button type="button" class="desktopProfileTrigger" popovertarget="desktopProfileMenu" aria-label="Menu konta" title="Menu konta">
+      <span class="desktopProfileAvatar" aria-hidden="true">${navIcon('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>')}</span>
+      <span class="desktopProfileName">Moje konto</span>
+    </button>
+    <div id="desktopProfileMenu" class="desktopProfileMenu" popover aria-label="Konto HOME SECURITY">
+      <button type="button" data-profile-action="theme">Zmień motyw</button>
+      <button type="button" data-profile-action="profile">Mój profil</button>
+      <button type="button" data-profile-action="settings">Ustawienia programu</button>
+      <a href="pomoc.html" target="_blank" rel="noopener">Pomoc</a>
+      <button type="button" data-profile-action="logout">Wyloguj</button>
+    </div>`;
+    const menu = footer.querySelector(".desktopProfileMenu");
+    const close = () => { if (menu.matches(":popover-open")) menu.hidePopover(); };
+    menu.querySelector('[data-profile-action="theme"]').addEventListener("click", () => { close(); $("hsHeadTheme").click(); });
+    menu.querySelector('[data-profile-action="profile"]').addEventListener("click", () => { close(); profile.click(); });
+    menu.querySelector('[data-profile-action="settings"]').addEventListener("click", () => { close(); setActive("settings"); });
+    menu.querySelector("a").addEventListener("click", close);
+    menu.querySelector('[data-profile-action="logout"]').addEventListener("click", () => { close(); logout.click(); });
+    shell.append(footer);
+    const closeWhenLocked = () => { if (main.hidden || document.body.classList.contains("accessPending")) close(); };
+    const access = new MutationObserver(closeWhenLocked);
+    access.observe(main, { attributes: true, attributeFilter: ["hidden"] });
+    access.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    actions.classList.add("desktopAccountMoved");
+    document.body.classList.add("desktopAccountInSidebar");
+    shell.querySelector('[data-hs-go="account"]').hidden = true;
+  };
+
   const accountMenu = () => {
     const actions = document.querySelector(".topbar .accountActions"), profile = actions?.querySelector("button:not(#lockBtn)"), logout = $("lockBtn");
     if (!actions || !profile) return false;
-    if (actions.querySelector(".hsAccount")) return true;
+    if (actions.classList.contains("desktopAccountMoved") || actions.querySelector(".hsAccount")) return true;
+    if (document.documentElement.dataset.clientRuntime === "windows" && logout && typeof HTMLElement.prototype.showPopover === "function") {
+      mountWindowsAccount(actions, profile, logout);
+      return true;
+    }
     profile.hidden = true; 
     const trigger = document.createElement("button"); trigger.type = "button"; trigger.className = "hsAccount"; trigger.setAttribute("aria-haspopup", "menu"); trigger.setAttribute("aria-expanded", "false");
     trigger.innerHTML = '<span class="hsAvatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4.5"/><path d="M3.5 21c1.4-4.6 4.6-7 8.5-7s7.1 2.4 8.5 7Z"/></svg></span><span><b>Administrator</b><small>Konto główne</small></span><i class="hsChevron" aria-hidden="true"></i>';
@@ -730,7 +779,9 @@ if (desktopRequested) {
     paintCollapse();
   });
 
-  $("desktopOpenLive")?.addEventListener("click", () => $("fullBtn")?.click());
+  $("desktopOpenLive")?.addEventListener("click", () => {
+    if (!cameraWorkspace?.openSelectedFullscreen()) $("fullBtn")?.click();
+  });
   $("desktopSearchInput")?.addEventListener("input", event => {
     const term = String(event.target.value || "").trim().toLocaleLowerCase("pl-PL");
     document.querySelectorAll("#viewEvents li,#pcEvents li,.recList li").forEach(item => {
@@ -752,8 +803,18 @@ if (desktopRequested) {
   if (storedWidth >= 300 && storedWidth <= 520) document.documentElement.style.setProperty("--desktop-right-width", `${storedWidth}px`);
 
   window.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); $("desktopSearchInput")?.focus(); return; }
-    if (event.key === "Escape") { setActive("live"); return; }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      if (main.hidden || document.body.classList.contains("accessPending")) return;
+      event.preventDefault();
+      const quickSearch = $("desktopQuickSearch");
+      if (quickSearch && !quickSearch.matches(":popover-open")) quickSearch.showPopover();
+      $("desktopSearchInput")?.focus();
+      return;
+    }
+    if (event.key === "Escape") {
+      if (!shell.querySelector(":popover-open")) setActive("live");
+      return;
+    }
     if (event.ctrlKey || event.metaKey || event.target.matches("input,select,textarea")) return;
     const view = { 1: "live", 2: "controls", 3: "archive", 5: "diagnostics", 6: "events" }[event.key];
     if (view && (event.altKey || !event.shiftKey)) { event.preventDefault(); setActive(view); }
