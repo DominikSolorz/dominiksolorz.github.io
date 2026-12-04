@@ -7,7 +7,7 @@ const read=f=>readFile(new URL('../kamera/'+f,import.meta.url),'utf8');
 test('public documents link to privacy, rules, sources and all installation routes', async()=>{
  const [home,docs,manual,rodo,css]=await Promise.all(['index.html','dokumenty.html','instrukcja.html','rodo.html','centrum-dokumentow.css'].map(read));
  for (const id of ['instalacja-windows','instalacja-mobilna','instalacja-www']){
-   assert.ok(home.includes('instrukcja.html#'+id));
+   assert.ok(home.includes('instrukcja.html#instalacja"'),'A single complete guide remains linked from the homepage');
    assert.ok(manual.includes('id="'+id+'"'));
  }
  for (const path of ['rodo.html#odsluch','polityka-prywatnosci.html','regulamin.html','https://eli.gov.pl/eli/DU/2024/1221/ogl','https://uodo.gov.pl/pl/138/155'])assert.ok(docs.includes(path));
