@@ -1,11 +1,24 @@
 'use strict';
 let ready;
+let guides;
 function initialize() {
   if (ready) return ready;
   ready = (async () => {
     self.exports = {};
     importScripts('./vendor/vision_bundle.js');
     const { FilesetResolver, FaceLandmarker } = self.exports;
+    const pack = edges => Uint16Array.from((edges || []).flatMap(edge => [edge.start, edge.end]));
+    guides = {
+      mesh: pack(FaceLandmarker.FACE_LANDMARKS_TESSELATION),
+      accents: pack([
+        ...(FaceLandmarker.FACE_LANDMARKS_FACE_OVAL || []),
+        ...(FaceLandmarker.FACE_LANDMARKS_LEFT_EYE || []),
+        ...(FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE || []),
+        ...(FaceLandmarker.FACE_LANDMARKS_LEFT_IRIS || []),
+        ...(FaceLandmarker.FACE_LANDMARKS_RIGHT_IRIS || []),
+        ...(FaceLandmarker.FACE_LANDMARKS_LIPS || []),
+      ]),
+    };
     const wasm = await FilesetResolver.forVisionTasks(new URL('./vendor/wasm', self.location).href);
     return FaceLandmarker.createFromOptions(wasm, {
       baseOptions: { modelAssetPath: new URL('./vendor/face_landmarker.task', self.location).href, delegate: 'CPU' },
@@ -27,10 +40,10 @@ function reliableEyes(points, width, height) {
   return noseAlong > .16 && noseAlong < .84;
 }
 self.onmessage = async ({ data }) => {
-  const { type, frame, time } = data;
+  const { type, frame, time, needMesh } = data;
   try {
     const detector = await initialize();
-    if (type === 'init') { self.postMessage({ type: 'ready' }); return; }
+    if (type === 'init') { self.postMessage({ type: 'ready', guides }); return; }
     if (type !== 'frame' || !frame || !Number.isFinite(time)) return;
     const results = detector.detectForVideo(frame, time);
     const group = results.faceBlendshapes;
@@ -43,7 +56,10 @@ self.onmessage = async ({ data }) => {
       scores = { leftEye: byName.get('eyeBlinkLeft'), rightEye: byName.get('eyeBlinkRight'), jaw: byName.get('jawOpen'),
         leftAperture: aperture(386,374,362,263), rightAperture: aperture(159,145,33,133) };
     }
-    self.postMessage({ type: 'score', time, scores, faces: group?.length ?? 0 });
+    const points = results.faceLandmarks?.[0];
+    const mesh = needMesh && group?.length === 1 && points
+      ? Float32Array.from(points.flatMap(({ x, y }) => [x, y])) : null;
+    self.postMessage({ type: 'score', time, scores, faces: group?.length ?? 0, mesh }, mesh ? [mesh.buffer] : []);
   } catch (error) {
     self.postMessage({ type: 'failure', message: error.message });
   } finally { frame?.close(); }
