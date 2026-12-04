@@ -2637,7 +2637,7 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) .archiveStorageSidebar :is
 html.desktopMode:not(.policeCommand):not(.usMilitary) .archivePlaybackStage{border-radius:7px;border-color:#272525;min-height:260px;aspect-ratio:16/9;background:#050606}
 html.desktopMode:not(.policeCommand):not(.usMilitary) .archiveModal :is(.dvrCard,.dvrListCard){border-radius:7px;border-color:var(--hl536,#272525);background:var(--hl162,#121111)}
 html.desktopMode.desktopSidebarCollapsed{--desktop-sidebar:72px}
-html.desktopMode.desktopSidebarCollapsed .desktopBrand{height:110px;padding:10px 4px}
+html.desktopMode.desktopSidebarCollapsed .desktopBrand{height:auto;padding:10px 4px}
 html.desktopMode.desktopSidebarCollapsed .desktopBrand img{width:42px;height:56px}
 @media(max-width:1350px){html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopSettingsGrid.settingsOnly{grid-template-columns:minmax(0,1fr)}html.desktopMode:not(.policeCommand):not(.usMilitary) .componentCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1099px){html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopControlsScreen{display:block}html.desktopMode:not(.policeCommand):not(.usMilitary) .controlWorkspace{display:grid;grid-template-columns:minmax(0,1fr) 280px}html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopOverview{grid-template-columns:minmax(0,1fr) 280px}html.desktopMode:not(.policeCommand):not(.usMilitary) .archiveWorkspace{grid-template-columns:minmax(0,1fr) 280px}html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopControlsScreen #ctrlBar{margin-top:18px}}
@@ -4289,49 +4289,48 @@ html.desktopMode:not(.policeCommand):not(.usMilitary){
   --hs-text:var(--hl12,#f7f6f6);--hs-muted:var(--hl521,#b1adad);--hs-cyan:#ea303c;--hs-cyan2:#ee4f59;--hs-green:#34d399;--hs-red:#f43f5e;--hs-amber:#f5b546;
   --hs-radius:16px;--hs-font:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
 }
-html.desktopMode:not(.policeCommand):not(.usMilitary):not(.publicLanding) body{background:radial-gradient(60% 45% at 100% 0%,rgba(229,24,43,.32),transparent 70%),radial-gradient(40% 60% at 0% 100%,rgba(229,24,43,.26),transparent 70%),radial-gradient(90% 60% at 60% -10%,var(--hl648,rgba(98,93,93,0.18)),transparent 70%),var(--hs-bg)!important;font-family:var(--hs-font)!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary):not(.publicLanding) body{background:var(--hs-bg)!important;font-family:var(--hs-font)!important}
 /* ---------- Menu boczne ---------- */
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopSidebar{background:linear-gradient(180deg,var(--hl21,#131212),var(--hl546,#100f0f))!important;border-right:1px solid var(--hs-line)!important;display:flex;flex-direction:column}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopBrand img{width:46px!important;height:46px!important;object-fit:contain;border-radius:12px;filter:drop-shadow(0 0 5px rgba(255,24,59,.55)) drop-shadow(0 0 12px rgba(255,24,59,.2));transition:filter .25s ease,transform .25s ease}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopBrand:hover img{transform:scale(1.04);filter:drop-shadow(0 0 8px rgba(255,24,59,.8)) drop-shadow(0 0 18px rgba(255,24,59,.35))}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopSidebar{background:var(--hs-panel)!important;border-right:1px solid var(--hs-line)!important;display:flex;flex-direction:column}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopBrand img{width:38px!important;height:38px!important;object-fit:contain;border-radius:10px}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopBrand b{font:800 19px/1.1 Inter,Arial,sans-serif!important;letter-spacing:.7px;color:var(--hl3,#f5f6f8)!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopBrand small{display:block;margin-top:3px;font:500 10px/1.2 Inter,Arial,sans-serif;white-space:nowrap;letter-spacing:.1px;text-transform:none;color:#858b99}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopDevice{display:none!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav{gap:6px!important;padding:10px 14px!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button{min-height:44px!important;padding:0 16px!important;border-radius:8px!important;border:1px solid transparent!important;background:transparent!important;color:var(--hl20,#e6e5e5)!important;gap:14px!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button b{font:600 15.5px/1.2 var(--hs-font)!important;color:inherit!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav{gap:14px!important;padding:8px 12px 16px!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button{min-height:44px!important;padding:0 10px!important;border-radius:9px!important;border:1px solid transparent!important;background:transparent!important;color:var(--hs-text)!important;gap:10px!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button b{font:600 14px/1.2 var(--hs-font)!important;color:inherit!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button small,html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button kbd{display:none!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button i svg{width:22px;height:22px}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button:hover:not(.active){background:rgba(236,68,79,0.07)!important;color:var(--hl3,#fff)!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button.active{background:linear-gradient(135deg,#e5182b,#a50d1c)!important;border-color:#ff4d5e!important;color:#fff!important;box-shadow:inset 3px 0 0 #ff4d5e,0 12px 28px -12px rgba(229,24,43,.85)!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav button.active{background:var(--hs-panel2)!important;border-color:var(--hs-line2)!important;color:var(--hs-text)!important;box-shadow:inset 3px 0 0 var(--hs-cyan)!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopCapabilities{display:none!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .hsSideStatus{margin:auto 14px 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;min-height:150px;gap:6px;padding:12px;border-radius:12px;border:1px solid var(--hl649,rgba(52,211,153,.35));background:linear-gradient(135deg,var(--hl650,rgba(16,80,60,.45)),var(--hl651,rgba(17,16,16,0.6)));color:var(--hl652,#eafff6);cursor:pointer;position:relative;overflow:hidden;padding-top:104px}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .hsSideStatus::before{content:"";position:absolute;inset:0 0 auto 0;height:118px;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.55)),url(assets/site-hero-dom.webp) 16% 40%/cover no-repeat}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .hsSideStatus>*{position:relative}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .hsSideStatus::before{filter:hue-rotate(155deg) saturate(1.6) brightness(.9)}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .hsSideStatus{margin:auto 12px 14px;display:flex;align-items:center;text-align:left;min-height:54px;gap:8px;padding:8px;border-radius:10px;border:1px solid var(--hs-line);background:var(--hs-panel2);color:var(--hs-text);cursor:pointer}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav .profileNavEntry{display:none!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav .hsNavBadge{display:grid;place-items:center;min-width:24px;height:24px;margin-left:auto;padding:0 7px;border-radius:999px;background:#e5182b;color:#fff;font:800 12.5px var(--hs-font);font-style:normal;box-shadow:0 0 12px rgba(229,24,43,.6)}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav .hsNavBadge[hidden]{display:none}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav .hsNavSep{height:1px;margin:10px 6px;border:0;background:var(--hs-line2)}
+.desktopMode .desktopNavGroup{display:grid;gap:3px;min-width:0}
+.desktopMode .desktopNavGroup>p{margin:0;padding:4px 10px;color:var(--hs-muted,currentColor);font-size:12px;font-weight:600}
+.desktopSidebarCollapsed .desktopNavGroup>p,.desktopSidebarCollapsed .desktopNavGroup .hsNavBadge,.desktopSidebarCollapsed .hsSideStatus>span:last-child,.desktopSidebarCollapsed .desktopBrand img{display:none}
+.desktopSidebarCollapsed .desktopNavGroup+.desktopNavGroup{padding-top:8px;border-top:1px solid var(--hs-line,currentColor)}
+.desktopSidebarCollapsed .hsSideStatus{justify-content:center}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopNav .hsNavLink i svg{width:22px;height:22px}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopSidebar>.mobileMapCard{display:none!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopBrand{margin:10px 6px 14px 0!important;padding:12px 10px 12px 12px!important;gap:9px!important;background:linear-gradient(110deg,rgba(229,24,43,.14),rgba(229,24,43,0) 70%)!important;border:2px solid #e5182b!important;border-left:0!important;border-radius:0 18px 18px 0!important;box-shadow:0 0 22px rgba(229,24,43,.45),inset 0 0 18px rgba(229,24,43,.12)}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopBrand{margin:8px 10px!important;padding:8px 6px!important;min-height:54px;gap:8px!important;background:transparent!important;border:0!important;box-shadow:none}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopBrand::after{display:none}
 html.desktopMode body #app .desktopContext{position:relative;overflow:hidden;align-items:center!important;gap:20px!important}
-html.desktopMode body #app .hsPageIcon{display:grid;place-items:center;flex:none;width:74px;height:74px;color:#ef3340;filter:drop-shadow(0 0 10px rgba(239,51,64,.7))}
-html.desktopMode body #app .hsPageIcon svg{width:64px;height:64px}
+html.desktopMode body #app .hsPageIcon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:10px;background:var(--hs-panel2);color:var(--hs-cyan)}
+html.desktopMode body #app .hsPageIcon svg{width:24px;height:24px}
 html.desktopMode body #app .desktopContext[data-view="live"] .hsPageIcon{display:none}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopContext:not([data-view="live"]){justify-content:flex-start!important;min-height:150px;border-radius:18px!important;border:1px solid var(--hs-line)!important;padding:20px 24px!important;background:linear-gradient(90deg,var(--hs-bg) 38%,rgba(12,11,11,.35) 70%,rgba(12,11,11,0)),url(assets/site-hero-dom.webp) right 30%/62% auto no-repeat,var(--hs-bg)!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopContext:not([data-view="live"])::after{content:"";display:block!important;position:absolute;inset:0 0 0 34%;background:linear-gradient(90deg,rgba(200,10,25,0),rgba(200,10,25,.9) 35%);mix-blend-mode:hue;pointer-events:none}
-html.desktopMode body #app .desktopContext:not([data-view="live"]) h1{font-size:40px!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopContext:not([data-view="live"]){justify-content:flex-start!important;min-height:90px;border-radius:12px!important;border:1px solid var(--hs-line)!important;padding:14px 18px!important;background:var(--hs-panel)!important}
+html.desktopMode body #app .desktopContext:not([data-view="live"]) h1{font-size:clamp(23px,2.4vw,32px)!important}
 html.desktopMode body #app .desktopContext:not([data-view="live"]) .hsHeadCards{display:none}
-html.desktopMode body #app .hsScenes{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 18px;padding:12px;border-radius:18px;border:1px solid var(--hs-line);background:linear-gradient(160deg,var(--hs-panel2),var(--hs-panel));overflow-x:auto}
+html.desktopMode body #app .hsScenes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;padding:10px;border-radius:12px;border:1px solid var(--hs-line);background:var(--hs-panel);overflow-x:auto}
 html.desktopMode body #app .hsScenes[hidden]{display:none}
-html.desktopMode body #app .hsScenes h2{display:flex;align-items:center;gap:10px;margin:0 8px 0 6px;font:800 20px var(--hs-font);white-space:nowrap}
-html.desktopMode body #app .hsScenes h2 svg{width:30px;height:30px;color:#ef3340;filter:drop-shadow(0 0 8px rgba(239,51,64,.6))}
+html.desktopMode body #app .hsScenes h2{display:flex;align-items:center;gap:8px;margin:0 6px;font:650 15px var(--hs-font);white-space:nowrap}
+html.desktopMode body #app .hsScenes h2 svg{width:19px;height:19px;color:var(--hs-cyan)}
 html.desktopMode body #app .hsScenes button{display:flex;align-items:center;gap:10px;flex:1 1 auto;justify-content:center;min-height:56px;padding:0 16px;border-radius:14px;border:1px solid var(--hs-line2);background:linear-gradient(180deg,var(--hs-panel2),var(--hs-panel));color:var(--hs-text);font:600 15.5px var(--hs-font);cursor:pointer}
 html.desktopMode body #app .hsScenes button svg{width:26px;height:26px}
-html.desktopMode body #app .hsScenes button.on{background:linear-gradient(135deg,#e5182b,#a50d1c);border-color:#ff4d5e;color:#fff;box-shadow:0 0 20px rgba(229,24,43,.55)}
+html.desktopMode body #app .hsScenes button.on{background:var(--hs-panel2);border-color:var(--hs-cyan);color:var(--hs-text)}
 html.desktopMode body #app .hsScenes .hsScenesEdit{flex:none;margin-left:auto;min-height:46px;font-size:14px}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .topbar .hsRoundBtn{position:relative;border:0!important;background:transparent!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .topbar .hsRoundBtn svg{width:30px;height:30px}
