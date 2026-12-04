@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {validAuthorizeUrl, validHandoff, beginBrowserHandoff,desktopGoogleCode,desktopNeonVerifier} from '../kamera/desktop-oauth.mjs';
+import {validAuthorizeUrl, validHandoff, beginBrowserHandoff,desktopGoogleCode,desktopNeonVerifier,beginDesktopNeonAuthorization,validNeonAuthorizeUrl} from '../kamera/desktop-oauth.mjs';
 import {desktopNeonReturn} from '../kamera/desktop-neon-auth.mjs';
 const nonce='N'.repeat(43);
 const authorize=new URL('https://ksacbcrzuwdahnmggfxg.supabase.co/auth/v1/authorize');
@@ -50,19 +50,45 @@ test('Neon callback only forwards the one-use verifier for its pending desktop r
   assert.equal(desktopNeonReturn(query, null, 2000), null);
 });
 
-test('Neon native login asks the host to open only its fixed browser bootstrap', async () => {
+const neonInit = 'https://ep-super-water-bh3zxt4a.neonauth.c-10.eu-central-1.aws.neon.tech/homesecurity/auth/sign-in/social/init?token=opaque-test-token';
+
+test('Neon native login opens only the verified project OAuth initializer', async () => {
   let listener, request;
   const webview = {
     addEventListener: (_, fn) => { listener = fn; },
     removeEventListener: () => { listener = null; },
     postMessage: value => { request = value; },
   };
-  const pending = desktopNeonVerifier({ webview, supported: true });
+  await assert.rejects(desktopNeonVerifier('https://unrelated.example/', { webview, supported: true }), /bezpiecznego adresu/);
+  const pending = desktopNeonVerifier(neonInit, { webview, supported: true });
   assert.equal(request.type, 'desktop.auth.neon');
-  assert.equal(Object.hasOwn(request, 'url'), false);
+  assert.equal(request.url, neonInit);
   listener({ data: { type: 'desktop.auth.google.result', id: 'other', code: 'unmatched-verifier' } });
   assert.ok(listener);
   listener({ data: { type: 'desktop.auth.google.result', id: request.id, code: 'one-use-verifier' } });
   assert.equal(await pending, 'one-use-verifier');
   assert.equal(listener, null);
+});
+
+test('Windows requests the OAuth initializer with cookies in the WebView', async () => {
+  const result = await beginDesktopNeonAuthorization({ fetchRequest: async (url, init) => {
+    assert.equal(url, new URL(neonInit).origin + '/homesecurity/auth/sign-in/social');
+    assert.equal(init.method, 'POST');
+    assert.equal(init.credentials, 'include');
+    assert.equal(init.redirect, 'error');
+    assert.deepEqual(JSON.parse(init.body), {
+      provider: 'google',
+      callbackURL: 'https://dominiksolorz.github.io/kamera/desktop-neon-auth.html?return=1',
+      disableRedirect: true,
+    });
+    return { ok: true, json: async () => ({ url: neonInit }) };
+  } });
+  assert.equal(result, neonInit);
+  for (const invalid of [neonInit + '&token=second-value', neonInit + '#state',
+    neonInit.replace('/init?', '/other?'), neonInit.replace('https://ep-', 'https://attacker@ep-')]) {
+    assert.equal(validNeonAuthorizeUrl(invalid), false);
+  }
+  await assert.rejects(beginDesktopNeonAuthorization({
+    fetchRequest: async () => ({ ok: true, json: async () => ({ url: 'https://unrelated.example/' }) }),
+  }), /bezpiecznego adresu/);
 });

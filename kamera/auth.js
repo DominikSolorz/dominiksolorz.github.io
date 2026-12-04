@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
-import { desktopGoogleCode, desktopNeonVerifier } from './desktop-oauth.mjs?v=2';
+import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization } from './desktop-oauth.mjs?v=3';
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
 import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
 
@@ -48,7 +48,9 @@ async function signInWithGoogle() {
   message(native ? "Dokończ logowanie Google w otwartej przeglądarce. Następnie wróć do programu i wpisz PIN." : "Przekierowuję do Google. Po potwierdzeniu konta nadal wymagany będzie PIN.");
   try {
     if (native && usesNeonAccounts) {
-      const verifier = await desktopNeonVerifier({ signal: googleLoginController.signal });
+      const signal = googleLoginController.signal;
+      const authorizeUrl = await beginDesktopNeonAuthorization({ signal });
+      const verifier = await desktopNeonVerifier(authorizeUrl, { signal });
       const url = new URL(location.href);
       url.searchParams.set("neon_auth_session_verifier", verifier);
       history.replaceState(history.state, "", url.href);
