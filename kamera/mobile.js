@@ -288,6 +288,20 @@ if (isMobileOwnerApp) {
     if(fingers.delete(event.pointerId))startGesture();
   };
   for(const name of ["pointerup","pointercancel","lostpointercapture"])homeTile.addEventListener(name,endGesture);
+  homeZoomReset.style.touchAction="manipulation";
+  let resetTouch=null;
+  homeZoomReset.addEventListener("pointerdown",event=>{
+    if(event.pointerType==="touch")resetTouch={id:event.pointerId,x:event.clientX,y:event.clientY};
+  });
+  homeZoomReset.addEventListener("pointercancel",()=>{resetTouch=null;});
+  homeZoomReset.addEventListener("pointerup",event=>{
+    const touch=resetTouch;
+    resetTouch=null;
+    if(touch?.id===event.pointerId && Math.hypot(event.clientX-touch.x,event.clientY-touch.y)<=8){
+      event.preventDefault();
+      resetZoom();
+    }
+  });
   homeZoomReset.addEventListener("click",resetZoom);
   window.addEventListener("resize",()=>{ if(zoom.scale>1)resetZoom(); });
   const inHomeFullscreen=()=>document.fullscreenElement===homeArea ||
