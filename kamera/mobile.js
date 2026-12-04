@@ -209,11 +209,12 @@ if (isMobileOwnerApp) {
   overview.innerHTML = `
     <section class="hsPhoneLive hsOnlyLive" data-frame="fill" aria-labelledby="hsPhoneLiveTitle">
       <h2 id="hsPhoneLiveTitle" class="hsSrOnly">Podgląd kamery na żywo</h2>
-      <button type="button" class="hsPhoneLiveTile" id="hsPhoneLiveTile" aria-label="Podgląd na żywo" aria-pressed="false">
+      <button type="button" class="hsPhoneLiveTile" id="hsPhoneLiveTile" aria-label="Włącz podgląd" aria-pressed="false">
         <video muted playsinline autoplay hidden></video>
         <span class="hsPhoneLiveEmpty"><span class="hsPlay">${ICONS.play}</span><b id="hsHomePreviewAction">Włącz podgląd</b><small id="hsHomePreviewStatus" aria-live="polite"></small></span>
         <span class="hsChip"><i class="hsDot" id="hsPhoneCamDot"></i>Kamera główna</span><span class="hsLiveBadge" id="hsPhoneLiveBadge" hidden>• NA ŻYWO</span>
       </button>
+      <button type="button" class="hsHomeStop" id="hsHomeStop" aria-label="Zatrzymaj podgląd na tym urządzeniu" hidden>Zatrzymaj</button>
       <button type="button" class="hsHomeZoomReset" id="hsHomeZoomReset" aria-label="Wyzeruj przybliżenie" hidden>1×</button>
       <button type="button" class="hsHomeFrameToggle" id="hsHomeFrameToggle" aria-pressed="false" aria-label="Pokaż cały kadr" hidden>Cały kadr</button>
       <button type="button" class="hsHomeFullscreen" id="hsHomeFullscreen" aria-pressed="false" aria-label="Pełny ekran" title="Pełny ekran" disabled>${ICONS.full}</button>
@@ -360,7 +361,13 @@ if (isMobileOwnerApp) {
     resetZoom();
   });
   mirrorLivePreview(byId("video"), homeVideo, homePlaceholder);
-  let homePreview=false;
+  const homeStop=byId("hsHomeStop");
+  let homePreview=false,waitNotice=0,slowConnection=false;
+  const clearWaitNotice=()=>{
+    if(waitNotice)window.clearTimeout(waitNotice);
+    waitNotice=0;
+    slowConnection=false;
+  };
   const syncHomePreview=()=>{
     const live=homePreview && Boolean(byId("topStatus")?.classList.contains("live"));
     homeArea.dataset.gestures=String(live);
@@ -369,9 +376,22 @@ if (isMobileOwnerApp) {
     homeFrame.hidden=!live;
     homeFullscreen.disabled=!live && !inHomeFullscreen();
     byId("hsPhoneCamDot").classList.toggle("on",live);
-    byId("hsHomePreviewAction").textContent=homePreview ? "Zatrzymaj podgląd" : "Włącz podgląd";
-    byId("hsHomePreviewStatus").textContent=homePreview&&!live ? (byId("placeholder")?.textContent.trim() || "Łączenie z kamerą…") : "";
+    if(!homePreview || live)clearWaitNotice();
+    else if(!waitNotice && !slowConnection)waitNotice=window.setTimeout(()=>{
+      waitNotice=0;
+      slowConnection=true;
+      syncHomePreview();
+    },10000);
+    homeStop.hidden=!homePreview;
+    const action=homePreview ? (live ? "Podgląd na żywo" : slowConnection ? "Nadal czekamy na obraz" : "Łączenie z kamerą…") : "Włącz podgląd";
+    byId("hsHomePreviewAction").textContent=action;
+    const details=homePreview&&!live ? byId("placeholder")?.textContent.trim() || "" : "";
+    const status=slowConnection ? [details,"Sprawdź, czy aplikacja na komputerze z kamerą jest włączona."].filter(Boolean).join(" ") : details;
+    const statusNode=byId("hsHomePreviewStatus");
+    if(statusNode.textContent!==status)statusNode.textContent=status;
+    homeTile.setAttribute("aria-label",action);
     homeTile.setAttribute("aria-pressed",String(homePreview));
+    homeTile.setAttribute("aria-disabled",String(homePreview));
   };
   const setHomePreview=(active)=>{
     homePreview=active;
@@ -383,7 +403,13 @@ if (isMobileOwnerApp) {
       ignoreTouchClick=false;
       return;
     }
-    if(router.current==="home" && !app.hidden)setHomePreview(!homePreview);
+    if(!homePreview && router.current==="home" && !app.hidden)setHomePreview(true);
+  });
+  homeStop.addEventListener("click",()=>{
+    if(router.current!=="home" || app.hidden || !homePreview)return;
+    if(inHomeFullscreen())leaveHomeFullscreen();
+    setHomePreview(false);
+    homeTile.focus({preventScroll:true});
   });
   const previewObserver=new MutationObserver(syncHomePreview);
   for (const id of ["topStatus","placeholder"]) {
