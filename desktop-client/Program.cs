@@ -589,6 +589,55 @@ internal static class Program
             WindowState = FormWindowState.Maximized;
         }
 
+        private static bool IsUpdateTransportFailure(Exception error) =>
+            error is HttpRequestException or HttpIOException or OperationCanceledException;
+
+        private static async Task DownloadWithWindowsCurlAsync(string url, string destination, int seconds, long maxBytes)
+        {
+            var curl = Path.Combine(Environment.SystemDirectory, "curl.exe");
+            if (!File.Exists(curl))
+                throw new IOException("Systemowy mechanizm awaryjnego pobierania nie jest dostępny.");
+            var start = new ProcessStartInfo(curl)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true
+            };
+            foreach (var argument in new[] {
+                "--disable", "--fail", "--silent", "--show-error", "--location", "--max-redirs", "3",
+                "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "15",
+                "--max-time", seconds.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                "--max-filesize", maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                "--output", destination, "--", url
+            }) start.ArgumentList.Add(argument);
+            using var process = Process.Start(start) ?? throw new IOException("Nie udało się uruchomić awaryjnego pobierania.");
+            var standardError = process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            var error = (await standardError).Trim();
+            if (process.ExitCode != 0)
+                throw new IOException($"Awaryjne pobieranie nie powiodło się ({process.ExitCode}). {error}");
+        }
+
+        private async Task<DesktopUpdateManifest?> ReadUpdateManifestAsync(string url, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await Http.GetFromJsonAsync<DesktopUpdateManifest>(url, cancellationToken);
+            }
+            catch (Exception error) when (IsUpdateTransportFailure(error))
+            {
+                WriteDiagnostic("update-manifest-transport-fallback", new { error = error.Message });
+                var temporaryPath = Path.GetTempFileName();
+                try
+                {
+                    await DownloadWithWindowsCurlAsync(url, temporaryPath, 30, 65536);
+                    await using var manifestStream = File.OpenRead(temporaryPath);
+                    return await JsonSerializer.DeserializeAsync<DesktopUpdateManifest>(manifestStream, JsonSerializerOptions.Web);
+                }
+                finally { try { File.Delete(temporaryPath); } catch { } }
+            }
+        }
+
         private async Task CheckForUpdateAsync()
         {
             if (checkingUpdate || downloadingUpdate) return;
@@ -603,7 +652,7 @@ internal static class Program
             try
             {
                 using var manifestDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-                var manifest = await Http.GetFromJsonAsync<DesktopUpdateManifest>($"{UpdateManifestUrl}?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}", manifestDeadline.Token);
+                var manifest = await ReadUpdateManifestAsync($"{UpdateManifestUrl}?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}", manifestDeadline.Token);
                 if (manifest is null || !Version.TryParse(manifest.Version, out var available))
                     throw new InvalidDataException("Kanał aktualizacji nie podał poprawnej wersji.");
                 var installed = Version.Parse(DesktopVersion);
@@ -804,16 +853,19 @@ internal static class Program
             if (offeredUpdate is null) return;
             downloadingUpdate = true;
             var manifest = offeredUpdate;
+            var packagePath = Path.Combine(UpdateRoot, $"HomeSecurityDesktop-{manifest.Version}.zip");
+            var temporaryPath = packagePath + ".download";
             updateButton.Enabled = false;
             updateButton.Text = "Pobieranie aktualizacji…";
             try
             {
                 Directory.CreateDirectory(UpdateRoot);
-                var packagePath = Path.Combine(UpdateRoot, $"HomeSecurityDesktop-{manifest.Version}.zip");
-                var temporaryPath = packagePath + ".download";
                 PublishUpdateState("downloading", "Pobieranie aktualizacji…");
                 updateProgress.Visible = true;
-                using (var response = await Http.GetAsync(manifest.PackageUrl, HttpCompletionOption.ResponseHeadersRead)) {
+                try
+                {
+                    using var headersDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+                    using var response = await Http.GetAsync(manifest.PackageUrl, HttpCompletionOption.ResponseHeadersRead, headersDeadline.Token);
                     using var downloadDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));
                     response.EnsureSuccessStatusCode();
                     var total = response.Content.Headers.ContentLength;
@@ -831,6 +883,14 @@ internal static class Program
                         PublishUpdateState("downloading", percent.HasValue ? $"Pobrano {percent.Value:0}%" : $"Pobrano {received / 1048576} MB", percent);
                     }
                     if (total.HasValue && received != total.Value) throw new InvalidDataException("Pobieranie nie jest kompletne.");
+                }
+                catch (Exception error) when (IsUpdateTransportFailure(error))
+                {
+                    WriteDiagnostic("update-package-transport-fallback", new { error = error.Message });
+                    File.Delete(temporaryPath);
+                    updateProgress.Style = ProgressBarStyle.Marquee;
+                    PublishUpdateState("downloading", "Pobieranie przez zapasowe połączenie Windows…");
+                    await DownloadWithWindowsCurlAsync(manifest.PackageUrl, temporaryPath, 900, 512L * 1024 * 1024);
                 }
                 PublishUpdateState("verifying", "Sprawdzanie pakietu…");
                 string downloadedHash;
@@ -865,6 +925,7 @@ internal static class Program
             }
             finally
             {
+                try { File.Delete(temporaryPath); } catch { }
                 downloadingUpdate = false;
                 updatePrepared = null;
                 updatePreparationId = null;
