@@ -47,7 +47,7 @@ export function mountFaceOverlay({ root, video, isLive }) {
   }
   async function tick(current) {
     if (current !== worker) return;
-    timer = setTimeout(() => { void tick(current); }, 60);
+    timer = setTimeout(() => { void tick(current); }, 40);
     if (!ready && performance.now() - initializedAt > 15000 || inFlight && performance.now() - flightAt > 2000) {
       stop('Analiza nie odpowiedziała. Podgląd i zapis działają niezależnie.');
       return;
@@ -65,7 +65,7 @@ export function mountFaceOverlay({ root, video, isLive }) {
     const time = flightAt = performance.now();
     let frame;
     try {
-      const ratio = Math.min(1, 352 / Math.max(video.videoWidth, video.videoHeight));
+      const ratio = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
       const w = Math.max(1, Math.round(video.videoWidth * ratio));
       const h = Math.max(1, Math.round(video.videoHeight * ratio));
       canvas ??= new OffscreenCanvas(w, h);
