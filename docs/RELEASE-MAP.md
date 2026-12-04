@@ -1,14 +1,22 @@
 # Mapa wydań i adresów HOME SECURITY
 
-Stan orientacyjny z 7.11.2026: instalator Windows `1.4.58`, web/PWA `272`. Numery te są tylko punktem odniesienia — aktualne zawsze odczytuj z manifestów poniżej.
+Aktualne numery odczytuj z publicznych manifestów i porównuj z faktycznym linkiem na stronie. [Oficjalne Pobierz na GitHub Pages](https://dominiksolorz.github.io/kamera/pobierz.html) to punkt startowy dla Windows, Androida oraz panelu w przeglądarce.
 
 | Co jest wydawane | Gdzie jest prawda o wersji | Źródło / pipeline | Dostęp publiczny |
 | --- | --- | --- | --- |
 | HOME SECURITY na Windows | `kamera/desktop-update.json` i `desktop-client/Program.cs` | `.github/workflows/desktop-scheduled-release.yml`, `scripts/desktop-release.mjs` | `kamera/pobierz.html`, `kamera/downloads/HOME-SECURITY-Desktop-Setup-<wersja>.exe` |
 | ZIP natywnej aktualizacji / rollback | `kamera/desktop-update.json` (`packageUrl`, `sha256`) | wyżej wskazany pipeline | `kamera/updates/HomeSecurityDesktop-<wersja>-win-x64.zip` |
 | Prywatny panel + PWA na telefon | `kamera/version.json`; odpowiadające odniesienia w `kamera/panel.html`, `kamera/sw.js`, `kamera/app.js` | `.github/workflows/pages.yml` | https://dominiksolorz.github.io/kamera/panel.html |
+| Natywny APK Android | [Publiczny manifest Android](https://dominiksolorz.github.io/kamera/android-update.json) | [GitHub Actions Android](../.github/workflows/android-release.yml) | [GitHub Releases](https://github.com/DominikSolorz/dominiksolorz.github.io/releases). APK 0.3.5 korzysta ze starszego logowania, bez Neon. |
 | Publiczne podstrony w GitHub Pages | `kamera/index.html`, generator `scripts/build-marketing.mjs` | `.github/workflows/pages.yml` | https://dominiksolorz.github.io/kamera/ |
 | Osobna kopia publicznej witryny Vercel | `hosting/public-site/release.json` | `hosting/public-site/vercel-build.mjs`, `vercel.json` | https://home-security-dominik-solorz.vercel.app |
+
+## Jak potwierdzić publikację
+
+1. **Windows:** porównaj [manifest aktualizacji](https://dominiksolorz.github.io/kamera/desktop-update.json) z linkiem EXE na stronie Pobierz. Sprawdź pobranie obu plików (EXE i ZIP) i ich SHA-256 z manifestu.
+2. **Panel/PWA:** odczytaj [publiczną wersję](https://dominiksolorz.github.io/kamera/version.json) i otwórz [panel Neon](https://dominiksolorz.github.io/kamera/panel.html?konto=neon&panel=owner). Instalacja PWA nie jest wymagana do korzystania z panelu.
+3. **Android:** porównaj numer, SHA-256 i certyfikat podpisu APK z manifestem; sprawdź, czy paczka faktycznie obsługuje konto Neon. Podpis APK sam w sobie nie potwierdza zgodności z Neon.
+4. **Vercel:** sprawdź [publiczną stronę Pobierz](https://home-security-dominik-solorz.vercel.app/kamera/pobierz.html), nie tylko stan wdrożenia. Jeśli pokazuje starszy EXE, aktualny pobierz z GitHub Pages.
 
 ## Podstawowe zasady
 

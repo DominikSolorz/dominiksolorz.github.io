@@ -25,7 +25,7 @@ Wersja instalowana na iPhonie z Safari to **PWA**, czyli aplikacja internetowa z
 
 1. Zostaw włączoną aplikację Windows, upewnij się, że pokazuje kamerę i lokalnie nagrywa.
 2. Na iPhonie otwórz podany wyżej panel w Safari, zaloguj się na to samo konto Neon, odblokuj panel i wybierz **Kamery**. Użyj **Start**, jeśli widok o to prosi. Nie włączaj telefonu jako źródła obrazu.
-3. Jeśli chcesz mieć ikonę, użyj menu udostępniania Safari i wybierz **Dodaj do ekranu początkowego**. Na Androidzie otwórz ten sam panel i skorzystaj z opcji instalacji PWA, jeżeli przeglądarka ją pokazuje.
+3. Jeśli chcesz mieć ikonę, użyj menu udostępniania Safari i wybierz **Dodaj do ekranu początkowego**. Na Androidzie otwórz ten sam panel w przeglądarce. Instalacja PWA jest opcjonalna. Osobny APK 0.3.5 nie obsługuje kont Neon, więc do podglądu przez Neon wybierz przeglądarkę lub PWA.
 4. **Sparuj telefon** dotyczy zdalnego odblokowania Windows. Nie jest wymagane do oglądania kamery. Podgląd przetestuj także poza Wi-Fi, gdy zależy Ci na odbiorze z innej sieci.
 
 ## 4. Siatka twarzy na Windows
@@ -33,6 +33,19 @@ Wersja instalowana na iPhonie z Safari to **PWA**, czyli aplikacja internetowa z
 W aplikacji Windows włącz **Analiza jednej twarzy**. Masz zwykły obraz, obraz z nakładką i tryb **Tylko siatka** na ciemnym tle. Kadr powinien obejmować jedną twarz z widocznymi obojgiem oczu. Sprawdź kilka świadomych krótkich mrugnięć, otwarć ust i chwilę poza kadrem. Gdy oczu nie widać, licznik nie powinien zgadywać. Full HD nie gwarantuje czułości przy słabym świetle, małej twarzy w kadrze lub niskiej liczbie klatek.
 
 Siatka jest podglądem punktów twarzy, nie skanem siatkówki ani rozpoznawaniem tożsamości. Analiza i opcjonalna historia są domyślnie wyłączone. Analiza odbywa się lokalnie i nie zmienia nagrania ani transmisji. Opcjonalna lokalna historia zapisuje czas i typ zdarzenia, nie obraz ani punkty twarzy. Telefon nadal jest odbiornikiem; ręce i nogi nie należą do tej funkcji.
+
+### 4.1 Detekcja i czujniki
+
+W aplikacji Windows otwórz **Mój profil → Ustawienia → Detekcja**. Zdarzenia zobaczysz w **Zdarzeniach**.
+
+| Nr | Funkcja | Co wykrywa | Plik |
+| --- | --- | --- | --- |
+| 04.1 | Ruch z kamery | Zmianę obrazu między klatkami. Zmiana światła również może wywołać zdarzenie. | [`kamera/detect.js`](../kamera/detect.js) |
+| 04.2 | Głośny dźwięk | Opcjonalnie: wzrost głośności względem tła, jeżeli dostępny jest mikrofon. Nie rozpoznaje kroków ani głosów. | [`kamera/detect.js`](../kamera/detect.js) |
+| 04.3 | Analiza jednej twarzy | Lokalnie: punkty twarzy, mrugnięcia i otwarcia ust. Nie rozpoznaje tożsamości. | [`kamera/face-local/`](../kamera/face-local/) |
+| 04.4 | Zewnętrzne czujniki | Nie ma gotowej integracji z PIR, czujnikami otwarcia ani dymu przez Zigbee/MQTT. | Nie dotyczy |
+
+Detekcja z kamery i mikrofonu nie zastępuje sprzętowego czujnika dymu ani systemu alarmowego.
 
 ## 5. GitHub: od pobrania kodu do PR
 
