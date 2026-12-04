@@ -8,10 +8,11 @@ const functionSource = source.slice(source.indexOf('export async function curren
 function readUser({ user = null, error = null, neon = false, profileId = null } = {}) {
   const context = {
     usesNeonAccounts: neon,
-    getMappedNeonUser,
+    getMappedNeonUser: (client, mappedUser, options) => getMappedNeonUser(client, mappedUser, { ...options, wait: async () => {} }),
+    takeGoogleEnrollment: () => false,
     accountClient: {
       auth: { getUser: async () => ({ data: { user }, error }) },
-      rpc: async () => ({ data: profileId }),
+      rpc: async () => ({ data: profileId ? [{ account_id: profileId }] : [] }),
     },
   };
   vm.runInNewContext(functionSource, context);
@@ -39,11 +40,40 @@ test('Neon web login keeps the existing account ID used by the PIN', async () =>
   const user = { id: 'neon-user', email_confirmed_at: '2026-12-04', identities: [{ provider: 'google' }] };
   assert.equal((await readUser({ user, neon: true, profileId })).id, profileId);
   assert.equal(user.id, 'neon-user');
-  await assert.rejects(readUser({ user, neon: true }), /nie jest powiązane/);
+  await assert.rejects(readUser({ user, neon: true }), /nie ma przypisanego profilu/);
 });
 
-test('Neon account route is explicit and never activates for camera receiver links', () => {
+test('Neon handles normal browser login without changing receiver links or Android WebView', () => {
   assert.equal(isNeonAccountRoute('?auth=login&konto=neon'), true);
-  assert.equal(isNeonAccountRoute('?auth=login'), false);
+  assert.equal(isNeonAccountRoute('?auth=login'), true);
+  assert.equal(isNeonAccountRoute('?auth=register'), true);
+  assert.equal(isNeonAccountRoute('?auth=login&konto=supabase'), false);
+  assert.equal(isNeonAccountRoute('?auth=login', 'HomeSecurityNative/0.3.5 Android'), false);
   assert.equal(isNeonAccountRoute('?konto=neon&odbiorca=cam-00000000000000000000000000000000'), false);
+});
+
+test('a late Data API session keeps the existing profile and never enrolls it again', async () => {
+  const calls = [];
+  const user = { id: 'neon-user' };
+  const id = 'c0cc5916-697f-4fc6-8ca6-fbdc40ffba80';
+  const client = { rpc: async name => {
+    calls.push(name);
+    return { data: calls.length === 1 ? [] : [{ account_id: id }] };
+  } };
+  assert.equal((await getMappedNeonUser(client, user, { allowEnrollment: true, wait: async () => {} })).id, id);
+  assert.deepEqual(calls, ['account_access', 'account_access']);
+});
+
+test('registration is explicit and returns only the account created by the server', async () => {
+  const calls = [];
+  const user = { id: 'neon-user' };
+  const id = 'c0cc5916-697f-4fc6-8ca6-fbdc40ffba80';
+  const client = { rpc: async name => {
+    calls.push(name);
+    return { data: name === 'enroll_google_account' ? id : [] };
+  } };
+  await assert.rejects(getMappedNeonUser(client, user, { wait: async () => {} }), /nie ma przypisanego profilu/);
+  assert.ok(!calls.includes('enroll_google_account'));
+  assert.equal((await getMappedNeonUser(client, user, { allowEnrollment: true, wait: async () => {} })).id, id);
+  assert.equal(calls.filter(name => name === 'enroll_google_account').length, 1);
 });
