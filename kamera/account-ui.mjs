@@ -200,7 +200,7 @@ export function mountAccountUI({ loadProfile, saveProfile, requestReset, changeP
       catch (error) { if (id === request && dialog.open) { activitySummary.replaceChildren(); activityList.replaceChildren(); activityStatus.textContent = error?.code === 'missing' ? 'Historia logowań pojawi się po aktualizacji bazy danych konta.' : 'Nie udało się pobrać historii logowań. Sprawdź połączenie.'; } }
     }
   }
-  const deviceCard = openSettings || faceSettings ? document.createElement('section') : null;
+  const deviceCard = faceSettings ? document.createElement('section') : null;
   if (deviceCard) {
     deviceCard.className = 'profileCard';
     const settingsTitle = document.createElement('h3');
@@ -214,16 +214,30 @@ export function mountAccountUI({ loadProfile, saveProfile, requestReset, changeP
       faceSlot.append(loading);
       deviceCard.append(faceSlot);
     }
-    if (openSettings) {
-      const settings = document.createElement('button');
-      settings.type = 'button';
-      settings.textContent = 'Otwórz pełne ustawienia';
-      settings.addEventListener('click', () => { dialog.close(); openSettings(); });
-      deviceCard.append(settings);
-    }
+
   }
   card.append(subtitle, status, details, edit, form); content.append(...[deviceCard, avatarCard, card, activityCard, security].filter(Boolean));
-  dialog.append(hero, content); document.body.append(dialog);
+  dialog.append(hero);
+  if (openSettings) {
+    const sections = document.createElement('nav');
+    sections.className = 'profileSections';
+    sections.setAttribute('aria-label','Zakładki profilu');
+    const active = document.createElement('span');
+    active.textContent = 'Profil';
+    active.setAttribute('aria-current','page');
+    const settings = document.createElement('button');
+    settings.type = 'button';
+    settings.textContent = 'Ustawienia';
+    settings.className = 'profileSettingsTab';
+    settings.addEventListener('click', () => {
+      if (!form.hidden && !confirm('Odrzucić niezapisane zmiany profilu?')) return;
+      dialog.close();
+      openSettings();
+    });
+    sections.append(active, settings);
+    dialog.append(sections);
+  }
+  dialog.append(content); document.body.append(dialog);
   let current = null, saving = false;
   function endEdit() { form.hidden = true; details.hidden = false; edit.hidden = false; }
   function leave() {
