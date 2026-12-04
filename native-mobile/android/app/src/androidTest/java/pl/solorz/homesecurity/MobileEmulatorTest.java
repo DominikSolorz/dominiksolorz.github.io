@@ -127,7 +127,9 @@ public class MobileEmulatorTest {
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
             control("navAccount").click();
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='menu'")),20000);
-            device.pressBack();
+            assertEquals("true",js(scenario,"typeof window.hsMobileBack==='function' && location.origin==='https://dominiksolorz.github.io' && location.pathname.startsWith('/kamera/')"));
+            // Exercise the same native callback registered for Android back without depending on emulator key injection.
+            scenario.onActivity(a->a.getOnBackPressedDispatcher().onBackPressed());
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
             device.pressBack();waitFor(()->visible(scenario,R.id.homeScreen),10000);
         }

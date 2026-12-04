@@ -115,8 +115,9 @@ public final class MainActivity extends ComponentActivity {
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if(showingHome) { finish(); return; }
-                if(pageFailed || !NavigationPolicy.isPanel(web.getUrl())) { showHome(); return; }
-                web.evaluateJavascript("(()=>typeof window.hsMobileBack==='function' ? window.hsMobileBack() : null)()", result -> {
+                if(pageFailed) { showHome(); return; }
+                // Validate the active document; WebView.getUrl() may report about:blank for a loaded base URL.
+                web.evaluateJavascript("(()=>location.origin==='https://dominiksolorz.github.io' && location.pathname.startsWith('/kamera/') && typeof window.hsMobileBack==='function' ? window.hsMobileBack() : null)()", result -> {
                     if(result==null) { showHome(); return; }
                     switch(result) {
                         case "\"home\"": currentRoute="home"; selectTab(R.id.navHome); break;
