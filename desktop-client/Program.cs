@@ -451,7 +451,7 @@ internal static class Program
                         }
                         var neonOAuth = type.GetString() == "desktop.auth.neon";
                         if (neonOAuth || type.GetString() == "desktop.auth.google") {
-                            if (!root.TryGetProperty("id", out var authId) || authId.ValueKind != JsonValueKind.String || !Guid.TryParse(authId.GetString(), out _)) return;
+                            if (!root.TryGetProperty("id", out var authId) || authId.ValueKind != JsonValueKind.String || !Guid.TryParse(authId.GetString(), out var parsedAuthId)) return;
                             string? authorizeUrl = null;
                             if (!neonOAuth) {
                                 if (!root.TryGetProperty("url", out var authUrl) || authUrl.ValueKind != JsonValueKind.String) return;
