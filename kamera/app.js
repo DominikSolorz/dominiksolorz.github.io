@@ -3009,11 +3009,8 @@ if (RECEIVER_ONLY) {
   mountAccountUI({
     faceSettings: CAN_MANAGE_CAMERA,
     openSettings: () => {
-      const control = MOBILE_OWNER_APP
-        ? document.querySelector('[data-open-mobile-view="settings"]')
-        : (document.querySelector('[data-desktop-view="settings"]') ?? document.querySelector('[data-menu-view="settings"]'));
-      if (control) control.click();
-      else setWorkspace("settings");
+      const route = new CustomEvent("hs-open-program-settings", { cancelable: true });
+      if (document.dispatchEvent(route)) setWorkspace("settings");
     },
     avatar: usesNeonAccounts ? null : {
       load: async userId => { await sameAccount(userId); return loadAvatarUrl(userId); },
