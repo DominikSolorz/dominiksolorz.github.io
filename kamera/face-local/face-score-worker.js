@@ -15,6 +15,17 @@ function initialize() {
   })();
   return ready;
 }
+function reliableEyes(points, width, height) {
+  const a = points?.[33], b = points?.[263], nose = points?.[1];
+  if (!a || !b || !nose || ![a.x,a.y,a.z,b.x,b.y,b.z,nose.x,nose.y].every(Number.isFinite)) return false;
+  const dx = (b.x-a.x)*width, dy = (b.y-a.y)*height;
+  const span = Math.hypot(dx,dy);
+  if (span < 26 || Math.abs(b.z-a.z)*width > span*.73) return false;
+  const nearEdges = point => point.x < .025 || point.x > .975 || point.y < .025 || point.y > .975;
+  if ([a,b,nose].some(nearEdges)) return false;
+  const noseAlong = (((nose.x-a.x)*width)*dx + ((nose.y-a.y)*height)*dy)/(span*span);
+  return noseAlong > .16 && noseAlong < .84;
+}
 self.onmessage = async ({ data }) => {
   const { type, frame, time } = data;
   try {
@@ -24,7 +35,7 @@ self.onmessage = async ({ data }) => {
     const results = detector.detectForVideo(frame, time);
     const group = results.faceBlendshapes;
     let scores = null;
-    if (group?.length === 1) {
+    if (group?.length === 1 && reliableEyes(results.faceLandmarks?.[0], frame.width, frame.height)) {
       const byName = new Map(group[0].categories.map(({ categoryName, score }) => [categoryName, score]));
       scores = { leftEye: byName.get('eyeBlinkLeft'), rightEye: byName.get('eyeBlinkRight'), jaw: byName.get('jawOpen') };
     }
