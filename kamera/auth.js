@@ -32,18 +32,43 @@ let resetRequestedAt = 0;
 let continuing = false;
 let googleLoginPending = false;
 
+const googleEnrollmentKey = "hs-neon-enrollment-intent";
 let googleLoginController = null;
-async function signInWithGoogle() {
+
+function clearGoogleEnrollment() {
+  try { sessionStorage.removeItem(googleEnrollmentKey); } catch { /* browser storage unavailable */ }
+}
+
+function takeGoogleEnrollment() {
+  try {
+    const saved = sessionStorage.getItem(googleEnrollmentKey);
+    clearGoogleEnrollment();
+    const at = Number(saved);
+    const age = Date.now() - at;
+    return saved !== null && Number.isFinite(at) && age >= 0 && age < 5 * 60000;
+  } catch { return false; }
+}
+
+async function signInWithGoogle(register = false) {
   if (googleLoginPending) return;
   const native = !!window.chrome?.webview;
   if (native && window.__HOME_SECURITY_ACCOUNT_OAUTH__ !== true) {
     message("Zaktualizuj HOME SECURITY Desktop, aby zalogować się przez Google.", true);
     return;
   }
+  if (usesNeonAccounts) {
+    clearGoogleEnrollment();
+    if (register) {
+      try { sessionStorage.setItem(googleEnrollmentKey, String(Date.now())); }
+      catch { message("Zezwól na pamięć sesji przeglądarki, aby utworzyć konto.", true); return; }
+    }
+  }
   googleLoginPending = true;
   googleLoginController = new AbortController();
   const button = $("googleLoginBtn"), cancel = $("cancelGoogleLogin");
+  const registerButton = $("googleRegisterBtn");
   if (button) button.disabled = true;
+  if (registerButton) registerButton.disabled = true;
   if (cancel) cancel.hidden = !native;
   message(native ? "Dokończ logowanie Google w otwartej przeglądarce. Następnie wróć do programu i wpisz PIN." : "Przekierowuję do Google. Po potwierdzeniu konta nadal wymagany będzie PIN.");
   try {
@@ -77,18 +102,31 @@ async function signInWithGoogle() {
       if (!result.data?.user || !result.data?.session) throw new Error('Nie potwierdzono sesji konta Google.');
       await continueWithSession(result.data.user);
     }
-  } catch (error) { message(explainAuthError(error), true); }
-  finally {
+  } catch (error) {
+    clearGoogleEnrollment();
+    message(explainAuthError(error), true);
+  } finally {
     googleLoginPending = false;
     googleLoginController = null;
     if (button) button.disabled = false;
+    if (registerButton) registerButton.disabled = false;
     if (cancel) cancel.hidden = true;
   }
 }
 $("cancelGoogleLogin")?.addEventListener('click',()=>googleLoginController?.abort());
 $("authClose")?.addEventListener('click',()=>googleLoginController?.abort());
 
-$("googleLoginBtn")?.addEventListener("click", signInWithGoogle);
+const googleLoginButton = $("googleLoginBtn");
+googleLoginButton?.addEventListener("click", () => signInWithGoogle());
+if (usesNeonAccounts && googleLoginButton) {
+  const button = document.createElement("button");
+  button.id = "googleRegisterBtn";
+  button.type = "button";
+  button.className = "authTextBtn";
+  button.textContent = "Utwórz konto przez Google";
+  button.addEventListener("click", () => signInWithGoogle(true));
+  googleLoginButton.after(button);
+}
 function takeDeviceEntry(user) {
   let ticket = null;
   try { ticket = JSON.parse(sessionStorage.getItem(ENTRY_TICKET) || "null"); sessionStorage.removeItem(ENTRY_TICKET); } catch (_) {}
@@ -125,7 +163,8 @@ export async function currentAccountUser() {
   // Server-confirmed user, not user-editable metadata or the browser's token text.
   const googleIdentity = user?.identities?.some(identity => identity.provider === "google");
   if (googleIdentity && !user.email_confirmed_at) throw new Error("Adres e-mail konta Google nie został potwierdzony przez usługę logowania.");
-  return usesNeonAccounts ? getMappedNeonUser(accountClient, user) : user || null;
+  if (!usesNeonAccounts || !user) return user || null;
+  return getMappedNeonUser(accountClient, user, { allowEnrollment: takeGoogleEnrollment() });
 }
 export async function accessRoleForCurrentUser() {
   const user = await currentAccountUser();
