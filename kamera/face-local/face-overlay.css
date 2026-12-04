@@ -1,0 +1,26 @@
+.face-local-overlay {
+  position: absolute;
+  inset-inline-start: .65rem;
+  inset-block-end: .65rem;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+  max-width: calc(100% - 1.3rem);
+  border-radius: .55rem;
+  padding: .35rem .5rem;
+  color: #fff;
+  background: rgba(15, 17, 22, .9);
+  font-size: .82rem;
+}
+.face-local-overlay button {
+  border-radius: .35rem;
+  padding: .3rem .55rem;
+  border: 1px solid #939aa6;
+  color: #fff;
+  background: #222630;
+  cursor: pointer;
+}
+.face-local-overlay button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.face-local-overlay [hidden] { display: none; }
