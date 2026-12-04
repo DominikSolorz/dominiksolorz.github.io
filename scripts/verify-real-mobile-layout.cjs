@@ -40,6 +40,21 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    // The public homepage is shown first: no launch advertisement and no old welcome screen.
    assert.equal(await page.locator('#hsMobileSplash, #mobileWelcome').count(),0,'no pre-login loading or welcome screen');
    assert.equal(await page.locator('#publicHome').isVisible(),true,'public homepage visible immediately');
+   const start=page.getByRole('link',{name:/Zacznij konfigurację/});
+   assert.equal(await start.count(),1,'One main onboarding path on the homepage');
+   assert.equal(await start.getAttribute('href'),'#hs-start');
+   assert.equal(await page.locator('.hsStartSteps>li').count(),3,'Three concrete onboarding steps are visible in source');
+   if(width===390){
+    const cta=await start.boundingBox();
+    assert.ok(cta&&cta.y>=0&&cta.y+cta.height<=height,'The primary action fits in the first phone viewport');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'No horizontal overflow on the phone homepage');
+    await start.click();
+    assert.equal(new URL(page.url()).hash,'#hs-start');
+    const faq=page.locator('.hsHomeFaq details').first();
+    await faq.locator('summary').click();
+    assert.equal(await faq.evaluate(el=>el.open),true,'FAQ opens with the native disclosure control');
+    await page.goto(entry,{waitUntil:'networkidle'});
+   }
    await shot('01-real-home');
    if(width>=1000){
     // A wide screen forced into the phone layout keeps that choice for sign-in.
