@@ -1,7 +1,9 @@
-// Opt in to the migrated account flow without affecting the desktop WebView.
-export function isNeonAccountRoute(search) {
+// Browsers use Neon by default. Existing receiver URLs and the Android
+// wrapper keep their current transport; Windows selects its native bridge.
+export function isNeonAccountRoute(search, userAgent = "") {
   const params = new URLSearchParams(search);
-  return params.get("konto") === "neon" && !params.has("odbiorca");
+  return !params.has("odbiorca") && params.get("konto") !== "supabase" &&
+    !userAgent.includes("HomeSecurityNative/");
 }
 
 const neonUrl = "https://ep-super-water-bh3zxt4a.c-10.eu-central-1.aws.neon.tech/homesecurity";
