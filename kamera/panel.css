@@ -5884,3 +5884,13 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverv
 }
 html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive:is(.hsHomeInFullscreen,:fullscreen) .hsHomeFrameToggle{display:none!important}
 html.mobileOwnerMode:has(.hsHomeInFullscreen) body{overflow:hidden}
+
+/* Gestures apply to the receiver image only; free page zoom outside the live tile. */
+html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive[data-gestures="true"] .hsPhoneLiveTile{touch-action:none}
+html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive[data-zoomed="true"] .hsPhoneLiveTile>video{
+  transform:var(--hs-home-zoom);transform-origin:center
+}
+html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive .hsHomeZoomReset:not([hidden]){
+  position:absolute;z-index:13;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+  min-width:44px;min-height:44px;border:1px solid #ffffff50;border-radius:12px;background:#121014de;color:#fff
+}

@@ -214,6 +214,7 @@ if (isMobileOwnerApp) {
         <span class="hsPhoneLiveEmpty"><span class="hsPlay">${ICONS.play}</span><b id="hsHomePreviewAction">Włącz podgląd</b><small id="hsHomePreviewStatus" aria-live="polite"></small></span>
         <span class="hsChip"><i class="hsDot" id="hsPhoneCamDot"></i>Kamera główna</span><span class="hsLiveBadge" id="hsPhoneLiveBadge" hidden>• NA ŻYWO</span>
       </button>
+      <button type="button" class="hsHomeZoomReset" id="hsHomeZoomReset" aria-label="Wyzeruj przybliżenie" hidden>1×</button>
       <button type="button" class="hsHomeFrameToggle" id="hsHomeFrameToggle" aria-pressed="false" aria-label="Pokaż cały kadr" hidden>Cały kadr</button>
       <button type="button" class="hsHomeFullscreen" id="hsHomeFullscreen" aria-pressed="false" aria-label="Pełny ekran" title="Pełny ekran" disabled>${ICONS.full}</button>
     </section>`;
@@ -227,6 +228,68 @@ if (isMobileOwnerApp) {
   const homeArea=homeFrame.parentElement;
   const homeVideo=homeTile.querySelector("video");
   const homeFullscreen=byId("hsHomeFullscreen");
+  const homeZoomReset=byId("hsHomeZoomReset");
+  const zoom={scale:1,x:0,y:0};
+  const fingers=new Map();
+  let gesture=null,ignoreTouchClick=false;
+  const bound=(n,max)=>Math.max(-max,Math.min(max,n));
+  const applyZoom=(scale,x,y)=>{
+    const box=homeTile.getBoundingClientRect();
+    zoom.scale=Math.max(1,Math.min(4,scale));
+    zoom.x=bound(x,box.width*(zoom.scale-1)/2);
+    zoom.y=bound(y,box.height*(zoom.scale-1)/2);
+    homeVideo.style.setProperty("--hs-home-zoom",`translate(${zoom.x}px,${zoom.y}px) scale(${zoom.scale})`);
+    homeArea.dataset.zoomed=String(zoom.scale>1);
+    homeZoomReset.hidden=zoom.scale<=1;
+  };
+  const resetZoom=()=>{
+    fingers.clear();
+    gesture=null;
+    applyZoom(1,0,0);
+  };
+  const readFingers=()=>{
+    const [a,b]=fingers.values();
+    if(!a) return null;
+    const rect=homeTile.getBoundingClientRect();
+    return {
+      x:(b?(a.x+b.x)/2:a.x)-rect.left-rect.width/2,
+      y:(b?(a.y+b.y)/2:a.y)-rect.top-rect.height/2,
+      distance:b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):0
+    };
+  };
+  const startGesture=()=>{
+    const point=readFingers();
+    gesture=point?{...point,...{scale:zoom.scale,zoomX:zoom.x,zoomY:zoom.y}}:null;
+  };
+  homeTile.addEventListener("pointerdown",event=>{
+    if(event.pointerType!=="touch")return;
+    if(!fingers.size)ignoreTouchClick=false;
+    if(homeArea.dataset.gestures!=="true" || fingers.size>=2)return;
+    fingers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    try { homeTile.setPointerCapture(event.pointerId); } catch (_) { /* capture is optional */ }
+    if(fingers.size===2)ignoreTouchClick=true;
+    startGesture();
+  });
+  homeTile.addEventListener("pointermove",event=>{
+    if(!fingers.has(event.pointerId)||!gesture)return;
+    fingers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    const p=readFingers();
+    const moved=Math.abs(p.x-gesture.x)>5||Math.abs(p.y-gesture.y)>5;
+    if(gesture.distance&&p.distance){
+      const next=Math.max(1,Math.min(4,gesture.scale*p.distance/gesture.distance));
+      const ratio=next/gesture.scale;
+      applyZoom(next,p.x-(gesture.x-gesture.zoomX)*ratio,p.y-(gesture.y-gesture.zoomY)*ratio);
+    }else if(moved||ignoreTouchClick){
+      ignoreTouchClick=true;
+      if(zoom.scale>1)applyZoom(gesture.scale,gesture.zoomX+p.x-gesture.x,gesture.zoomY+p.y-gesture.y);
+    }
+  });
+  const endGesture=event=>{
+    if(fingers.delete(event.pointerId))startGesture();
+  };
+  for(const name of ["pointerup","pointercancel","lostpointercapture"])homeTile.addEventListener(name,endGesture);
+  homeZoomReset.addEventListener("click",resetZoom);
+  window.addEventListener("resize",()=>{ if(zoom.scale>1)resetZoom(); });
   const inHomeFullscreen=()=>document.fullscreenElement===homeArea ||
     Boolean(homeVideo.webkitDisplayingFullscreen) || homeArea.classList.contains("hsHomeInFullscreen");
   const syncFullscreen=()=>{
@@ -257,7 +320,8 @@ if (isMobileOwnerApp) {
         return;
       } catch (_) { /* unsupported for this embedding */ }
     }
-    if(typeof homeVideo.webkitEnterFullscreen==="function" && homeVideo.webkitSupportsFullscreen!==false && homeVideo.readyState>=1) {
+    // The native iOS player cannot preserve the app’s gesture controls.
+    if(!navigator.maxTouchPoints && typeof homeVideo.webkitEnterFullscreen==="function" && homeVideo.webkitSupportsFullscreen!==false && homeVideo.readyState>=1) {
       try { homeVideo.webkitEnterFullscreen(); return; } catch (_) { /* use the app viewport */ }
     }
     fullFallback(true);
@@ -279,11 +343,14 @@ if (isMobileOwnerApp) {
     homeFrame.textContent=fit ? "Wypełnij ekran" : "Cały kadr";
     homeFrame.setAttribute("aria-label",fit ? "Wypełnij ekran obrazem" : "Pokaż cały kadr");
     homeFrame.parentElement.dataset.frame=fit ? "fit" : "fill";
+    resetZoom();
   });
   mirrorLivePreview(byId("video"), homeVideo, homePlaceholder);
   let homePreview=false;
   const syncHomePreview=()=>{
     const live=homePreview && Boolean(byId("topStatus")?.classList.contains("live"));
+    homeArea.dataset.gestures=String(live);
+    if(!live && (fingers.size || zoom.scale>1))resetZoom();
     byId("hsPhoneLiveBadge").hidden=!live;
     homeFrame.hidden=!live;
     homeFullscreen.disabled=!live && !inHomeFullscreen();
@@ -297,7 +364,13 @@ if (isMobileOwnerApp) {
     document.dispatchEvent(new CustomEvent("hs-mobile-home-preview",{detail:{active}}));
     syncHomePreview();
   };
-  homeTile.addEventListener("click",()=>{ if(router.current==="home" && !app.hidden) setHomePreview(!homePreview); });
+  homeTile.addEventListener("click",event=>{
+    if(event.detail && ignoreTouchClick && event.pointerType!=="mouse"){
+      ignoreTouchClick=false;
+      return;
+    }
+    if(router.current==="home" && !app.hidden)setHomePreview(!homePreview);
+  });
   const previewObserver=new MutationObserver(syncHomePreview);
   for (const id of ["topStatus","placeholder"]) {
     const node=byId(id);
