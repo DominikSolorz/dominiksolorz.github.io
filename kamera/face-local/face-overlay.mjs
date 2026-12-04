@@ -26,8 +26,8 @@ export function mountFaceOverlay({ root, video, isLive }) {
   let canvas = null, context = null;
 
   function paint(status) {
-    const { visible, blinks, mouthOpens, mouth } = counter.snapshot();
-    const message = status ?? (visible ? (mouth === 'open' ? 'Usta otwarte' : 'Twarz widoczna') : 'Nie widać jednej twarzy');
+    const { visible, blinks, mouthOpens, mouth, eyes } = counter.snapshot();
+    const message = status ?? (visible ? [eyes === 'closed' ? 'Oczy zamknięte' : 'Oczy otwarte', mouth === 'open' ? 'usta otwarte' : 'usta zamknięte'].join(' · ') : 'Nie widać jednej twarzy');
     display.textContent = `${message} · Mrugnięcia: ${blinks} · Otwarcia ust: ${mouthOpens}`;
   }
   function stop(message) {
