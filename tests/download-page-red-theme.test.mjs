@@ -40,5 +40,17 @@ test('the download page keeps platform links, current manifest metadata, and the
   assert.match(page, /id="android-apk" href="https:\/\/github\.com\/[^"]+\.apk"/);
   assert.match(page, /id="android-install"/);
   assert.match(page, /src="android-install\.mjs\?v=\d+"/);
-  assert.match(page, /href="panel\.html\?panel=owner&amp;ui=phone"/);
+  assert.match(page, /id="open-browser-panel" href="panel\.html\?konto=neon&amp;panel=owner"/);
+});
+
+
+test('APK, browser on Neon and optional PWA are distinct choices', () => {
+  for (const html of [template, page]) {
+    assert.match(html, /id="open-browser-panel" href="panel\.html\?konto=neon&amp;panel=owner">Otwórz w przeglądarce/);
+    assert.match(html, /id="android-apk" href="[^"]+" download=/);
+    assert.match(html, /Ten APK nie obsługuje kont Neon/);
+    assert.match(html, /<button[^>]+id="android-install" type="button"/);
+    assert.doesNotMatch(html, /Otwórz panel w Chrome na telefonie|instalacja nie pojawi się automatycznie/);
+    assert.match(html, /href="panel\.html\?konto=neon&amp;panel=owner">Otwórz panel iPhone/);
+  }
 });
