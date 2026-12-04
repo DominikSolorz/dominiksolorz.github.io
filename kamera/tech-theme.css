@@ -587,7 +587,6 @@ body.marketingPage,body.legalPage{background-color:var(--t-bg)!important}
 #publicHome.mktSite .hsDemoMedia{position:relative;overflow:hidden;background:#0b0b0d;aspect-ratio:16/9}
 #publicHome.mktSite .hsDemoMedia :is(video,img):not([hidden]){display:block;width:100%;height:100%;object-fit:cover}
 #publicHome.mktSite .hsDemoMedia video{transform:scale(var(--hs-demo-scale,1));pointer-events:none}
-#publicHome.mktSite .hsDemoMedia :is(video,img)[hidden]{display:none}
 #publicHome.mktSite .hsDemoTools{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;padding:.65rem .8rem 0}
 #publicHome.mktSite .hsDemoTools button{min-width:44px;min-height:44px;border:1px solid #6c4a59;border-radius:.65rem;background:#2c2027;color:#fff;font:inherit;padding:.45rem .68rem;cursor:pointer}
 #publicHome.mktSite .hsDemoTools button:disabled{opacity:.55;cursor:default}
