@@ -1,0 +1,4 @@
+
+.profileSections{display:flex;align-items:center;gap:.55rem;margin:0 0 .75rem;padding:.65rem .85rem;border-bottom:1px solid rgba(135,135,150,.25)}
+.profileSections span[aria-current]{font-weight:700}
+.profileSettingsTab{border:1px solid currentColor;border-radius:.5rem;padding:.35rem .7rem}
