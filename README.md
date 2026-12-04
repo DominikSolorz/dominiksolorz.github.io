@@ -11,14 +11,14 @@ To repozytorium zawiera cały system monitoringu HOME SECURITY: aplikację Windo
 
 ## Numerowany spis projektu
 
-[**Otwórz pełny katalog 921 plików**](docs/KATALOG-PLIKOW.md). Numery wskazują dział i miejsce w spisie, a odnośniki prowadzą do rzeczywistych plików.
+[**Otwórz pełny numerowany katalog plików**](docs/KATALOG-PLIKOW.md). Numery wskazują dział i miejsce w spisie, a odnośniki prowadzą do rzeczywistych plików.
 
 | Nr | Dział | Punkt wejścia |
 | --- | --- | --- |
 | 01 | Windows | [Kod programu, agent i instalator](aplikacja-desktopowa/README.md) |
 | 02 | Telefon | [PWA i projekty mobilne](aplikacja-mobilna/README.md) |
 | 03 | WWW | [Strona, szablony i hosting](strona-www/README.md) |
-| 04 | Kamera i nagrania | [Panel, dźwięk, detekcja i archiwum](docs/KATALOG-PLIKOW.md#04-kamera-i-nagrania) |
+| 04 | Kamera, nagrania i czujniki | [Detekcja i czujniki: co działa](docs/INSTRUKCJA-A-Z.md#41-detekcja-i-czujniki) · [pliki kamery i nagrań](docs/KATALOG-PLIKOW.md#04-kamera-i-nagrania) |
 | 05 | Konto i Neon | [Baza, logowanie i migracje](neon/README.md) |
 | 06 | Testy i publikacja | [Mapa testów](tests/README.md) · [GitHub Actions](.github/workflows/README.md) |
 | 07 | Wydania | [Wersje, instalatory i aktualizacje](docs/RELEASE-MAP.md) |
