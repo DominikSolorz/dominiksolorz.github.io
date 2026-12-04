@@ -1,0 +1,49 @@
+name: Windows face counters | Offline WebView2 smoke test
+on:
+  pull_request:
+    paths:
+      - 'kamera/face-local/**'
+      - 'desktop-client/build-face-assets.mjs'
+      - 'desktop-client/BundledPanel.cs'
+      - 'desktop-client/CameraWorkspaceTestWindow.cs'
+      - '.github/workflows/verify-local-face-counter.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  face-worker:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/kamera/updates/**
+            !/kamera/downloads/**
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: node --test tests/local-face-counter.test.mjs
+      - name: Build and verify bundled face assets without a real camera
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $version=([regex]::Match((Get-Content -Raw 'desktop-client/Program.cs'),'DesktopVersion = "([0-9.]+)"')).Groups[1].Value
+          if (-not $version) { throw 'Desktop version is missing' }
+          & "./desktop-client/build-release.ps1" -Version $version
+          if ($LASTEXITCODE -ne 0) { throw 'Windows publish failed' }
+          $exe=Join-Path $env:GITHUB_WORKSPACE "desktop-client/publish-$version/HomeSecurityDesktop.exe"
+          $report=Join-Path $env:RUNNER_TEMP 'face-worker-webview2.json'
+          $probe=Start-Process -FilePath $exe -ArgumentList @('--camera-workspace-test',('"'+$report+'"')) -WindowStyle Hidden -PassThru
+          if (-not $probe.WaitForExit(60000)) { $probe.Kill(); throw 'Offline face worker or UI timed out' }
+          if (-not (Test-Path $report)) { throw 'No WebView2 result' }
+          Get-Content -Raw $report
+          $result=Get-Content -Raw $report | ConvertFrom-Json
+          if (-not $result.ok -or -not $result.primaryRetained) { throw 'Offline face worker or camera UI failed' }

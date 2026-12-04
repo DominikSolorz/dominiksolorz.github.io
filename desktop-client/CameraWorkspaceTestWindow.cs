@@ -51,6 +51,26 @@ internal sealed class CameraWorkspaceTestWindow : Form
                       const workspace=mountCameraWorkspace({root:document.getElementById('cameraRoot'),primaryTile:primary,primaryVideo:primary.querySelector('video'),ownerId,storage,native:true,mediaDevices:fixtureDevices});
                       window.cameraWorkspaceProbe={workspace,primary};
                       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                      const faceWorker = new Worker('./face-local/face-score-worker.js');
+                      try {
+                        await new Promise((resolve,reject)=>{
+                          const timeout=setTimeout(()=>reject(Error('Face worker timed out')),20000);
+                          const done=(error)=>{clearTimeout(timeout);error?reject(error):resolve();};
+                          faceWorker.onerror=()=>done(Error('Face worker failed'));
+                          faceWorker.onmessage=({data})=>{
+                            if(data.type==='ready'){
+                              if(!data.guides?.mesh?.length || !data.guides?.accents?.length){done(Error('Face mesh topology is missing'));return;}
+                              const canvas=new OffscreenCanvas(160,120);
+                              canvas.getContext('2d').fillRect(0,0,160,120);
+                              const frame=canvas.transferToImageBitmap();
+                              faceWorker.postMessage({type:'frame',time:performance.now(),needMesh:true,frame},[frame]);
+                            } else if(data.type==='score'){
+                              done(data.faces===0&&data.scores===null&&data.mesh===null?null:Error('Empty frame produced a face mesh'));
+                            } else {done(Error('Face worker could not use its bundled assets'));}
+                          };
+                          faceWorker.postMessage({type:'init'});
+                        });
+                      } finally { faceWorker.terminate(); }
                       const cards=[...document.querySelectorAll('.cameraWorkspaceGrid>article')].map(n=>n.getBoundingClientRect());
                       const overlaps=cards.some((a,i)=>cards.some((b,j)=>i!==j&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2));
                       window.chrome.webview.postMessage({phase:'grid',ok:!overlaps&&document.querySelectorAll('.cameraSourceTile').length===4&&document.querySelector('#video')===primary.querySelector('video')});

@@ -2274,8 +2274,23 @@ function showPcLibrary() {
   if (!pcLibrary) pcLibrary = mountLibrary($("pcLibrary"), { days: () => archive.local.days(), day: d => archive.localHours(d), share: f => archive.shareLocal(f) });
   else pcLibrary.refresh();
 }
+let faceOverlayStarted = false;
+function offerLiveFaceOverlay() {
+  if (!CAN_MANAGE_CAMERA || faceOverlayStarted) return;
+  faceOverlayStarted = true;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = './face-local/face-overlay.css';
+  document.head.append(css);
+  void import('./face-local/face-overlay.mjs').then(({ mountFaceOverlay }) => {
+    mountFaceOverlay({ root: $('stage'), video, profile: $('faceProfileSettings'),
+      isLive: () => CAN_MANAGE_CAMERA && sender.live && !viewingArchive && prefs.mode !== 'off' && prefs.mode !== 'rec-only',
+    });
+  }).catch(() => css.remove()); // Optional analysis can never interrupt camera startup or recording.
+}
 function showSender() {
   applyControlVisibility();
+  offerLiveFaceOverlay();
   document.body.classList.add("cameraPc"); // bez animacji i rozmyć — mniej pracy dla procesora i karty graficznej
   $("sendPanel").hidden = false; $("watchPanel").hidden = true; $("viewEventsCard").hidden = true; $("layout").classList.add("sender");
   // Jedna kolumna: kamera, oś czasu, Start/Stop/Restart, sterowanie — ustawienia na dole.
@@ -2992,6 +3007,11 @@ if (RECEIVER_ONLY) {
     if (url) document.dispatchEvent(new CustomEvent("hs-profile-avatar", { detail: { url } }));
   }).catch(() => {});
   mountAccountUI({
+    faceSettings: CAN_MANAGE_CAMERA,
+    openSettings: () => {
+      const route = new CustomEvent("hs-open-program-settings", { cancelable: true });
+      if (document.dispatchEvent(route)) setWorkspace("settings");
+    },
     avatar: usesNeonAccounts ? null : {
       load: async userId => { await sameAccount(userId); return loadAvatarUrl(userId); },
       save: async (blob, userId) => {
