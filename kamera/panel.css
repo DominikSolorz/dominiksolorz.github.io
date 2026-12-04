@@ -5629,8 +5629,10 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 
 /* Profil w stopce bocznego paska Windows. Popover pozostaje dostępny po zwinięciu paska. */
 .desktopMode .desktopAccountMoved,.desktopMode .desktopNav [data-hs-go="account"][hidden]{display:none!important}
-html.desktopMode body .desktopWindowsSidebar:has(.desktopProfileDock){padding-bottom:66px!important}
-.desktopProfileDock{box-sizing:border-box;position:fixed;inset:auto auto 0 0;width:var(--desktop-sidebar,240px);z-index:2;padding:8px 10px 10px;border-top:1px solid var(--hs-line,#39363b);background:var(--hs-panel,#171619);color:var(--hs-text,#fafafa)}
+html[data-client-runtime="windows"].desktopMode body .desktopSidebar.desktopWindowsSidebar{position:fixed;inset:0 auto 0 0;height:auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0 10px!important;gap:4px}
+.desktopRailScroll{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding-block:2px}
+.desktopRailFooter{flex:none;display:grid;min-width:0;gap:4px;padding-block:6px;border-top:1px solid var(--hs-line,#39363b)}
+.desktopProfileDock{min-width:0;color:var(--hs-text,#fafafa)}
 .desktopProfileTrigger{display:flex;align-items:center;gap:10px;width:100%;padding:5px 8px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
 .desktopProfileTrigger:hover{background:var(--hs-panel2,#252329)}
 .desktopProfileAvatar{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#922d38;color:#fff}
@@ -5653,8 +5655,9 @@ html.desktopMode body .desktopWindowsSidebar:has(.desktopProfileDock){padding-bo
 .desktopSidebarCollapsed .desktopSearchTrigger :is(span,kbd){display:none}
 .desktopQuickSearch{position:fixed;inset:80px auto auto 12px;box-sizing:border-box;width:min(350px,calc(100vw - 24px));margin:0;padding:8px;border:1px solid var(--hs-line2,#47444b);border-radius:12px;background:var(--hs-panel,#171619);box-shadow:0 12px 30px #0005}
 html.desktopMode body .desktopQuickSearch .desktopSearch{display:flex!important;width:100%!important;max-width:none;margin:0!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopWindowsSidebar .hsSideStatus{min-height:44px;margin:auto 12px 12px;padding:8px;align-items:center;justify-content:center;flex-direction:row}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopWindowsSidebar .hsSideStatus::before,.desktopWindowsSidebar .hsSideStatus small,.desktopSidebarCollapsed .desktopWindowsSidebar .hsSideStatus>span:last-child{display:none}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopRailFooter .hsSideStatus{min-height:44px;margin:0;padding:5px 8px;gap:6px;align-items:center;justify-content:flex-start;flex-direction:row;text-align:left;overflow-wrap:anywhere}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopRailFooter .hsSideStatus::before,.desktopRailFooter .hsSideStatus small,.desktopSidebarCollapsed .desktopRailFooter .hsSideStatus>span:last-child{display:none}
+html.desktopMode.desktopSidebarCollapsed body .desktopRailFooter .hsSideStatus{justify-content:center}
 
 /* Windows: jeden obraz w centrum, pozostałe informacje poniżej. */
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopOverview.desktopCameraFocus:not([hidden]){
@@ -5669,7 +5672,24 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopOverview
 .desktopRailHeader>#desktopCollapse{display:grid;place-items:center;align-self:flex-end;margin:0 4px!important;cursor:pointer}
 .desktopRailHeader>#desktopCollapse svg{width:20px;height:20px}
 .desktopSidebarCollapsed .desktopRailHeader>#desktopCollapse{align-self:center}
-.desktopSidebarCollapsed .desktopRailHeader>.desktopBrand{display:none}
+html.desktopMode.desktopSidebarCollapsed body .desktopRailHeader>.desktopBrand{display:none!important}
+html.desktopMode body .desktopRailHeader>.desktopBrand>span{min-width:0;white-space:normal!important}
+html.desktopMode body .desktopRailHeader>.desktopBrand small{white-space:normal}
+html.desktopMode.desktopSidebarCollapsed body .desktopWindowsSidebar :is(.desktopSearchDock,.desktopNav){padding-inline:0!important}
+html.desktopMode.desktopSidebarCollapsed body .desktopWindowsSidebar .desktopNav button{justify-content:center;padding-inline:0!important}
+@media(max-height:420px){html.desktopMode body .desktopRailHeader>.desktopBrand{display:none!important}}
+
+/* Rzędy nakładki Windows: status u góry, akcje i analiza osobno na dole. */
+html.desktopMode body #stage.desktopWindowsStage .hsLiveTop{flex-wrap:wrap;align-items:center}
+html.desktopMode body #stage.desktopWindowsStage .hsCamName{margin-left:0;max-width:100%;overflow-wrap:anywhere}
+html.desktopMode body #stage.desktopWindowsStage .hsLiveTop :is(#liveBadge,#recBadge,.monitorClock){position:static!important;inset:auto!important;margin:0}
+html.desktopMode body #stage.desktopWindowsStage .hsLiveTop .monitorClock{flex:1 0 100%;min-width:0}
+.desktopStageTools{position:absolute;inset:auto 0 0;z-index:9;display:grid;gap:4px;padding:6px 12px 10px;pointer-events:none;background:linear-gradient(180deg,transparent,#080808d6)}
+html.desktopMode body #stage.desktopWindowsStage .desktopStageTools .hsLiveBar{position:static;flex-wrap:wrap;gap:8px;padding:0;background:none}
+html.desktopMode body #stage.desktopWindowsStage .desktopStageTools :is(#audioHud,#liveRewind,.face-local-overlay){position:static!important;inset:auto!important;max-width:100%;min-width:0;margin:0;transform:none;pointer-events:auto}
+html.desktopMode body #stage.desktopWindowsStage .desktopStageTools .face-local-overlay{justify-self:start}
+html.desktopMode body #stage.desktopWindowsStage .desktopStageTools #audioHud{flex-wrap:wrap;padding:4px}
+html.desktopMode body #stage.desktopWindowsStage #audioHud #soundBtn::after{content:none!important}
 @media(prefers-reduced-motion:no-preference){
   html[data-client-runtime="windows"].desktopMode body .desktopSidebar{transition:width 160ms ease-out}
   html[data-client-runtime="windows"].desktopMode body :is(.desktopQuickSearch,.desktopProfileMenu):popover-open{animation:desktopPanelReveal 140ms ease-out}
