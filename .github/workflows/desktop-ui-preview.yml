@@ -10,6 +10,12 @@ on:
       - 'kamera/app.js'
       - 'desktop-client/Program.cs'
       - '.github/workflows/desktop-ui-preview.yml'
+  # Verify the packaged Windows panel before merging UI changes.
+  pull_request:
+    paths:
+      - 'kamera/desktop.js'
+      - 'tests/desktop-concept-220.test.mjs'
+      - '.github/workflows/desktop-ui-preview.yml'
   workflow_dispatch:
 
 permissions:

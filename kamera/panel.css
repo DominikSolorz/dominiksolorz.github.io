@@ -5614,3 +5614,15 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 .accountWorkspace .profileSignIns li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 12px;border:1px solid #2a2c33;border-radius:10px;background:#121317}
 .accountWorkspace .profileSignIns strong{font-size:14px}
 .accountWorkspace .profileSignIns span{color:#a5a8b2;font-size:13px}
+
+/* Nawigacja instalowanego Windows: skróty pomocnicze w jednej grupie. */
+.desktopMore{min-width:0}
+.desktopMore>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;list-style:none;cursor:pointer;color:inherit}
+.desktopMore>summary::-webkit-details-marker{display:none}
+.desktopMore>summary:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.desktopMore>summary:hover,.desktopMore[open]>summary{background:rgba(127,127,127,.14)}
+.desktopMore>summary>i{flex:0 0 20px;text-align:center;font:700 20px/1 system-ui}
+.desktopMore:not([open])>.desktopMoreTools{display:none}
+.desktopMoreTools{display:grid;min-width:0;gap:4px;padding-top:4px}
+.desktopSidebarCollapsed .desktopMore>summary{justify-content:center;padding:0 4px}
+.desktopSidebarCollapsed .desktopMore>summary>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

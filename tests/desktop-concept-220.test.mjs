@@ -98,3 +98,19 @@ test('real desktop UI preview is a downloadable CI artifact rather than a fake r
  assert.ok(workflow.includes('preview'));
  assert.ok(!workflow.includes('desktop-update.json'),'preview must not rewrite live auto-update manifest');
 });
+
+test('native Windows navigation groups secondary tools and preserves matching cached assets',async()=>{
+ const [desktop,css,html,sw]=await Promise.all(['kamera/desktop.js','kamera/panel.css','kamera/panel.html','kamera/sw.js'].map(read));
+ const compact=desktop.replace(/\r\n/g,'\n').match(/if \(document\.documentElement\.dataset\.clientRuntime === "windows"\) \{([\s\S]*?)\n  \}\n  const navPaths/)?.[1];
+ assert.ok(compact,'the compact menu must not run in desktop browsers or PWA');
+ assert.match(compact,/createElement\("details"\)/);
+ assert.match(compact,/createElement\("summary"\)/);
+ for(const tool of ['map','schedule','diagnostics','ctrl','updates']) assert.ok(compact.includes('"'+tool+'"'),tool+' is still reachable');
+ assert.match(compact,/profile\.title = "Mój profil"/);
+ assert.match(compact,/textContent = "Podgląd"/);
+ assert.match(css,/\.desktopMore:not\(\[open\]\)>\.desktopMoreTools\{display:none\}/);
+ for(const asset of ['panel.css','desktop.js']) {
+  const source=html.split('"').find(value=>value.startsWith(asset+'?v='));
+  assert.ok(source && sw.includes('"./'+source+'"'),asset+' cache must match the panel');
+ }
+});
