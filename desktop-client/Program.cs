@@ -409,7 +409,7 @@ internal static class Program
             await RefreshWebShellIfNeededAsync();
             new BundledPanel().Attach(webView.CoreWebView2);
             await webView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(
-                "window.__HOME_SECURITY_DESKTOP__ = true; window.__HOME_SECURITY_DEVICE__ = 'windows'; window.__HOME_SECURITY_BUNDLED_PANEL__ = true; window.__HOME_SECURITY_ACCOUNT_OAUTH__ = true;");
+                "window.__HOME_SECURITY_DESKTOP__ = true; window.__HOME_SECURITY_DEVICE__ = 'windows'; window.__HOME_SECURITY_BUNDLED_PANEL__ = true; window.__HOME_SECURITY_ACCOUNT_OAUTH__ = true; window.__HOME_SECURITY_NEON_OAUTH__ = true;");
             WriteDiagnostic("webview-ready", new { dataPath });
 
             var settings = webView.CoreWebView2.Settings;
@@ -449,9 +449,14 @@ internal static class Program
                                 accountOAuthCancellation?.Cancel();
                             return;
                         }
-                        if (type.GetString() == "desktop.auth.google") {
-                            if (!root.TryGetProperty("id", out var authId) || authId.ValueKind != JsonValueKind.String || !Guid.TryParse(authId.GetString(), out var parsedAuthId)
-                                || !root.TryGetProperty("url", out var authUrl) || authUrl.ValueKind != JsonValueKind.String) return;
+                        var neonOAuth = type.GetString() == "desktop.auth.neon";
+                        if (neonOAuth || type.GetString() == "desktop.auth.google") {
+                            if (!root.TryGetProperty("id", out var authId) || authId.ValueKind != JsonValueKind.String || !Guid.TryParse(authId.GetString(), out var parsedAuthId)) return;
+                            string? authorizeUrl = null;
+                            if (!neonOAuth) {
+                                if (!root.TryGetProperty("url", out var authUrl) || authUrl.ValueKind != JsonValueKind.String) return;
+                                authorizeUrl = authUrl.GetString();
+                            }
                             var requestId = authId.GetString()!;
                             if (accountOAuthRequest is not null) return;
                             accountOAuthRequest = requestId;
@@ -459,7 +464,10 @@ internal static class Program
                             accountOAuthCancellation = cancellation;
                             var source = e.Source;
                             try {
-                                var result = await accountOAuth.SignInAsync(authUrl.GetString()!, url => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }), cancellation.Token);
+                                void OpenBrowser(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+                                var result = neonOAuth
+                                    ? await accountOAuth.SignInNeonAsync(OpenBrowser, cancellation.Token)
+                                    : await accountOAuth.SignInAsync(authorizeUrl!, OpenBrowser, cancellation.Token);
                                 // Never log the authorization URL, one-use code, state or account tokens.
                                 if (!IsDisposed && webView.CoreWebView2.Source == source && AgentWebViewBridge.Trusted(source)) {
                                     webView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new { type = "desktop.auth.google.result", id = requestId, code = result.Code, error = result.Error }));

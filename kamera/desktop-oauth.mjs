@@ -27,6 +27,13 @@ const errors = {
 export function desktopGoogleCode(url, {signal, webview = window.chrome?.webview, supported = window.__HOME_SECURITY_ACCOUNT_OAUTH__ === true} = {}) {
   if (!supported || !webview) return Promise.reject(new Error('Zaktualizuj HOME SECURITY Desktop, aby zalogować się przez Google.'));
   if (!validAuthorizeUrl(url)) return Promise.reject(new Error(errors.AUTH_URL_REJECTED));
+  return desktopAuthorization({type:'desktop.auth.google',url}, webview, signal);
+}
+export function desktopNeonVerifier({signal, webview = window.chrome?.webview, supported = window.__HOME_SECURITY_NEON_OAUTH__ === true} = {}) {
+  if (!supported || !webview) return Promise.reject(new Error('Zaktualizuj HOME SECURITY Desktop, aby zalogować się przez Google.'));
+  return desktopAuthorization({type:'desktop.auth.neon'}, webview, signal);
+}
+function desktopAuthorization(request, webview, signal) {
   return new Promise((resolve, reject) => {
     const id = crypto.randomUUID();
     let timer;
@@ -47,7 +54,7 @@ export function desktopGoogleCode(url, {signal, webview = window.chrome?.webview
     webview.addEventListener('message',receive);
     signal?.addEventListener('abort',cancel,{once:true});
     timer = setTimeout(() => { clean(); reject(new Error(errors.AUTH_TIMEOUT)); },185000);
-    try { webview.postMessage({type:'desktop.auth.google',id,url}); }
+    try { webview.postMessage({...request,id}); }
     catch { clean(); reject(new Error(errors.AUTH_BROWSER_UNAVAILABLE)); }
   });
 }
