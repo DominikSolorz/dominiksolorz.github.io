@@ -43,11 +43,19 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await shot('01-real-home');
    if(width>=1000){
     // A wide screen forced into the phone layout keeps that choice for sign-in.
-    await page.goto('https://dominiksolorz.github.io/kamera/panel.html?auth=login&layout=manual&ui=phone',{waitUntil:'networkidle'});
+    await page.goto('https://dominiksolorz.github.io/kamera/panel.html?auth=login&konto=supabase&layout=manual&ui=phone',{waitUntil:'networkidle'});
    }else{
     const siteMenu=page.locator('.mktMobileMenu summary');
     if(await siteMenu.isVisible())await siteMenu.click();
     await page.locator('a[href="panel.html?auth=login"]:visible').first().click();
+   }
+   // The layout test uses a mock of the legacy email/password API. Make its
+   // backend explicit; the ordinary owner login now uses Google via Neon.
+   if(width<1000) {
+    await page.waitForURL(url=>url.pathname.endsWith('/panel.html')&&url.searchParams.get('auth')==='login');
+    const legacy = new URL(page.url());
+    legacy.searchParams.set('konto','supabase');
+    await page.goto(legacy.href,{waitUntil:'networkidle'});
    }
    await page.locator('#loginForm input[name=email]').fill(user.email);
    await page.locator('#loginForm input[name=password]').fill('fixture-password');
