@@ -94,7 +94,7 @@ internal static class Program
     private static bool AnotherDesktopIsRunning()
     {
         using var current = Process.GetCurrentProcess();
-        var windows = Process.GetProcessesByName(current.ProcessName);
+        var windows = Process.GetProcessesByName("HomeSecurityDesktop");
         try { return windows.Any(process => process.Id != current.Id); }
         finally { foreach (var process in windows) process.Dispose(); }
     }
@@ -163,6 +163,8 @@ internal static class Program
                 parentStopped = true;
             }
             catch (ArgumentException) { parentStopped = true; /* The parent has already exited. */ }
+            if (AnotherDesktopIsRunning())
+                throw new IOException("Inne okno HOME SECURITY jest uruchomione. Aktualizacja wstrzymana.");
 
             var pending = JsonSerializer.Deserialize<PendingUpdate>(File.ReadAllText(pendingPath));
             if (pending is null ||
