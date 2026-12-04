@@ -125,6 +125,7 @@ if (desktopRequested) {
   shell.append(mountLocationMap());
   document.body.prepend(shell);
   const updateNotice = document.createElement("section");
+  let manualUpdateCheck = false;
   updateNotice.id = "desktopUpdateNotice"; updateNotice.className = "desktopUpdateNotice"; updateNotice.hidden = true;
   updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY">↻ Zaktualizuj</button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
   // Always show the available native update inside the LEFT navigation rail.
@@ -134,7 +135,8 @@ if (desktopRequested) {
     const state = event.data;
     if (state?.type !== "desktop.update.state") return;
     const presentation=desktopUpdatePresentation(state);
-    updateNotice.hidden = !presentation.visible;
+    updateNotice.hidden = !presentation.visible && !manualUpdateCheck;
+    $("desktopUpdateAction").hidden = !presentation.visible;
     $("desktopUpdateAction").disabled = !presentation.enabled;
     $("desktopUpdateAction").textContent = presentation.label;
     $("desktopUpdateStatus").textContent = state.message || "";
@@ -668,7 +670,14 @@ if (desktopRequested) {
     if (go === "ctrl") { setActive("controls"); setTimeout(() => $("ctrlBar")?.scrollIntoView({ behavior: "smooth", block: "center" }), 0); }
     else if (go === "account") document.querySelector(".topbar .accountActions>button:not(#lockBtn):not(.hsAccount)")?.click();
     else if (go === "schedule") { setActive("settings"); setTimeout(() => settingsScreen.querySelector('[data-settings-group="recording"]')?.click(), 0); }
-    else if (go === "updates") setActive("diagnostics");
+    else if (go === "updates") {
+      if (!window.chrome?.webview) { setActive("diagnostics"); return; }
+      if (!updatePanelVisible) return;
+      manualUpdateCheck = true;
+      updateNotice.hidden = false;
+      $("desktopUpdateStatus").textContent = "Sprawdzam dostępność aktualizacji…";
+      window.chrome.webview.postMessage({ type: "desktop.update.check" });
+    }
     else if (go === "map") document.querySelector(".mobileMapOpen")?.click();
   }));
   document.addEventListener("hs-recordings-closed", () => setActive("live"));
