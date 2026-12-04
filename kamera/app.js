@@ -88,7 +88,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "289"; // musi się zgadzać z version.json
+const VERSION = "290"; // musi się zgadzać z version.json
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
 const localRecClient = {
@@ -946,7 +946,7 @@ window.chrome?.webview?.addEventListener("message", async event => {
 
 // ---------- Kanał sygnalizacji z automatycznym wznawianiem ----------
 const signalClient = usesNeonAccounts && !RECEIVER_ONLY ? createNeonSignalClient({ api: accountClient }) : supabase;
-function reconnectingChannel({ onSignal, onSubscribed, label }) {
+function reconnectingChannel({ onSignal, onSubscribed, onChannelRetry, label }) {
   return createReconnectingChannel({
     client: signalClient,
     name: CHANNEL,
@@ -954,7 +954,10 @@ function reconnectingChannel({ onSignal, onSubscribed, label }) {
     onSubscribed,
     delayForAttempt: retryDelay,
     onError: error => setStatus(`Błąd połączenia: ${errText(error)}`),
-    onRetry: delay => setStatus(`${label}: utracono połączenie z serwerem. Ponawiam za ${Math.round(delay / 1000)} s…`),
+    onRetry: (delay, status, error) => {
+      onChannelRetry?.(status, error);
+      setStatus(`${label}: utracono połączenie z serwerem. Ponawiam za ${Math.round(delay / 1000)} s…`);
+    },
   });
 }
 const send = (ch, payload) => ch?.send({ type: "broadcast", event: "signal", payload });
@@ -1822,11 +1825,22 @@ const viewer = (() => {
       ? "✅ Komputer odtwarza Twój głos — mów"
       : "🔇 Komputer wyciszył rozmowę. Kliknij okno HOME SECURITY na komputerze albo zaktualizuj program.";
   }
-  let camOff = false, liveNote = false;
+  let camOff = false, liveNote = false, transportProblem = "";
   const chan = reconnectingChannel({
     label: "Podgląd",
     onSignal,
-    onSubscribed: () => { if (pc?.connectionState !== "connected") { setStatus(""); showPlaceholder("Czekam na obraz z kamery…"); join(); } },
+    onChannelRetry: (_status, error) => {
+      if (!usesNeonAccounts || RECEIVER_ONLY) return;
+      const code = error?.code;
+      // Display only recognized service codes, not request data or auth details.
+      const suffix = typeof code === "string" && /^(?:PGRST[0-9]{3}|[0-9A-Z]{5})$/.test(code) ? ` (${code})` : "";
+      transportProblem = `Nie udało się połączyć z usługą kamery Neon${suffix}. Ponawiam połączenie…`;
+      if (pc?.connectionState !== "connected") showPlaceholder(transportProblem);
+    },
+    onSubscribed: () => {
+      transportProblem = "";
+      if (pc?.connectionState !== "connected") { setStatus(""); showPlaceholder("Czekam na obraz z kamery…"); join(); }
+    },
   });
 
   function join() { lastJoin = Date.now(); send(chan.channel, { type: "viewer-join", viewerId }); }
@@ -2026,7 +2040,9 @@ const viewer = (() => {
       if (pc?.connectionState === "connected" || (camOff && now - lastSeen < OFFLINE_AFTER_MS)) { brokenSince = 0; return; }
       if (!brokenSince) brokenSince = now;
       const offline = !lastSeen || now - lastSeen > OFFLINE_AFTER_MS;
-      if (offline && chan.channel) {
+      if (transportProblem && pc?.connectionState !== "connected") {
+        showPlaceholder(transportProblem);
+      } else if (offline && chan.channel) {
         showPlaceholder(IS_DESKTOP ? "Kamera nie nadaje.\nJeśli to komputer z kamerą, kliknij przycisk poniżej." : "Kamera nie nadaje (komputer offline).\nPołączę się sam, gdy wróci.");
         $("startHere").hidden = !IS_DESKTOP;
       }
@@ -2453,7 +2469,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "289";
+  const SERVICE_WORKER_BUILD = "290";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{

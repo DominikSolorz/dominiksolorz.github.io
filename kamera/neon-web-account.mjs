@@ -1,7 +1,17 @@
-// Opt in to the migrated account flow without affecting the desktop WebView.
-export function isNeonAccountRoute(search) {
+// Use Neon by default for web owner and sign-in links, including existing
+// shortcuts without konto=neon. The native WebView selects its own backend.
+export function isNeonAccountRoute(search, userAgent = "") {
+  // The installed Android WebView blocks external OAuth navigation and
+  // has no handoff back to this panel yet. Keep its existing account flow.
+  if (/\bHomeSecurityNative\/\S+ Android\b/.test(userAgent)) return false;
   const params = new URLSearchParams(search);
-  return params.get("konto") === "neon" && !params.has("odbiorca");
+  if (params.has("odbiorca")) return false;
+  if (params.has("konto")) return params.get("konto") === "neon";
+  // Keep the legacy sign-up and recovery routes separate from owner login.
+  if (params.has("code") || params.has("access_token")) return false;
+  const auth = params.get("auth");
+  if (auth !== null) return auth === "login";
+  return ["owner", "wlasciciel"].includes(params.get("panel"));
 }
 
 const neonUrl = "https://ep-super-water-bh3zxt4a.c-10.eu-central-1.aws.neon.tech/homesecurity";
