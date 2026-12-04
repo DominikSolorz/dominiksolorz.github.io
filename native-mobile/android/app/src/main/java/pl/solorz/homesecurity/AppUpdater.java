@@ -60,12 +60,13 @@ public final class AppUpdater {
                 message = "Kanał aktualizacji APK nie jest jeszcze uruchomiony.";
             } catch (Exception failure) {
                 message = "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie po połączeniu z internetem.";
-            } finally {
-                busy.set(false);
             }
             UpdateFeed.Offer result = offer;
             String notice = message;
-            ui.post(() -> showOffer(result, notice, manual));
+            ui.post(() -> {
+                busy.set(false);
+                showOffer(result, notice, manual);
+            });
         });
     }
 
