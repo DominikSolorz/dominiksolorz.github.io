@@ -27,7 +27,7 @@ import { closeRecordingFragment } from './close-recording-fragment.mjs?v=1';
 import { createPictureInPicture } from './picture-in-picture.mjs?v=1';
 import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=34";
 import { mountDvr } from "./dvr-ui.js?v=110";
-import { accountClient } from "./auth.js?v=17";
+import { accountClient, usesNeonAccounts } from "./auth.js?v=17";
 import { currentAccountUser, requestPasswordReset, changeCurrentPin } from "./auth.js?v=17";
 import { mountAccountUI } from "./account-ui.mjs?v=4";
 import { audioConstraints, applyAudioProfile, audioStatus } from './audio-profile.mjs?v=2';
@@ -39,6 +39,7 @@ import { freshUpdateURL } from "./core/update-navigation.mjs?v=1";
 import { NativeAgentClient } from "./communication/native-agent-client.mjs";
 import { createAgentTelemetry } from "./communication/agent-telemetry.mjs?v=2";
 import { createReconnectingChannel } from "./core/reconnecting-channel.mjs?v=1";
+import { createNeonSignalClient } from "./core/neon-signal-client.mjs";
 import { captureEventFrame } from "./workspace-panels.mjs?v=5";
 import { CommandClient, CommandDispatcher } from "./communication/commands.mjs";
 import { createPeerDiagnostics } from "./core/peer-diagnostics.mjs";
@@ -944,9 +945,10 @@ window.chrome?.webview?.addEventListener("message", async event => {
 });
 
 // ---------- Kanał sygnalizacji z automatycznym wznawianiem ----------
+const signalClient = usesNeonAccounts && !RECEIVER_ONLY ? createNeonSignalClient({ api: accountClient }) : supabase;
 function reconnectingChannel({ onSignal, onSubscribed, label }) {
   return createReconnectingChannel({
-    client: supabase,
+    client: signalClient,
     name: CHANNEL,
     onSignal,
     onSubscribed,
@@ -1772,6 +1774,7 @@ const sender = (() => {
 
   async function report() {
     if (yielded) return; // stan raportuje okno, które ma kamerę
+    if (usesNeonAccounts) return;
     const { data: { session } } = await accountClient.auth.getSession();
     if (!session) return;
     const r = archive.status();
@@ -2973,7 +2976,7 @@ if (RECEIVER_ONLY) {
     if (url) document.dispatchEvent(new CustomEvent("hs-profile-avatar", { detail: { url } }));
   }).catch(() => {});
   mountAccountUI({
-    avatar: {
+    avatar: usesNeonAccounts ? null : {
       load: async userId => { await sameAccount(userId); return loadAvatarUrl(userId); },
       save: async (blob, userId) => {
         await sameAccount(userId);
@@ -2991,7 +2994,7 @@ if (RECEIVER_ONLY) {
         await accountClient.storage.from(AVATAR_BUCKET).remove([`${userId}/avatar`]);
       }
     },
-    loadActivity: async userId => {
+    loadActivity: usesNeonAccounts ? null : async userId => {
       await sameAccount(userId);
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
       const [list, count, security] = await Promise.all([
@@ -3034,7 +3037,10 @@ if (RECEIVER_ONLY) {
       } catch (error) { if (wasLive) await archive.abortUpdate(); throw error; }
       sender.stop(); viewer.stop(); lock(); ACCESS_KEY = null;
       sessionStorage.removeItem("hs-device-entry-v1");
-      location.replace(`${location.origin}${location.pathname}?auth=login`);
+      const loginUrl = new URL(location.pathname, location.origin);
+      loginUrl.searchParams.set("auth", "login");
+      if (usesNeonAccounts) loginUrl.searchParams.set("konto", "neon");
+      location.replace(loginUrl.href);
     },
     onError: toastMsg,
   });
