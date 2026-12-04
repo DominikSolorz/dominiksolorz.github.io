@@ -84,18 +84,12 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.ok(menu.x+menu.width<=brand.x&&brand.x+brand.width<=bell.x,'Menu, brand and bell must not overlap '+JSON.stringify({width,menu,brand,bell}));
    const originalVideo=await page.locator('#video').evaluateHandle(el=>el);
    await shot('04-real-dashboard');
-   for(const view of ['camera','recordings','settings','cloud']){
+   assert.equal(await page.locator('#mobileOverview [data-open-mobile-view="settings"], #mobileMenuPage [data-open-mobile-view="settings"], [data-hs-side="settings"]').count(),0, 'Settings must no longer appear outside Profile');
+   for(const view of ['camera','recordings','cloud']){
     await page.locator('#mobileOverview [data-open-mobile-view="'+view+'"]').click();
     assert.equal(await page.locator('body').getAttribute('data-mobile-view'),view);
     assert.equal(await page.locator('#mobileOverview').isVisible(),false);
     assert.equal(await originalVideo.evaluate(node=>node===document.getElementById('video')),true,'Navigation must preserve the real video element');
-    if(view==='settings'){
-     assert.equal(await page.locator('#mobileSettingsHome .mobileSettingCategories > *').count(),7);
-     await page.locator('#mobileSettingsHome [data-setting-section="image"]').click();
-     await page.locator('.mobileMediaTabs [data-setting-section="sound"]').click();
-     assert.equal(await page.locator('body').getAttribute('data-mobile-settings'),'sound');
-     await page.locator('.mobileSettingsBack').click();
-    }
     if(view==='cloud')assert.equal(await page.locator('#dvrCard').isVisible(),false,'Cloud must not include the player');
     if(view==='recordings')assert.equal(await page.locator('#mobileRecordingStorage').isVisible(),false,'Archive must not include storage settings');
     await shot('05-real-'+view);
@@ -121,6 +115,15 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('#mobileMenuBtn').click();
    await page.locator('#mobileMenuPage [data-open-mobile-profile]').click();
    await page.locator('.accountDialog').waitFor({state:'visible'});
+   await page.locator('.accountDialog .profileSettingsTab').click();
+   await page.locator('#mobileSettingsHome').waitFor({state:'visible'});
+   assert.equal(await originalVideo.evaluate(node=>node===document.getElementById('video')),true,'Profile navigation must preserve the camera node');
+   assert.equal(await page.locator('#mobileSettingsHome .mobileSettingCategories > *').count(),7);
+   await page.locator('#mobileSettingsHome [data-setting-section="image"]').click();
+   await page.locator('.mobileMediaTabs [data-setting-section="sound"]').click();
+   assert.equal(await page.locator('body').getAttribute('data-mobile-settings'),'sound');
+   await page.locator('.mobileSettingsBack').click();
+   await shot('08-program-settings-from-profile');
    assert.deepEqual(errors,[]);
    console.log(`PASS ${width}x${height}: real home/login, wrong and correct PIN, protection card and five tiles, separate menu/cloud/settings, no bottom navigation, profile and preserved video node`);
    await page.close();

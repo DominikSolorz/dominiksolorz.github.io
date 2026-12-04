@@ -43,7 +43,7 @@ async function squareAvatar(file) {
   return blob;
 }
 
-export function mountAccountUI({ loadProfile, saveProfile, requestReset, changePin, logout, onError, avatar = null, loadActivity = null }) {
+export function mountAccountUI({ loadProfile, saveProfile, requestReset, changePin, logout, onError, avatar = null, loadActivity = null, openSettings = null, faceSettings = false }) {
   const actions = document.createElement('div');
   actions.className = 'accountActions';
   const profileButton = document.createElement('button');
@@ -200,8 +200,44 @@ export function mountAccountUI({ loadProfile, saveProfile, requestReset, changeP
       catch (error) { if (id === request && dialog.open) { activitySummary.replaceChildren(); activityList.replaceChildren(); activityStatus.textContent = error?.code === 'missing' ? 'Historia logowań pojawi się po aktualizacji bazy danych konta.' : 'Nie udało się pobrać historii logowań. Sprawdź połączenie.'; } }
     }
   }
-  card.append(subtitle, status, details, edit, form); content.append(...[avatarCard, card, activityCard, security].filter(Boolean));
-  dialog.append(hero, content); document.body.append(dialog);
+  const deviceCard = faceSettings ? document.createElement('section') : null;
+  if (deviceCard) {
+    deviceCard.className = 'profileCard';
+    const settingsTitle = document.createElement('h3');
+    settingsTitle.textContent = 'Ustawienia urządzenia';
+    deviceCard.append(settingsTitle);
+    if (faceSettings) {
+      const faceSlot = document.createElement('div');
+      faceSlot.id = 'faceProfileSettings';
+      const loading = document.createElement('p');
+      loading.textContent = 'Ustawienia analizy twarzy pojawią się po uruchomieniu podglądu.';
+      faceSlot.append(loading);
+      deviceCard.append(faceSlot);
+    }
+
+  }
+  card.append(subtitle, status, details, edit, form); content.append(...[deviceCard, avatarCard, card, activityCard, security].filter(Boolean));
+  dialog.append(hero);
+  if (openSettings) {
+    const sections = document.createElement('nav');
+    sections.className = 'profileCard profileSections';
+    sections.setAttribute('aria-label','Zakładki profilu');
+    const active = document.createElement('span');
+    active.textContent = 'Profil';
+    active.setAttribute('aria-current','page');
+    const settings = document.createElement('button');
+    settings.type = 'button';
+    settings.textContent = 'Ustawienia';
+    settings.className = 'profileSettingsTab';
+    settings.addEventListener('click', () => {
+      if (!form.hidden && !confirm('Odrzucić niezapisane zmiany profilu?')) return;
+      dialog.close();
+      openSettings();
+    });
+    sections.append(active, settings);
+    dialog.append(sections);
+  }
+  dialog.append(content); document.body.append(dialog);
   let current = null, saving = false;
   function endEdit() { form.hidden = true; details.hidden = false; edit.hidden = false; }
   function leave() {

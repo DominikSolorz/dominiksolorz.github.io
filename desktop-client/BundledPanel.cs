@@ -14,14 +14,14 @@ internal sealed class BundledPanel
         [".json"] = "application/json", [".webmanifest"] = "application/manifest+json",
         [".png"] = "image/png", [".jpg"] = "image/jpeg", [".jpeg"] = "image/jpeg",
         [".svg"] = "image/svg+xml", [".ico"] = "image/x-icon", [".webp"] = "image/webp",
-        [".woff2"] = "font/woff2", [".wasm"] = "application/wasm"
+        [".woff2"] = "font/woff2", [".wasm"] = "application/wasm", [".task"] = "application/octet-stream"
     };
 
     internal void Attach(CoreWebView2 web)
     {
         if (!File.Exists(Path.Combine(root, "index.html")))
             throw new FileNotFoundException("Brak plików interfejsu. Zainstaluj ponownie HOME SECURITY.");
-        web.AddWebResourceRequestedFilter("https://dominiksolorz.github.io/kamera/*", CoreWebView2WebResourceContext.All);
+        web.AddWebResourceRequestedFilter("https://dominiksolorz.github.io/kamera/*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
         web.WebResourceRequested += (_, e) =>
         {
             var uri = new Uri(e.Request.Uri);

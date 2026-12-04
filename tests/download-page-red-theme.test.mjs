@@ -9,8 +9,17 @@ const [template, page, desktopRaw, theme] = await Promise.all([
   file('kamera/desktop-update.json'),
   file('kamera/tech-theme.css'),
 ]);
-const style = html => html.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+// The Windows checkout may use CRLF while the generator writes LF.
+// Compare the actual CSS bytes after normalizing line endings only.
+const style = html => html.match(/<style>([\s\S]*?)<\/style>/)?.[1].replace(/\r\n/g, '\n');
 const downloadStyle = style(template);
+
+test('style parity ignores Windows line endings but not a changed declaration', () => {
+  const lf = '<style>\n.card{color:#ff2947}\n</style>';
+  const crlf = lf.replace(/\n/g, '\r\n');
+  assert.equal(style(crlf), style(lf));
+  assert.notEqual(style(crlf.replace('#ff2947', '#27e9e3')), style(lf));
+});
 
 test('download palette uses the current red brand on every primary platform action', () => {
   assert.ok(downloadStyle);

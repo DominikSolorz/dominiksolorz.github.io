@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070b16">
 <meta name="color-scheme" content="dark">
-<meta name="home-security-build" content="291">
+<meta name="home-security-build" content="292">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -92,6 +92,7 @@
 <template id="panelStyles">
 <!-- Jedyny arkusz prywatnego panelu. Zasady: docs/PANEL-CSS.md -->
 <link rel="stylesheet" href="panel.css?v=27">
+
 </template>
 <style>html,body{margin:0;min-height:100%;background:#090b11;color:#f4f3ef;font:15px/1.5 system-ui,sans-serif}[hidden]{display:none!important}.publicLanding body>:not(#publicHome):not(script):not(template):not(#bootError){display:none!important}.publicLanding #publicHome{position:relative;z-index:200;min-height:100vh;overflow:hidden}.publicLanding #bootError{position:fixed;z-index:999;inset:auto 16px 16px;padding:18px;background:#24141a;color:#fff}</style>
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"></head>
@@ -200,7 +201,6 @@
   <div class="quickMenuList">
     <button type="button" data-menu-view="live"><span><svg class="uiIco" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></span><b>Podgląd na żywo</b><small>kamera i bieżący stan systemu</small></button>
     <button type="button" data-menu-view="controls"><span><svg class="uiIco" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></span><b>Sterowanie i zapis</b><small>wyłącznie tryb pracy oraz zapis</small></button>
-    <button type="button" data-menu-view="settings"><span><svg class="uiIco" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></span><b>Ustawienia kamery</b><small>wyłącznie jasność, jakość i dźwięk</small></button>
     <button type="button" data-menu-view="archive"><span><svg class="uiIco" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><b>Nagrania DVR</b><small>wyłącznie oś czasu i archiwum</small></button>
   </div>
   <div class="quickMenuActions">
@@ -609,9 +609,9 @@
 <script src="vendor/supabase.js?v=2.117.2"></script>
 <script type="module" src="auth.js?v=17"></script>
 <script type="module" src="auth-experience.mjs?v=3"></script>
-<script type="module" src="app.js?v=291&pin=23"></script>
-<script type="module" src="desktop.js?v=66"></script>
-<script type="module" src="mobile.js?v=57"></script>
+<script type="module" src="app.js?v=292&pin=23"></script>
+<script type="module" src="desktop.js?v=67"></script>
+<script type="module" src="mobile.js?v=58"></script>
 </template>
 <script type="module" src="panel-entry.mjs?v=4"></script>
 </body>
