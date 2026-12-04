@@ -1,5 +1,8 @@
-// Enable when the camera signalling and Windows cutover are ready.
-export const NEON_WEB_ACCOUNTS = false;
+// Opt in to the migrated account flow without affecting the desktop WebView.
+export function isNeonAccountRoute(search) {
+  const params = new URLSearchParams(search);
+  return params.get("konto") === "neon" && !params.has("odbiorca");
+}
 
 const neonUrl = "https://ep-super-water-bh3zxt4a.c-10.eu-central-1.aws.neon.tech/homesecurity";
 const sdkUrl = "https://esm.sh/@neon/neon-js@0.10.2/supabase?bundle";
