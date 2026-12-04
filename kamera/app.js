@@ -27,7 +27,7 @@ import { closeRecordingFragment } from './close-recording-fragment.mjs?v=1';
 import { createPictureInPicture } from './picture-in-picture.mjs?v=1';
 import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=34";
 import { mountDvr } from "./dvr-ui.js?v=110";
-import { accountClient } from "./auth.js?v=17";
+import { accountClient, usesNeonAccounts } from "./auth.js?v=17";
 import { currentAccountUser, requestPasswordReset, changeCurrentPin } from "./auth.js?v=17";
 import { mountAccountUI } from "./account-ui.mjs?v=4";
 import { audioConstraints, applyAudioProfile, audioStatus } from './audio-profile.mjs?v=2';
@@ -1772,6 +1772,7 @@ const sender = (() => {
 
   async function report() {
     if (yielded) return; // stan raportuje okno, które ma kamerę
+    if (usesNeonAccounts) return;
     const { data: { session } } = await accountClient.auth.getSession();
     if (!session) return;
     const r = archive.status();
