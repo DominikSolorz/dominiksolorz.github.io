@@ -51,9 +51,15 @@ test('PWA and native host use same versioned PIN and remote UI without exposing 
  'kamera/remote-unlock-host.mjs','supabase/migrations/20261107103600_remote_phone_unlock.sql','kamera/version.json'].map(source));
  assert.match(app,/createRemoteUnlockHost/);assert.match(app,/mountRemoteUnlockPhone/);
  assert.match(app,/requireAccess\(\{bindRemote:callback=>remoteHost\?\.bindUnlock\(callback\)\}\)/);
- assert.match(panel,/app\.js\?v=289/);assert.match(sw,/\.\/app\.js\?v=289/);
- assert.match(sw,/kamera-domowa-shell-v289/);assert.match(app,/SERVICE_WORKER_BUILD = "289"/);
- assert.equal(JSON.parse(version).version,'289');
+ const build=JSON.parse(version).version;
+ assert.match(build,/^[1-9]\d*$/);
+ assert.ok(panel.includes(`app.js?v=${build}&`));assert.ok(sw.includes(`./app.js?v=${build}&`));
+ assert.ok(sw.includes(`const CACHE = "kamera-domowa-shell-v${build}"`));
+ assert.ok(app.includes(`const SERVICE_WORKER_BUILD = "${build}"`));
+ assert.match(app,/const NATIVE_HOST = NATIVE_DESKTOP;/);
+ assert.match(app,/const CAN_MANAGE_CAMERA = NATIVE_HOST;/);
+ assert.match(app,/if \(CAN_MANAGE_CAMERA\) \{\s*if \(prefs\.role !== "send"\)/);
+ assert.match(app,/else if \(!RECEIVER_ONLY\) \{\s*if \(prefs\.role !== "watch"\)/);
  assert.ok(sw.includes('./'+panelStylesheet(panel)));assert.match(await panelSection('remote-unlock-ui.css'),/\S/);
  assert.match(lock,/sessionStorage\.setItem\('kamera-dostep',key\)/);
  assert.doesNotMatch(lock,/window\.__HOME_SECURITY_REMOTE_UNLOCK/,'never install global unlock callback');
