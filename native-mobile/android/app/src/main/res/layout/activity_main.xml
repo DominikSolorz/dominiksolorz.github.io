@@ -60,7 +60,6 @@
     </FrameLayout>
     <LinearLayout android:id="@+id/nativeBottomNav" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:background="#101622" android:paddingHorizontal="12dp" android:paddingVertical="8dp">
         <TextView android:id="@+id/navHome" style="@style/MobileNav" android:drawableTop="@drawable/ic_home" android:text="@string/nav_home"/>
-        <TextView android:id="@+id/navLive" style="@style/MobileNav" android:drawableTop="@drawable/ic_camera" android:text="@string/nav_live"/>
         <TextView android:id="@+id/navRecordings" style="@style/MobileNav" android:drawableTop="@drawable/ic_recordings" android:text="@string/recordings"/>
         <TextView android:id="@+id/navAccount" style="@style/MobileNav" android:drawableTop="@drawable/ic_settings" android:text="@string/nav_account"/>
     </LinearLayout>

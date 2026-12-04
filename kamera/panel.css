@@ -5261,7 +5261,7 @@ html.mobileOwnerMode body #stage .hsLiveBar .hsSound,html.mobileOwnerMode body #
 html.mobileOwnerMode body #stage:has(#placeholder:not([hidden])) :is(.hsLiveBar,.hsLiveTop){display:none}
 html.mobileOwnerMode body #stage:has(#liveRewind:not([hidden])) .hsLiveBar{bottom:46px;background:none;padding-top:0}
 /* Dolny pasek zakładek (tylko przeglądarka/PWA — aplikacja APK ma własny) */
-html.mobileOwnerMode body .hsTabBar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--hl593,rgba(15,14,14,0.94));border-top:1px solid var(--hp-line);backdrop-filter:blur(14px)}
+html.mobileOwnerMode body .hsTabBar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--hl593,rgba(15,14,14,0.94));border-top:1px solid var(--hp-line);backdrop-filter:blur(14px)}
 html.mobileOwnerMode body .hsTabBar button{display:grid;justify-items:center;gap:3px;min-height:52px;padding:4px 0;border:0;background:none;color:var(--hl741,#a8a3a3);font-size:11.5px;font-weight:600}
 html.mobileOwnerMode body .hsTabBar button svg{width:23px;height:23px}
 html.mobileOwnerMode body .hsTabBar button.active{color:var(--hp-cyan)}
@@ -5468,7 +5468,7 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverv
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsPhoneModes button.on{border-color:rgba(255,61,81,.8)!important;background:linear-gradient(180deg,rgba(255,31,53,.42),rgba(150,8,22,.45))!important;box-shadow:0 0 22px -6px var(--mp-glow)!important}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsPhoneEvents{padding:14px!important}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverviewStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .hsTabBar{position:fixed!important;z-index:40!important;left:0!important;right:0!important;bottom:0!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding:5px 6px max(5px,env(safe-area-inset-bottom))!important;background:rgba(10,10,10,.97)!important;border-top:1px solid var(--mp-line)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .hsTabBar{position:fixed!important;z-index:40!important;left:0!important;right:0!important;bottom:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important;padding:5px 6px max(5px,env(safe-area-inset-bottom))!important;background:rgba(10,10,10,.97)!important;border-top:1px solid var(--mp-line)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .hsTabBar button{display:grid!important;justify-items:center!important;align-content:center!important;gap:3px!important;min-width:0!important;min-height:52px!important;padding:5px 2px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#d5d1d1!important;font-size:11.5px!important;line-height:1.1!important;box-shadow:none!important}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .hsTabBar button svg{width:24px!important;height:24px!important}
 /* Tablet i większe ekrany: pasek nie rozciąga się na całą szerokość — zwarta, wyśrodkowana „pigułka” dopasowana do pięciu przycisków. */
@@ -5483,7 +5483,7 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .hsTabBar bu
  html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsPhoneModes{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileBrandName{font-size:18px!important}
 }
-html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview:not(.mobileHidden){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:12px 0 96px!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview:not(.mobileHidden){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:clamp(10px,3vw,24px) 0 0!important}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview>*{order:0!important;margin:0!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .mobileOverviewActions button[data-open-mobile-view="camera"] span::after{content:none!important;display:none!important}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .mobileOverviewActions button[data-open-mobile-view]{grid-column:auto!important;flex-direction:column!important;justify-content:center!important;min-height:104px!important}
@@ -5757,3 +5757,52 @@ html.mobileOwnerMode body #app #mobileOverview .hsMonitoringTitle{margin:0 0 2px
     max-width:100%;white-space:normal;overflow-wrap:anywhere
   }
 }
+
+/* Menu z lewej wywoływane przyciskiem; cofanie nie chowa menu. */
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileAppHeader:has(.mobileHeaderControls){
+  grid-template-columns:auto minmax(0,1fr) auto!important
+}
+.mobileHeaderControls{display:flex;align-items:center;gap:2px;min-width:0}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileHeaderControls :is(#mobileMenuBtn,#mobileBackHome,.mobileSettingsBack){
+  width:44px!important;height:44px!important;flex:0 0 44px;border-radius:999px!important
+}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileHeaderControls :is(#mobileMenuBtn,#mobileBackHome,.mobileSettingsBack):focus-visible{
+  outline:2px solid #ff5265;outline-offset:-2px
+}
+@media(max-width:430px){
+  html.mobileOwnerMode body #app .mobileAppHeader:has(#mobileBackHome:not([hidden])) .mobileBrandSub{display:none!important}
+  html.mobileOwnerMode body #app .mobileAppHeader:has(#mobileBackHome:not([hidden])) .mobileBrandName{white-space:normal!important}
+  html.mobileOwnerMode body #app .mobileAppHeader:has(#mobileBackHome:not([hidden])) .mobileBrandBlock>div{min-width:0}
+}
+html.mobileOwnerMode body #app #mobileSideMenu{
+  position:fixed;inset:0 auto 0 0;margin:0;width:min(22rem,88vw);height:100%;
+  max-width:none;max-height:none;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+  padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));
+  border:0;border-right:1px solid #464149;border-radius:0 20px 20px 0;background:#171619;color:#f6f5f6;
+  box-shadow:12px 0 36px #0008
+}
+html.mobileOwnerMode body #app #mobileSideMenu:not([open]){display:none}
+html.mobileOwnerMode body #app #mobileSideMenu::backdrop{background:#0009}
+html.mobileOwnerMode:has(#mobileSideMenu[open]) body{overflow:hidden}
+#mobileSideMenu .mobileDrawerHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#mobileSideMenu .mobileDrawerHead h2{margin:0;font-size:1.35rem}
+#mobileSideMenu .mobileDrawerClose{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #4d484e;border-radius:50%;background:#272529;color:inherit;font:inherit;font-size:1.45rem}
+#mobileSideMenu .mobileFunctionLinks{display:grid;gap:6px}
+#mobileSideMenu :is(.mobileDrawerClose,.mobileFunctionLinks :is(button,a)):focus-visible{outline:2px solid #ff5265;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+  #mobileSideMenu[open]{animation:hsMobileDrawerOpen 160ms ease-out}
+  @keyframes hsMobileDrawerOpen{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+}
+
+/* Monitoring: jedno okno odbiorcze. Pozostałe narzędzia są w menu. */
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive{
+  background:none!important;border:0!important;box-shadow:none!important;padding:0!important
+}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive .hsPhoneLiveTile{
+  aspect-ratio:16/10!important;min-height:180px;max-height:68svh;isolation:isolate
+}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive .hsPhoneLiveEmpty{
+  padding:44px 12px 12px
+}
+html.mobileOwnerMode body #app>.hsPhoneMapCard{height:0;min-height:0;margin:0;padding:0;border:0;overflow:visible}
+html.mobileOwnerMode body #app>.hsPhoneMapCard>.mobileMapOpen{display:none!important}

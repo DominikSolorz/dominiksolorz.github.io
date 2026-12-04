@@ -2371,6 +2371,11 @@ function showViewer() {
       if (event.detail?.view === "camera") viewer.start();
       else viewer.stop();
     });
+    document.addEventListener("hs-mobile-home-preview", event => {
+      if (document.body.dataset.mobileView!=="home" || $("app").hidden) return;
+      if (event.detail?.active === true) viewer.start();
+      else viewer.stop();
+    });
   } else {
     viewer.start();
   }

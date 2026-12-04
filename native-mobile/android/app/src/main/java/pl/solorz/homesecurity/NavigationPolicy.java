@@ -15,7 +15,7 @@ public final class NavigationPolicy {
         } catch (Exception ignored) { return false; }
     }
     public static String view(String name) {
-        if (!name.equals("home") && !name.equals("camera") && !name.equals("recordings") && !name.equals("settings"))
+        if (!name.equals("home") && !name.equals("camera") && !name.equals("recordings") && !name.equals("settings") && !name.equals("menu"))
             throw new IllegalArgumentException("Unknown panel view");
         return ORIGIN + "/kamera/panel.html?auth=login&panel=owner&ui=phone&mobileView=" + name;
     }
