@@ -11,7 +11,7 @@ test('public hero shows the house photo with priority and fixed size',async()=>{
  assert.ok(hero,'homepage shows the house photo');
  assert.ok(hero.includes('width="1540" height="610"'));
  assert.ok(hero.includes('fetchpriority="high"'));
- assert.ok(source.includes('To nie jest rzeczywisty obraz'),'photo is labelled');
+ assert.ok(source.includes('Zdjęcie poglądowe, nie transmisja z kamery'),'photo is labelled');
  assert.ok((await stat(new URL('../kamera/assets/site-hero-dom.webp',import.meta.url))).size<110000,'hero photo stays light');
  const explanation=await read('design/marketing/jak-dziala.html');
  assert.ok(explanation.includes('assets/home-security-how-it-works-640.webp 640w'));
