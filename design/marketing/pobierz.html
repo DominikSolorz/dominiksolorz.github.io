@@ -1,59 +1,51 @@
 <style>
-.downloadContents{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 40px}.downloadContents a{border:1px solid #464650;border-radius:30px;padding:10px 18px;color:#f5f2ed;text-decoration:none}.downloadGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.downloadCard{padding:28px;border:1px solid #41414b;border-radius:24px;background:linear-gradient(145deg,#1c1d28,#101117);scroll-margin-top:110px}.downloadCard h2{font-size:28px;margin:16px 0}.downloadCard p,.downloadCard li{font-size:15px;line-height:1.8;color:#c5c5cf}.downloadCard ol{padding-left:22px}.downloadPlatform{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:700;color:#e7cf99}.downloadPlatform svg{width:38px;height:38px;fill:currentColor}.downloadCard .mktButton{margin:12px 0;display:inline-flex}.downloadStore{padding:12px 16px;border:1px solid #51515d;border-radius:12px;font-size:14px;color:#c5c5cf;margin-top:18px}.downloadStore strong{display:block;color:#fff}.downloadHelp{margin-top:36px}.downloadCard a:focus-visible,.downloadContents a:focus-visible{outline:3px solid #f5cf88;outline-offset:5px}@media(max-width:900px){.downloadGrid{grid-template-columns:1fr}.downloadCard{padding:24px}}
-
-/* Approved download-page concept: scoped to this page only. */
-.hsDownloads{position:relative;max-width:1180px;margin:auto;padding:58px 28px 64px;isolation:isolate}
-.hsDownloads:before{content:"";position:absolute;z-index:-1;inset:0 -24px;background:radial-gradient(ellipse at 50% 18%,#06374480,transparent 60%),linear-gradient(#27e6ef09 1px,transparent 1px),linear-gradient(90deg,#27e6ef09 1px,transparent 1px);background-size:auto,40px 40px,40px 40px;pointer-events:none;mask-image:linear-gradient(#000, #000 65%,transparent)}
+/* Pobierz — używa czerwonych akcentów i powierzchni z aktualnego motywu HOME SECURITY. */
+.hsDownloads{--download-accent:var(--hs-red2,#ff2947);--download-copy:var(--t-muted,#bab4b4);--download-rim:#523137;position:relative;max-width:1180px;margin:auto;padding:58px 28px 64px;isolation:isolate}
+.hsDownloads:before{content:"";position:absolute;z-index:-1;inset:0 -24px;background:radial-gradient(ellipse at 50% 18%,rgba(232,23,45,.15),transparent 60%),linear-gradient(#ff29470b 1px,transparent 1px),linear-gradient(90deg,#ff29470b 1px,transparent 1px);background-size:auto,40px 40px,40px 40px;pointer-events:none;mask-image:linear-gradient(#000,#000 65%,transparent)}
 .hsDownloads .mktEyebrow,.hsDownloads>.mktPageTitle,.hsDownloads>.mktPageLead{text-align:center}
 .hsDownloads>.mktPageTitle{font-size:clamp(34px,4.6vw,60px);line-height:1.12;letter-spacing:-.035em;max-width:1000px;margin:24px auto 18px}
-.hsDownloads>.mktPageLead{max-width:700px;margin:0 auto;color:#a8c1cd;font-size:19px}
-.downloadContents{justify-content:center;margin:28px 0 36px}
-.hsDownloads .downloadContents a{border-color:#21505d;color:#c8e8eb;background:#071c24}
-.hsDownloads .downloadGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
-.hsDownloads .downloadCard{padding:30px;border:1px solid #3e6e7c;border-radius:24px;background:linear-gradient(145deg,#183743d9,#08131eea);box-shadow:0 16px 48px #0004,inset 0 1px #b6faff14;min-width:0}
-.hsDownloads .downloadCard h2{font-size:30px;color:#f2fcff;line-height:1.2;margin:4px 0 8px}
-.hsDownloads .downloadCard p,.hsDownloads .downloadCard li{color:#b3cad4}
-.hsDownloads .downloadPlatform{color:#3bf1e7;letter-spacing:.06em}
-.hsDownloads .downloadPlatform svg{width:32px;height:32px}
-.hsDownloads .mktButton{display:flex;justify-content:center;align-items:center;min-height:54px;width:100%;border:2px solid #22e7e5;border-radius:13px;background:transparent;color:#ecffff;font:inherit;font-weight:750;text-decoration:none;cursor:pointer;box-sizing:border-box;padding:12px 16px}
-.hsDownloads #android-apk{background:#27e9e3;color:#03191f;box-shadow:0 0 32px #1ee9e31a}
-.hsDownloads .mktButton:hover{background:#154b56;color:white}
-.hsDownloads #android-apk:hover{background:#7bfff3;color:#03191f}
-.hsDownloads .mktButtonQuiet{border:1px solid #416371;font-size:15px;min-height:44px}
-.hsDownloads button:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.hsDownloads>.mktPageLead{max-width:700px;margin:0 auto;color:var(--download-copy);font-size:19px}
+.hsDownloads .downloadContents{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0 36px}
+.hsDownloads .downloadContents a{border:1px solid var(--download-rim);border-radius:30px;padding:10px 18px;color:var(--t-text,#f5f4f4);background:var(--t-surface,#191818);text-decoration:none}
+.hsDownloads .downloadContents a:hover{border-color:var(--download-accent)}
+.hsDownloads .downloadGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.marketingPage .hsDownloads .downloadCard{padding:30px;scroll-margin-top:110px;border-color:var(--download-rim)!important;background:linear-gradient(145deg,#241a1c,#141213)!important;box-shadow:0 16px 48px #0004,inset 0 1px #ff5b731a;min-width:0}
+.hsDownloads .downloadCard h2{font-size:30px;line-height:1.2;margin:4px 0 8px}
+.hsDownloads .downloadCard p,.hsDownloads .downloadCard li{font-size:15px;line-height:1.8;color:var(--download-copy)}
+.hsDownloads .downloadCard ol{padding-left:22px}
+.hsDownloads .downloadPlatform{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:750;color:#ff7287;letter-spacing:.06em}
+.hsDownloads .downloadPlatform svg{width:32px;height:32px;fill:currentColor}
+.hsDownloads .mktButton{margin:12px 0;display:flex;justify-content:center;align-items:center;min-height:54px;width:100%;font:inherit;text-decoration:none;cursor:pointer;box-sizing:border-box;padding:12px 16px}
+.marketingPage .hsDownloads .mktButton:not(.mktButtonQuiet){background:linear-gradient(180deg,#d51b34,#ad0c23)!important;border-color:var(--download-accent)!important;color:#fff!important}
+.hsDownloads .mktButtonQuiet{font-size:15px;min-height:44px}
 .hsDownloads button[hidden]{display:none}
 .hsDownloads button:disabled{opacity:.65;cursor:wait}
 .hsDownloads #android-install-status{font-size:14px;line-height:1.6;min-height:68px}
-.hsDownloads .downloadStore{background:#04182050;border:0;border-top:1px solid #416371;border-radius:0;text-align:center;color:#a6bec9}
-.hsDownloads .downloadStore strong{color:#c2d7df}
+.hsDownloads .downloadStore{padding:12px 16px;margin-top:18px;text-align:center;color:var(--download-copy);font-size:14px}
+.hsDownloads .downloadStore strong{display:block;color:var(--t-text,#f5f4f4)}
 .downloadDeviceScene{height:240px;display:flex;align-items:center;justify-content:center;position:relative;margin:0 0 28px;padding:12px 0}
-.downloadLaptop{width:90%;border:9px solid #0a111b;border-bottom:14px solid #0a111b;border-radius:12px;box-shadow:0 0 0 1px #6a8796,0 18px 40px #0008;position:relative;background:#08111c}
-.downloadLaptop:after{content:"";position:absolute;bottom:-25px;left:-8%;width:116%;height:12px;background:linear-gradient(#c2ced3,#647682);border-radius:2px 2px 60% 60%}
-.downloadDeviceBar{display:block;padding:9px;color:#b5fffa;font-size:10px;letter-spacing:.08em;background:#0c202c}
+.downloadLaptop{width:90%;border:9px solid #131111;border-bottom:14px solid #131111;border-radius:12px;box-shadow:0 0 0 1px #76666b,0 18px 40px #0008;position:relative;background:#141213}
+.downloadLaptop:after{content:"";position:absolute;bottom:-25px;left:-8%;width:116%;height:12px;background:linear-gradient(#bcb5b6,#62595a);border-radius:2px 2px 60% 60%}
+.downloadDeviceBar{display:block;padding:9px;color:#ffe8eb;font-size:10px;letter-spacing:.08em;background:#21171a}
 .downloadDeviceScene img{display:block;width:100%;height:154px;object-fit:cover}
-.downloadTablet{position:absolute;width:72%;right:0;top:17px;border:9px solid #10151d;border-radius:17px;box-shadow:0 0 0 1px #668591,0 18px 38px #0007;overflow:hidden}
+.downloadTablet{position:absolute;width:72%;right:0;top:17px;border:9px solid #151212;border-radius:17px;box-shadow:0 0 0 1px #76666b,0 18px 38px #0007;overflow:hidden}
 .downloadTablet img{height:164px}
-.downloadPhone{position:absolute;width:32%;left:3%;bottom:0;border:7px solid #0a1118;border-radius:23px;box-shadow:0 0 0 1px #718691,0 12px 25px #000b;overflow:hidden;background:#0c202c}
+.downloadPhone{position:absolute;width:32%;left:3%;bottom:0;border:7px solid #131111;border-radius:23px;box-shadow:0 0 0 1px #76666b,0 12px 25px #000b;overflow:hidden;background:#21171a}
 .downloadPhone img{height:162px}
 .downloadPhone .downloadDeviceBar{font-size:7px;padding:10px 4px}
-.downloadDeviceNav{display:block;padding:10px 5px;text-align:center;color:#53e4e4;font-size:9px;background:#0c202c}
+.downloadDeviceNav{display:block;padding:10px 5px;text-align:center;color:#ff8294;font-size:9px;background:#21171a}
 .hsDownloads #ios{grid-column:1/-1;padding:24px 30px}
 .hsDownloads #ios .mktButton{max-width:340px}
 .hsDownloads #ios h2{font-size:24px}
-.downloadSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:28px 0;padding:22px;border:1px solid #3e6e7c;border-radius:18px;background:#102b36a6}
-.downloadSteps p{margin:0;color:#e6ffff;font-size:18px;font-weight:650}
-.downloadSteps span{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:8px;border:1px solid #27e9e370;border-radius:9px;color:#36f3e6}
-@media(max-width:700px){.hsDownloads{padding:32px 18px 42px}.hsDownloads .downloadGrid{grid-template-columns:1fr;gap:20px}.hsDownloads #android{order:-1}.hsDownloads .downloadCard{padding:23px}.hsDownloads>.mktPageTitle{font-size:36px}.hsDownloads>.mktPageLead{font-size:16px}.downloadDeviceScene{height:215px}.downloadTablet{width:72%}.downloadTablet img{height:144px}.downloadPhone img{height:143px}.downloadSteps{grid-template-columns:1fr;padding:18px}.downloadSteps p{font-size:17px}.hsDownloads #ios{grid-column:auto}.hsDownloads #android-install-status{min-height:0}}
-@media(prefers-reduced-motion:no-preference){.hsDownloads .mktButton{transition:background .18s,box-shadow .18s}}
-
-
-.marketingPage .hsDownloads #android-apk{background:#27e9e3!important;color:#03191f!important;border-color:#27e9e3!important;box-shadow:0 0 28px #27e9e320!important}
-.marketingPage .hsDownloads #windows .mktButton{background:transparent!important;border:2px solid #27e9e3!important;color:#ecffff!important}
-.marketingPage .hsDownloads .downloadCard{background:linear-gradient(145deg,#183743e8,#08131ef0)!important;border-color:#3e6e7c!important}
-.hsDownloads details.downloadInstructions{margin-top:20px;color:#b3cad4}
-.hsDownloads details.downloadInstructions summary{cursor:pointer;padding:10px 0;color:#64ece5}
+.downloadSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:28px 0;padding:22px;border:1px solid var(--download-rim);border-radius:18px;background:var(--t-surface,#191818)}
+.downloadSteps p{margin:0;color:var(--t-text,#f5f4f4);font-size:18px;font-weight:650}
+.downloadSteps span{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:8px;border:1px solid var(--download-rim);border-radius:9px;color:#ff8294}
+.hsDownloads .downloadHelp{margin-top:36px}
+.hsDownloads details.downloadInstructions{margin-top:20px;color:var(--download-copy)}
+.hsDownloads details.downloadInstructions summary{cursor:pointer;padding:10px 0;color:#ff8294}
 .hsDownloads .downloadDeviceNote{font-size:12px;margin:0 0 12px}
-@media(max-width:700px){.hsDownloads>.mktEyebrow{display:none}.hsDownloads .downloadContents{gap:8px}.hsDownloads .downloadContents a{font-size:13px;padding:8px 12px}.hsDownloads .downloadContents a:last-child{display:none}.hsDownloads>.mktPageTitle{margin-top:20px}.hsDownloads .downloadDeviceScene{height:195px}.hsDownloads>.mktPageLead{font-size:15px}}
+@media(max-width:700px){.hsDownloads{padding:32px 18px 42px}.hsDownloads .downloadGrid{grid-template-columns:1fr;gap:20px}.hsDownloads #android{order:-1}.marketingPage .hsDownloads .downloadCard{padding:23px}.hsDownloads>.mktPageTitle{font-size:36px;margin-top:20px}.hsDownloads>.mktPageLead{font-size:15px}.downloadDeviceScene{height:195px}.downloadTablet img{height:144px}.downloadPhone img{height:143px}.downloadSteps{grid-template-columns:1fr;padding:18px}.downloadSteps p{font-size:17px}.hsDownloads #ios{grid-column:auto}.hsDownloads #android-install-status{min-height:0}.hsDownloads>.mktEyebrow{display:none}.hsDownloads .downloadContents{gap:8px}.hsDownloads .downloadContents a{font-size:13px;padding:8px 12px}.hsDownloads .downloadContents a:last-child{display:none}}
+@media(prefers-reduced-motion:no-preference){.hsDownloads .mktButton{transition:background .18s,box-shadow .18s}}
 </style>
 <main id="mkt-content" class="mktPageMain hsDownloads">
 <p class="mktBreadcrumb"><a href="./">Strona główna</a> / Pobierz</p>
