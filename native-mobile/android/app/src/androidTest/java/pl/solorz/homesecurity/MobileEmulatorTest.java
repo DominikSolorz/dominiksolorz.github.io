@@ -123,6 +123,10 @@ public class MobileEmulatorTest {
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='recordings'")),20000);
             control("navAccount").click();waitFor(()->!visible(scenario,R.id.panelLoading),20000);
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='settings'")),20000);
+            control("navHome").click();
+            waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
+            control("navLive").click();
+            waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='camera'")),20000);
             device.pressBack();waitFor(()->visible(scenario,R.id.homeScreen),10000);
         }
     }
