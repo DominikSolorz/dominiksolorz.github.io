@@ -107,9 +107,8 @@ public final class MainActivity extends ComponentActivity {
         findViewById(R.id.openRecordings).setOnClickListener(v->openPanel("recordings",false));
         findViewById(R.id.openSettings).setOnClickListener(v->openPanel("settings",false));
         findViewById(R.id.navHome).setOnClickListener(v->openPanel("home",false));
-        findViewById(R.id.navLive).setOnClickListener(v->openPanel("camera",false));
         findViewById(R.id.navRecordings).setOnClickListener(v->openPanel("recordings",false));
-        findViewById(R.id.navAccount).setOnClickListener(v->openPanel("settings",false));
+        findViewById(R.id.navAccount).setOnClickListener(v->openPanel("menu",false));
         findViewById(R.id.refreshPanel).setOnClickListener(v->{ if(showingHome) openPanel("home",false); else openPanel(currentRoute,true); });
         findViewById(R.id.retryPanel).setOnClickListener(v->{ if(engineUpdateRequired) openEngineUpdate(); else openPanel(currentRoute,true); });
         findViewById(R.id.errorGoHome).setOnClickListener(v->showHome());
@@ -121,7 +120,8 @@ public final class MainActivity extends ComponentActivity {
                     if(result==null) { showHome(); return; }
                     switch(result) {
                         case "\"home\"": currentRoute="home"; selectTab(R.id.navHome); break;
-                        case "\"camera\"": currentRoute="camera"; selectTab(R.id.navLive); break;
+                        case "\"camera\"": currentRoute="camera"; selectTab(R.id.navAccount); break;
+                        case "\"menu\"": currentRoute="menu"; selectTab(R.id.navAccount); break;
                         case "\"recordings\"": currentRoute="recordings"; selectTab(R.id.navRecordings); break;
                         case "\"settings\"": currentRoute="settings"; selectTab(R.id.navAccount); break;
                         case "null": showHome(); break;
@@ -176,7 +176,7 @@ public final class MainActivity extends ComponentActivity {
     private void showPanel() {
         web.onResume();
         showingHome=false; home.setVisibility(View.GONE); error.setVisibility(View.GONE); web.setVisibility(View.VISIBLE);
-        selectTab(currentRoute.equals("recordings")?R.id.navRecordings:currentRoute.equals("settings")?R.id.navAccount:currentRoute.equals("camera")?R.id.navLive:R.id.navHome);
+        selectTab(currentRoute.equals("recordings")?R.id.navRecordings:currentRoute.equals("home")?R.id.navHome:R.id.navAccount);
     }
     private void openPanel(String route,boolean refresh) {
         boolean reuse=web.getUrl()!=null && !pageFailed && !refresh;
@@ -198,7 +198,7 @@ public final class MainActivity extends ComponentActivity {
     }
     private void applyPhoneRoute() {
         String route=org.json.JSONObject.quote(currentRoute);
-        web.evaluateJavascript("(()=>{const route="+route+";window.__hsNativeRouteObserver?.disconnect();const select=()=>{const b=document.querySelector('button[data-mobile-view=\"'+route+'\"]');if(!b)return false;b.click();document.querySelectorAll('video').forEach(v=>{if(!v.srcObject)return;if(route==='home'||route==='camera')v.play().catch(()=>{});else v.pause()});return true;};if(!select()){const observer=new MutationObserver(()=>{if(select())observer.disconnect()});window.__hsNativeRouteObserver=observer;observer.observe(document.body,{childList:true,subtree:true});}})()",null);
+        web.evaluateJavascript("(()=>{const route="+route+";window.__hsNativeRouteObserver?.disconnect();const select=()=>{if(typeof window.hsMobileNavigate==='function')return window.hsMobileNavigate(route);const b=document.querySelector('button[data-mobile-view=\"'+route+'\"]');if(!b)return false;b.click();document.querySelectorAll('video').forEach(v=>{if(!v.srcObject)return;if(route==='home'||route==='camera')v.play().catch(()=>{});else v.pause()});return true;};if(!select()){const observer=new MutationObserver(()=>{if(select())observer.disconnect()});window.__hsNativeRouteObserver=observer;observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});}})()",null);
     }
     private void showEngineUpdate() {
         engineUpdateRequired=true; pageFailed=true; loading.setVisibility(View.GONE);web.setVisibility(View.GONE);error.setVisibility(View.VISIBLE);
@@ -222,7 +222,7 @@ public final class MainActivity extends ComponentActivity {
         if(!showingHome) { web.setVisibility(View.GONE); error.setVisibility(View.VISIBLE); status.setText(R.string.connection_error_title); }
     }
     private void selectTab(int selected) {
-        for(int id:new int[]{R.id.navHome,R.id.navLive,R.id.navRecordings,R.id.navAccount}) {
+        for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount}) {
             TextView tab=findViewById(id); boolean active=id==selected;
             tab.setSelected(active); tab.setBackgroundResource(active?R.drawable.nav_active:0);
             int tint=Color.parseColor(active?"#51EAE2":"#B6CDD8");

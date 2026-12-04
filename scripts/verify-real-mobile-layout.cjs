@@ -72,18 +72,14 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('#lock [data-k=ok]').click();
    await page.locator('#app').waitFor({state:'visible'});
    await page.locator('#mobileOverview').waitFor({state:'visible'});
-   // Monitoring puts the preview first. Narrow phones have two shortcut rows.
-   assert.equal(await page.locator('.hsMonitoringTitle').textContent(),'Monitoring');
-   assert.equal(await page.locator('.mobileOverviewActions button').count(),5);
-   assert.equal(await page.locator('.mobileOverviewActions button').evaluateAll(nodes=>new Set(nodes.map(el=>el.offsetTop)).size), width<=480?2:1);
-   const preview=await page.locator('.hsPhoneLive').boundingBox();
-   const shortcuts=await page.locator('.mobileOverviewActions').boundingBox();
-   assert.ok(preview.y+preview.height<=shortcuts.y,'The monitoring preview must precede shortcuts');
-   const inView=await page.locator('.hsPhoneLive .hsLink').boundingBox();
-   assert.ok(inView.x>=preview.x&&inView.x+inView.width<=preview.x+preview.width+1,'No cropped camera link');
-   assert.equal(await page.locator('#hsGuardSwitch[role="switch"]').count(),1);
-   assert.equal(await page.locator('.hsPhoneModes [data-hs-mode]').count(),4);
-   assert.equal(await page.locator('.hsTabBar [data-hs-tab]').count(),5);
+   assert.deepEqual(await page.locator('#mobileOverview > *').evaluateAll(nodes=>nodes.map(el=>el.classList.contains('hsOnlyLive'))),[true],'Monitoring contains only the live window');
+   assert.equal(await page.locator('.hsTabBar [data-hs-tab]').count(),3);
+   assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
+   await page.locator('#hsPhoneLiveTile').click();
+   assert.equal(await page.locator('body').getAttribute('data-mobile-view'),'home','Live viewer starts inside Monitoring');
+   assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true');
+   await page.locator('#hsPhoneLiveTile').click();
+   assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
    assert.equal(await page.locator('.hsTabBar').isVisible(),true,'Tablet and phone both keep bottom navigation');
    assert.equal((await page.locator('.hsTabBar [data-hs-tab="home"]').textContent()).trim(),'Monitoring');
    assert.equal(await page.locator('.mobileBottomNav').count(),0);
@@ -112,7 +108,8 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.equal(await page.locator('#mobileOverview').isVisible(),true);
    assert.equal(await page.locator('#mobileOverview [data-open-mobile-view="settings"], #mobileMenuPage [data-open-mobile-view="settings"], [data-hs-side="settings"]').count(),0, 'Settings must no longer appear outside Profile');
    for(const view of ['camera','recordings','cloud']){
-    await page.locator('#mobileOverview [data-open-mobile-view="'+view+'"]').click();
+    await hamburger.click();
+    await drawer.locator('[data-open-mobile-view="'+view+'"]').click();
     assert.equal(await page.locator('body').getAttribute('data-mobile-view'),view);
     assert.equal(await page.locator('#mobileOverview').isVisible(),false);
     assert.equal(await originalVideo.evaluate(node=>node===document.getElementById('video')),true,'Navigation must preserve the real video element');
@@ -151,7 +148,7 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('.mobileSettingsBack').click();
    await shot('08-program-settings-from-profile');
    assert.deepEqual(errors,[]);
-   console.log(`PASS ${width}x${height}: real home/login, wrong and correct PIN, protection card and five tiles, separate menu/cloud/settings, one bottom navigation, profile and preserved video node`);
+   console.log(`PASS ${width}x${height}: real home/login, wrong and correct PIN, single live window and three tabs, separate menu/cloud/settings, one bottom navigation, profile and preserved video node`);
    await page.close();
   }
  }finally{await browser.close();}

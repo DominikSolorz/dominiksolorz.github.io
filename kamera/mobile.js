@@ -1,4 +1,3 @@
-import {iconMarkup} from "./ui-icons.mjs?v=1";
 // HOME SECURITY Mobile: osobny układ PWA dla właściciela.
 // Przełącza tylko widoki istniejącej strony — transmisja i nagrywanie działają dalej.
 // index.html wybiera tryb urządzenia przed narysowaniem strony. To obejmuje
@@ -9,7 +8,7 @@ import { mountMobileCameraInfo } from './mobile-camera-status.mjs?v=1';
 import { createViewMemory } from './core/view-memory.mjs?v=1';
 import { mountEventWorkspace, mountDiagnosticWorkspace } from "./workspace-panels.mjs?v=5";
 import { mountLocationMap } from "./mobile-map.mjs?v=8";
-import { ICONS, mountRecentEvents, mountLiveOverlay, systemStatus } from "./home-dashboard.mjs?v=3";
+import { ICONS, mountLiveOverlay } from "./home-dashboard.mjs?v=3";
 import { systemStore } from "./core/store.mjs";
 import { mirrorLivePreview } from "./workspace-panels.mjs?v=5";
 // „Łączenie…” mówi więcej: z czym się łączymy (pomysł z rundy Replit).
@@ -201,108 +200,59 @@ if (isMobileOwnerApp) {
   overview.id = "mobileOverview";
   overview.className = "mobileOverview mobileHidden";
   overview.innerHTML = `
-    <h2 class="hsMonitoringTitle">Monitoring</h2>
-    <section class="hsGuard" aria-label="Stan ochrony">
-      <span class="hsGuardShield">${ICONS.shield}</span>
-      <div class="hsGuardText"><h2 id="mobileOverviewTitle">System chroniony</h2><p><i class="hsDot" id="hsGuardDot"></i><span id="hsGuardState">Sprawdzam…</span></p><small id="hsGuardDetail">Oczekuję na stan komputera z kamerą.</small></div>
-      <button type="button" class="hsSwitch" id="hsGuardSwitch" role="switch" aria-checked="false" aria-label="Nagrywanie na komputerze z kamerą"><i></i></button>
-    </section>
-    <section class="hsPhoneLive" aria-labelledby="hsPhoneLiveTitle">
-      <header class="hsCardHead"><h2 id="hsPhoneLiveTitle"><span class="hsHeadIco">${ICONS.record}</span>Podgląd kamer na żywo</h2><button type="button" class="hsLink" data-hs-go="camera">Wszystkie ›</button></header>
-      <div class="hsPhoneCamGrid">
-        <button type="button" class="hsPhoneLiveTile" id="hsPhoneLiveTile" data-hs-go="camera" aria-label="Otwórz podgląd na żywo">
-          <video muted playsinline autoplay hidden></video>
-          <span class="hsPhoneLiveEmpty"><span class="hsPlay">${ICONS.play}</span><b>Otwórz podgląd</b><small>Obraz nie włącza się sam po zalogowaniu</small></span>
-          <span class="hsChip"><i class="hsDot" id="hsPhoneCamDot"></i>Kamera główna</span><span class="hsLiveBadge" id="hsPhoneLiveBadge" hidden>• NA ŻYWO</span><span class="hsFullIco">${ICONS.full}</span>
-        </button>
-      </div>
-    </section>
-    <section class="mobileOverviewActions hsTiles" aria-label="Skróty panelu">
-      <button type="button" data-open-mobile-view="camera"><b>${iconMarkup('camera')}</b><span><strong>Kamery</strong><small id="hsTileCams">—</small></span></button>
-      <button type="button" data-open-mobile-view="recordings"><b>${iconMarkup('archive')}</b><span><strong>Nagrania</strong><small id="hsTileRec">—</small></span></button>
-      <button type="button" data-open-mobile-view="alerts"><b>${iconMarkup('alerts')}<em id="hsTileEventsBadge" class="hsPhoneBadge" hidden>0</em></b><span><strong>Zdarzenia</strong><small id="hsTileEvents">—</small></span></button>
-      <button type="button" data-open-mobile-view="cloud"><b>${iconMarkup('cloud')}</b><span><strong>Chmura</strong><small>Miejsce zapisu</small></span></button>
-      <button type="button" data-open-mobile-profile><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></b><span><strong>Profil</strong><small>Konto</small></span></button>
-    </section>
-    <section class="hsPhoneStats" aria-label="Stan urządzenia">
-      <div class="hsPhoneStat"><span class="hsStatIco">${ICONS.storage}</span><div><b>Pamięć</b><strong id="hsPhoneStorage">—</strong><span class="hsBar"><i id="hsPhoneStorageBar"></i></span></div><em id="hsPhoneStoragePct"></em></div>
-      <button type="button" class="hsPhoneStat" data-open-mobile-profile><span class="hsStatIco">${ICONS.signal}</span><div><b>Połączenie</b><strong><i class="hsDot" id="hsPhoneNetDot"></i><span id="hsPhoneNet">—</span></strong></div><span class="hsChevron">${ICONS.chevron}</span></button>
-    </section>
-    <section class="hsPhoneModes" aria-label="Tryby pracy">
-      <button type="button" data-hs-mode="record">${ICONS.record}<span>Na żywo + zapis</span></button>
-      <button type="button" data-hs-mode="rec-only">${ICONS.storage}<span>Tylko zapis</span></button>
-      <button type="button" data-hs-mode="preview">${ICONS.camera}<span>Sam podgląd</span></button>
-      <button type="button" data-hs-mode="off">${ICONS.bolt}<span>Wyłącz kamerę</span></button>
-    </section>
-    <section class="hsPhoneEvents" id="hsPhoneEvents"></section>
-    <p class="mobileOverviewStatus" id="mobileOverviewStatus" role="status">Podgląd kamery nie został uruchomiony.</p>`;
+    <section class="hsPhoneLive hsOnlyLive" aria-labelledby="hsPhoneLiveTitle">
+      <h2 id="hsPhoneLiveTitle" class="hsSrOnly">Podgląd kamery na żywo</h2>
+      <button type="button" class="hsPhoneLiveTile" id="hsPhoneLiveTile" aria-label="Podgląd na żywo" aria-pressed="false">
+        <video muted playsinline autoplay hidden></video>
+        <span class="hsPhoneLiveEmpty"><span class="hsPlay">${ICONS.play}</span><b id="hsHomePreviewAction">Włącz podgląd</b><small id="hsHomePreviewStatus" aria-live="polite"></small></span>
+        <span class="hsChip"><i class="hsDot" id="hsPhoneCamDot"></i>Kamera główna</span><span class="hsLiveBadge" id="hsPhoneLiveBadge" hidden>• NA ŻYWO</span>
+      </button>
+    </section>`;
   const mapCard = mountLocationMap();
-  const mapTile = document.createElement("button");
-  mapTile.type = "button";
-  mapTile.className = "mobileMapTile";
-  mapTile.innerHTML = '<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></b><span><strong>Mapa</strong></span>';
-  mapTile.addEventListener("click", () => mapCard.querySelector(".mobileMapOpen").click());
   mapCard.classList.add("hsPhoneMapCard");
-  overview.append(mapCard);
+  app.append(mapCard);
   document.querySelector(".mainCol")?.prepend(overview);
-  // Projekt „Mój dom”: prawdziwe zdarzenia, stan transmisji, dolny pasek zakładek.
-  mountRecentEvents(overview.querySelector("#hsPhoneEvents"), { limit: 3, onAll: () => setView("alerts") });
-  mirrorLivePreview(byId("video"), overview.querySelector("#hsPhoneLiveTile video"), overview.querySelector(".hsPhoneLiveEmpty"));
+  const homeTile=byId("hsPhoneLiveTile");
+  const homePlaceholder=overview.querySelector(".hsPhoneLiveEmpty");
+  mirrorLivePreview(byId("video"), homeTile.querySelector("video"), homePlaceholder);
+  let homePreview=false;
+  const syncHomePreview=()=>{
+    const live=homePreview && Boolean(byId("topStatus")?.classList.contains("live"));
+    byId("hsPhoneLiveBadge").hidden=!live;
+    byId("hsPhoneCamDot").classList.toggle("on",live);
+    byId("hsHomePreviewAction").textContent=homePreview ? "Zatrzymaj podgląd" : "Włącz podgląd";
+    byId("hsHomePreviewStatus").textContent=homePreview&&!live ? (byId("placeholder")?.textContent.trim() || "Łączenie z kamerą…") : "";
+    homeTile.setAttribute("aria-pressed",String(homePreview));
+  };
+  const setHomePreview=(active)=>{
+    homePreview=active;
+    document.dispatchEvent(new CustomEvent("hs-mobile-home-preview",{detail:{active}}));
+    syncHomePreview();
+  };
+  homeTile.addEventListener("click",()=>{ if(router.current==="home" && !app.hidden) setHomePreview(!homePreview); });
+  const previewObserver=new MutationObserver(syncHomePreview);
+  for (const id of ["topStatus","placeholder"]) {
+    const node=byId(id);
+    if(node)previewObserver.observe(node,{attributes:true,childList:true,subtree:true,characterData:true});
+  }
   mountLiveOverlay(byId("stage"), { video: byId("video"), phone: true });
   const isNativeShell = /HomeSecurityNative/i.test(navigator.userAgent);
   const tabBar = document.createElement("nav");
   tabBar.className = "hsTabBar"; tabBar.setAttribute("aria-label", "Główne sekcje");
   const gridIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
-  tabBar.innerHTML = [["home","Monitoring",ICONS.home],["camera","Kamery",ICONS.record],["recordings","Nagrania",ICONS.play],["alerts","Zdarzenia",ICONS.bell],["menu","Więcej",gridIcon]]
+  tabBar.innerHTML = [["home","Monitoring",ICONS.home],["recordings","Nagrania",ICONS.play],["menu","Więcej",gridIcon]]
     .map(([v,l,i]) => `<button type="button" data-hs-tab="${v}">${i}<span>${l}</span></button>`).join("");
   if (!isNativeShell) { app?.append(tabBar); document.body.classList.add("hsHasTabBar"); }
   tabBar.addEventListener("click", event => {
     const b = event.target.closest("[data-hs-tab]"); if (!b) return;
     setView(b.dataset.hsTab);
   });
-  // Tryby pracy: te same przyciski co w ustawieniach komputera (#modeCard).
-  overview.addEventListener("click", event => { const b = event.target.closest("[data-hs-mode]"); if (b) document.querySelector(`#modeCard [data-mode="${b.dataset.hsMode}"]`)?.click(); });
-  overview.querySelector("#hsGuardSwitch").addEventListener("click", () => {
-    const recording = systemStore.read("recording", 45000).status === "recording";
-    byId(recording ? "ctrlStop" : "ctrlStart")?.click();
+  systemStore.subscribe(() => {
+    const events=systemStore.read("cameraEvents",86400000).items||[];
+    const badge=byId("hsPhoneBellBadge");
+    if(badge){badge.textContent=String(events.length);badge.hidden=!events.length;}
   });
-  let storageUse = null;
-  const readStorage = () => navigator.storage?.estimate?.().then(e => { if (e?.quota) { storageUse = { usage: e.usage || 0, quota: e.quota }; paintPhone(); } }).catch(() => {});
-  readStorage(); setInterval(readStorage, 60000);
-  systemStore.subscribe(() => paintPhone());
-  overview.addEventListener("click", event => { const b = event.target.closest("[data-hs-go]"); if (b) setView(b.dataset.hsGo); });
   document.addEventListener("hs-open-recordings-at", () => { if (router.current !== "recordings") setView("recordings"); });
-  const size = bytes => bytes >= 1e12 ? `${(bytes / 1e12).toFixed(1)} TB` : bytes >= 1e9 ? `${Math.round(bytes / 1e9)} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`;
-  const setText = (id, text) => { const n = byId(id); if (n) n.textContent = text; };
-  const paintPhone = () => {
-    const live = Boolean(byId("topStatus")?.classList.contains("live"));
-    const st = systemStatus({ live });
-    const recording = systemStore.read("recording", 45000);
-    const on = recording.status === "recording", fresh = recording.freshness === "fresh";
-    const guard = overview.querySelector(".hsGuard"); if (guard) guard.dataset.tone = on ? "ok" : st.tone;
-    setText("mobileOverviewTitle", on ? "System chroniony" : "Ochrona wyłączona");
-    setText("hsGuardState", fresh ? (on ? "Aktywny" : "Nagrywanie wyłączone") : "Brak danych z komputera");
-    setText("hsGuardDetail", st.detail);
-    const sw = byId("hsGuardSwitch"); if (sw) { sw.setAttribute("aria-checked", String(on)); sw.dataset.on = String(on); }
-    const events = systemStore.read("cameraEvents", 86400000).items || [];
-    const storage = systemStore.read("storage", 90000);
-    setText("hsTileCams", live ? "1 online" : "1 offline");
-    setText("hsTileRec", Number.isFinite(storage.saved) ? storage.saved.toLocaleString("pl-PL") : "Archiwum");
-    setText("hsTileEvents", events.length ? "Nowe" : "Brak");
-    for (const id of ["hsTileEventsBadge", "hsPhoneBellBadge"]) { const n = byId(id); if (n) { n.textContent = String(events.length); n.hidden = !events.length; } }
-    byId("hsPhoneCamDot")?.classList.toggle("on", live);
-    const badge = byId("hsPhoneLiveBadge"); if (badge) badge.hidden = !live;
-    setText("hsPhoneNet", navigator.onLine ? (live ? "Online" : "Brak obrazu") : "Brak internetu");
-    byId("hsPhoneNetDot")?.classList.toggle("on", navigator.onLine && live);
-    if (storageUse) {
-      const pct = Math.min(100, Math.round(storageUse.usage / storageUse.quota * 100));
-      setText("hsPhoneStorage", `${size(storageUse.usage)} / ${size(storageUse.quota)}`); setText("hsPhoneStoragePct", `${pct}%`);
-      const bar = byId("hsPhoneStorageBar"); if (bar) bar.style.width = `${Math.max(2, pct)}%`;
-    } else setText("hsPhoneStorage", "Pamięć aplikacji");
-    overview.querySelectorAll("[data-hs-mode]").forEach(b => { const active = !!document.querySelector(`#modeCard [data-mode="${b.dataset.hsMode}"].on`); b.classList.toggle("on", active); b.setAttribute("aria-pressed", String(active)); });
-  };
-  window.addEventListener("online", () => paintPhone()); window.addEventListener("offline", () => paintPhone());
-  const modeCard = byId("modeCard"); if (modeCard) new MutationObserver(() => paintPhone()).observe(modeCard, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
   const views = {
     home: ["mobileOverview"],
@@ -364,9 +314,7 @@ if (isMobileOwnerApp) {
     backHome.hidden = view === 'home' && viewHistory.length === 0;
     if (menuDrawer.open) menuDrawer.close();
     settingsHome.classList.toggle("mobileHidden", view !== "settings");
-    document.getElementById("mobileOverviewStatus").textContent = view === "camera"
-      ? "Podgląd kamery został otwarty."
-      : "Podgląd kamery nie został uruchomiony.";
+    if(view!=="home" && homePreview) setHomePreview(false);
     managed.forEach(id => {
       const el = byId(id);
       if (!el) return;
@@ -401,7 +349,10 @@ if (isMobileOwnerApp) {
     router.navigate(previous);
     return previous;
   };
-  if (isNativeShell) window.hsMobileBack = goBack;
+  if (isNativeShell) {
+    window.hsMobileBack = goBack;
+    window.hsMobileNavigate = view => !app.hidden && !document.body.classList.contains('accessPending') && setView(view);
+  }
   document.addEventListener("hs-open-program-settings", event => { event.preventDefault(); setView("settings"); });
   menuTrigger.addEventListener('click',()=>{
     if (menuDrawer.open) { menuDrawer.close(); return; }

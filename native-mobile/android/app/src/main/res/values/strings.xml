@@ -18,7 +18,7 @@
     <string name="preview_note">Wersja %1$s · Panel wymaga internetu</string>
     <string name="nav_home">Monitoring</string>
     <string name="nav_live">Kamery</string>
-    <string name="nav_account">Konto</string>
+    <string name="nav_account">Więcej</string>
     <string name="refresh">Otwórz lub odśwież podgląd</string>
     <string name="loading">Otwieram Twój panel…</string>
     <string name="panel_access">Konto i PIN w panelu</string>

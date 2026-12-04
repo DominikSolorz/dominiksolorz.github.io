@@ -110,7 +110,7 @@ public class MobileEmulatorTest {
             scenario.onActivity(a->{
                 float density=a.getResources().getDisplayMetrics().density;
                 assertTrue("Use phone-sized emulator",a.findViewById(R.id.nativeRoot).getWidth()/density<600);
-                for(int id:new int[]{R.id.navHome,R.id.navLive,R.id.navRecordings,R.id.navAccount}) {
+                for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount}) {
                     View v=a.findViewById(id);assertTrue("Touch target height",v.getHeight()/density>=48);assertTrue("Touch target width",v.getWidth()/density>=48);
                 }
                 WebView w=a.findViewById(R.id.ownerWeb);
@@ -122,11 +122,11 @@ public class MobileEmulatorTest {
             control("navRecordings").click();waitFor(()->visible(scenario,R.id.ownerWeb)&&!visible(scenario,R.id.panelLoading),20000);
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='recordings'")),20000);
             control("navAccount").click();waitFor(()->!visible(scenario,R.id.panelLoading),20000);
-            waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='settings'")),20000);
+            waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='menu'")),20000);
             control("navHome").click();
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
-            control("navLive").click();
-            waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='camera'")),20000);
+            control("navAccount").click();
+            waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='menu'")),20000);
             device.pressBack();
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
             device.pressBack();waitFor(()->visible(scenario,R.id.homeScreen),10000);
@@ -134,7 +134,7 @@ public class MobileEmulatorTest {
     }
     @Test public void b_syntheticWebRtcVideoAndResponsivePanel() throws Exception {
         try(ActivityScenario<MainActivity> scenario=launch(true)) {
-            control("navLive").click();
+            control("navHome").click();
             if(!supportedEngine()) { assertUpdateScreen(scenario); return; }
             waitFor(()->!visible(scenario,R.id.panelLoading),20000);
             UiObject2 start=device.wait(Until.findObject(By.text("Uruchom test mediów")),15000);assertNotNull("Web media test button",start);start.click();
@@ -149,8 +149,8 @@ public class MobileEmulatorTest {
             device.executeShellCommand("wm size 720x1280");device.executeShellCommand("wm density 320");device.executeShellCommand("settings put system font_scale 1.3");
             try(ActivityScenario<MainActivity> scenario=launch(true)) {
                 control("navHome");capture(scenario,"03-small-phone-large-text");
-                scenario.onActivity(a->{Rect rect=new Rect();for(int id:new int[]{R.id.navHome,R.id.navLive,R.id.navRecordings,R.id.navAccount})assertTrue(a.findViewById(id).getGlobalVisibleRect(rect));});
-                device.setOrientationLeft();device.waitForIdle(2000);control("navLive").click();waitFor(()->!visible(scenario,R.id.panelLoading),20000);
+                scenario.onActivity(a->{Rect rect=new Rect();for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount})assertTrue(a.findViewById(id).getGlobalVisibleRect(rect));});
+                device.setOrientationLeft();device.waitForIdle(2000);control("navHome").click();waitFor(()->!visible(scenario,R.id.panelLoading),20000);
                 capture(scenario,"04-landscape-panel");
                 scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED);scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED);
                 assertTrue(privacyGuardObserved.get());
@@ -161,7 +161,7 @@ public class MobileEmulatorTest {
         try {
             device.executeShellCommand("svc wifi disable");device.executeShellCommand("svc data disable");
             try(ActivityScenario<MainActivity> scenario=launch(false)) {
-                control("navLive").click();waitFor(()->visible(scenario,R.id.errorScreen),30000);capture(scenario,"05-offline-error");
+                control("navHome").click();waitFor(()->visible(scenario,R.id.errorScreen),30000);capture(scenario,"05-offline-error");
                 if(supportedEngine()) { control("retryPanel").click();waitFor(()->visible(scenario,R.id.errorScreen),30000); } else assertUpdateScreen(scenario);
                 control("errorGoHome").click();waitFor(()->visible(scenario,R.id.homeScreen),10000);
             }
@@ -170,7 +170,7 @@ public class MobileEmulatorTest {
     @Test public void e_publicLoginLoadsInPhoneViewport() throws Exception {
         if(supportedEngine())waitForNetwork();
         try(ActivityScenario<MainActivity> scenario=launch(false)) {
-            control("navLive").click();
+            control("navHome").click();
             if(!supportedEngine()) { assertUpdateScreen(scenario); return; }
             waitFor(()->!visible(scenario,R.id.panelLoading),45000);
             if(visible(scenario,R.id.errorScreen)) {
@@ -198,7 +198,7 @@ public class MobileEmulatorTest {
                     assertEquals(android.widget.LinearLayout.HORIZONTAL,((android.widget.LinearLayout)a.findViewById(R.id.homeCards)).getOrientation());
                     assertEquals(a.getString(R.string.preview_note,BuildConfig.VERSION_NAME),((android.widget.TextView)a.findViewById(R.id.versionNote)).getText().toString());
                     Rect root=new Rect();a.findViewById(R.id.nativeRoot).getGlobalVisibleRect(root);
-                    for(int id:new int[]{R.id.navHome,R.id.navLive,R.id.navRecordings,R.id.navAccount}) {
+                    for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount}) {
                         Rect rect=new Rect();assertTrue(a.findViewById(id).getGlobalVisibleRect(rect));
                         assertTrue("Navigation stays on screen",root.contains(rect));
                     }

@@ -55,7 +55,9 @@ test('mobile navigation opens camera only from an explicit camera view and start
  assert.match(mobileJs,/data-open-mobile-view="camera"/);
  assert.match(mobileJs,/rememberedView === "camera" && !\(isNativeShell && requestedMobileView === "camera"\) \? "home" : rememberedView/);
  assert.match(mobileJs,/const isNativeShell = \/HomeSecurityNative\/i\.test\(navigator\.userAgent\);/);
- assert.match(mobileJs,/Obraz nie włącza się sam po zalogowaniu/);
+ assert.match(mobileJs,/let homePreview=false/);
+ assert.match(mobileJs,/homeTile\.addEventListener\("click",/);
+ assert.match(appJs,/hs-mobile-home-preview[\s\S]{0,170}viewer\.start\(\)/);
  assert.match(appJs,/if \(MOBILE_OWNER_APP\) \{\s*document\.addEventListener\("hs-mobile-view-change", event => \{\s*if \(event\.detail\?\.view === "camera"\) viewer\.start\(\);\s*else viewer\.stop\(\);/);
  assert.match(appJs,/else \{\s*viewer\.start\(\);\s*\}\s*\}/);
 });
