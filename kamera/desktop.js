@@ -649,11 +649,44 @@ if (desktopRequested) {
     else if (go === "map") document.querySelector(".mobileMapOpen")?.click();
   }));
   document.addEventListener("hs-recordings-closed", () => setActive("live"));
-  // Konto jak na wzorze: awatar, „Administrator · Konto główne”, strzałka i menu (Mój profil, Wyloguj).
+  const mountWindowsAccount = (actions, profile, logout) => {
+    const footer = document.createElement("div");
+    footer.className = "desktopProfileDock";
+    footer.innerHTML = `<button type="button" class="desktopProfileTrigger" popovertarget="desktopProfileMenu" aria-label="Menu konta" title="Menu konta">
+      <span class="desktopProfileAvatar" aria-hidden="true">${navIcon('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>')}</span>
+      <span class="desktopProfileName">Moje konto</span>
+    </button>
+    <div id="desktopProfileMenu" class="desktopProfileMenu" popover aria-label="Konto HOME SECURITY">
+      <button type="button" data-profile-action="theme">Zmień motyw</button>
+      <button type="button" data-profile-action="profile">Mój profil</button>
+      <button type="button" data-profile-action="settings">Ustawienia programu</button>
+      <a href="pomoc.html" target="_blank" rel="noopener">Pomoc</a>
+      <button type="button" data-profile-action="logout">Wyloguj</button>
+    </div>`;
+    const menu = footer.querySelector(".desktopProfileMenu");
+    const close = () => { if (menu.matches(":popover-open")) menu.hidePopover(); };
+    menu.querySelector('[data-profile-action="theme"]').addEventListener("click", () => { close(); $("hsHeadTheme").click(); });
+    menu.querySelector('[data-profile-action="profile"]').addEventListener("click", () => { close(); profile.click(); });
+    menu.querySelector('[data-profile-action="settings"]').addEventListener("click", () => { close(); setActive("settings"); });
+    menu.querySelector("a").addEventListener("click", close);
+    menu.querySelector('[data-profile-action="logout"]').addEventListener("click", () => { close(); logout.click(); });
+    shell.append(footer);
+    const closeWhenLocked = () => { if (main.hidden || document.body.classList.contains("accessPending")) close(); };
+    const access = new MutationObserver(closeWhenLocked);
+    access.observe(main, { attributes: true, attributeFilter: ["hidden"] });
+    access.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    actions.classList.add("desktopAccountMoved");
+    shell.querySelector('[data-hs-go="account"]').hidden = true;
+  };
+
   const accountMenu = () => {
     const actions = document.querySelector(".topbar .accountActions"), profile = actions?.querySelector("button:not(#lockBtn)"), logout = $("lockBtn");
     if (!actions || !profile) return false;
-    if (actions.querySelector(".hsAccount")) return true;
+    if (actions.classList.contains("desktopAccountMoved") || actions.querySelector(".hsAccount")) return true;
+    if (document.documentElement.dataset.clientRuntime === "windows" && logout && typeof HTMLElement.prototype.showPopover === "function") {
+      mountWindowsAccount(actions, profile, logout);
+      return true;
+    }
     profile.hidden = true; 
     const trigger = document.createElement("button"); trigger.type = "button"; trigger.className = "hsAccount"; trigger.setAttribute("aria-haspopup", "menu"); trigger.setAttribute("aria-expanded", "false");
     trigger.innerHTML = '<span class="hsAvatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4.5"/><path d="M3.5 21c1.4-4.6 4.6-7 8.5-7s7.1 2.4 8.5 7Z"/></svg></span><span><b>Administrator</b><small>Konto główne</small></span><i class="hsChevron" aria-hidden="true"></i>';
