@@ -1,11 +1,13 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
-import { desktopGoogleCode } from './desktop-oauth.mjs?v=1';
+import { desktopGoogleCode, desktopNeonVerifier } from './desktop-oauth.mjs?v=2';
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
 import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
 
 const { createClient } = window.supabase;
-export const usesNeonAccounts = isNeonAccountRoute(location.search) && !window.chrome?.webview;
+export const usesNeonAccounts = window.chrome?.webview
+  ? window.__HOME_SECURITY_NEON_OAUTH__ === true
+  : isNeonAccountRoute(location.search);
 export const accountClient = usesNeonAccounts ? await createNeonWebAccountClient() : createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: window.chrome?.webview ? "pkce" : "implicit", storageKey: "home-security-account-v1" },
 });
@@ -45,6 +47,22 @@ async function signInWithGoogle() {
   if (cancel) cancel.hidden = !native;
   message(native ? "Dokończ logowanie Google w otwartej przeglądarce. Następnie wróć do programu i wpisz PIN." : "Przekierowuję do Google. Po potwierdzeniu konta nadal wymagany będzie PIN.");
   try {
+    if (native && usesNeonAccounts) {
+      const verifier = await desktopNeonVerifier({ signal: googleLoginController.signal });
+      const url = new URL(location.href);
+      url.searchParams.set("neon_auth_session_verifier", verifier);
+      history.replaceState(history.state, "", url.href);
+      try {
+        const result = await accountClient.auth.getSession();
+        if (result.error) throw result.error;
+        if (!result.data?.session) throw new Error("Nie potwierdzono sesji konta Google.");
+        await continueWithSession();
+      } finally {
+        url.searchParams.delete("neon_auth_session_verifier");
+        history.replaceState(history.state, "", url.href);
+      }
+      return;
+    }
     const { data, error } = await accountClient.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callbackUrl(), scopes: "openid email profile", queryParams: { prompt: "select_account" }, skipBrowserRedirect: native },
