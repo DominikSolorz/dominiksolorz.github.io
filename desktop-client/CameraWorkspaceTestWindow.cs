@@ -59,12 +59,13 @@ internal sealed class CameraWorkspaceTestWindow : Form
                           faceWorker.onerror=()=>done(Error('Face worker failed'));
                           faceWorker.onmessage=({data})=>{
                             if(data.type==='ready'){
+                              if(!data.guides?.mesh?.length || !data.guides?.accents?.length){done(Error('Face mesh topology is missing'));return;}
                               const canvas=new OffscreenCanvas(160,120);
                               canvas.getContext('2d').fillRect(0,0,160,120);
                               const frame=canvas.transferToImageBitmap();
-                              faceWorker.postMessage({type:'frame',time:performance.now(),frame},[frame]);
+                              faceWorker.postMessage({type:'frame',time:performance.now(),needMesh:true,frame},[frame]);
                             } else if(data.type==='score'){
-                              done(data.faces===0&&data.scores===null?null:Error('Empty frame produced a face'));
+                              done(data.faces===0&&data.scores===null&&data.mesh===null?null:Error('Empty frame produced a face mesh'));
                             } else {done(Error('Face worker could not use its bundled assets'));}
                           };
                           faceWorker.postMessage({type:'init'});
