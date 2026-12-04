@@ -103,3 +103,13 @@ test('network checks fail fast and slow home downloads have a bounded retry path
  assert.match(download,/File\.Move\(pendingTemporaryPath, PendingUpdatePath, true\)/);
  assert.match(source,/if \(offeredUpdate is null && !File\.Exists\(PendingUpdatePath\)\) await CheckForUpdateAsync\(\)/);
 });
+
+test('Windows announces background offers without bypassing the account and PIN gate', () => {
+ const notification=source.split('updateNotification.BalloonTipClicked +=')[1]?.split('FormBorderStyle =')[0];
+ assert.ok(notification);
+ assert.match(notification,/if \(panelUnlocked && !updatePromptOpen\) await DownloadAndPrepareOfferedUpdateAsync\(\)/);
+ const offer=source.split('private void ShowUpdateOffer(string version)')[1]?.split('private void PromptForAvailableUpdate()')[0];
+ assert.match(offer,/NotifyForAvailableUpdate\(version\)/);
+ assert.match(offer,/lastNotifiedUpdateVersion == version/);
+ assert.doesNotMatch(offer,/DownloadAndPrepareOfferedUpdateAsync/);
+});

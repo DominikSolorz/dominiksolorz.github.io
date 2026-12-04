@@ -293,6 +293,9 @@ internal static class Program
         // Check at startup, every 10 minutes and when the owner returns to the app.
         // Detection never downloads, installs or interrupts camera recording.
         private readonly System.Windows.Forms.Timer updateCheckTimer = new() { Interval = 10 * 60 * 1000 };
+        private readonly NotifyIcon updateNotification = new() { Text = "HOME SECURITY — aktualizacje" };
+        private string? lastNotifiedUpdateVersion;
+        private bool updatePromptOpen;
         private readonly ProgressBar updateProgress = new() { Dock = DockStyle.Bottom, Height = 6, Visible = false };
 
         private DateTimeOffset? lastSuccessfulUpdateCheckUtc;
@@ -331,6 +334,7 @@ internal static class Program
                 : "jeszcze nie sprawdzono";
             updateInfo.Text = $"Zainstalowana {DesktopVersion} · ostatnie sprawdzenie: {checkedText} · {message}";
             updateButton.Visible = offeredUpdate is not null || File.Exists(PendingUpdatePath);
+            if (!HasUpdateOffer) updateNotification.Visible = false;
             if (status == "staged")
             {
                 updateButton.Text = "↻ Zainstaluj teraz";
@@ -354,6 +358,14 @@ internal static class Program
             BackColor = Color.FromArgb(7, 11, 22);
             var brandIconPath = Path.Combine(AppContext.BaseDirectory, "home-security.ico");
             Icon = File.Exists(brandIconPath) ? new Icon(brandIconPath) : SystemIcons.Shield;
+            updateNotification.Icon = Icon;
+            updateNotification.BalloonTipClicked += async (_, _) =>
+            {
+                if (IsDisposed || offeredUpdate is null || downloadingUpdate) return;
+                if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+                Activate();
+                if (panelUnlocked && !updatePromptOpen) await DownloadAndPrepareOfferedUpdateAsync();
+            };
             FormBorderStyle = FormBorderStyle.Sizable;
             KeyPreview = true;
             updateBar.Controls.Add(updateInfo);
@@ -372,11 +384,15 @@ internal static class Program
                 // Catch newly published versions promptly after the computer was idle.
                 if (webView.CoreWebView2 is null || checkingUpdate || downloadingUpdate) return;
                 if (lastAttemptedUpdateCheckUtc.HasValue &&
-                    DateTimeOffset.UtcNow - lastAttemptedUpdateCheckUtc.Value < TimeSpan.FromMinutes(2)) return;
+                    DateTimeOffset.UtcNow - lastAttemptedUpdateCheckUtc.Value < TimeSpan.FromMinutes(2))
+                {
+                    PromptForAvailableUpdate();
+                    return;
+                }
                 await CheckForUpdateAsync();
                 PromptForAvailableUpdate();
             };
-            FormClosed += (_, _) => { updateCheckTimer.Dispose(); agentRuntime.Dispose(); };
+            FormClosed += (_, _) => { updateCheckTimer.Dispose(); updateNotification.Dispose(); agentRuntime.Dispose(); };
             updateBar.Resize += (_, _) => LayoutUpdateCenter();
             updateButton.FlatAppearance.BorderColor = Color.FromArgb(255, 112, 128);
             updateButton.Click += async (_, _) => await DownloadAndPrepareOfferedUpdateAsync();
@@ -626,7 +642,20 @@ internal static class Program
             updateButton.Text = $"↻ Zaktualizuj do wersji {version}";
             updateButton.Enabled = true;
             PublishUpdateState("available", "NOWA WERSJA. Wybierz „Zaktualizuj”, aby ją pobrać, bezpiecznie domknąć nagranie, zainstalować i automatycznie uruchomić program ponownie.");
+            if (!ContainsFocus || WindowState == FormWindowState.Minimized || !panelUnlocked)
+                NotifyForAvailableUpdate(version);
             PromptForAvailableUpdate();
+        }
+
+        private void NotifyForAvailableUpdate(string version)
+        {
+            if (IsDisposed || lastNotifiedUpdateVersion == version) return;
+            updateNotification.Visible = true;
+            updateNotification.ShowBalloonTip(7000, $"HOME SECURITY Desktop {version}",
+                panelUnlocked ? "Kliknij, aby pobrać i zainstalować aktualizację."
+                    : "Kliknij, aby otworzyć aplikację. Zaloguj się i potwierdź instalację.",
+                ToolTipIcon.Info);
+            lastNotifiedUpdateVersion = version;
         }
 
         // Announce every NEW version once per running desktop session.
@@ -635,15 +664,20 @@ internal static class Program
         private void PromptForAvailableUpdate()
         {
             if (!panelUnlocked || offeredUpdate is null || downloadingUpdate ||
-                File.Exists(PendingUpdatePath) || !IsHandleCreated || IsDisposed) return;
+                File.Exists(PendingUpdatePath) || !IsHandleCreated || IsDisposed || updatePromptOpen ||
+                WindowState == FormWindowState.Minimized || !ContainsFocus) return;
             var version = offeredUpdate.Version;
             if (lastPromptedUpdateVersion == version) return;
-            lastPromptedUpdateVersion = version;
             BeginInvoke(new Action(async () =>
             {
-                if (IsDisposed || !panelUnlocked || downloadingUpdate ||
-                    offeredUpdate?.Version != version || File.Exists(PendingUpdatePath)) return;
-                var answer = MessageBox.Show(this,
+                if (IsDisposed || !panelUnlocked || downloadingUpdate || updatePromptOpen || !ContainsFocus ||
+                    lastPromptedUpdateVersion == version || offeredUpdate?.Version != version || File.Exists(PendingUpdatePath)) return;
+                lastPromptedUpdateVersion = version;
+                updatePromptOpen = true;
+                DialogResult answer;
+                try
+                {
+                    answer = MessageBox.Show(this,
                     $"Dostępna jest aktualizacja HOME SECURITY Desktop {version}.\n\n" +
                     $"Zainstalowana wersja: {DesktopVersion}.\n\n" +
                     "Pobrać i zainstalować teraz? Przed restartem ostatni fragment nagrania zostanie zapisany. " +
@@ -651,6 +685,8 @@ internal static class Program
                     "HOME SECURITY · Dostępna aktualizacja",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Information,
                     MessageBoxDefaultButton.Button2);
+                }
+                finally { updatePromptOpen = false; }
                 if (answer == DialogResult.Yes)
                     await DownloadAndPrepareOfferedUpdateAsync();
             }));
