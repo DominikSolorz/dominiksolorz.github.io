@@ -3,6 +3,7 @@
 | Szukam | Otwórz |
 | --- | --- |
 | Chcę uruchomić system i go używać | [Instrukcja od A do Z](INSTRUKCJA-A-Z.md) |
+| Szukam konkretnego pliku i jego numeru | [Pełny numerowany katalog](KATALOG-PLIKOW.md) |
 | Który plik naprawdę zmienić? | [Mapa plików i granic projektu](REPO-MAP.md) |
 | Jak wygląda i skąd ładuje się panel? | [Jeden arkusz CSS panelu](PANEL-CSS.md) |
 | Gdzie są wersje i instalatory? | [Mapa wydań](RELEASE-MAP.md) i [polityka aktualizacji](UPDATE-POLICY.md) |

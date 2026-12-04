@@ -9,18 +9,21 @@ To repozytorium zawiera cały system monitoringu HOME SECURITY: aplikację Windo
 
 **Zacznij tutaj:** [Instrukcja HOME SECURITY od A do Z](docs/INSTRUKCJA-A-Z.md) obejmuje uruchomienie kamery, podgląd telefonu, konfigurację Neon oraz publikację i testy.
 
-## Najprostszy podział projektu
+## Numerowany spis projektu
 
-Jeżeli nie wiesz, od którego pliku zacząć, wybierz jeden z trzech obszarów:
+[**Otwórz pełny katalog 921 plików**](docs/KATALOG-PLIKOW.md). Numery wskazują dział i miejsce w spisie, a odnośniki prowadzą do rzeczywistych plików.
 
-| Obszar | Wejście |
-| --- | --- |
-| **APLIKACJA DESKTOPOWA** | [aplikacja-desktopowa/README.md](aplikacja-desktopowa/README.md) |
-| **APLIKACJA MOBILNA** | [aplikacja-mobilna/README.md](aplikacja-mobilna/README.md) |
-| **STRONA WWW** | [strona-www/README.md](strona-www/README.md) |
-| **BAZA I LOGOWANIE NEON** | [neon/README.md](neon/README.md) |
-| **TESTY I PUBLIKACJA** | [tests/README.md](tests/README.md) · [GitHub Actions](.github/workflows/README.md) |
-| **DOKUMENTACJA** | [docs/README.md](docs/README.md) |
+| Nr | Dział | Punkt wejścia |
+| --- | --- | --- |
+| 01 | Windows | [Kod programu, agent i instalator](aplikacja-desktopowa/README.md) |
+| 02 | Telefon | [PWA i projekty mobilne](aplikacja-mobilna/README.md) |
+| 03 | WWW | [Strona, szablony i hosting](strona-www/README.md) |
+| 04 | Kamera i nagrania | [Panel, dźwięk, detekcja i archiwum](docs/KATALOG-PLIKOW.md#04-kamera-i-nagrania) |
+| 05 | Konto i Neon | [Baza, logowanie i migracje](neon/README.md) |
+| 06 | Testy i publikacja | [Mapa testów](tests/README.md) · [GitHub Actions](.github/workflows/README.md) |
+| 07 | Wydania | [Wersje, instalatory i aktualizacje](docs/RELEASE-MAP.md) |
+| 08 | Dokumentacja i projekt | [Instrukcje i materiały](docs/README.md) |
+| 09 | Osobne i historyczne | [Starsze ścieżki i inne projekty](docs/KATALOG-PLIKOW.md#09-osobne-i-historyczne) |
 
 Automaty GitHub mają ten sam podział w [.github/workflows/README.md](.github/workflows/README.md) i polskie prefiksy nazw w GitHub Actions.
 
