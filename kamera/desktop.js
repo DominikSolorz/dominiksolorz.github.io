@@ -42,6 +42,7 @@ if (desktopRequested) {
 
   const navIcon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const shell = document.createElement("aside");
+  let railScroll = shell;
   shell.className = "desktopSidebar";
   shell.setAttribute("aria-label", "Nawigacja HOME SECURITY Desktop");
   shell.innerHTML = `
@@ -79,6 +80,15 @@ if (desktopRequested) {
     railToggle.setAttribute("aria-controls", nav.id);
     brand.before(railHeader);
     railHeader.append(railToggle, brand);
+    railScroll = document.createElement("div");
+    railScroll.className = "desktopRailScroll";
+    nav.before(railScroll);
+    railScroll.append(nav);
+    const railFooter = document.createElement("div");
+    railFooter.className = "desktopRailFooter";
+    const sideStatus = shell.querySelector(".hsSideStatus");
+    sideStatus.before(railFooter);
+    railFooter.append(sideStatus);
     if (typeof HTMLElement.prototype.showPopover === "function") {
       const searchDock = document.createElement("div");
       searchDock.className = "desktopSearchDock";
@@ -129,7 +139,7 @@ if (desktopRequested) {
   updateNotice.id = "desktopUpdateNotice"; updateNotice.className = "desktopUpdateNotice"; updateNotice.hidden = true;
   updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY">↻ Zaktualizuj</button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
   // Always show the available native update inside the LEFT navigation rail.
-  shell.insertBefore(updateNotice, shell.querySelector('.desktopNav'));
+  railScroll.insertBefore(updateNotice, shell.querySelector('.desktopNav'));
   $("desktopUpdateAction").addEventListener("click", () => { if (updatePanelVisible) window.chrome?.webview?.postMessage({ type: "desktop.update.request" }); });
   window.chrome?.webview?.addEventListener("message", event => {
     const state = event.data;
@@ -256,6 +266,21 @@ if (desktopRequested) {
   clarifyConnectionText();
   // Projekt „Monitoring domu”: przyciski na obrazie, miniatura kamery, karty pod obrazem.
   mountLiveOverlay(liveStage, { video: $("video"), onMore: () => setActive("settings") });
+  if (windowsPanel && liveStage) {
+    const top = liveStage.querySelector(".hsLiveTop");
+    const bar = liveStage.querySelector(".hsLiveBar");
+    const actions = bar.querySelector(".hsLiveActions");
+    const tools = document.createElement("div");
+    tools.className = "desktopStageTools";
+    liveStage.classList.add("desktopWindowsStage");
+    top.prepend($("liveBadge"), $("recBadge"));
+    top.append(liveStage.querySelector(".monitorClock"));
+    actions.before($("audioHud"), $("liveRewind"));
+    const facePanel = liveStage.querySelector(".face-local-overlay");
+    if (facePanel) tools.append(facePanel);
+    tools.append(bar);
+    liveStage.append(tools);
+  }
   mountRecentEvents(overview.querySelector(".hsEventsCard"), { limit: 4, onAll: () => setActive("events") });
   $("hsRecCard").addEventListener("click", () => $("hsQuickRecord").click());
   const paintClock = () => { const now = new Date(); $("hsDate").textContent = now.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); $("hsTime").textContent = now.toLocaleTimeString("pl-PL"); };
@@ -285,6 +310,7 @@ if (desktopRequested) {
     for (const id of ["hsStatusPill", "hsStatusRow", "hsSideStatus"]) if ($(id)) $(id).dataset.tone = status.tone;
     $("hsStatusPillText").textContent = status.pill; $("hsStatusTitle").textContent = status.title; $("hsStatusDetail").textContent = status.detail;
     $("hsSideStatusTitle").textContent = status.title; $("hsSideStatusDetail").textContent = status.detail;
+    $("hsSideStatus").setAttribute("aria-label", status.title + ". Szczegóły monitoringu");
     if ($("desktopTopStatusDetail")) $("desktopTopStatusDetail").textContent = status.detail;
     const recording = systemStore.read("recording", 45000);
     const on = recording.status === "recording";
@@ -702,7 +728,7 @@ if (desktopRequested) {
     menu.querySelector('[data-profile-action="settings"]').addEventListener("click", () => { close(); setActive("settings"); });
     menu.querySelector("a").addEventListener("click", close);
     menu.querySelector('[data-profile-action="logout"]').addEventListener("click", () => { close(); logout.click(); });
-    shell.append(footer);
+    shell.querySelector(".desktopRailFooter").append(footer);
     const closeWhenLocked = () => { if (main.hidden || document.body.classList.contains("accessPending")) close(); };
     const access = new MutationObserver(closeWhenLocked);
     access.observe(main, { attributes: true, attributeFilter: ["hidden"] });
