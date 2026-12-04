@@ -31,7 +31,8 @@ export function mountFaceOverlay({ root, video, isLive, profile = null }) {
   meshCanvas.setAttribute('aria-hidden', 'true');
   meshCanvas.hidden = true;
   panel.append(label, toggle, mode, display, reset);
-  root.append(meshCanvas, panel);
+  root.append(meshCanvas);
+  (root.querySelector(".desktopStageTools") || root).prepend(panel);
 
   const counter = createFaceCounter();
   let worker = null, timer = null, ready = false, inFlight = false, lastVideoTime = -1;
