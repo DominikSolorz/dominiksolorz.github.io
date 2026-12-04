@@ -384,7 +384,11 @@ internal static class Program
                 // Catch newly published versions promptly after the computer was idle.
                 if (webView.CoreWebView2 is null || checkingUpdate || downloadingUpdate) return;
                 if (lastAttemptedUpdateCheckUtc.HasValue &&
-                    DateTimeOffset.UtcNow - lastAttemptedUpdateCheckUtc.Value < TimeSpan.FromMinutes(2)) return;
+                    DateTimeOffset.UtcNow - lastAttemptedUpdateCheckUtc.Value < TimeSpan.FromMinutes(2))
+                {
+                    PromptForAvailableUpdate();
+                    return;
+                }
                 await CheckForUpdateAsync();
                 PromptForAvailableUpdate();
             };
@@ -664,11 +668,11 @@ internal static class Program
                 WindowState == FormWindowState.Minimized || !ContainsFocus) return;
             var version = offeredUpdate.Version;
             if (lastPromptedUpdateVersion == version) return;
-            lastPromptedUpdateVersion = version;
             BeginInvoke(new Action(async () =>
             {
-                if (IsDisposed || !panelUnlocked || downloadingUpdate ||
-                    offeredUpdate?.Version != version || File.Exists(PendingUpdatePath)) return;
+                if (IsDisposed || !panelUnlocked || downloadingUpdate || updatePromptOpen || !ContainsFocus ||
+                    lastPromptedUpdateVersion == version || offeredUpdate?.Version != version || File.Exists(PendingUpdatePath)) return;
+                lastPromptedUpdateVersion = version;
                 updatePromptOpen = true;
                 DialogResult answer;
                 try
