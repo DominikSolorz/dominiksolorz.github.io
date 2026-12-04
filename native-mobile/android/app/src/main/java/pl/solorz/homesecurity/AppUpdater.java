@@ -11,7 +11,6 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
-import org.json.JSONObject;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -21,60 +20,83 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Foreground update checks. Installation is always confirmed by Android. */
+/** Foreground update offers and the verified APK installation flow. */
 public final class AppUpdater {
-    private static final String MANIFEST="https://dominiksolorz.github.io/kamera/android-update.json";
     private static final long INTERVAL=10*60*1000L;
     private final Activity activity;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final AtomicBoolean busy=new AtomicBoolean();
-    private boolean resumed=false,closed=false;
+    private boolean resumed=false,closed=false,installRequested=false;
     private long offered=0;
     private File ready;
     private AlertDialog dialog;
     private final Runnable timer=new Runnable(){ public void run(){ check(false); if(resumed&&!closed) ui.postDelayed(this,INTERVAL); }};
     public AppUpdater(Activity activity){this.activity=activity;}
-    public void resume(){resumed=true;ui.removeCallbacks(timer);ui.post(timer);if(ready!=null&&activity.getPackageManager().canRequestPackageInstalls())installReady();}
+    public void resume(boolean fromNotification) {
+        resumed = true;
+        ui.removeCallbacks(timer);
+        if (ready != null && activity.getPackageManager().canRequestPackageInstalls()) {
+            installRequested = false;
+            installReady();
+        } else if (fromNotification) {
+            installRequested = true;
+            check(true);
+        }
+        ui.postDelayed(timer, fromNotification ? INTERVAL : 0);
+    }
     public void pause(){resumed=false;ui.removeCallbacks(timer);if(dialog!=null){dialog.dismiss();dialog=null;}}
     public void close(){pause();closed=true;worker.shutdownNow();}
     private void message(String text){if(resumed&&!closed)Toast.makeText(activity,text,Toast.LENGTH_LONG).show();}
-    public void check(boolean manual){
-        if(closed||!busy.compareAndSet(false,true))return;
-        worker.execute(()->{
-            try{
-                JSONObject data;
-                HttpURLConnection c=(HttpURLConnection)new URL(MANIFEST).openConnection();
-                c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setInstanceFollowRedirects(false);
-                c.setRequestProperty("Cache-Control","no-cache");
-                try{
-                    if(c.getResponseCode()!=200)throw new IOException("manifest");
-                    try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
-                        byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(out.size()+n>32768)throw new IOException("manifest size");out.write(b,0,n);}
-                        data=new JSONObject(out.toString("UTF-8"));
-                    }
-                }finally{c.disconnect();}
-                if(!data.optBoolean("enabled",false)){ui.post(()->{if(manual)message("Kanał aktualizacji APK nie jest jeszcze uruchomiony.");});return;}
-                long version=data.getLong("versionCode"),size=data.getLong("size");
-                String pkg=data.getString("packageName"),url=data.getString("url"),hash=data.getString("sha256");
-                if(!UpdatePolicy.valid(pkg,activity.getPackageName(),version,BuildConfig.VERSION_CODE,url,hash,size)){
-                    if(version<=BuildConfig.VERSION_CODE&&pkg.equals(activity.getPackageName()))ui.post(()->{if(manual)message("Masz aktualną wersję aplikacji.");});
-                    return;
-                }
-                String name=data.getString("versionName");
-                if(name.length()>40)throw new IOException("version name");
-                ui.post(()->{
-                    if(!resumed||closed||(!manual&&offered==version))return;
-                    offered=version;
-                    dialog=new AlertDialog.Builder(activity).setTitle("Aktualizacja HOME SECURITY "+name)
-                        .setMessage("Pobrać nową wersję aplikacji? Plik i podpis zostaną sprawdzone. Android poprosi o potwierdzenie instalacji. Dane aplikacji pozostaną zachowane.")
-                        .setNegativeButton("Później",(d,w)->dialog=null)
-                        .setPositiveButton("Pobierz i zainstaluj",(d,w)->{dialog=null;download(url,hash,size,version);}).show();
-                });
-            }catch(Exception failure){ui.post(()->{if(manual)message("Nie udało się sprawdzić aktualizacji. Spróbuj ponownie po połączeniu z internetem.");});}
-            finally{busy.set(false);}
+    public void check(boolean manual) {
+        if (closed || !busy.compareAndSet(false, true)) return;
+        worker.execute(() -> {
+            UpdateFeed.Offer offer = null;
+            String message = null;
+            try {
+                offer = UpdateFeed.check(activity.getPackageName(), BuildConfig.VERSION_CODE);
+                if (offer == null) message = "Masz aktualną wersję aplikacji.";
+            } catch (UpdateFeed.Disabled disabled) {
+                message = "Kanał aktualizacji APK nie jest jeszcze uruchomiony.";
+            } catch (Exception failure) {
+                message = "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie po połączeniu z internetem.";
+            } finally {
+                busy.set(false);
+            }
+            UpdateFeed.Offer result = offer;
+            String notice = message;
+            ui.post(() -> showOffer(result, notice, manual));
         });
     }
+
+    private void showOffer(UpdateFeed.Offer offer, String notice, boolean manual) {
+        if (!resumed || closed) return;
+        boolean install = installRequested;
+        installRequested = false;
+        if (offer == null) {
+            if (manual || install) message(notice);
+            return;
+        }
+        if (install) {
+            if (dialog != null) {
+                dialog.dismiss();
+                dialog = null;
+            }
+            download(offer.url, offer.sha256, offer.size, offer.version);
+            return;
+        }
+        if (dialog != null || (!manual && offered == offer.version)) return;
+        offered = offer.version;
+        dialog = new AlertDialog.Builder(activity).setTitle("Aktualizacja HOME SECURITY " + offer.name)
+            .setMessage("Pobrać nową wersję aplikacji? Plik i podpis zostaną sprawdzone. Android poprosi o potwierdzenie instalacji. Dane aplikacji pozostaną zachowane.")
+            .setNegativeButton("Później", (d, w) -> dialog = null)
+            .setPositiveButton("Pobierz i zainstaluj", (d, w) -> {
+                dialog = null;
+                download(offer.url, offer.sha256, offer.size, offer.version);
+            }).show();
+        dialog.setOnDismissListener(d -> { if (dialog == d) dialog = null; });
+    }
+
     private InputStream downloadStream(String address)throws IOException{
         String current=address;
         for(int hop=0;hop<5;hop++){
