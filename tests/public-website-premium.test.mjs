@@ -8,7 +8,7 @@ const read=path=>readFile(new URL(path,root),'utf8');
 test('website redesign is applied to the public source, generated pages and embedded landing without replacing the camera app',async()=>{
   const [home,panel,index,brochure]=await Promise.all(['design/marketing/home.html','kamera/panel.html','kamera/index.html','kamera/o-systemie.html'].map(read));
   const source=home.trimEnd();
-  const markers=['id="hsHeroTitle"','class="hsFeatureStrip mktContainer"','id="hsWhyTitle"','id="hsAppTitle"'];
+  const markers=['id="hsHeroTitle"','class="hsStartSteps"','class="mktContainer hsHomeFaq"','id="hsWhyTitle"','id="hsAppTitle"'];
   for(const marker of markers) assert.ok(source.includes(marker),'source template is missing '+marker);
   // The release builder adjusts generated HTML. Template equivalence is tested
   // separately by scripts/build-marketing.mjs --check before release processing.
@@ -30,12 +30,16 @@ test('website redesign is applied to the public source, generated pages and embe
 
 test('public feature preview is explicitly illustrative and every call-to-action leads to an existing route',async()=>{
   const source=await read('design/marketing/home.html');
-  assert.match(source,/To nie jest rzeczywisty obraz ani aktywna transmisja/);
+  assert.match(source,/Zdjęcie poglądowe, nie transmisja z kamery/);
   assert.match(source,/HOME SECURITY jest projektem rozwojowym/);
   assert.match(source,/nie zastępuje certyfikowanego systemu alarmowego/);
   for(const path of ['pobierz.html','przygotowanie.html','stan-projektu.html','panel.html?auth=login']){
     assert.ok(source.includes('href="'+path+'"'),path);
   }
+  assert.match(source,/class="mktButton hsStartBtn" href="#hs-start"/);
+  assert.match(source,/id="hs-start"/);
+  assert.equal((source.match(/<summary>Czy telefon musi|<summary>Czy muszę instalować|<summary>Co zrobić/g)||[]).length,3);
+  assert.match(source,/instrukcja\.html#instalacja-mobilna/);
   assert.doesNotMatch(source,/Kup teraz|Odtwórz film|fałszywa transmisja/i);
 });
 

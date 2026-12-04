@@ -20,7 +20,7 @@ test('conversion buttons lead to registration or a real prefilled contact form',
   assert.ok(html.includes('href="panel.html?auth=register"'));
   assert.ok(html.includes('href="kontakt.html?temat=produkt"'));
   assert.ok(!html.includes('Kup teraz'));
-  assert.ok(html.includes('aktywna transmisja'));
+  assert.ok(html.includes('Zdjęcie poglądowe, nie transmisja z kamery'));
   const contact=await read('kamera/marketing-contact.js');
   assert.ok(contact.includes("chosenTopic==='produkt'"));
   assert.ok(contact.includes("receipt.status!=='sent'"));

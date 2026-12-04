@@ -532,3 +532,46 @@ body.marketingPage,body.legalPage{background-color:var(--t-bg)!important}
 .marketingPage .hsStepsDone b{color:var(--hs-red2);font-size:20px}
 @media(max-width:900px){.marketingPage .hsDemoSlides{grid-template-columns:repeat(2,minmax(0,1fr))}.marketingPage .hsSteps ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.marketingPage .hsDemoPcs{grid-template-columns:1fr}.marketingPage .hsSteps ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Strona główna: pierwsze uruchomienie, telefon i pomoc. Wyłącznie publiczny widok. */
+#publicHome.mktSite .hsHomeEyebrow{margin:0 0 .7rem;font-size:.78rem;font-weight:750;letter-spacing:.1em;color:#ff9da7}
+#publicHome.mktSite .hsHeroActions{align-items:center;gap:.8rem 1.1rem}
+#publicHome.mktSite :is(.hsSecondaryLink,.hsStartSteps a,.hsHomeFaq a){color:#ffd2d7;text-underline-offset:.2em}
+#publicHome.mktSite .hsSecondaryLink{display:inline-flex;align-items:center;min-height:44px;gap:.4rem;font-weight:650}
+#publicHome.mktSite :is(.hsStartBtn,.hsSecondaryLink,.hsStartSteps a,.hsDocsCard,.hsHomeFaq summary):focus-visible{outline:2px solid #ffbdc7;outline-offset:4px}
+#publicHome.mktSite :is(.hsHomeStart,.hsPublicGuide,.hsHomeFaq){margin-block:clamp(1.3rem,3.8vw,3rem);scroll-margin-top:5.25rem}
+#publicHome.mktSite :is(.hsHomeStart,.hsPublicGuide,.hsHomeFaq) h2{margin:0 0 .85rem;font-size:clamp(1.5rem,3vw,2.1rem)}
+#publicHome.mktSite .hsStartSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:0;padding:0;list-style:none}
+#publicHome.mktSite .hsStartSteps li{display:flex;align-items:flex-start;gap:.8rem;min-width:0;padding:1rem;border:1px solid #4e3740;border-radius:1rem;background:#1a171c}
+#publicHome.mktSite .hsStepNo{display:grid;place-items:center;flex:none;width:2.4rem;height:2.4rem;border-radius:.65rem;background:#48242e;color:#ffe4e7;font-weight:750}
+#publicHome.mktSite .hsStartSteps h3{margin:0 0 .35rem;font-size:1.04rem}
+#publicHome.mktSite .hsStartSteps p{margin:0;color:#e3c9ce;line-height:1.5}
+#publicHome.mktSite .hsStartSteps a{display:inline-flex;align-items:center;min-height:44px;gap:.4rem;margin-top:.25rem;font-weight:650}
+#publicHome.mktSite .hsHomeBenefits{grid-template-columns:repeat(3,minmax(0,1fr))}
+#publicHome.mktSite .hsDownloadNote{max-width:23rem;margin:.75rem 0 0;color:#e3c9ce;font-size:.92rem}
+#publicHome.mktSite .hsDocsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;margin-top:1rem}
+#publicHome.mktSite .hsDocsCard{display:flex;flex-direction:column;gap:.45rem;min-height:7.8rem;padding:1rem;border:1px solid #4e3740;border-radius:1rem;background:#1a171c;color:#fff4f6;text-decoration:none}
+#publicHome.mktSite .hsDocsCard strong{color:#fff;font-size:1.04rem}
+#publicHome.mktSite .hsDocsCard small{color:#e3c9ce;line-height:1.5}
+#publicHome.mktSite .hsDocsCount{color:#ff979f;letter-spacing:.1em;font-size:.78rem;font-weight:650}
+#publicHome.mktSite .hsHomeFaq details{padding:0 1rem;margin:.55rem 0;border:1px solid #4e3740;border-radius:.8rem;background:#19161a}
+#publicHome.mktSite .hsHomeFaq summary{min-height:44px;padding:.65rem 0;cursor:pointer;font-weight:680;line-height:1.45}
+#publicHome.mktSite .hsHomeFaq details p{margin:0 0 .9rem;color:#efe0e3;line-height:1.55}
+@media(min-width:761px){#publicHome.mktSite .hsHero h1{font-size:clamp(35px,4.7vw,68px)}}
+@media(max-width:760px){
+ #publicHome.mktSite :is(.hsStartSteps,.hsHomeBenefits){grid-template-columns:minmax(0,1fr)}
+ #publicHome.mktSite .hsHeroVisual img{aspect-ratio:16/9}
+ #publicHome.mktSite .hsHeroActions{align-items:flex-start}
+}
+@media(prefers-reduced-motion:no-preference){
+ #publicHome.mktSite .hsDocsCard{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+ #publicHome.mktSite .hsDocsCard:is(:hover,:focus-visible){background:#2b1d25;border-color:#e96e83;transform:translateY(-2px)}
+}
+
+#publicHome.mktSite .hsAppBand{grid-template-columns:clamp(74px,10vw,138px) minmax(0,1.3fr) minmax(0,.65fr)}
+@media(max-width:900px){#publicHome.mktSite .hsAppBand{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ #publicHome.mktSite .hsHeroVisual{order:0;margin:0}
+ #publicHome.mktSite .hsHeroVisual img{border-radius:1rem;-webkit-mask-image:none;mask-image:none}
+ #publicHome.mktSite .hsHeroVisual figcaption{padding:0;text-align:left}
+}
