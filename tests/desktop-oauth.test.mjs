@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {validAuthorizeUrl, validHandoff, beginBrowserHandoff,desktopGoogleCode} from '../kamera/desktop-oauth.mjs';
+import {validAuthorizeUrl, validHandoff, beginBrowserHandoff,desktopGoogleCode,desktopNeonVerifier} from '../kamera/desktop-oauth.mjs';
+import {desktopNeonReturn} from '../kamera/desktop-neon-auth.mjs';
 const nonce='N'.repeat(43);
 const authorize=new URL('https://ksacbcrzuwdahnmggfxg.supabase.co/auth/v1/authorize');
 for(const [key,value] of Object.entries({provider:'google',redirect_to:'https://dominiksolorz.github.io/kamera/',code_challenge:nonce,code_challenge_method:'s256',prompt:'select_account',scopes:'openid email profile'}))authorize.searchParams.set(key,value);
@@ -32,4 +33,36 @@ test('native result must match the initiating request and cancellation closes li
  assert.ok(listener);listener({data:{type:'desktop.auth.google.result',id:request.id,code:'one-use-code'}});assert.equal(await promise,'one-use-code');assert.equal(listener,null);
  const abort=new AbortController();const pending=desktopGoogleCode(authorize.href,{webview,supported:true,signal:abort.signal});abort.abort();await assert.rejects(pending,/anulowane/);assert.equal(messages.at(-1).type,'desktop.auth.cancel');assert.equal(listener,null);
  await assert.rejects(desktopGoogleCode(authorize.href,{webview,supported:false}),/Zaktualizuj/);
+});
+
+test('Neon callback only forwards the one-use verifier for its pending desktop request', () => {
+  const state = { nonce, port: 49152, at: 1000 };
+  const query = '?return=1&neon_auth_session_verifier=one-use-verifier';
+  const target = new URL(desktopNeonReturn(query, state, 2000));
+  assert.equal(target.origin, 'http://127.0.0.1:49152');
+  assert.equal(target.pathname, '/oauth/callback');
+  assert.equal(target.searchParams.get('state'), nonce);
+  assert.equal(target.searchParams.get('code'), 'one-use-verifier');
+  assert.equal(desktopNeonReturn(query, { ...state, port: 80 }, 2000), null);
+  assert.equal(desktopNeonReturn(query, state, 181001), null);
+  assert.equal(desktopNeonReturn(query + '&neon_auth_session_verifier=duplicate', state, 2000), null);
+  assert.equal(desktopNeonReturn('?return=1&access_token=secret', state, 2000), null);
+  assert.equal(desktopNeonReturn(query, null, 2000), null);
+});
+
+test('Neon native login asks the host to open only its fixed browser bootstrap', async () => {
+  let listener, request;
+  const webview = {
+    addEventListener: (_, fn) => { listener = fn; },
+    removeEventListener: () => { listener = null; },
+    postMessage: value => { request = value; },
+  };
+  const pending = desktopNeonVerifier({ webview, supported: true });
+  assert.equal(request.type, 'desktop.auth.neon');
+  assert.equal(Object.hasOwn(request, 'url'), false);
+  listener({ data: { type: 'desktop.auth.google.result', id: 'other', code: 'unmatched-verifier' } });
+  assert.ok(listener);
+  listener({ data: { type: 'desktop.auth.google.result', id: request.id, code: 'one-use-verifier' } });
+  assert.equal(await pending, 'one-use-verifier');
+  assert.equal(listener, null);
 });
