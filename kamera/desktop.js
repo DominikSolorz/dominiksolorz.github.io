@@ -71,6 +71,14 @@ if (desktopRequested) {
   if (document.documentElement.dataset.clientRuntime === "windows") {
     const nav = shell.querySelector(".desktopNav");
     shell.classList.add("desktopWindowsSidebar");
+    const railHeader = document.createElement("div");
+    railHeader.className = "desktopRailHeader";
+    const brand = shell.querySelector(".desktopBrand");
+    const railToggle = brand.querySelector("#desktopCollapse");
+    nav.id = "desktopPrimaryNavigation";
+    railToggle.setAttribute("aria-controls", nav.id);
+    brand.before(railHeader);
+    railHeader.append(railToggle, brand);
     if (typeof HTMLElement.prototype.showPopover === "function") {
       const searchDock = document.createElement("div");
       searchDock.className = "desktopSearchDock";
@@ -763,13 +771,21 @@ if (desktopRequested) {
   window.addEventListener('pagehide',event=>{if(!event.persisted){stopStatusUpdates();clearInterval(statusFreshnessTimer);statusObserver.disconnect();}});
 
   const collapse = $("desktopCollapse");
-  // Pierwsze uruchomienie pokazuje pełne opisy modułów. Zwinięcie paska
-  // jest wyłącznie świadomą decyzją użytkownika, nie domyślnym stanem.
-  const collapsed = localStorage.getItem("home-security-desktop-sidebar") === "collapsed";
+  const savedSidebar = localStorage.getItem("home-security-desktop-sidebar");
+  const collapsed = savedSidebar === "collapsed" || (windowsPanel && savedSidebar === null);
   document.documentElement.classList.toggle("desktopSidebarCollapsed", collapsed);
   const paintCollapse = () => {
     const isCollapsed = document.documentElement.classList.contains("desktopSidebarCollapsed");
-    if (collapse) { collapse.textContent = isCollapsed ? "›" : "‹"; collapse.setAttribute("aria-label", isCollapsed ? "Rozwiń menu" : "Zwiń menu"); }
+    if (!collapse) return;
+    const label = isCollapsed ? "Rozwiń menu" : "Zwiń menu";
+    if (windowsPanel) {
+      collapse.innerHTML = navIcon('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14"/>');
+      collapse.setAttribute("aria-expanded", String(!isCollapsed));
+    } else {
+      collapse.textContent = isCollapsed ? "›" : "‹";
+    }
+    collapse.setAttribute("aria-label", label);
+    collapse.title = label;
   };
   paintCollapse();
   collapse?.addEventListener("click", () => {
