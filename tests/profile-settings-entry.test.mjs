@@ -14,5 +14,7 @@ test('Profile links to the existing full settings routes without duplicate setti
  assert.doesNotMatch(mobile,/data-hs-side="settings"|data-open-mobile-view="settings"/);
  assert.doesNotMatch(panel,/data-menu-view="settings"/);
  assert.match(desktop,/data-desktop-view="live"[\s\S]*data-desktop-view="events"/);
- assert.match(mobile,/data-hs-go="camera"/);
+ assert.match(mobile,/data-open-mobile-view="camera">Kamery/);
+ assert.match(mobile,/menuDrawer\.append\(menuPage\.querySelector\('\.mobileFunctionLinks'\)\.cloneNode\(true\)\)/);
+ assert.match(mobile,/id="hsPhoneLiveTile" aria-label="Podgląd na żywo" aria-pressed="false"/);
 });
