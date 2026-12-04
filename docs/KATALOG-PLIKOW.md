@@ -1,6 +1,6 @@
 # Numerowany katalog plików HOME SECURITY
 
-**927 plików śledzonych przez Git.** Każdy ma numer, dokładną nazwę i opis. Numery są do nawigacji, nie zmieniają nazw ani adresów. Opis konkretnego pliku podano tam, gdzie jest znany; pozostałe opisano według ich roli w katalogu.
+**929 plików śledzonych przez Git.** Każdy ma numer, dokładną nazwę i opis. Numery są do nawigacji, nie zmieniają nazw ani adresów. Opis konkretnego pliku podano tam, gdzie jest znany; pozostałe opisano według ich roli w katalogu.
 
 Nie ma tu lokalnych plików poza Git. Sekcja 09 oddziela starsze ścieżki i inne projekty. Starsze instalatory w 07 nie są rekomendacją instalowania starej wersji.
 
@@ -16,7 +16,7 @@ Aby odświeżyć katalog po zmianie listy plików, dodaj nowe pliki do indeksu G
 | 04 | [Kamera i nagrania](#04-kamera-i-nagrania) | 113 |
 | 05 | [Konto i Neon](#05-konto-i-neon) | 24 |
 | 06 | [Testy i publikacja](#06-testy-i-publikacja) | 181 |
-| 07 | [Wydania](#07-wydania) | 277 |
+| 07 | [Wydania](#07-wydania) | 279 |
 | 08 | [Dokumentacja i projekt](#08-dokumentacja-i-projekt) | 124 |
 | 09 | [Osobne i historyczne](#09-osobne-i-historyczne) | 20 |
 
@@ -618,239 +618,241 @@ Manifesty, instalatory oraz paczki aktualizacji, także starsze.
 | 07.042 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.129.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.129.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
 | 07.043 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.13.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.13.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
 | 07.044 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.130.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.130.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.045 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.14.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.14.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.046 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.15.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.15.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.047 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.16.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.16.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.048 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.17.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.17.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.049 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.18.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.18.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.050 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.19.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.19.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.051 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.20.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.20.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.052 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.21.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.21.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.053 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.22.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.22.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.054 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.23.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.23.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.055 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.24.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.24.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.056 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.25.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.25.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.057 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.26.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.26.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.058 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.27.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.27.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.059 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.28.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.28.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.060 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.29.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.29.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.061 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.3.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.3.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.062 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.30.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.30.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.063 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.31.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.31.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.064 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.32.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.32.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.065 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.33.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.33.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.066 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.34.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.34.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.067 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.35.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.35.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.068 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.36.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.36.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.069 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.37.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.37.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.070 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.38.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.38.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.071 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.39.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.39.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.072 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.4.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.4.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.073 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.40.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.40.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.074 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.41.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.41.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.075 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.42.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.42.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.076 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.43.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.43.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.077 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.44.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.44.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.078 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.45.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.45.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.079 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.46.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.46.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.080 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.47.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.47.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.081 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.48.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.48.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.082 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.49.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.49.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.083 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.5.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.5.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.084 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.50.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.50.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.085 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.51.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.51.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.086 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.52.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.52.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.087 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.53.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.53.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.088 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.54.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.54.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.089 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.55.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.55.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.090 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.56.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.56.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.091 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.57.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.57.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.092 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.58.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.58.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.093 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.59.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.59.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.094 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.6.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.6.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.095 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.60.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.60.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.096 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.61.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.61.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.097 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.62.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.62.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.098 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.63.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.63.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.099 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.64.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.64.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.100 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.65.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.65.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.101 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.66.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.66.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.102 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.67.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.67.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.103 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.68.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.68.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.104 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.69.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.69.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.105 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.7.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.7.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.106 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.70.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.70.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.107 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.71.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.71.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.108 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.72.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.72.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.109 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.73.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.73.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.110 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.74.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.74.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.111 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.75.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.75.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.112 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.76.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.76.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.113 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.77.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.77.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.114 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.78.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.78.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.115 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.79.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.79.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.116 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.8.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.8.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.117 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.80.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.80.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.118 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.81.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.81.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.119 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.82.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.82.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.120 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.83.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.83.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.121 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.84.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.84.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.122 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.85.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.85.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.123 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.86.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.86.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.124 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.87.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.87.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.125 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.88.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.88.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.126 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.89.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.89.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.127 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.9.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.9.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.128 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.90.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.90.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.129 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.91.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.91.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.130 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.92.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.92.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.131 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.93.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.93.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.132 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.94.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.94.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.133 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.95.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.95.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.134 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.96.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.96.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.135 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.97.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.97.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.136 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.98.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.98.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.137 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.99.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.99.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
-| 07.138 | [`kamera/updates/HomeSecurityDesktop-1.1.0-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.0-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.139 | [`kamera/updates/HomeSecurityDesktop-1.1.1-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.1-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.140 | [`kamera/updates/HomeSecurityDesktop-1.1.2-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.2-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.141 | [`kamera/updates/HomeSecurityDesktop-1.1.3-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.3-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.142 | [`kamera/updates/HomeSecurityDesktop-1.1.4-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.4-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.143 | [`kamera/updates/HomeSecurityDesktop-1.2.0-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.2.0-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.144 | [`kamera/updates/HomeSecurityDesktop-1.3.0-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.3.0-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.145 | [`kamera/updates/HomeSecurityDesktop-1.3.1-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.3.1-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.146 | [`kamera/updates/HomeSecurityDesktop-1.3.2-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.3.2-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.147 | [`kamera/updates/HomeSecurityDesktop-1.3.3-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.3.3-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.148 | [`kamera/updates/HomeSecurityDesktop-1.4.1-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.1-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.149 | [`kamera/updates/HomeSecurityDesktop-1.4.10-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.10-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.150 | [`kamera/updates/HomeSecurityDesktop-1.4.100-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.100-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.151 | [`kamera/updates/HomeSecurityDesktop-1.4.101-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.101-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.152 | [`kamera/updates/HomeSecurityDesktop-1.4.102-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.102-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.153 | [`kamera/updates/HomeSecurityDesktop-1.4.103-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.103-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.154 | [`kamera/updates/HomeSecurityDesktop-1.4.104-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.104-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.155 | [`kamera/updates/HomeSecurityDesktop-1.4.105-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.105-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.156 | [`kamera/updates/HomeSecurityDesktop-1.4.106-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.106-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.157 | [`kamera/updates/HomeSecurityDesktop-1.4.107-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.107-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.158 | [`kamera/updates/HomeSecurityDesktop-1.4.108-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.108-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.159 | [`kamera/updates/HomeSecurityDesktop-1.4.109-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.109-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.160 | [`kamera/updates/HomeSecurityDesktop-1.4.11-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.11-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.161 | [`kamera/updates/HomeSecurityDesktop-1.4.110-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.110-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.162 | [`kamera/updates/HomeSecurityDesktop-1.4.111-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.111-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.163 | [`kamera/updates/HomeSecurityDesktop-1.4.112-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.112-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.164 | [`kamera/updates/HomeSecurityDesktop-1.4.113-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.113-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.165 | [`kamera/updates/HomeSecurityDesktop-1.4.114-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.114-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.166 | [`kamera/updates/HomeSecurityDesktop-1.4.115-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.115-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.167 | [`kamera/updates/HomeSecurityDesktop-1.4.116-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.116-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.168 | [`kamera/updates/HomeSecurityDesktop-1.4.117-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.117-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.169 | [`kamera/updates/HomeSecurityDesktop-1.4.118-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.118-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.170 | [`kamera/updates/HomeSecurityDesktop-1.4.119-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.119-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.171 | [`kamera/updates/HomeSecurityDesktop-1.4.12-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.12-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.172 | [`kamera/updates/HomeSecurityDesktop-1.4.120-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.120-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.173 | [`kamera/updates/HomeSecurityDesktop-1.4.121-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.121-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.174 | [`kamera/updates/HomeSecurityDesktop-1.4.122-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.122-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.175 | [`kamera/updates/HomeSecurityDesktop-1.4.123-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.123-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.176 | [`kamera/updates/HomeSecurityDesktop-1.4.124-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.124-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.177 | [`kamera/updates/HomeSecurityDesktop-1.4.125-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.125-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.178 | [`kamera/updates/HomeSecurityDesktop-1.4.126-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.126-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.179 | [`kamera/updates/HomeSecurityDesktop-1.4.127-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.127-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.180 | [`kamera/updates/HomeSecurityDesktop-1.4.128-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.128-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.181 | [`kamera/updates/HomeSecurityDesktop-1.4.129-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.129-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.182 | [`kamera/updates/HomeSecurityDesktop-1.4.13-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.13-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.183 | [`kamera/updates/HomeSecurityDesktop-1.4.130-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.130-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.184 | [`kamera/updates/HomeSecurityDesktop-1.4.14-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.14-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.185 | [`kamera/updates/HomeSecurityDesktop-1.4.15-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.15-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.186 | [`kamera/updates/HomeSecurityDesktop-1.4.16-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.16-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.187 | [`kamera/updates/HomeSecurityDesktop-1.4.17-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.17-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.188 | [`kamera/updates/HomeSecurityDesktop-1.4.18-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.18-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.189 | [`kamera/updates/HomeSecurityDesktop-1.4.19-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.19-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.190 | [`kamera/updates/HomeSecurityDesktop-1.4.20-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.20-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.191 | [`kamera/updates/HomeSecurityDesktop-1.4.21-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.21-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.192 | [`kamera/updates/HomeSecurityDesktop-1.4.22-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.22-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.193 | [`kamera/updates/HomeSecurityDesktop-1.4.23-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.23-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.194 | [`kamera/updates/HomeSecurityDesktop-1.4.24-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.24-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.195 | [`kamera/updates/HomeSecurityDesktop-1.4.25-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.25-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.196 | [`kamera/updates/HomeSecurityDesktop-1.4.26-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.26-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.197 | [`kamera/updates/HomeSecurityDesktop-1.4.27-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.27-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.198 | [`kamera/updates/HomeSecurityDesktop-1.4.28-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.28-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.199 | [`kamera/updates/HomeSecurityDesktop-1.4.29-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.29-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.200 | [`kamera/updates/HomeSecurityDesktop-1.4.3-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.3-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.201 | [`kamera/updates/HomeSecurityDesktop-1.4.30-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.30-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.202 | [`kamera/updates/HomeSecurityDesktop-1.4.31-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.31-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.203 | [`kamera/updates/HomeSecurityDesktop-1.4.32-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.32-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.204 | [`kamera/updates/HomeSecurityDesktop-1.4.33-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.33-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.205 | [`kamera/updates/HomeSecurityDesktop-1.4.34-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.34-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.206 | [`kamera/updates/HomeSecurityDesktop-1.4.35-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.35-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.207 | [`kamera/updates/HomeSecurityDesktop-1.4.36-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.36-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.208 | [`kamera/updates/HomeSecurityDesktop-1.4.37-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.37-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.209 | [`kamera/updates/HomeSecurityDesktop-1.4.38-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.38-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.210 | [`kamera/updates/HomeSecurityDesktop-1.4.39-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.39-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.211 | [`kamera/updates/HomeSecurityDesktop-1.4.4-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.4-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.212 | [`kamera/updates/HomeSecurityDesktop-1.4.40-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.40-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.213 | [`kamera/updates/HomeSecurityDesktop-1.4.41-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.41-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.214 | [`kamera/updates/HomeSecurityDesktop-1.4.42-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.42-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.215 | [`kamera/updates/HomeSecurityDesktop-1.4.43-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.43-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.216 | [`kamera/updates/HomeSecurityDesktop-1.4.44-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.44-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.217 | [`kamera/updates/HomeSecurityDesktop-1.4.45-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.45-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.218 | [`kamera/updates/HomeSecurityDesktop-1.4.46-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.46-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.219 | [`kamera/updates/HomeSecurityDesktop-1.4.47-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.47-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.220 | [`kamera/updates/HomeSecurityDesktop-1.4.48-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.48-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.221 | [`kamera/updates/HomeSecurityDesktop-1.4.49-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.49-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.222 | [`kamera/updates/HomeSecurityDesktop-1.4.5-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.5-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.223 | [`kamera/updates/HomeSecurityDesktop-1.4.50-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.50-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.224 | [`kamera/updates/HomeSecurityDesktop-1.4.51-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.51-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.225 | [`kamera/updates/HomeSecurityDesktop-1.4.52-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.52-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.226 | [`kamera/updates/HomeSecurityDesktop-1.4.53-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.53-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.227 | [`kamera/updates/HomeSecurityDesktop-1.4.54-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.54-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.228 | [`kamera/updates/HomeSecurityDesktop-1.4.55-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.55-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.229 | [`kamera/updates/HomeSecurityDesktop-1.4.56-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.56-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.230 | [`kamera/updates/HomeSecurityDesktop-1.4.57-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.57-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.231 | [`kamera/updates/HomeSecurityDesktop-1.4.58-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.58-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.232 | [`kamera/updates/HomeSecurityDesktop-1.4.59-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.59-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.233 | [`kamera/updates/HomeSecurityDesktop-1.4.6-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.6-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.234 | [`kamera/updates/HomeSecurityDesktop-1.4.60-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.60-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.235 | [`kamera/updates/HomeSecurityDesktop-1.4.61-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.61-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.236 | [`kamera/updates/HomeSecurityDesktop-1.4.62-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.62-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.237 | [`kamera/updates/HomeSecurityDesktop-1.4.63-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.63-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.238 | [`kamera/updates/HomeSecurityDesktop-1.4.64-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.64-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.239 | [`kamera/updates/HomeSecurityDesktop-1.4.65-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.65-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.240 | [`kamera/updates/HomeSecurityDesktop-1.4.66-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.66-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.241 | [`kamera/updates/HomeSecurityDesktop-1.4.67-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.67-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.242 | [`kamera/updates/HomeSecurityDesktop-1.4.68-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.68-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.243 | [`kamera/updates/HomeSecurityDesktop-1.4.69-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.69-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.244 | [`kamera/updates/HomeSecurityDesktop-1.4.7-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.7-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.245 | [`kamera/updates/HomeSecurityDesktop-1.4.70-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.70-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.246 | [`kamera/updates/HomeSecurityDesktop-1.4.71-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.71-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.247 | [`kamera/updates/HomeSecurityDesktop-1.4.72-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.72-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.248 | [`kamera/updates/HomeSecurityDesktop-1.4.73-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.73-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.249 | [`kamera/updates/HomeSecurityDesktop-1.4.74-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.74-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.250 | [`kamera/updates/HomeSecurityDesktop-1.4.75-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.75-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.251 | [`kamera/updates/HomeSecurityDesktop-1.4.76-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.76-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.252 | [`kamera/updates/HomeSecurityDesktop-1.4.77-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.77-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.253 | [`kamera/updates/HomeSecurityDesktop-1.4.78-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.78-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.254 | [`kamera/updates/HomeSecurityDesktop-1.4.79-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.79-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.255 | [`kamera/updates/HomeSecurityDesktop-1.4.8-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.8-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.256 | [`kamera/updates/HomeSecurityDesktop-1.4.80-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.80-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.257 | [`kamera/updates/HomeSecurityDesktop-1.4.81-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.81-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.258 | [`kamera/updates/HomeSecurityDesktop-1.4.82-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.82-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.259 | [`kamera/updates/HomeSecurityDesktop-1.4.83-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.83-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.260 | [`kamera/updates/HomeSecurityDesktop-1.4.84-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.84-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.261 | [`kamera/updates/HomeSecurityDesktop-1.4.85-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.85-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.262 | [`kamera/updates/HomeSecurityDesktop-1.4.86-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.86-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.263 | [`kamera/updates/HomeSecurityDesktop-1.4.87-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.87-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.264 | [`kamera/updates/HomeSecurityDesktop-1.4.88-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.88-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.265 | [`kamera/updates/HomeSecurityDesktop-1.4.89-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.89-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.266 | [`kamera/updates/HomeSecurityDesktop-1.4.9-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.9-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.267 | [`kamera/updates/HomeSecurityDesktop-1.4.90-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.90-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.268 | [`kamera/updates/HomeSecurityDesktop-1.4.91-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.91-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.269 | [`kamera/updates/HomeSecurityDesktop-1.4.92-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.92-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.270 | [`kamera/updates/HomeSecurityDesktop-1.4.93-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.93-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.271 | [`kamera/updates/HomeSecurityDesktop-1.4.94-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.94-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.272 | [`kamera/updates/HomeSecurityDesktop-1.4.95-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.95-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.273 | [`kamera/updates/HomeSecurityDesktop-1.4.96-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.96-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.274 | [`kamera/updates/HomeSecurityDesktop-1.4.97-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.97-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.275 | [`kamera/updates/HomeSecurityDesktop-1.4.98-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.98-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.276 | [`kamera/updates/HomeSecurityDesktop-1.4.99-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.99-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
-| 07.277 | [`kamera/version.json`](../kamera/version.json) | Numer publicznego panelu i PWA. |
+| 07.045 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.131.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.131.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.046 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.14.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.14.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.047 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.15.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.15.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.048 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.16.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.16.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.049 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.17.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.17.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.050 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.18.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.18.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.051 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.19.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.19.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.052 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.20.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.20.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.053 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.21.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.21.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.054 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.22.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.22.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.055 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.23.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.23.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.056 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.24.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.24.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.057 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.25.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.25.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.058 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.26.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.26.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.059 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.27.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.27.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.060 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.28.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.28.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.061 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.29.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.29.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.062 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.3.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.3.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.063 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.30.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.30.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.064 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.31.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.31.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.065 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.32.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.32.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.066 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.33.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.33.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.067 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.34.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.34.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.068 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.35.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.35.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.069 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.36.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.36.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.070 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.37.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.37.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.071 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.38.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.38.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.072 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.39.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.39.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.073 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.4.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.4.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.074 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.40.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.40.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.075 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.41.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.41.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.076 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.42.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.42.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.077 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.43.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.43.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.078 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.44.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.44.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.079 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.45.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.45.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.080 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.46.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.46.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.081 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.47.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.47.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.082 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.48.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.48.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.083 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.49.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.49.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.084 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.5.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.5.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.085 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.50.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.50.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.086 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.51.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.51.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.087 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.52.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.52.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.088 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.53.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.53.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.089 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.54.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.54.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.090 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.55.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.55.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.091 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.56.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.56.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.092 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.57.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.57.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.093 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.58.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.58.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.094 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.59.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.59.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.095 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.6.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.6.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.096 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.60.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.60.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.097 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.61.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.61.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.098 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.62.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.62.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.099 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.63.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.63.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.100 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.64.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.64.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.101 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.65.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.65.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.102 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.66.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.66.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.103 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.67.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.67.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.104 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.68.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.68.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.105 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.69.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.69.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.106 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.7.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.7.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.107 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.70.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.70.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.108 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.71.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.71.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.109 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.72.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.72.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.110 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.73.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.73.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.111 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.74.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.74.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.112 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.75.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.75.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.113 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.76.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.76.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.114 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.77.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.77.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.115 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.78.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.78.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.116 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.79.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.79.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.117 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.8.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.8.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.118 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.80.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.80.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.119 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.81.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.81.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.120 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.82.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.82.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.121 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.83.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.83.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.122 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.84.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.84.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.123 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.85.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.85.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.124 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.86.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.86.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.125 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.87.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.87.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.126 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.88.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.88.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.127 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.89.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.89.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.128 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.9.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.9.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.129 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.90.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.90.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.130 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.91.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.91.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.131 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.92.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.92.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.132 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.93.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.93.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.133 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.94.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.94.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.134 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.95.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.95.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.135 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.96.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.96.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.136 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.97.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.97.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.137 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.98.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.98.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.138 | [`kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.99.exe`](../kamera/downloads/HOME-SECURITY-Desktop-Setup-1.4.99.exe) | Plik dystrybucyjny w publicznym katalogu pobierania. |
+| 07.139 | [`kamera/updates/HomeSecurityDesktop-1.1.0-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.0-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.140 | [`kamera/updates/HomeSecurityDesktop-1.1.1-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.1-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.141 | [`kamera/updates/HomeSecurityDesktop-1.1.2-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.2-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.142 | [`kamera/updates/HomeSecurityDesktop-1.1.3-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.3-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.143 | [`kamera/updates/HomeSecurityDesktop-1.1.4-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.1.4-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.144 | [`kamera/updates/HomeSecurityDesktop-1.2.0-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.2.0-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.145 | [`kamera/updates/HomeSecurityDesktop-1.3.0-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.3.0-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.146 | [`kamera/updates/HomeSecurityDesktop-1.3.1-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.3.1-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.147 | [`kamera/updates/HomeSecurityDesktop-1.3.2-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.3.2-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.148 | [`kamera/updates/HomeSecurityDesktop-1.3.3-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.3.3-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.149 | [`kamera/updates/HomeSecurityDesktop-1.4.1-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.1-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.150 | [`kamera/updates/HomeSecurityDesktop-1.4.10-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.10-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.151 | [`kamera/updates/HomeSecurityDesktop-1.4.100-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.100-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.152 | [`kamera/updates/HomeSecurityDesktop-1.4.101-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.101-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.153 | [`kamera/updates/HomeSecurityDesktop-1.4.102-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.102-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.154 | [`kamera/updates/HomeSecurityDesktop-1.4.103-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.103-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.155 | [`kamera/updates/HomeSecurityDesktop-1.4.104-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.104-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.156 | [`kamera/updates/HomeSecurityDesktop-1.4.105-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.105-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.157 | [`kamera/updates/HomeSecurityDesktop-1.4.106-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.106-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.158 | [`kamera/updates/HomeSecurityDesktop-1.4.107-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.107-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.159 | [`kamera/updates/HomeSecurityDesktop-1.4.108-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.108-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.160 | [`kamera/updates/HomeSecurityDesktop-1.4.109-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.109-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.161 | [`kamera/updates/HomeSecurityDesktop-1.4.11-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.11-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.162 | [`kamera/updates/HomeSecurityDesktop-1.4.110-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.110-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.163 | [`kamera/updates/HomeSecurityDesktop-1.4.111-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.111-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.164 | [`kamera/updates/HomeSecurityDesktop-1.4.112-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.112-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.165 | [`kamera/updates/HomeSecurityDesktop-1.4.113-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.113-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.166 | [`kamera/updates/HomeSecurityDesktop-1.4.114-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.114-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.167 | [`kamera/updates/HomeSecurityDesktop-1.4.115-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.115-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.168 | [`kamera/updates/HomeSecurityDesktop-1.4.116-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.116-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.169 | [`kamera/updates/HomeSecurityDesktop-1.4.117-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.117-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.170 | [`kamera/updates/HomeSecurityDesktop-1.4.118-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.118-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.171 | [`kamera/updates/HomeSecurityDesktop-1.4.119-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.119-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.172 | [`kamera/updates/HomeSecurityDesktop-1.4.12-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.12-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.173 | [`kamera/updates/HomeSecurityDesktop-1.4.120-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.120-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.174 | [`kamera/updates/HomeSecurityDesktop-1.4.121-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.121-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.175 | [`kamera/updates/HomeSecurityDesktop-1.4.122-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.122-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.176 | [`kamera/updates/HomeSecurityDesktop-1.4.123-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.123-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.177 | [`kamera/updates/HomeSecurityDesktop-1.4.124-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.124-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.178 | [`kamera/updates/HomeSecurityDesktop-1.4.125-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.125-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.179 | [`kamera/updates/HomeSecurityDesktop-1.4.126-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.126-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.180 | [`kamera/updates/HomeSecurityDesktop-1.4.127-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.127-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.181 | [`kamera/updates/HomeSecurityDesktop-1.4.128-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.128-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.182 | [`kamera/updates/HomeSecurityDesktop-1.4.129-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.129-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.183 | [`kamera/updates/HomeSecurityDesktop-1.4.13-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.13-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.184 | [`kamera/updates/HomeSecurityDesktop-1.4.130-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.130-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.185 | [`kamera/updates/HomeSecurityDesktop-1.4.131-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.131-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.186 | [`kamera/updates/HomeSecurityDesktop-1.4.14-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.14-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.187 | [`kamera/updates/HomeSecurityDesktop-1.4.15-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.15-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.188 | [`kamera/updates/HomeSecurityDesktop-1.4.16-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.16-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.189 | [`kamera/updates/HomeSecurityDesktop-1.4.17-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.17-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.190 | [`kamera/updates/HomeSecurityDesktop-1.4.18-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.18-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.191 | [`kamera/updates/HomeSecurityDesktop-1.4.19-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.19-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.192 | [`kamera/updates/HomeSecurityDesktop-1.4.20-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.20-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.193 | [`kamera/updates/HomeSecurityDesktop-1.4.21-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.21-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.194 | [`kamera/updates/HomeSecurityDesktop-1.4.22-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.22-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.195 | [`kamera/updates/HomeSecurityDesktop-1.4.23-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.23-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.196 | [`kamera/updates/HomeSecurityDesktop-1.4.24-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.24-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.197 | [`kamera/updates/HomeSecurityDesktop-1.4.25-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.25-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.198 | [`kamera/updates/HomeSecurityDesktop-1.4.26-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.26-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.199 | [`kamera/updates/HomeSecurityDesktop-1.4.27-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.27-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.200 | [`kamera/updates/HomeSecurityDesktop-1.4.28-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.28-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.201 | [`kamera/updates/HomeSecurityDesktop-1.4.29-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.29-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.202 | [`kamera/updates/HomeSecurityDesktop-1.4.3-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.3-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.203 | [`kamera/updates/HomeSecurityDesktop-1.4.30-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.30-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.204 | [`kamera/updates/HomeSecurityDesktop-1.4.31-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.31-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.205 | [`kamera/updates/HomeSecurityDesktop-1.4.32-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.32-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.206 | [`kamera/updates/HomeSecurityDesktop-1.4.33-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.33-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.207 | [`kamera/updates/HomeSecurityDesktop-1.4.34-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.34-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.208 | [`kamera/updates/HomeSecurityDesktop-1.4.35-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.35-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.209 | [`kamera/updates/HomeSecurityDesktop-1.4.36-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.36-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.210 | [`kamera/updates/HomeSecurityDesktop-1.4.37-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.37-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.211 | [`kamera/updates/HomeSecurityDesktop-1.4.38-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.38-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.212 | [`kamera/updates/HomeSecurityDesktop-1.4.39-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.39-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.213 | [`kamera/updates/HomeSecurityDesktop-1.4.4-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.4-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.214 | [`kamera/updates/HomeSecurityDesktop-1.4.40-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.40-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.215 | [`kamera/updates/HomeSecurityDesktop-1.4.41-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.41-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.216 | [`kamera/updates/HomeSecurityDesktop-1.4.42-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.42-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.217 | [`kamera/updates/HomeSecurityDesktop-1.4.43-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.43-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.218 | [`kamera/updates/HomeSecurityDesktop-1.4.44-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.44-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.219 | [`kamera/updates/HomeSecurityDesktop-1.4.45-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.45-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.220 | [`kamera/updates/HomeSecurityDesktop-1.4.46-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.46-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.221 | [`kamera/updates/HomeSecurityDesktop-1.4.47-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.47-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.222 | [`kamera/updates/HomeSecurityDesktop-1.4.48-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.48-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.223 | [`kamera/updates/HomeSecurityDesktop-1.4.49-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.49-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.224 | [`kamera/updates/HomeSecurityDesktop-1.4.5-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.5-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.225 | [`kamera/updates/HomeSecurityDesktop-1.4.50-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.50-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.226 | [`kamera/updates/HomeSecurityDesktop-1.4.51-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.51-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.227 | [`kamera/updates/HomeSecurityDesktop-1.4.52-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.52-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.228 | [`kamera/updates/HomeSecurityDesktop-1.4.53-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.53-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.229 | [`kamera/updates/HomeSecurityDesktop-1.4.54-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.54-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.230 | [`kamera/updates/HomeSecurityDesktop-1.4.55-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.55-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.231 | [`kamera/updates/HomeSecurityDesktop-1.4.56-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.56-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.232 | [`kamera/updates/HomeSecurityDesktop-1.4.57-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.57-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.233 | [`kamera/updates/HomeSecurityDesktop-1.4.58-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.58-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.234 | [`kamera/updates/HomeSecurityDesktop-1.4.59-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.59-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.235 | [`kamera/updates/HomeSecurityDesktop-1.4.6-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.6-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.236 | [`kamera/updates/HomeSecurityDesktop-1.4.60-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.60-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.237 | [`kamera/updates/HomeSecurityDesktop-1.4.61-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.61-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.238 | [`kamera/updates/HomeSecurityDesktop-1.4.62-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.62-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.239 | [`kamera/updates/HomeSecurityDesktop-1.4.63-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.63-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.240 | [`kamera/updates/HomeSecurityDesktop-1.4.64-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.64-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.241 | [`kamera/updates/HomeSecurityDesktop-1.4.65-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.65-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.242 | [`kamera/updates/HomeSecurityDesktop-1.4.66-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.66-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.243 | [`kamera/updates/HomeSecurityDesktop-1.4.67-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.67-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.244 | [`kamera/updates/HomeSecurityDesktop-1.4.68-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.68-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.245 | [`kamera/updates/HomeSecurityDesktop-1.4.69-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.69-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.246 | [`kamera/updates/HomeSecurityDesktop-1.4.7-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.7-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.247 | [`kamera/updates/HomeSecurityDesktop-1.4.70-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.70-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.248 | [`kamera/updates/HomeSecurityDesktop-1.4.71-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.71-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.249 | [`kamera/updates/HomeSecurityDesktop-1.4.72-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.72-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.250 | [`kamera/updates/HomeSecurityDesktop-1.4.73-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.73-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.251 | [`kamera/updates/HomeSecurityDesktop-1.4.74-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.74-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.252 | [`kamera/updates/HomeSecurityDesktop-1.4.75-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.75-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.253 | [`kamera/updates/HomeSecurityDesktop-1.4.76-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.76-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.254 | [`kamera/updates/HomeSecurityDesktop-1.4.77-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.77-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.255 | [`kamera/updates/HomeSecurityDesktop-1.4.78-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.78-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.256 | [`kamera/updates/HomeSecurityDesktop-1.4.79-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.79-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.257 | [`kamera/updates/HomeSecurityDesktop-1.4.8-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.8-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.258 | [`kamera/updates/HomeSecurityDesktop-1.4.80-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.80-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.259 | [`kamera/updates/HomeSecurityDesktop-1.4.81-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.81-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.260 | [`kamera/updates/HomeSecurityDesktop-1.4.82-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.82-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.261 | [`kamera/updates/HomeSecurityDesktop-1.4.83-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.83-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.262 | [`kamera/updates/HomeSecurityDesktop-1.4.84-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.84-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.263 | [`kamera/updates/HomeSecurityDesktop-1.4.85-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.85-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.264 | [`kamera/updates/HomeSecurityDesktop-1.4.86-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.86-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.265 | [`kamera/updates/HomeSecurityDesktop-1.4.87-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.87-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.266 | [`kamera/updates/HomeSecurityDesktop-1.4.88-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.88-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.267 | [`kamera/updates/HomeSecurityDesktop-1.4.89-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.89-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.268 | [`kamera/updates/HomeSecurityDesktop-1.4.9-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.9-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.269 | [`kamera/updates/HomeSecurityDesktop-1.4.90-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.90-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.270 | [`kamera/updates/HomeSecurityDesktop-1.4.91-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.91-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.271 | [`kamera/updates/HomeSecurityDesktop-1.4.92-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.92-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.272 | [`kamera/updates/HomeSecurityDesktop-1.4.93-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.93-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.273 | [`kamera/updates/HomeSecurityDesktop-1.4.94-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.94-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.274 | [`kamera/updates/HomeSecurityDesktop-1.4.95-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.95-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.275 | [`kamera/updates/HomeSecurityDesktop-1.4.96-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.96-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.276 | [`kamera/updates/HomeSecurityDesktop-1.4.97-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.97-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.277 | [`kamera/updates/HomeSecurityDesktop-1.4.98-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.98-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.278 | [`kamera/updates/HomeSecurityDesktop-1.4.99-win-x64.zip`](../kamera/updates/HomeSecurityDesktop-1.4.99-win-x64.zip) | Paczka aktualizacji lub powrotu do wcześniejszego wydania. |
+| 07.279 | [`kamera/version.json`](../kamera/version.json) | Numer publicznego panelu i PWA. |
 
 ## 08 Dokumentacja i projekt
 
