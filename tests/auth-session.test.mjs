@@ -42,8 +42,9 @@ test('Neon web login keeps the existing account ID used by the PIN', async () =>
   await assert.rejects(readUser({ user, neon: true }), /nie jest powiązane/);
 });
 
-test('Neon account route is explicit and never activates for camera receiver links', () => {
+test('Neon is the owner login default and never activates for camera receiver links', () => {
   assert.equal(isNeonAccountRoute('?auth=login&konto=neon'), true);
-  assert.equal(isNeonAccountRoute('?auth=login'), false);
+  assert.equal(isNeonAccountRoute('?auth=login'), true);
+  assert.equal(isNeonAccountRoute('?auth=login&konto=supabase'), false);
   assert.equal(isNeonAccountRoute('?konto=neon&odbiorca=cam-00000000000000000000000000000000'), false);
 });
