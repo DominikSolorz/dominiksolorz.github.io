@@ -75,6 +75,16 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.deepEqual(await page.locator('#mobileOverview > *').evaluateAll(nodes=>nodes.map(el=>el.classList.contains('hsOnlyLive'))),[true],'Monitoring contains only the live window');
    assert.equal(await page.locator('.hsTabBar [data-hs-tab]').count(),3);
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
+   if(width<1000){
+    // Touch devices must fill the available display all the way to the bottom navigation.
+    await page.waitForFunction(()=>{const tile=document.querySelector('#hsPhoneLiveTile')?.getBoundingClientRect();const nav=document.querySelector('.hsTabBar')?.getBoundingClientRect();return !!tile && !!nav && tile.left<=2 && tile.right>=document.documentElement.clientWidth-2 && Math.abs(tile.bottom-nav.top)<=3;});
+   }else{
+    // A desktop has a scrollbar and can deliberately force the phone layout, but is not a touch viewport.
+    const tile=await page.locator('#hsPhoneLiveTile').boundingBox();
+    assert.ok(tile&&tile.width>=320&&tile.height>=100,'Forced phone layout on desktop still has a usable preview');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true,'No horizontal desktop scrolling');
+   }
+   assert.equal(await page.locator('.hsOnlyLive').getAttribute('data-frame'),'fill');
    await page.locator('#hsPhoneLiveTile').click();
    assert.equal(await page.locator('body').getAttribute('data-mobile-view'),'home','Live viewer starts inside Monitoring');
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true');
@@ -121,6 +131,8 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('.hsTabBar [data-hs-tab="menu"]').click();
    assert.equal(await page.locator('#mobileMenuPage').isVisible(),true);
    assert.equal(await page.locator('#mobileOverview').isVisible(),false,'Menu replaces dashboard instead of overlaying it');
+   assert.equal(await page.locator('#mobileMenuPage .mobileFunctionLinks').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2,'More has two columns of tiles');
+   assert.equal(await page.locator('#mobileMenuPage .mobileMenuTileIcon').count(),await page.locator('#mobileMenuPage .mobileFunctionLinks > button').count(),'Every tool card has an icon');
    await shot('06-menu');
    for(const view of ['appearance','updates','playback']){
     await page.locator('#mobileMenuPage [data-open-mobile-view="'+view+'"]').click();
@@ -138,6 +150,8 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await page.locator('.hsTabBar [data-hs-tab="menu"]').click();
    await page.locator('#mobileMenuPage [data-open-mobile-profile]').click();
    await page.locator('.accountDialog').waitFor({state:'visible'});
+   assert.equal(await page.locator('.accountDialog .profileDetails > div').first().evaluate(el=>getComputedStyle(el).display),'grid','Mobile profile data uses a balanced two-column row');
+   assert.equal(await page.locator('.accountDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Mobile profile does not scroll sideways');
    await page.locator('.accountDialog .profileSettingsTab').click();
    await page.locator('#mobileSettingsHome').waitFor({state:'visible'});
    assert.equal(await originalVideo.evaluate(node=>node===document.getElementById('video')),true,'Profile navigation must preserve the camera node');

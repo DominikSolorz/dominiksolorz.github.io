@@ -82,6 +82,13 @@ if (isMobileOwnerApp) {
   menuDrawer.setAttribute('aria-labelledby', 'mobileSideMenuTitle');
   menuDrawer.innerHTML = '<header class="mobileDrawerHead"><h2 id="mobileSideMenuTitle">Menu</h2><button type="button" class="mobileDrawerClose" aria-label="Zamknij menu" autofocus>×</button></header>';
   menuDrawer.append(menuPage.querySelector('.mobileFunctionLinks').cloneNode(true));
+  const cardIcons={home:ICONS.home,camera:ICONS.camera,recordings:ICONS.play,alerts:ICONS.bell,cloud:ICONS.storage,appearance:ICONS.gear,updates:ICONS.calendar,playback:ICONS.full};
+  for (const card of menuPage.querySelectorAll('.mobileFunctionLinks > button')) {
+    const icon=document.createElement('span');
+    icon.className='mobileMenuTileIcon';icon.setAttribute('aria-hidden','true');
+    icon.innerHTML=cardIcons[card.dataset.openMobileView] || (card.hasAttribute('data-open-mobile-profile') ? ICONS.shield : ICONS.signal);
+    card.append(icon);
+  }
   app.append(menuDrawer);
   menuDrawer.querySelector('.mobileDrawerClose').addEventListener('click', () => menuDrawer.close());
   menuDrawer.addEventListener('close', () => {
@@ -200,13 +207,14 @@ if (isMobileOwnerApp) {
   overview.id = "mobileOverview";
   overview.className = "mobileOverview mobileHidden";
   overview.innerHTML = `
-    <section class="hsPhoneLive hsOnlyLive" aria-labelledby="hsPhoneLiveTitle">
+    <section class="hsPhoneLive hsOnlyLive" data-frame="fill" aria-labelledby="hsPhoneLiveTitle">
       <h2 id="hsPhoneLiveTitle" class="hsSrOnly">Podgląd kamery na żywo</h2>
       <button type="button" class="hsPhoneLiveTile" id="hsPhoneLiveTile" aria-label="Podgląd na żywo" aria-pressed="false">
         <video muted playsinline autoplay hidden></video>
         <span class="hsPhoneLiveEmpty"><span class="hsPlay">${ICONS.play}</span><b id="hsHomePreviewAction">Włącz podgląd</b><small id="hsHomePreviewStatus" aria-live="polite"></small></span>
         <span class="hsChip"><i class="hsDot" id="hsPhoneCamDot"></i>Kamera główna</span><span class="hsLiveBadge" id="hsPhoneLiveBadge" hidden>• NA ŻYWO</span>
       </button>
+      <button type="button" class="hsHomeFrameToggle" id="hsHomeFrameToggle" aria-pressed="false" aria-label="Pokaż cały kadr" hidden>Cały kadr</button>
     </section>`;
   const mapCard = mountLocationMap();
   mapCard.classList.add("hsPhoneMapCard");
@@ -214,11 +222,20 @@ if (isMobileOwnerApp) {
   document.querySelector(".mainCol")?.prepend(overview);
   const homeTile=byId("hsPhoneLiveTile");
   const homePlaceholder=overview.querySelector(".hsPhoneLiveEmpty");
+  const homeFrame=byId("hsHomeFrameToggle");
+  homeFrame.addEventListener("click",()=>{
+    const fit=homeFrame.getAttribute("aria-pressed") !== "true";
+    homeFrame.setAttribute("aria-pressed",String(fit));
+    homeFrame.textContent=fit ? "Wypełnij ekran" : "Cały kadr";
+    homeFrame.setAttribute("aria-label",fit ? "Wypełnij ekran obrazem" : "Pokaż cały kadr");
+    homeFrame.parentElement.dataset.frame=fit ? "fit" : "fill";
+  });
   mirrorLivePreview(byId("video"), homeTile.querySelector("video"), homePlaceholder);
   let homePreview=false;
   const syncHomePreview=()=>{
     const live=homePreview && Boolean(byId("topStatus")?.classList.contains("live"));
     byId("hsPhoneLiveBadge").hidden=!live;
+    homeFrame.hidden=!live;
     byId("hsPhoneCamDot").classList.toggle("on",live);
     byId("hsHomePreviewAction").textContent=homePreview ? "Zatrzymaj podgląd" : "Włącz podgląd";
     byId("hsHomePreviewStatus").textContent=homePreview&&!live ? (byId("placeholder")?.textContent.trim() || "Łączenie z kamerą…") : "";
@@ -243,6 +260,21 @@ if (isMobileOwnerApp) {
   tabBar.innerHTML = [["home","Monitoring",ICONS.home],["recordings","Nagrania",ICONS.play],["menu","Więcej",gridIcon]]
     .map(([v,l,i]) => `<button type="button" data-hs-tab="${v}">${i}<span>${l}</span></button>`).join("");
   if (!isNativeShell) { app?.append(tabBar); document.body.classList.add("hsHasTabBar"); }
+  const sizeHomeTile=()=>{
+    if (document.body.dataset.mobileView!=="home" || app.hidden) return;
+    const viewport=window.visualViewport;
+    const viewportBottom=viewport ? viewport.offsetTop+viewport.height : document.documentElement.clientHeight;
+    const navTop=tabBar.isConnected ? tabBar.getBoundingClientRect().top : viewportBottom;
+    const height=Math.max(100,Math.floor(Math.min(viewportBottom,navTop)-Math.max(0,homeTile.getBoundingClientRect().top)));
+    const value=height+"px";
+    if (homeTile.style.getPropertyValue("--hs-home-height")!==value) homeTile.style.setProperty("--hs-home-height",value);
+  };
+  const homeResize=new ResizeObserver(sizeHomeTile);
+  homeResize.observe(mobileHeader);
+  homeResize.observe(app);
+  if(tabBar.isConnected) homeResize.observe(tabBar);
+  window.addEventListener("resize",sizeHomeTile);
+  window.visualViewport?.addEventListener("resize",sizeHomeTile);
   tabBar.addEventListener("click", event => {
     const b = event.target.closest("[data-hs-tab]"); if (!b) return;
     setView(b.dataset.hsTab);
@@ -324,7 +356,8 @@ if (isMobileOwnerApp) {
     try { sessionStorage.setItem("hs-mobile-view", view); } catch (_) { /* tryb prywatny */ }
     viewMemory.save(view);
     document.dispatchEvent(new CustomEvent("hs-mobile-view-change", { detail: { view } }));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: view==="home" ? "instant" : "smooth" });
+    if(view==="home")requestAnimationFrame(sizeHomeTile);
   }
 
   const router = createRouter({ routes: Object.keys(views), render: renderView });

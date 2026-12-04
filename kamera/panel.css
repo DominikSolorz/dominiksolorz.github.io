@@ -5577,10 +5577,10 @@ html.mobileOwnerMode .accountWorkspace .profileHero h2{font-size:22px;line-heigh
 html.mobileOwnerMode .accountWorkspace .profileHero p{margin:4px 0 0;color:#a5a8b2;font-size:13px}
 html.mobileOwnerMode .accountWorkspace .profileHero .profileBack{grid-column:1/-1;justify-self:start;width:auto!important;min-height:40px;padding:0 16px;border-radius:999px;font-size:13.5px}
 html.mobileOwnerMode .accountWorkspace .profileDetails{display:grid!important;grid-template-columns:1fr!important;gap:0!important;border:1px solid #34363d;border-radius:14px;background:#17191f;overflow:hidden}
-html.mobileOwnerMode .accountWorkspace .profileDetails>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 14px;border:0;border-bottom:1px solid #2a2c33;border-radius:0;background:none}
+html.mobileOwnerMode .accountWorkspace .profileDetails>div{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start;gap:8px;min-height:0;padding:11px 12px;border:0;border-bottom:1px solid #2a2c33;border-radius:0;background:none}
 html.mobileOwnerMode .accountWorkspace .profileDetails>div:last-child{border-bottom:0}
-html.mobileOwnerMode .accountWorkspace .profileDetails dt{margin:0;flex:none;color:#a5a8b2;font-size:13px}
-html.mobileOwnerMode .accountWorkspace .profileDetails dd{min-width:0;font-size:15px;font-weight:600;text-align:right}
+html.mobileOwnerMode .accountWorkspace .profileDetails dt{margin:0;min-width:0;color:#a5a8b2;font-size:13px;overflow-wrap:normal}
+html.mobileOwnerMode .accountWorkspace .profileDetails dd{min-width:0;font-size:14px;font-weight:600;text-align:left;overflow-wrap:anywhere;line-height:1.35}
 /* Zdjęcie profilu: w nagłówku (awatar) i w profilu (duże zdjęcie zamiast ikony). */
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileAppHeader .hsPhoneAvatar.hasPhoto{background-size:cover!important;background-position:center!important;border-color:#ef202d}
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app .mobileAppHeader .hsPhoneAvatar.hasPhoto svg{display:none}
@@ -5784,10 +5784,10 @@ html.mobileOwnerMode body #app #mobileSideMenu{
 html.mobileOwnerMode body #app #mobileSideMenu:not([open]){display:none}
 html.mobileOwnerMode body #app #mobileSideMenu::backdrop{background:#0009}
 html.mobileOwnerMode:has(#mobileSideMenu[open]) body{overflow:hidden}
-#mobileSideMenu .mobileDrawerHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#mobileSideMenu .mobileDrawerHead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:4px 8px;margin-bottom:4px;background:#171619;border-bottom:1px solid #343037}
 #mobileSideMenu .mobileDrawerHead h2{margin:0;font-size:1.35rem}
 #mobileSideMenu .mobileDrawerClose{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #4d484e;border-radius:50%;background:#272529;color:inherit;font:inherit;font-size:1.45rem}
-#mobileSideMenu .mobileFunctionLinks{display:grid;gap:6px}
+#mobileSideMenu .mobileFunctionLinks{display:grid;gap:2px}
 #mobileSideMenu :is(.mobileDrawerClose,.mobileFunctionLinks :is(button,a)):focus-visible{outline:2px solid #ff5265;outline-offset:1px}
 @media(prefers-reduced-motion:no-preference){
   #mobileSideMenu[open]{animation:hsMobileDrawerOpen 160ms ease-out}
@@ -5799,10 +5799,65 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverv
   background:none!important;border:0!important;box-shadow:none!important;padding:0!important
 }
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive .hsPhoneLiveTile{
-  aspect-ratio:16/10!important;min-height:180px;max-height:68svh;isolation:isolate
+  aspect-ratio:auto!important;height:var(--hs-home-height,calc(100svh - 130px));min-height:100px;
+  border-radius:0!important;border-inline:0!important;isolation:isolate
 }
 html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive .hsPhoneLiveEmpty{
   padding:44px 12px 12px
 }
 html.mobileOwnerMode body #app>.hsPhoneMapCard{height:0;min-height:0;margin:0;padding:0;border:0;overflow:visible}
 html.mobileOwnerMode body #app>.hsPhoneMapCard>.mobileMapOpen{display:none!important}
+
+/* Mobile finishing: a centered live canvas, compact drawer, and a readable profile. */
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view="home"] #app{
+  width:100%;max-width:none!important;margin-inline:0;padding:0!important;box-sizing:border-box
+}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view="home"] #app :is(.layout,.mainCol){
+  width:100%;max-width:none!important;margin:0!important;padding:0!important;min-width:0;box-sizing:border-box
+}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view="home"] #app #mobileOverview:not(.mobileHidden){padding:0!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive{position:relative;max-width:100%!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive[data-frame="fill"] video{object-fit:cover!important}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileOverview .hsOnlyLive .hsHomeFrameToggle{
+  position:absolute;z-index:11;right:max(12px,env(safe-area-inset-right));bottom:12px;
+  min-height:44px;padding:8px 14px;border:1px solid #ffffff50;border-radius:999px;
+  background:#121014de;color:#fff;font-size:13px;font-weight:650
+}
+html.mobileOwnerMode body #app #mobileSideMenu .mobileFunctionLinks>:is(button,a){
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:46px;
+  padding:7px 10px;margin:0;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:#f5f2f4;font:600 .94rem/1.26 system-ui;text-align:left;text-decoration:none;
+  white-space:normal;overflow-wrap:anywhere
+}
+html.mobileOwnerMode body #app #mobileSideMenu .mobileFunctionLinks>button span{flex:none;color:#ff6073}
+html.mobileOwnerMode body #app #mobileSideMenu .mobileFunctionLinks>:is(button,a):is(:hover,:focus-visible){
+  background:#242025;border-color:#51424b
+}
+html.mobileOwnerMode body #app #mobileSideMenu .mobileFunctionLinks>a{color:#cbc1c7}
+html.mobileOwnerMode body #app #mobileSideMenu .mobileFunctionLinks>a+a{margin-top:0}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileMenuPage .mobileFunctionLinks{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px
+}
+html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body #app #mobileMenuPage .mobileFunctionLinks>button{
+  display:flex!important;flex-direction:column;min-height:clamp(97px,27vw,140px)!important;
+  align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;
+  padding:13px 10px!important;line-height:1.22!important;border-radius:17px!important;text-align:left!important
+}
+html.mobileOwnerMode body #app #mobileMenuPage .mobileFunctionLinks>button span{color:#ff6073;flex:none}
+html.mobileOwnerMode body #app #mobileMenuPage .mobileFunctionLinks>button span:not(.mobileMenuTileIcon){display:none}
+html.mobileOwnerMode body #app #mobileMenuPage .mobileMenuTileIcon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#ff40591c}
+html.mobileOwnerMode body #app #mobileMenuPage .mobileMenuTileIcon svg{width:24px;height:24px}
+html.mobileOwnerMode body #app #mobileMenuPage .mobileFunctionLinks>a{grid-column:1/-1}
+html.mobileOwnerMode .accountWorkspace .profileSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+html.mobileOwnerMode .accountWorkspace .profileSections :is(span,button){min-width:0;text-align:center;margin:0}
+html.mobileOwnerMode .accountWorkspace .profileSections [aria-current="page"]{padding:10px 6px;border-radius:9px;background:#292428}
+html.mobileOwnerMode .accountWorkspace .profileCard :is(h3,p){overflow-wrap:normal}
+html.mobileOwnerMode .accountWorkspace .profileCard .profileDetails{margin:0 0 8px}
+@media(max-width:480px){
+  html.mobileOwnerMode .accountWorkspace .profileHero{grid-template-columns:48px minmax(0,1fr);gap:8px 10px}
+  html.mobileOwnerMode .accountWorkspace .profileHero::before{width:48px;height:48px;background-size:28px}
+  html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{width:48px;height:48px}
+  html.mobileOwnerMode .accountWorkspace .profileHero h2{font-size:clamp(16px,5vw,20px)}
+  html.mobileOwnerMode .accountWorkspace .profileSections{padding:8px}
+  html.mobileOwnerMode .accountWorkspace .profileCard h3{font-size:1.08rem;line-height:1.25}
+}
