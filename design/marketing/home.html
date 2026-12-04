@@ -9,10 +9,32 @@
         <p class="mktLead">Komputer z kamerą nagrywa. Ty otwierasz podgląd na telefonie, tablecie lub w przeglądarce.</p>
         <div class="mktActions hsHeroActions" role="group" aria-label="Zacznij z HOME SECURITY">
           <a class="mktButton hsStartBtn" href="#hs-start">Zacznij konfigurację <span aria-hidden="true">↓</span></a>
-          <a class="hsSecondaryLink" href="panel.html?auth=login">Mam konto · Otwórz panel <span aria-hidden="true">→</span></a>
+          <a class="hsSecondaryLink" href="#hs-demo">Zobacz demo bez logowania <span aria-hidden="true">↓</span></a><a class="hsSecondaryLink hsAccountShortcut" href="panel.html?auth=login">Mam konto · Otwórz panel <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <figure class="hsHeroVisual"><img src="assets/site-hero-dom.webp" width="1540" height="610" alt="Dom nocą z kamerą monitoringu" fetchpriority="high"><figcaption>Zdjęcie poglądowe, nie transmisja z kamery.</figcaption></figure>
+    </section>
+    <section class="mktContainer hsDemoLive" id="hs-demo" aria-labelledby="hs-demo-title" data-hs-demo>
+      <div class="hsDemoInfo">
+        <p class="hsHomeEyebrow">DEMO · BEZ LOGOWANIA</p>
+        <h2 id="hs-demo-title">Tak działa podgląd</h2>
+        <p>Uruchom krótki film próbny. Sprawdź pełny ekran i przybliż szczegół tak jak w panelu.</p>
+        <p class="hsDemoPrivacy">To symulacja na materiale ilustracyjnym. Nie korzysta z kamery, mikrofonu ani konta. <a href="prezentacja.html">Zobacz też zrzuty panelu</a>.</p>
+      </div>
+      <div class="hsDemoScreen" data-demo-screen>
+        <div class="hsDemoTop"><span>◇ HOME SECURITY</span><span class="hsDemoBadge">MATERIAŁ DEMO</span></div>
+        <div class="hsDemoMedia"><img src="assets/site-hero-dom.webp" alt="Materiał poglądowy: dom nocą" width="1540" height="610" loading="lazy" decoding="async" data-demo-poster>
+          <video width="640" height="360" loop muted playsinline preload="none" data-hs-clip="assets/demo-monitoringu.mp4" aria-label="Film poglądowy, nie obraz z kamery" hidden></video>
+        </div>
+        <div class="hsDemoTools"><button type="button" class="hsDemoPlay" data-demo-play>Uruchom</button>
+          <button type="button" data-demo-zoom="-1" aria-label="Oddal obraz demo" disabled>−</button>
+          <output data-demo-factor aria-label="Powiększenie">1×</output>
+          <button type="button" data-demo-zoom="1" aria-label="Przybliż obraz demo" disabled>+</button>
+          <button type="button" data-demo-full aria-pressed="false" disabled>Pełny ekran</button>
+        </div>
+        <p role="status" data-demo-status>Materiał pokazowy. Wybierz „Uruchom”.</p>
+        <noscript><p>Interaktywne demo wymaga JavaScriptu. Zobacz <a href="prezentacja.html">zrzuty panelu</a>.</p></noscript>
+      </div>
     </section>
     <section id="hs-start" class="mktContainer hsHomeStart" aria-labelledby="hsStartTitle">
       <p class="hsHomeEyebrow">PIERWSZE URUCHOMIENIE</p>
@@ -31,8 +53,16 @@
         <article><svg class="hsIco" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M20 10a8 8 0 0 0-13-4M4 14a8 8 0 0 0 13 4"/></svg><h3>Aktualizuj w swoim czasie</h3><p>Moment instalacji aktualizacji Windows wybierasz sam, tak żeby zaplanować ewentualną przerwę w zapisie.</p></article>
       </div>
     </section>
-    <section class="hsAppBand mktContainer" aria-labelledby="hsAppTitle"><div class="hsAppPhone" aria-hidden="true"><img src="assets/hs-logo.webp" width="96" height="96" alt=""><b>HOME <em>SECURITY</em></b></div><div class="hsAppCopy"><h2 id="hsAppTitle">Pobierz aplikację</h2><p>Korzystaj z HOME SECURITY na swoim telefonie lub komputerze.</p><div class="hsStores"><a href="pobierz.html#ios"><svg class="hsIco" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.6 12.7c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C6.9 7.3 5 8.9 5 12.2c0 2 .8 4.2 1.7 5.6.8 1.2 1.6 2.4 2.7 2.4s1.5-.7 2.8-.7 1.7.7 2.8.7c1.2 0 1.9-1.2 2.6-2.4.5-.7.9-1.5 1.1-2.3-2-.8-2.1-2.6-2.1-2.8z"/><path d="M14.3 5.6c.6-.7 1-1.7.9-2.6-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.5 1 .1 1.9-.5 2.5-1.2z"/></svg><span><small>Dodaj na</small>iPhone</span></a><a href="pobierz.html#android"><svg class="hsIco" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 10h11v7.5a1.5 1.5 0 0 1-1.5 1.5H8a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M6.5 9a5.5 5.5 0 0 1 11 0z"/><path d="m8 3.8 1.5 2.2M16 3.8l-1.5 2.2M4 11v5M20 11v5M9.5 19v2M14.5 19v2"/></svg><span><small>Pobierz na</small>Androida</span></a><a href="pobierz.html#windows"><svg class="hsIco" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.8 10.5 4.8v6.7h-7zM12 4.6l8.5-1.2v8.1H12zM3.5 12.9h7v6.7l-7-1zM12 12.9h8.5V21L12 19.8z"/></svg><span><small>Pobierz na</small>Windows</span></a></div></div><p class="hsDownloadNote">Pobieraj tylko z oficjalnej strony. Sprawdź wymagania i metodę logowania przed instalacją.</p></section>
-    <section class="mktContainer hsPublicGuide" aria-labelledby="hsQuickGuide"><h2 id="hsQuickGuide">Instrukcje i dokumenty</h2><p>Wybierz swoje urządzenie albo sprawdź, jak działają zasady prywatności i pomocy.</p><nav class="hsDocsGrid" aria-label="Szybkie ścieżki HOME SECURITY"><a class="hsDocsCard" href="instrukcja.html#instalacja-windows"><span class="hsDocsCount">01</span><strong>Windows</strong><small>Pobranie, uruchomienie i sprawdzenie nagrywania.</small></a><a class="hsDocsCard" href="instrukcja.html#instalacja-mobilna"><span class="hsDocsCount">02</span><strong>Telefon i tablet</strong><small>Android, iPhone i różnica między APK a WWW.</small></a><a class="hsDocsCard" href="instrukcja.html#instalacja-www"><span class="hsDocsCount">03</span><strong>Panel WWW</strong><small>Logowanie, PIN i podgląd bez instalacji.</small></a><a class="hsDocsCard" href="dokumenty.html"><span class="hsDocsCount">04</span><strong>Prywatność i dokumenty</strong><small>Regulamin, kontakt z administratorem i odsłuch RODO.</small></a></nav></section>
+    <section class="mktContainer hsPublicGuide hsDeviceChoice" id="hs-urzadzenia" aria-labelledby="hsAppTitle">
+      <h2 id="hsAppTitle">Wybierz urządzenie</h2>
+      <p>Komputer z Windows i kamerą nadaje. Pozostałe urządzenia służą do oglądania.</p>
+      <div class="hsDocsGrid">
+        <article class="hsDocsCard"><span class="hsDocsCount">01 · NADAJNIK</span><h3>Komputer z Windows</h3><p>Zainstaluj aplikację na komputerze z kamerą. To tam ustawiasz zapis.</p><a href="pobierz.html#windows">Pobierz Windows <span aria-hidden="true">→</span></a></article>
+        <article class="hsDocsCard"><span class="hsDocsCount">02 · ODBIORNIK</span><h3>iPhone i iPad</h3><p>Otwórz panel w przeglądarce. Nie potrzebujesz pliku instalacyjnego.</p><a href="panel.html?auth=login&amp;konto=neon">Otwórz panel WWW <span aria-hidden="true">→</span></a></article>
+        <article class="hsDocsCard"><span class="hsDocsCount">03 · ODBIORNIK</span><h3>Android</h3><p><strong>Konto Neon? Wybierz WWW.</strong> Obecny instalator APK nie obsługuje logowania Neon.</p><a href="panel.html?auth=login&amp;konto=neon">Otwórz panel WWW <span aria-hidden="true">→</span></a><a href="pobierz.html#android">Opcje Androida i APK <span aria-hidden="true">→</span></a></article>
+      </div>
+      <p class="hsDeviceLinks"><a href="instrukcja.html#instalacja">Pełna instrukcja instalacji</a><a href="dokumenty.html">Prywatność, regulamin i pomoc</a></p>
+    </section>
     <section class="mktContainer hsHomeFaq" aria-labelledby="hsFaqTitle">
       <h2 id="hsFaqTitle">Najczęstsze pytania przed startem</h2>
       <details><summary>Czy telefon musi cały czas działać?</summary><p>Nie. Telefon służy do odbioru obrazu. Aby komputer nadawał lub nagrywał, musi być uruchomiony i mieć działającą kamerę.</p></details>

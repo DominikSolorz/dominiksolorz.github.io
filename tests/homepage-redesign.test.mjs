@@ -52,7 +52,16 @@ test('responsive feature diagrams disclose illustration status and avoid false t
 test('standalone brochure and embedded public homepage match source',async()=>{
  const [src,app,brochure]=await Promise.all(['design/marketing/home.html','kamera/panel.html','kamera/o-systemie.html'].map(read));
  const slot=/<(?:section|div)(?: role="group")? id="publicHome"[\s\S]*?<\/(?:section|div)>(?=\s*<section id="authDialog")/;
- assert.equal(app.match(slot)?.[0],src.trimEnd());
+ const expectedEmbedded=src.replace(/<section class="mktContainer hsDemoLive"[\s\S]*?<\/section>\s*/,'').replace('href="#hs-demo"','href="./#hs-demo"').trimEnd();
+ assert.equal(app.match(slot)?.[0],expectedEmbedded);
+ assert.doesNotMatch(app,/data-hs-clip=|demo-podgladu\.mjs/,'Demo must never run inside the account panel');
+ assert.match(brochure,/data-hs-clip="assets\/demo-monitoringu\.mp4"/);
+ assert.match(brochure,/demo-podgladu\.mjs\?v=1/);
+ const downloads=await read('kamera/pobierz.html');
+ const android=downloads.indexOf('id="android"');
+ const note=downloads.indexOf('class="hsNeonNotice"',android);
+ const apk=downloads.indexOf('id="android-apk"',android);
+ assert.ok(android>=0&&note>android&&apk>note,'Android account limitation appears before the APK download');
  assert.ok(brochure.includes(src.trimEnd()));
  assert.ok(brochure.includes('Monitoring domu i podgląd — HOME SECURITY'));
 });

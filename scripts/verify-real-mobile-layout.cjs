@@ -53,6 +53,24 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     const faq=page.locator('.hsHomeFaq details').first();
     await faq.locator('summary').click();
     assert.equal(await faq.evaluate(el=>el.open),true,'FAQ opens with the native disclosure control');
+    await page.getByRole('link',{name:/Zobacz demo bez logowania/}).click();
+    assert.equal(new URL(page.url()).hash,'#hs-demo');
+    const demo=page.locator('#hs-demo');
+    const clip=demo.locator('video');
+    assert.equal(await clip.getAttribute('src'),null,'Demo does not load sample media before activation');
+    await demo.getByRole('button',{name:'Uruchom',exact:true}).click();
+    await page.waitForFunction(()=>{const v=document.querySelector('#hs-demo video');return v.readyState>=2&&!v.paused&&!v.hidden;},null,{timeout:12000});
+    await demo.getByRole('button',{name:'Przybliż obraz demo'}).click();
+    assert.equal((await demo.locator('[data-demo-factor]').textContent()).trim(),'1,5×');
+    await page.evaluate(()=>Object.defineProperty(document,'fullscreenEnabled',{configurable:true,value:false}));
+    await demo.getByRole('button',{name:'Pełny ekran',exact:true}).click();
+    assert.equal(await demo.locator('.hsDemoFullFallback').count(),1);
+    await page.keyboard.press('Escape');
+    assert.equal(await demo.locator('.hsDemoFullFallback').count(),0);
+    await demo.getByRole('button',{name:'Wstrzymaj',exact:true}).click();
+    assert.equal(await clip.evaluate(el=>el.paused),true);
+    assert.ok((await page.locator('#hs-urzadzenia').textContent()).includes('nie obsługuje logowania Neon'));
+
     await page.goto(entry,{waitUntil:'networkidle'});
    }
    await shot('01-real-home');

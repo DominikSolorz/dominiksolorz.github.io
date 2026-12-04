@@ -35,7 +35,7 @@ async function image(ref,base){
 async function moduleAsset(names){
  const name=names.join('+');
  if(modules.has(name))return modules.get(name);
- if(names.some(entry=>!['marketing-motion.mjs','marketing-navigation.mjs','marketing-gallery.mjs','marketing-start.mjs','marketing-auto-update.mjs','android-install.mjs','odsluch-rodo.mjs'].includes(entry)))throw Error('Unexpected public entry '+name);
+ if(names.some(entry=>!['marketing-motion.mjs','marketing-navigation.mjs','marketing-gallery.mjs','marketing-start.mjs','marketing-auto-update.mjs','android-install.mjs','odsluch-rodo.mjs','demo-podgladu.mjs'].includes(entry)))throw Error('Unexpected public entry '+name);
  const result=await build({stdin:{contents:names.map(entry=>'import '+JSON.stringify(join(repo,'kamera',entry))+';').join('\n'),resolveDir:repo,sourcefile:'public-enhancements.mjs'},outfile:join(output,'build','public-enhancements.mjs'),write:false,bundle:true,format:'esm',platform:'browser',minify:true,keepNames:true,sourcemap:'external',legalComments:'inline',plugins:[{name:'public-module-urls',setup(b){
   b.onResolve({filter:/\?v=\d+$/},args=>({path:resolve(args.resolveDir,args.path.split('?')[0])}));
   b.onLoad({filter:/\.(?:mjs|js)$/},async args=>{
@@ -72,6 +72,10 @@ for(const name of names){
  const inlineStyles=[...html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/g)].map(m=>m[0]).join('');
  html=html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g,'').replace('</head>',inlineStyles+'</head>');
  for(const m of [...html.matchAll(/\bsrc="([^"]+)"/g)])html=html.replace('src="'+m[1]+'"','src="'+await image(m[1],base)+'"');
+ if(html.includes('data-hs-clip="assets/demo-monitoringu.mp4"')){
+  const clip=await asset(await readFile(join(repo,'kamera/assets/demo-monitoringu.mp4')),'.mp4');
+  html=html.replace('data-hs-clip="assets/demo-monitoringu.mp4"','data-hs-clip="'+clip+'"');
+ }
  for(const m of [...html.matchAll(/\bsrcset="([^"]+)"/g)]){
   const set=[];for(const item of m[1].split(',')){const [url,size]=item.trim().split(/\s+/);set.push(await image(url,base)+' '+size);}
   html=html.replace(m[0],'srcset="'+set.join(', ')+'"');
@@ -105,7 +109,7 @@ const sitemapPaths=[...topicFiles,'','pobierz.html','galeria.html','blog/index.h
 await writeFile(join(output,'kamera/sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapPaths.map(p=>'<url><loc>'+origin+'/kamera/'+p+'</loc></url>').join('\n')+'\n</urlset>\n');
 await writeFile(join(output,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+origin+'/kamera/sitemap.xml\n');
 await writeFile(join(output,'404.html'),'<!doctype html><html lang="pl"><meta charset="utf-8"><title>Nie znaleziono strony</title><h1>Nie znaleziono strony</h1><a href="/kamera/">Wróć do HOME SECURITY</a></html>');
-const policy=["default-src 'none'","script-src "+[...hashes].join(' ')+" 'strict-dynamic' 'unsafe-inline' https: 'self'","style-src 'unsafe-inline'","img-src 'self' data: "+legacy,"font-src 'self'","connect-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'","frame-ancestors 'none'","require-trusted-types-for 'script'","trusted-types 'none'","upgrade-insecure-requests"].join('; ');
+const policy=["default-src 'none'","script-src "+[...hashes].join(' ')+" 'strict-dynamic' 'unsafe-inline' https: 'self'","style-src 'unsafe-inline'","img-src 'self' data: "+legacy,"font-src 'self'","media-src 'self'","connect-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'","frame-ancestors 'none'","require-trusted-types-for 'script'","trusted-types 'none'","upgrade-insecure-requests"].join('; ');
 const config={framework:null,headers:[{source:'/(.*)',headers:[{key:'Content-Security-Policy',value:policy},{key:'Cross-Origin-Opener-Policy',value:'same-origin'},{key:'Strict-Transport-Security',value:'max-age=31536000; includeSubDomains; preload'},{key:'X-Frame-Options',value:'DENY'},{key:'X-Content-Type-Options',value:'nosniff'},{key:'Referrer-Policy',value:'no-referrer'},{key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'},{key:'Cache-Control',value:'public, max-age=0, must-revalidate'}]},{source:'/_assets/(.*)',headers:[{key:'Cache-Control',value:'public, max-age=31536000, immutable'}]},{source:'/kamera/:file((?:version|desktop-update)\\.json)',headers:[{key:'Cache-Control',value:'no-store'},{key:'Vercel-CDN-Cache-Control',value:'no-store'}]}],redirects:[],rewrites:[{source:'/kamera/',destination:'/kamera/index.html'},{source:'/kamera/desktop-update.json',destination:legacy+'/kamera/desktop-update.json'}]};
 await writeFile(join(output,'vercel.json'),JSON.stringify(config,null,2)+'\n');
 await writeFile(join(output,'public-build.json'),JSON.stringify({version,origin,legacy,documents:names,assets:[...assets.values()]},null,2)+'\n');

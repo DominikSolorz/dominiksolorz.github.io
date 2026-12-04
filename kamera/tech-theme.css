@@ -575,3 +575,36 @@ body.marketingPage,body.legalPage{background-color:var(--t-bg)!important}
  #publicHome.mktSite .hsHeroVisual img{border-radius:1rem;-webkit-mask-image:none;mask-image:none}
  #publicHome.mktSite .hsHeroVisual figcaption{padding:0;text-align:left}
 }
+
+/* Demonstracja jest wyłącznie publiczna; kontrolki nie dotykają panelu kamery. */
+#publicHome.mktSite .hsDemoLive{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(16px,4vw,48px);align-items:center;margin-block:clamp(24px,5vw,56px);scroll-margin-top:5.25rem}
+#publicHome.mktSite .hsDemoInfo h2{margin:0 0 .55rem;font-size:clamp(1.7rem,3.8vw,2.4rem)}
+#publicHome.mktSite .hsDemoInfo p{max-width:38ch;line-height:1.55}
+#publicHome.mktSite .hsDemoPrivacy{color:#e3c9ce;font-size:.92rem}
+#publicHome.mktSite .hsDemoScreen{min-width:0;background:#191418;color:#fff4f6;border:1px solid #5b3e4a;border-radius:1rem;overflow:hidden}
+#publicHome.mktSite .hsDemoTop{display:flex;justify-content:space-between;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.65rem .82rem;font-size:.8rem;font-weight:760}
+#publicHome.mktSite .hsDemoBadge{border-radius:1rem;background:#41232d;color:#ffd2d7;padding:.28rem .58rem}
+#publicHome.mktSite .hsDemoMedia{position:relative;overflow:hidden;background:#0b0b0d;aspect-ratio:16/9}
+#publicHome.mktSite .hsDemoMedia :is(video,img):not([hidden]){display:block;width:100%;height:100%;object-fit:cover}
+#publicHome.mktSite .hsDemoMedia video{transform:scale(var(--hs-demo-scale,1));pointer-events:none}
+#publicHome.mktSite .hsDemoTools{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;padding:.65rem .8rem 0}
+#publicHome.mktSite .hsDemoTools button{min-width:44px;min-height:44px;border:1px solid #6c4a59;border-radius:.65rem;background:#2c2027;color:#fff;font:inherit;padding:.45rem .68rem;cursor:pointer}
+#publicHome.mktSite .hsDemoTools button:disabled{opacity:.55;cursor:default}
+#publicHome.mktSite .hsDemoTools .hsDemoPlay{background:#a62239;border-color:#de6c81;font-weight:720}
+#publicHome.mktSite .hsDemoTools output{min-width:2.5rem;text-align:center;font-variant-numeric:tabular-nums}
+#publicHome.mktSite [data-demo-status]{margin:0;padding:.6rem .8rem .8rem;color:#e3c9ce}
+#publicHome.mktSite .hsDemoTools button:focus-visible,#publicHome.mktSite .hsDeviceChoice a:focus-visible{outline:2px solid #ffbdc7;outline-offset:3px}
+#publicHome.mktSite [data-demo-screen]:is(:fullscreen,.hsDemoFullFallback){display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;width:100%;height:100dvh;border:0;border-radius:0;background:#141115}
+#publicHome.mktSite .hsDemoFullFallback{position:fixed;inset:0;z-index:3000}
+#publicHome.mktSite [data-demo-screen]:is(:fullscreen,.hsDemoFullFallback) .hsDemoMedia{aspect-ratio:auto}
+#publicHome.mktSite [data-demo-screen]:is(:fullscreen,.hsDemoFullFallback) video:not([hidden]){object-fit:contain}
+#publicHome.mktSite .hsDeviceChoice .hsDocsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#publicHome.mktSite .hsDeviceChoice .hsDocsCard h3,#publicHome.mktSite .hsDeviceChoice .hsDocsCard p{margin:0}
+#publicHome.mktSite .hsDeviceChoice .hsDocsCard a,#publicHome.mktSite .hsDeviceLinks a,.marketingPage .hsNeonNotice a{color:#ffd2d7;text-underline-offset:.2em}
+#publicHome.mktSite .hsDeviceChoice .hsDocsCard a{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;width:fit-content}
+#publicHome.mktSite .hsDeviceLinks{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:1rem}
+.marketingPage .hsNeonNotice{padding:.75rem;margin:.75rem 0;border:1px solid #a8586a;border-radius:.75rem;background:#2a1720;color:#ffe9ed}
+.marketingPage .hsNeonNotice p{margin:.35rem 0 .65rem}
+@media(max-width:760px){#publicHome.mktSite :is(.hsDemoLive,.hsDeviceChoice .hsDocsGrid){grid-template-columns:minmax(0,1fr)}}
+
+html:has(#publicHome .hsDemoFullFallback) body{overflow:hidden}
