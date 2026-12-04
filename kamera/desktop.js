@@ -7,7 +7,7 @@ import { createRouter } from "./core/router.mjs";
 import { createViewMemory } from './core/view-memory.mjs?v=1';
 import { systemStore } from "./core/store.mjs";
 import { operatorStatus } from "./core/operator-status.mjs?v=1";
-import { mountCameraWorkspace } from './camera-workspace.mjs?v=3';
+import { mountCameraWorkspace } from './camera-workspace.mjs?v=4';
 import { mountEventWorkspace, mountDiagnosticWorkspace, mirrorLivePreview, diagnosticCards } from "./workspace-panels.mjs?v=5";
 import { mountLocationMap } from "./mobile-map.mjs?v=8";
 import { ICONS, mountRecentEvents, mountLiveOverlay, systemStatus } from "./home-dashboard.mjs?v=3";
@@ -22,6 +22,7 @@ const desktopRequested = !isTransmitter && document.documentElement.classList.co
 
 if (desktopRequested) {
   const $ = id => document.getElementById(id);
+  const windowsPanel = document.documentElement.dataset.clientRuntime === "windows";
   let cameraWorkspace = null;
   document.documentElement.classList.add("desktopMode");
   document.body.classList.add("desktopMode");
@@ -201,6 +202,7 @@ if (desktopRequested) {
   const ctrlBar = $("ctrlBar");
   const overview = document.createElement("section");
   overview.className = "desktopOverview";
+  if (windowsPanel) overview.classList.add("desktopCameraFocus");
   overview.setAttribute("aria-label", "Pulpit podglądu kamer");
   overview.innerHTML = `
     <section class="desktopLiveScene" aria-label="Obraz z kamery na żywo">
@@ -327,9 +329,9 @@ if (desktopRequested) {
     if(cameraWorkspace||!ownerId||$('app')?.hidden||document.body.classList.contains('accessPending'))return;
     try{
       cameraWorkspace=mountCameraWorkspace({root:overview.querySelector('.desktopLiveScene'),primaryTile:liveTile,primaryVideo:$('video'),ownerId,native:window.__HOME_SECURITY_DESKTOP__===true,
-        onState:(id,state)=>systemStore.component('camera:'+id,state)});
+        singleView:windowsPanel,onState:(id,state)=>systemStore.component('camera:'+id,state)});
       const select=overview.querySelector('.cameraWorkspaceActions select');
-      if(select&&!overview.querySelector('.hsGridBtns')){
+      if(!windowsPanel&&select&&!overview.querySelector('.hsGridBtns')){
         const box=document.createElement('div');box.className='hsGridBtns';box.setAttribute('role','group');box.setAttribute('aria-label','Układ podglądu kamer');
         const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${p}</svg>`;
         const opts=[['auto','Układ automatyczny','<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>'],['1','Jedna kolumna','<rect x="3" y="4" width="18" height="16" rx="2"/>'],['2','Dwie kolumny','<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/>'],['3','Trzy kolumny','<rect x="2" y="4" width="5.5" height="16" rx="1.2"/><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"/><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"/>']];
@@ -617,7 +619,7 @@ if (desktopRequested) {
     if (heading) { if (view === "live") heading.innerHTML = "Witaj w <em>HOME SECURITY</em>"; else heading.textContent = label[1]; }
     context.dataset.view = view;
     const pageIcon = context.querySelector(".hsPageIcon"); if (pageIcon) pageIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${navPaths[view] || navPaths.live}</svg>`;
-    scenes.hidden = view !== "live";
+    scenes.hidden = windowsPanel || view !== "live";
     context.after(scenes);
     const subtitle = context.querySelector(".hsSubtitle");
     if (subtitle) subtitle.textContent = label[2];
@@ -689,6 +691,7 @@ if (desktopRequested) {
     access.observe(main, { attributes: true, attributeFilter: ["hidden"] });
     access.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     actions.classList.add("desktopAccountMoved");
+    document.body.classList.add("desktopAccountInSidebar");
     shell.querySelector('[data-hs-go="account"]').hidden = true;
   };
 
@@ -776,7 +779,9 @@ if (desktopRequested) {
     paintCollapse();
   });
 
-  $("desktopOpenLive")?.addEventListener("click", () => $("fullBtn")?.click());
+  $("desktopOpenLive")?.addEventListener("click", () => {
+    if (!cameraWorkspace?.openSelectedFullscreen()) $("fullBtn")?.click();
+  });
   $("desktopSearchInput")?.addEventListener("input", event => {
     const term = String(event.target.value || "").trim().toLocaleLowerCase("pl-PL");
     document.querySelectorAll("#viewEvents li,#pcEvents li,.recList li").forEach(item => {
