@@ -7,7 +7,7 @@ import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } fro
 const { createClient } = window.supabase;
 export const usesNeonAccounts = window.chrome?.webview
   ? window.__HOME_SECURITY_NEON_OAUTH__ === true
-  : isNeonAccountRoute(location.search);
+  : isNeonAccountRoute(location.search, navigator.userAgent);
 export const accountClient = usesNeonAccounts ? await createNeonWebAccountClient() : createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: window.chrome?.webview ? "pkce" : "implicit", storageKey: "home-security-account-v1" },
 });

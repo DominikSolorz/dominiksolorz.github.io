@@ -65,3 +65,10 @@ for (const [query, expected] of cases) {
     assert.equal(isNeonAccountRoute(query), expected);
   });
 }
+
+test("installed Android wrapper keeps the pre-existing login", () => {
+  const agent = "Mozilla/5.0 (Linux; Android 15) HomeSecurityNative/0.3.5 Android";
+  assert.equal(isNeonAccountRoute("?auth=login&panel=owner", agent), false);
+  assert.equal(isNeonAccountRoute("?auth=login&konto=neon", agent), false);
+  assert.equal(isNeonAccountRoute("?auth=login&panel=owner", "Mozilla/5.0 (Linux; Android 15) Chrome/141"), true);
+});
