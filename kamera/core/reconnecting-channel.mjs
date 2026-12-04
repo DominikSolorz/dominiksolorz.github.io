@@ -33,7 +33,7 @@ export function createReconnectingChannel({
     timer = null;
   }
 
-  function retry(status) {
+  function retry(status, error) {
     if (!active || timer !== null) return;
     let delay = 0;
     try {
@@ -42,7 +42,7 @@ export function createReconnectingChannel({
     } catch (error) {
       reportError(error);
     }
-    try { onRetry(delay, status); } catch (error) { reportError(error); }
+    try { onRetry(delay, status, error); } catch (error) { reportError(error); }
     timer = schedule(() => {
       timer = null;
       connect();
@@ -64,20 +64,20 @@ export function createReconnectingChannel({
         if (!active || channel !== next) return;
         Promise.resolve().then(() => onSignal(payload)).catch(reportError);
       });
-      next.subscribe(status => {
+      next.subscribe((status, error) => {
         if (!active || channel !== next) return;
         if (status === "SUBSCRIBED") {
           attempt = 0;
           try { Promise.resolve(onSubscribed(next)).catch(reportError); } catch (error) { reportError(error); }
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          retry(status);
+          retry(status, error);
         }
       });
     } catch (error) {
       if (channel === next) channel = null;
       remove(next);
       reportError(error);
-      retry("CHANNEL_ERROR");
+      retry("CHANNEL_ERROR", error);
     }
   }
 
