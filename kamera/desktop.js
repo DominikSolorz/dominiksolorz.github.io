@@ -165,7 +165,7 @@ if (desktopRequested) {
     ["once", "Zapis jednorazowy", '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>'],
     ["preview", "Sam podgląd", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/>'],
     ["off", "Wyłącz kamerę", '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']
-  ].map(([mode, label, icon]) => `<button type="button" data-scene="${mode}">${sceneIcon(icon)}<span>${label}</span></button>`).join("") + `<button type="button" class="hsScenesEdit" data-scene-edit>${sceneIcon('<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>')}<span>Edytuj tryby</span></button>`;
+  ].map(([mode, label, icon]) => `<button type="button" data-scene="${mode}">${sceneIcon(icon)}<span>${label}</span></button>`).join("") + `<button type="button" class="hsScenesEdit" data-scene-edit>${sceneIcon('<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>')}<span>Sterowanie kamerą</span></button>`;
   context.insertAdjacentElement("afterend", scenes);
   const syncScenes = () => scenes.querySelectorAll("[data-scene]").forEach(b => { const on = !!document.querySelector(`#modeCard [data-mode="${b.dataset.scene}"].on`); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   scenes.addEventListener("click", event => {
@@ -604,7 +604,7 @@ if (desktopRequested) {
     if (heading) { if (view === "live") heading.innerHTML = "Witaj w <em>HOME SECURITY</em>"; else heading.textContent = label[1]; }
     context.dataset.view = view;
     const pageIcon = context.querySelector(".hsPageIcon"); if (pageIcon) pageIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${navPaths[view] || navPaths.live}</svg>`;
-    scenes.hidden = !["live", "controls"].includes(view);
+    scenes.hidden = view !== "live";
     context.after(scenes);
     const subtitle = context.querySelector(".hsSubtitle");
     if (subtitle) subtitle.textContent = label[2];
