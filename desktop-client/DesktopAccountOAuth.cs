@@ -52,9 +52,21 @@ internal sealed class DesktopAccountOAuth : IDisposable
         var payload = JsonSerializer.SerializeToUtf8Bytes(new { url, nonce, port });
         return ReturnUrl + "desktop-auth.html#" + Convert.ToBase64String(payload).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
-    internal async Task<Result> SignInAsync(string authorizeUrl, Action<string> openBrowser, CancellationToken cancellation = default)
+    internal static string NeonBootstrapUrl(string nonce, int port)
     {
-        if (!IsAuthorizeUrl(authorizeUrl)) return new(null, "AUTH_URL_REJECTED");
+        var payload = JsonSerializer.SerializeToUtf8Bytes(new { nonce, port });
+        return ReturnUrl + "desktop-neon-auth.html#" + Convert.ToBase64String(payload).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    }
+    internal Task<Result> SignInAsync(string authorizeUrl, Action<string> openBrowser, CancellationToken cancellation = default) =>
+        IsAuthorizeUrl(authorizeUrl)
+            ? SignInCoreAsync((nonce, port) => BootstrapUrl(authorizeUrl, nonce, port), openBrowser, cancellation)
+            : Task.FromResult(new Result(null, "AUTH_URL_REJECTED"));
+
+    internal Task<Result> SignInNeonAsync(Action<string> openBrowser, CancellationToken cancellation = default) =>
+        SignInCoreAsync(NeonBootstrapUrl, openBrowser, cancellation);
+
+    private async Task<Result> SignInCoreAsync(Func<string, int, string> bootstrap, Action<string> openBrowser, CancellationToken cancellation)
+    {
         if (Interlocked.CompareExchange(ref busy, 1, 0) != 0) return new(null, "AUTH_ALREADY_RUNNING");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, cancellation);
         timeout.CancelAfter(deadline);
@@ -64,7 +76,7 @@ internal sealed class DesktopAccountOAuth : IDisposable
             listener.Start();
             var port = ((IPEndPoint)listener.LocalEndpoint).Port;
             var nonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-            openBrowser(BootstrapUrl(authorizeUrl, nonce, port));
+            openBrowser(bootstrap(nonce, port));
             while (!timeout.IsCancellationRequested)
             {
                 using var client = await listener.AcceptTcpClientAsync(timeout.Token);
