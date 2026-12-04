@@ -2283,7 +2283,7 @@ function offerLiveFaceOverlay() {
   css.href = './face-local/face-overlay.css';
   document.head.append(css);
   void import('./face-local/face-overlay.mjs').then(({ mountFaceOverlay }) => {
-    mountFaceOverlay({ root: $('stage'), video,
+    mountFaceOverlay({ root: $('stage'), video, profile: $('faceProfileSettings'),
       isLive: () => CAN_MANAGE_CAMERA && sender.live && !viewingArchive && prefs.mode !== 'off' && prefs.mode !== 'rec-only',
     });
   }).catch(() => css.remove()); // Optional analysis can never interrupt camera startup or recording.
@@ -3007,6 +3007,14 @@ if (RECEIVER_ONLY) {
     if (url) document.dispatchEvent(new CustomEvent("hs-profile-avatar", { detail: { url } }));
   }).catch(() => {});
   mountAccountUI({
+    faceSettings: CAN_MANAGE_CAMERA,
+    openSettings: () => {
+      const control = MOBILE_OWNER_APP
+        ? document.querySelector('[data-open-mobile-view="settings"]')
+        : (document.querySelector('[data-desktop-view="settings"]') ?? document.querySelector('[data-menu-view="settings"]'));
+      if (control) control.click();
+      else setWorkspace("settings");
+    },
     avatar: usesNeonAccounts ? null : {
       load: async userId => { await sameAccount(userId); return loadAvatarUrl(userId); },
       save: async (blob, userId) => {
