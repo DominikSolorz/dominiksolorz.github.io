@@ -7,6 +7,8 @@
 
 To repozytorium zawiera cały system monitoringu HOME SECURITY: aplikację Windows, kamerę/nagrania, panel na telefon, stronę informacyjną, połączenia, agenta systemowego, migracje bazy i mechanizm publikacji. Nie jest repozytorium LinkTalk i nie przechowuje jego wydań.
 
+**Zacznij tutaj:** [Instrukcja HOME SECURITY od A do Z](docs/INSTRUKCJA-A-Z.md) obejmuje uruchomienie kamery, podgląd telefonu, konfigurację Neon oraz publikację i testy.
+
 ## Najprostszy podział projektu
 
 Jeżeli nie wiesz, od którego pliku zacząć, wybierz jeden z trzech obszarów:
