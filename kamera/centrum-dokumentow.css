@@ -1,0 +1,20 @@
+/* Public pages only. Keep the existing panel and camera styles untouched. */
+.hsDocsGrid{margin:1rem auto 1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}
+.hsDocsCard{display:flex;flex-direction:column;justify-content:space-between;gap:.45rem;min-height:8.2rem;padding:1rem;border:1px solid #4e3740;border-radius:1rem;background:#1a171c;color:#fff4f6;text-decoration:none}
+.hsDocsCard strong{font-size:1.04rem;color:#fff}
+.hsDocsCard small{line-height:1.5;color:#e3c9ce}
+.hsDocsCard .hsDocsCount{color:#ff979f;letter-spacing:.11em;font:650 .78rem/1.3 system-ui}
+.hsDocsCard:focus-visible,.hsListen button:focus-visible{outline:2px solid #ff9aab;outline-offset:3px}
+.hsPublicGuide{margin-block:2rem;color:#fff4f6}
+.hsLegalInstall{scroll-margin-top:5rem}
+.hsListen{padding:1rem;margin:1.15rem auto;border:1px solid #4e3740;border-radius:1rem;background:#1a171c;color:#fff4f6}
+.hsListenControls{display:flex;gap:.5rem;flex-wrap:wrap}
+.hsListen button{padding:.45rem .8rem;min-height:44px;border:1px solid #93626e;border-radius:.65rem;background:#36252e;color:#fff;font:inherit;cursor:pointer}
+.hsListen button:disabled{opacity:.6;cursor:default}
+.hsListen [role="status"]{margin:.65rem 0 0;min-height:1.5em;color:#e3c9ce}
+@media (prefers-reduced-motion:no-preference){
+ .hsDocsCard{transition:background .22s ease,border-color .22s ease,transform .22s ease;animation:hsPublicIn .32s ease-out both}
+ .hsDocsCard:nth-child(2){animation-delay:.045s}.hsDocsCard:nth-child(3){animation-delay:.09s}
+ .hsDocsCard:is(:hover,:focus-visible){background:#2b1d25;border-color:#e96e83;transform:translateY(-3px)}
+ @keyframes hsPublicIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+}
