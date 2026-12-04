@@ -43,7 +43,7 @@ async function squareAvatar(file) {
   return blob;
 }
 
-export function mountAccountUI({ loadProfile, saveProfile, requestReset, changePin, logout, onError, avatar = null, loadActivity = null }) {
+export function mountAccountUI({ loadProfile, saveProfile, requestReset, changePin, logout, onError, avatar = null, loadActivity = null, openSettings = null, faceSettings = false }) {
   const actions = document.createElement('div');
   actions.className = 'accountActions';
   const profileButton = document.createElement('button');
@@ -200,7 +200,29 @@ export function mountAccountUI({ loadProfile, saveProfile, requestReset, changeP
       catch (error) { if (id === request && dialog.open) { activitySummary.replaceChildren(); activityList.replaceChildren(); activityStatus.textContent = error?.code === 'missing' ? 'Historia logowań pojawi się po aktualizacji bazy danych konta.' : 'Nie udało się pobrać historii logowań. Sprawdź połączenie.'; } }
     }
   }
-  card.append(subtitle, status, details, edit, form); content.append(...[avatarCard, card, activityCard, security].filter(Boolean));
+  const deviceCard = openSettings || faceSettings ? document.createElement('section') : null;
+  if (deviceCard) {
+    deviceCard.className = 'profileCard';
+    const settingsTitle = document.createElement('h3');
+    settingsTitle.textContent = 'Ustawienia urządzenia';
+    deviceCard.append(settingsTitle);
+    if (faceSettings) {
+      const faceSlot = document.createElement('div');
+      faceSlot.id = 'faceProfileSettings';
+      const loading = document.createElement('p');
+      loading.textContent = 'Ustawienia analizy twarzy pojawią się po uruchomieniu podglądu.';
+      faceSlot.append(loading);
+      deviceCard.append(faceSlot);
+    }
+    if (openSettings) {
+      const settings = document.createElement('button');
+      settings.type = 'button';
+      settings.textContent = 'Otwórz pełne ustawienia';
+      settings.addEventListener('click', () => { dialog.close(); openSettings(); });
+      deviceCard.append(settings);
+    }
+  }
+  card.append(subtitle, status, details, edit, form); content.append(...[deviceCard, avatarCard, card, activityCard, security].filter(Boolean));
   dialog.append(hero, content); document.body.append(dialog);
   let current = null, saving = false;
   function endEdit() { form.hidden = true; details.hidden = false; edit.hidden = false; }
