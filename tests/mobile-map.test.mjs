@@ -74,7 +74,9 @@ test('Leaflet is served from the same origin and the panel mounts the map',async
  for(const f of ['leaflet.js','leaflet.css','LICENSE','images/marker-icon.png'])await readFile(new URL('../kamera/vendor/leaflet/'+f,import.meta.url));
  assert.ok(mobile.includes('./mobile-map.mjs?v=8')&&mobile.includes('mountLocationMap()'));
  assert.ok(sw.includes('./mobile-map.mjs?v=8'));
- assert.ok(panel.includes('mobile.js?v=57')&&sw.includes('./mobile.js?v=57'));
+ const mobileScript=panel.match(/src="(mobile\.js\?v=\d+)"/)?.[1];
+ assert.ok(mobileScript,'the same-origin mobile script must be versioned');
+ assert.ok(sw.includes('"./'+mobileScript+'"'),'service worker and panel must use the same mobile script');
 });
 
 test('search prefers the surroundings and drops far-away name matches',()=>{
