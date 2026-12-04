@@ -39,6 +39,7 @@ import { freshUpdateURL } from "./core/update-navigation.mjs?v=1";
 import { NativeAgentClient } from "./communication/native-agent-client.mjs";
 import { createAgentTelemetry } from "./communication/agent-telemetry.mjs?v=2";
 import { createReconnectingChannel } from "./core/reconnecting-channel.mjs?v=1";
+import { createNeonSignalClient } from "./core/neon-signal-client.mjs";
 import { captureEventFrame } from "./workspace-panels.mjs?v=5";
 import { CommandClient, CommandDispatcher } from "./communication/commands.mjs";
 import { createPeerDiagnostics } from "./core/peer-diagnostics.mjs";
@@ -944,9 +945,10 @@ window.chrome?.webview?.addEventListener("message", async event => {
 });
 
 // ---------- Kanał sygnalizacji z automatycznym wznawianiem ----------
+const signalClient = usesNeonAccounts && !RECEIVER_ONLY ? createNeonSignalClient({ api: accountClient }) : supabase;
 function reconnectingChannel({ onSignal, onSubscribed, label }) {
   return createReconnectingChannel({
-    client: supabase,
+    client: signalClient,
     name: CHANNEL,
     onSignal,
     onSubscribed,
