@@ -29,9 +29,43 @@ export function desktopGoogleCode(url, {signal, webview = window.chrome?.webview
   if (!validAuthorizeUrl(url)) return Promise.reject(new Error(errors.AUTH_URL_REJECTED));
   return desktopAuthorization({type:'desktop.auth.google',url}, webview, signal);
 }
-export function desktopNeonVerifier({signal, webview = window.chrome?.webview, supported = window.__HOME_SECURITY_NEON_OAUTH__ === true} = {}) {
+const neonAuthOrigin = 'https://ep-super-water-bh3zxt4a.neonauth.c-10.eu-central-1.aws.neon.tech';
+const neonAuthPath = '/homesecurity/auth';
+const neonDesktopReturn = ACCOUNT_RETURN + 'desktop-neon-auth.html?return=1';
+
+export function validNeonAuthorizeUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.origin === neonAuthOrigin &&
+      url.pathname === neonAuthPath + '/sign-in/social/init' &&
+      !url.username && !url.password && !url.hash &&
+      [...url.searchParams.keys()].join() === 'token' &&
+      /^[A-Za-z0-9._~-]{8,2048}$/.test(url.searchParams.get('token') || '');
+  } catch { return false; }
+}
+
+export async function beginDesktopNeonAuthorization({ signal, fetchRequest = fetch } = {}) {
+  // Neon stores the session challenge in the initiating browser context.
+  // Request the authorization URL before opening the external browser so the
+  // WebView that redeems the callback already holds that challenge.
+  const response = await fetchRequest(neonAuthOrigin + neonAuthPath + '/sign-in/social', {
+    method: 'POST',
+    credentials: 'include',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: 'google', callbackURL: neonDesktopReturn, disableRedirect: true }),
+    signal,
+  });
+  if (!response.ok) throw new Error('Nie udało się rozpocząć logowania Google w Neon.');
+  const result = await response.json();
+  if (!validNeonAuthorizeUrl(result.url)) throw new Error(errors.AUTH_URL_REJECTED);
+  return result.url;
+}
+
+export function desktopNeonVerifier(url, {signal, webview = window.chrome?.webview, supported = window.__HOME_SECURITY_NEON_OAUTH__ === true} = {}) {
   if (!supported || !webview) return Promise.reject(new Error('Zaktualizuj HOME SECURITY Desktop, aby zalogować się przez Google.'));
-  return desktopAuthorization({type:'desktop.auth.neon'}, webview, signal);
+  if (!validNeonAuthorizeUrl(url)) return Promise.reject(new Error(errors.AUTH_URL_REJECTED));
+  return desktopAuthorization({type:'desktop.auth.neon',url}, webview, signal);
 }
 function desktopAuthorization(request, webview, signal) {
   return new Promise((resolve, reject) => {
