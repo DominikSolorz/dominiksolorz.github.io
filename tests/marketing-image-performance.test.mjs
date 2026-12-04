@@ -1,3 +1,4 @@
+import {embeddedPublicHome} from './helpers/public-home.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
@@ -16,7 +17,7 @@ test('public hero shows the house photo with priority and fixed size',async()=>{
  const explanation=await read('design/marketing/jak-dziala.html');
  assert.ok(explanation.includes('assets/home-security-how-it-works-640.webp 640w'));
  assert.ok(explanation.includes('loading="lazy" decoding="async"'));
- assert.ok(index.includes(source.trimEnd()));
+ assert.ok(index.includes(embeddedPublicHome(source)));
  assert.ok(brochure.includes(source.trimEnd()));
 });
 
