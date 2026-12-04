@@ -69,6 +69,17 @@ if (desktopRequested) {
   // Compact navigation is intentionally limited to the installed Windows panel.
   if (document.documentElement.dataset.clientRuntime === "windows") {
     const nav = shell.querySelector(".desktopNav");
+    shell.classList.add("desktopWindowsSidebar");
+    if (typeof HTMLElement.prototype.showPopover === "function") {
+      const searchDock = document.createElement("div");
+      searchDock.className = "desktopSearchDock";
+      searchDock.innerHTML = `<button type="button" class="desktopSearchTrigger" popovertarget="desktopQuickSearch" aria-label="Szukaj zdarzeń i nagrań" aria-keyshortcuts="Control+K" title="Szukaj (Ctrl+K)">
+        ${navIcon('<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>')}<span>Szukaj</span><kbd>Ctrl K</kbd>
+      </button><div id="desktopQuickSearch" class="desktopQuickSearch" popover aria-label="Filtr zdarzeń i nagrań"></div>`;
+      searchDock.querySelector("[popover]").append(search);
+      search.querySelector("input").autofocus = true;
+      nav.before(searchDock);
+    }
     const secondary = document.createElement("details");
     secondary.className = "desktopMore";
     const summary = document.createElement("summary");
@@ -128,6 +139,8 @@ if (desktopRequested) {
   const syncUpdateAccess = () => {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
+    const quickSearch = $("desktopQuickSearch");
+    if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
   const updateAccessObserver = new MutationObserver(syncUpdateAccess);
@@ -785,8 +798,18 @@ if (desktopRequested) {
   if (storedWidth >= 300 && storedWidth <= 520) document.documentElement.style.setProperty("--desktop-right-width", `${storedWidth}px`);
 
   window.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); $("desktopSearchInput")?.focus(); return; }
-    if (event.key === "Escape") { setActive("live"); return; }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      if (main.hidden || document.body.classList.contains("accessPending")) return;
+      event.preventDefault();
+      const quickSearch = $("desktopQuickSearch");
+      if (quickSearch && !quickSearch.matches(":popover-open")) quickSearch.showPopover();
+      $("desktopSearchInput")?.focus();
+      return;
+    }
+    if (event.key === "Escape") {
+      if (!shell.querySelector(":popover-open")) setActive("live");
+      return;
+    }
     if (event.ctrlKey || event.metaKey || event.target.matches("input,select,textarea")) return;
     const view = { 1: "live", 2: "controls", 3: "archive", 5: "diagnostics", 6: "events" }[event.key];
     if (view && (event.altKey || !event.shiftKey)) { event.preventDefault(); setActive(view); }
