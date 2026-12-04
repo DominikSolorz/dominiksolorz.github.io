@@ -2,20 +2,24 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
 import { desktopGoogleCode } from './desktop-oauth.mjs?v=1';
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
+import { NEON_WEB_ACCOUNTS, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
 
 const { createClient } = window.supabase;
-export const accountClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+export const usesNeonAccounts = NEON_WEB_ACCOUNTS && !window.chrome?.webview;
+export const accountClient = usesNeonAccounts ? await createNeonWebAccountClient() : createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: window.chrome?.webview ? "pkce" : "implicit", storageKey: "home-security-account-v1" },
 });
 
 const $ = id => document.getElementById(id);
 const clean = value => String(value || "").trim();
 const message = (text, bad = false) => { const el = $("authMessage"); el.textContent = text || ""; el.classList.toggle("bad", !!bad); };
-const section = name => document.querySelectorAll("[data-auth-step]").forEach(el => { el.hidden = el.dataset.authStep !== name; });
+const section = name => document.querySelectorAll("[data-auth-step]").forEach(el => {
+  el.hidden = el.dataset.authStep !== name || (usesNeonAccounts && el.id === "loginForm");
+});
 // Zostawiamy adres bez parametrów. Jest zgodny z dozwolonym adresem strony
 // w Supabase, a po potwierdzeniu zdarzenie SIGNED_IN otworzy konfigurację.
 // Keep the existing allow-listed callback URL. The public entry forwards account returns.
-const callbackUrl = () => new URL("./", location.href).href;
+const callbackUrl = () => new URL(usesNeonAccounts ? "./panel.html?auth=confirmed" : "./", location.href).href;
 const postCode = value => /^\d{2}-\d{3}$/.test(value);
 let pendingConfirmationEmail = "";
 const ENTRY_TICKET = "hs-device-entry-v1";
@@ -101,7 +105,7 @@ export async function currentAccountUser() {
   // Server-confirmed user, not user-editable metadata or the browser's token text.
   const googleIdentity = user?.identities?.some(identity => identity.provider === "google");
   if (googleIdentity && !user.email_confirmed_at) throw new Error("Adres e-mail konta Google nie został potwierdzony przez usługę logowania.");
-  return user || null;
+  return usesNeonAccounts ? getMappedNeonUser(accountClient, user) : user || null;
 }
 export async function accessRoleForCurrentUser() {
   const user = await currentAccountUser();
@@ -222,8 +226,8 @@ window.__showAccount = async () => {
 };
 // Osobny adres ?auth=register otwiera formularz niezależnie od skryptów strony głównej.
 // Pozwala to wkleić link bezpośrednio w przeglądarce lub aplikacji Windows.
-window.__showRegistration = async () => { $("authDialog").hidden = false; message(""); section("register"); };
-window.__showPasswordReset = () => { $('authDialog').hidden = false; message(''); section('forgot-password'); };
+window.__showRegistration = async () => { if (usesNeonAccounts) return window.__showAccount(); $("authDialog").hidden = false; message(""); section("register"); };
+window.__showPasswordReset = () => { if (usesNeonAccounts) return window.__showAccount(); $('authDialog').hidden = false; message(''); section('forgot-password'); };
 
 window.addEventListener("hs-auth-request", () => window.__showAccount());
 
