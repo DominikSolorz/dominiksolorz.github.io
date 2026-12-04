@@ -146,7 +146,7 @@ test('native Windows update retains retry control in the left-hand sidebar',asyn
    read('desktop.js')
  ]);
  assert.ok(native.includes('updateCheckTimer.Tick += async (_, _) => await CheckForUpdateAsync()'));
- assert.ok(native.includes('updateButton.Click += async (_, _) => await DownloadAndPrepareOfferedUpdateAsync()'));
+ assert.ok(native.includes('updateButton.Click += async (_, _) => await ConfirmAndInstallUpdateAsync()'));
  assert.ok(native.includes('if (manifest is null || !Version.TryParse'));
  assert.ok(desktop.includes('data-desktop-view="live"'));
  assert.ok(desktop.includes('type: "desktop.update.request"'));
