@@ -5629,7 +5629,7 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 
 /* Profil w stopce bocznego paska Windows. Popover pozostaje dostępny po zwinięciu paska. */
 .desktopMode .desktopAccountMoved,.desktopMode .desktopNav [data-hs-go="account"][hidden]{display:none!important}
-.desktopSidebar:has(.desktopProfileDock){padding-bottom:66px}
+html.desktopMode body .desktopWindowsSidebar:has(.desktopProfileDock){padding-bottom:66px!important}
 .desktopProfileDock{box-sizing:border-box;position:fixed;inset:auto auto 0 0;width:var(--desktop-sidebar,240px);z-index:2;padding:8px 10px 10px;border-top:1px solid var(--hs-line,#39363b);background:var(--hs-panel,#171619);color:var(--hs-text,#fafafa)}
 .desktopProfileTrigger{display:flex;align-items:center;gap:10px;width:100%;padding:5px 8px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
 .desktopProfileTrigger:hover{background:var(--hs-panel2,#252329)}
@@ -5637,7 +5637,8 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 .desktopProfileAvatar svg{width:20px;height:20px}
 .desktopSidebarCollapsed .desktopProfileTrigger{justify-content:center;padding-inline:0}
 .desktopSidebarCollapsed .desktopProfileName{display:none}
-.desktopProfileMenu{position:fixed;inset:auto auto 67px 10px;box-sizing:border-box;width:min(240px,calc(100vw - 20px));max-height:calc(100dvh - 80px);margin:0;padding:6px;overflow:auto;border:1px solid var(--hs-line2,#47444b);border-radius:12px;background:var(--hs-panel2,#222126);color:var(--hs-text,#fafafa);box-shadow:0 12px 30px #0005}
+.desktopProfileMenu{position:fixed;inset:auto auto 10px calc(var(--desktop-sidebar,240px) + 8px);box-sizing:border-box;width:240px;max-height:calc(100dvh - 24px);margin:0;padding:6px;overflow:auto;border:1px solid var(--hs-line2,#47444b);border-radius:12px;background:var(--hs-panel2,#222126);color:var(--hs-text,#fafafa);box-shadow:0 12px 30px #0005}
+@media(max-width:520px){.desktopProfileMenu{inset:auto auto 67px 10px;width:min(240px,calc(100vw - 20px));max-height:calc(100dvh - 80px)}}
 .desktopProfileMenu:popover-open{display:grid;gap:2px}
 .desktopProfileMenu :is(button,a){display:flex;align-items:center;min-height:44px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
 .desktopProfileMenu :is(button,a):hover,.desktopProfileMenu :is(button,a):focus-visible{background:color-mix(in srgb,currentColor 10%,transparent)}
@@ -5656,10 +5657,21 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopWindowsSideba
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopWindowsSidebar .hsSideStatus::before,.desktopWindowsSidebar .hsSideStatus small,.desktopSidebarCollapsed .desktopWindowsSidebar .hsSideStatus>span:last-child{display:none}
 
 /* Windows: jeden obraz w centrum, pozostałe informacje poniżej. */
-html.desktopMode body #app .desktopOverview.desktopCameraFocus:not([hidden]){
+html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopOverview.desktopCameraFocus:not([hidden]){
   width:100%;max-width:1120px;margin-inline:auto;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"live" "control" "timeline" "stats" "side" "bottom";
 }
 .desktopCameraFocus .cameraWorkspaceGrid>.desktopCameraLive[hidden]{display:none!important}
 .desktopCameraFocus .cameraWorkspaceGrid>.desktopCameraLive>.stage{min-height:clamp(240px,45dvh,520px)!important}
 .desktopCameraFocus .cameraSourceViewport{min-height:clamp(210px,42dvh,480px)}
 .desktopAccountInSidebar .topbar :is(#hsHeadTheme,#hsHeadHelp){display:none}
+
+.desktopRailHeader{display:flex;flex-direction:column;flex:none;min-width:0;padding-top:8px}
+.desktopRailHeader>#desktopCollapse{display:grid;place-items:center;align-self:flex-end;margin:0 4px!important;cursor:pointer}
+.desktopRailHeader>#desktopCollapse svg{width:20px;height:20px}
+.desktopSidebarCollapsed .desktopRailHeader>#desktopCollapse{align-self:center}
+.desktopSidebarCollapsed .desktopRailHeader>.desktopBrand{display:none}
+@media(prefers-reduced-motion:no-preference){
+  html[data-client-runtime="windows"].desktopMode body .desktopSidebar{transition:width 160ms ease-out}
+  html[data-client-runtime="windows"].desktopMode body :is(.desktopQuickSearch,.desktopProfileMenu):popover-open{animation:desktopPanelReveal 140ms ease-out}
+  @keyframes desktopPanelReveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}
