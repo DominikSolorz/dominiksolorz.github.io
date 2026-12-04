@@ -75,7 +75,15 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.deepEqual(await page.locator('#mobileOverview > *').evaluateAll(nodes=>nodes.map(el=>el.classList.contains('hsOnlyLive'))),[true],'Monitoring contains only the live window');
    assert.equal(await page.locator('.hsTabBar [data-hs-tab]').count(),3);
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
-   await page.waitForFunction(()=>{const tile=document.querySelector('#hsPhoneLiveTile')?.getBoundingClientRect();const nav=document.querySelector('.hsTabBar')?.getBoundingClientRect();return !!tile && !!nav && tile.left<=2 && tile.right>=innerWidth-2 && Math.abs(tile.bottom-nav.top)<=3;});
+   if(width<1000){
+    // Touch devices must fill the available display all the way to the bottom navigation.
+    await page.waitForFunction(()=>{const tile=document.querySelector('#hsPhoneLiveTile')?.getBoundingClientRect();const nav=document.querySelector('.hsTabBar')?.getBoundingClientRect();return !!tile && !!nav && tile.left<=2 && tile.right>=document.documentElement.clientWidth-2 && Math.abs(tile.bottom-nav.top)<=3;});
+   }else{
+    // A desktop has a scrollbar and can deliberately force the phone layout, but is not a touch viewport.
+    const tile=await page.locator('#hsPhoneLiveTile').boundingBox();
+    assert.ok(tile&&tile.width>=320&&tile.height>=100,'Forced phone layout on desktop still has a usable preview');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true,'No horizontal desktop scrolling');
+   }
    assert.equal(await page.locator('.hsOnlyLive').getAttribute('data-frame'),'fill');
    await page.locator('#hsPhoneLiveTile').click();
    assert.equal(await page.locator('body').getAttribute('data-mobile-view'),'home','Live viewer starts inside Monitoring');
