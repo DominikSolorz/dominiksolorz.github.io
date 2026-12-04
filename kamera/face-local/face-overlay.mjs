@@ -104,7 +104,7 @@ export function mountFaceOverlay({ root, video, isLive }) {
           counter.interrupt(); return;
         }
         counter.sample(data.time, data.scores);
-        paint(data.faces > 1 ? 'W kadrze jest więcej niż jedna twarz' : undefined);
+        paint(data.faces > 1 ? 'W kadrze jest więcej niż jedna twarz' : data.faces === 1 && !data.scores ? 'Nie widać wyraźnie oczu' : undefined);
       };
       current.postMessage({ type: 'init' });
       void tick(current);
