@@ -11,7 +11,7 @@ const fail=(status)=>reply(status,{error:({400:'invalid_request',401:'sign_in_re
 const validId=x=>typeof x==='string' && ID.test(x);
 const serial=x=>typeof x==='string' && /^[1-9][0-9]{0,18}$/.test(x) && BigInt(x)<=MAX_SERIAL;
 const text=x=>typeof x==='string' && x.length>0 && x.length<=80;
-const post=new Set(['/guest/issue','/guest/accept','/guest/revoke','/guest/permissions','/guest/live-grant']);
+const post=new Set(['/guest/issue','/guest/accept','/guest/revoke','/guest/permissions','/guest/live-grant','/guest/turn']);
 
 async function boundedBody(request){
   const reader=request.body?.getReader();
@@ -32,7 +32,7 @@ async function boundedBody(request){
   finally { reader.releaseLock(); }
 }
 
-export function createGuestHandler({origin,query,auth,ownsCamera,allowAttempt,manualKey}){
+export function createGuestHandler({origin,query,auth,ownsCamera,allowAttempt,manualKey,issueTurn}){
   if (new URL(origin).origin!==origin || !origin.startsWith('https://') ||
       [query,auth,ownsCamera,allowAttempt].some(x=>typeof x!=='function') ||
       !Buffer.isBuffer(manualKey) || manualKey.length<32) throw new TypeError('Invalid guest service configuration');
@@ -90,6 +90,20 @@ export function createGuestHandler({origin,query,auth,ownsCamera,allowAttempt,ma
         if(!serial(d.serial)) return fail(400);
         const {rows}=await query('select hs_guest_private.revoke_invitation($1,$2) as revoked',[id,d.serial]);
         return rows[0]?.revoked ? reply(200,{revoked:true}) : fail(404);
+      }
+      if(url.pathname==='/guest/turn'){
+        if(!serial(d.serial)||!validId(d.camera)||!validId(d.counterparty)||
+           !['owner','guest'].includes(d.role))return fail(400);
+        if(!await allowAttempt('turn',id))return fail(429);
+        const owner=d.role==='owner'?id:d.counterparty;
+        const guest=d.role==='guest'?id:d.counterparty;
+        const {rows}=await query('select * from hs_guest_private.live_grant($1,$2,$3,$4)',
+          [owner,guest,d.camera,d.serial]);
+        if(!rows.length)return fail(404);
+        const seconds=Math.min(900,Math.floor((Number(rows[0].expires)-Date.now())/1000)-5);
+        if(!Number.isInteger(seconds)||seconds<60)return fail(404);
+        if(typeof issueTurn!=='function')return fail(503);
+        return reply(200,{iceServers:await issueTurn({seconds}),validForSeconds:seconds});
       }
       if(url.pathname==='/guest/live-grant'){
         if(!serial(d.serial) || !validId(d.recipient) || !validId(d.camera)) return fail(400);
