@@ -10,6 +10,7 @@ const publicSource=await readFile(new URL('../kamera/o-systemie.html',import.met
 const workerSource=await readFile(new URL('../kamera/sw.js',import.meta.url),'utf8');
 const currentUpdateModule=publicSource.match(/marketing-auto-update\.mjs\?v=\d+/)?.[0];
 const currentSW=workerSource.match(/kamera-domowa-shell-v(\d+)/)?.[1];
+const currentPanelEntry=workerSource.match(/panel-entry\.mjs\?v=\d+/)?.[0];
 const currentMarketingCSS=publicSource.match(/marketing\.css\?v=\d+/)?.[0];
 const currentPublicSpeed=publicSource.match(/name="home-security-public-speed" content="[^"]+"/)?.[0];
 const currentPublicPicker=publicSource.match(/language-picker\.mjs\?v=\d+/)?.[0];
@@ -63,7 +64,7 @@ const checks=[
 const assets=[
  'marketing-start.css?v=4','marketing-start.mjs?v=2',
  'marketing-auto-update.css?v=3',currentUpdateModule,
- 'core/web-updates.mjs?v=3','sw.js?v='+currentSW,'panel-entry.mjs?v=4','public-entry.js?v=10',
+ 'core/web-updates.mjs?v=3','sw.js?v='+currentSW,currentPanelEntry,'public-entry.js?v=10',
  'marketing-gallery.css?v=3','marketing-gallery.mjs?v=2',
  currentPanelCSS,
  'marketing-motion.css?v=10',currentMarketingCSS,'marketing-navigation.css?v=5','marketing-navigation.mjs?v=2',
@@ -81,7 +82,7 @@ while(true){
     const app=await get('panel.html');
     const expected='home-security-build" content="'+expectedBuild+'"';
     assert.ok(html.includes('href="przygotowanie.html"')&&html.includes(expected)&&html.includes(currentUpdateModule)&&html.includes(currentPublicSpeed),'The public homepage is still serving the previous release');
-    assert.ok(app.includes(expected)&&app.includes('app.js?v='+expectedBuild),'The protected panel is still serving the previous release');
+    assert.ok(app.includes(expected)&&app.includes('app.js?v='+expectedBuild)&&app.includes(currentPanelEntry),'The protected panel is still serving the previous release');
     break;
   }catch(error){
     if(++tries>=18)throw error;

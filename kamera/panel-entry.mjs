@@ -38,11 +38,15 @@ if (typeof document !== 'undefined' && !window.__hsDesktopOAuthReturning) {
     try {
       const styles = document.getElementById('panelStyles');
       const runtime = document.getElementById('panelRuntime');
-      await Promise.all([...styles.content.querySelectorAll('link')].map(loadStyle));
-      document.documentElement.classList.remove('publicLanding');
       const scripts = [...runtime.content.querySelectorAll('script')];
-      // The classic Supabase library must exist before any account module evaluates.
-      for (const script of scripts.filter(script => script.type !== 'module')) await loadScript(script);
+      const readyStyles = Promise.all([...styles.content.querySelectorAll('link')].map(loadStyle));
+      // Styles and the vendor do not depend on one another. Keep the vendor
+      // order and wait for both before any account module evaluates.
+      const readyClassic = (async () => {
+        for (const script of scripts.filter(script => script.type !== 'module')) await loadScript(script);
+      })();
+      await Promise.all([readyStyles, readyClassic]);
+      document.documentElement.classList.remove('publicLanding');
       // app.js waits at its secure entry gate. Do not await it before mounting device UI.
       for (const script of scripts.filter(script => script.type === 'module')) loadScript(script).catch(showFailure);
     } catch { showFailure(); }

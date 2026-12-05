@@ -29,7 +29,7 @@ test('panel assets are inert templates and remain behind the existing secure gat
   assert.doesNotMatch(stripped, /rel="stylesheet" href="(?:style|workspace-ui|interface-concept)\.css/);
   assert.match(html, /id="panelRuntime"/);
   assert.match(html, /id="panelStyles"/);
-  assert.match(html, /panel-entry\.mjs\?v=4/);
+  assert.match(html, /panel-entry\.mjs\?v=5/);
   assert.match(html, /window\.__waitForPanel = new Promise/);
   assert.match(html, /window\.__panelRuntimeStarted&&!window\.__kameraReady/);
 });
@@ -57,7 +57,7 @@ test(`runtime loads ${search} without releasing the account gate`, async () => {
     __openSecurePanel() { assert.fail('Runtime loading must wait for verified account entry'); } };
   vm.runInNewContext(source, { document, window, location: { pathname: '/kamera/panel.html', search, hash: '' },
     sessionStorage: { getItem: () => null }, URLSearchParams, Event: class {} });
-  assert.deepEqual(requests, ['panel.css']);
+  assert.deepEqual(requests, ['panel.css', 'supabase.js']);
   callbacks.shift()(); await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(requests, ['panel.css', 'supabase.js']);
   callbacks.shift()(); await new Promise(resolve => setImmediate(resolve));
