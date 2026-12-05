@@ -2,14 +2,20 @@ package pl.solorz.homesecurity;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -29,6 +35,10 @@ public final class MainActivity extends ComponentActivity {
     private int fittedHomeWidth=-1;
     private AppUpdater updater;
     private final MicrophoneAccess microphone = new MicrophoneAccess(this);
+    private final LocationConsent location = new LocationConsent();
+    private final ActivityResultLauncher<String> askLocation = registerForActivityResult(
+        new ActivityResultContracts.RequestPermission(),
+        granted -> location.result(granted && locationAllowedByAndroid(), locationPage()));
     private TextView status;
     private View home, error, loading, bottom;
     private boolean showingHome = true, pageFailed = false, background = false;
@@ -65,6 +75,7 @@ public final class MainActivity extends ComponentActivity {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true);
         settings.setUseWideViewPort(true); settings.setLoadWithOverviewMode(true);
+        settings.setGeolocationEnabled(true);
         settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         // Opening the camera panel is explicit; allow its video track to start when connected.
@@ -87,6 +98,7 @@ public final class MainActivity extends ComponentActivity {
                 }
                 return true;
             }
+            @Override public void onPageStarted(WebView view,String url,Bitmap favicon) { location.cancel(true); }
             @Override public void onPageFinished(WebView view,String url) {
                 loading.setVisibility(View.GONE);
                 if(!pageFailed) status.setText(R.string.panel_access);
@@ -100,6 +112,14 @@ public final class MainActivity extends ComponentActivity {
             @Override public void onReceivedHttpError(WebView view,WebResourceRequest request,WebResourceResponse response) { if(request.isForMainFrame() && response.getStatusCode()>=400) showError(); }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (location.request(origin, locationPage(), locationAllowedByAndroid(),
+                    allow -> callback.invoke(origin, allow, false))) {
+                    try { askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION); }
+                    catch (RuntimeException unavailable) { location.result(false, null); }
+                }
+            }
+            @Override public void onGeolocationPermissionsHidePrompt() { location.cancel(false); }
             @Override public void onPermissionRequest(PermissionRequest request) { microphone.handle(request); }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) { microphone.cancel(request); }
         });
@@ -136,6 +156,12 @@ public final class MainActivity extends ComponentActivity {
             if(web.restoreState(state)!=null) showPanel(); else openPanel(currentRoute,true);
         } else showHome();
     }
+    private String locationPage() {
+        return web == null || showingHome || pageFailed || isFinishing() || isDestroyed() ? null : web.getUrl();
+    }
+    private boolean locationAllowedByAndroid() {
+        return checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
     private int dp(float value) { return Math.round(value*getResources().getDisplayMetrics().density); }
     private void fitHomeContent() {
         int available=findViewById(R.id.homeScreen).getWidth();
@@ -168,6 +194,7 @@ public final class MainActivity extends ComponentActivity {
         gap.setLayoutParams(new android.widget.LinearLayout.LayoutParams(wide?1:dp(12),wide?dp(12):1));
     }
     private void showHome() {
+        location.cancel(true);
         web.onPause();
         web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(el=>el.pause())",null);
         showingHome=true; home.setVisibility(View.VISIBLE); web.setVisibility(View.GONE);
@@ -215,6 +242,7 @@ public final class MainActivity extends ComponentActivity {
         catch(android.content.ActivityNotFoundException ignored) { status.setText(R.string.no_browser); }
     }
     private void showError() {
+        location.cancel(true);
         engineUpdateRequired=false;
         ((TextView)findViewById(R.id.errorTitle)).setText(R.string.connection_error_title);
         ((TextView)findViewById(R.id.errorDescription)).setText(R.string.connection_error_description);
@@ -246,5 +274,5 @@ public final class MainActivity extends ComponentActivity {
             background = false;
         }
     }
-    @Override protected void onDestroy() { if(updater!=null)updater.close(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { location.cancel(true); if(updater!=null)updater.close(); if(web!=null)web.destroy(); super.onDestroy(); }
 }
