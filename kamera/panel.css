@@ -6102,3 +6102,17 @@ html:is(.desktopMode,.mobileOwnerMode) #app .hsLiveRewindBar input[type="range"]
 .hsLiveRewind:not(.hsReviewOpen) :is(.hsLiveRewindAt,.hsLiveRewindStatus){display:none}
 .hsLiveRewind:not(.hsReviewOpen) .hsLiveRewindBar input[type="range"]{height:36px}
 .hsLiveRewindBar .hsRewindArchive:not([hidden]){grid-column:2;min-height:36px;font-size:12px}
+
+/* Windows DVR: a quiet date/film browser, then one large playback surface. */
+.archiveModal.archiveDesktopDvr .archiveWorkspace{
+  grid-template-columns:minmax(0,1fr);max-width:1440px;margin-inline:auto;gap:14px
+}
+.archiveDesktopDvr .archiveModalBody>.archivePlaybackStage[hidden],
+.archiveDesktopDvr .archiveModalBody>#dvrListCard[hidden],
+.archiveDesktopDvr .archiveLatestInFilter[hidden]{display:none!important}
+.archiveDesktopDvr .archiveModalBody>.archivePlaybackStage:not([hidden]){min-height:180px;max-height:68vh}
+.archiveDesktopDvr .dvrCompactFilter>.dvrCompactDate{flex:0 1 200px}
+.archiveDesktopDvr .archiveLatestInFilter{min-height:44px}
+.archiveDesktopDvr .archiveStorageSidebar{position:static;width:auto}
+.archiveDesktopDvr .archiveStorageSidebar>summary{cursor:pointer;padding:10px;font-weight:650}
+.archiveDesktopDvr .dvrBadge:not([hidden]){max-width:calc(100% - 32px);line-height:1.45}
