@@ -209,6 +209,39 @@ for (const [width,height] of [[1440,1000],[1024,700],[820,650]]) {
   assert.equal(await page.locator('#ownerLight').isVisible(),false);
   await page.locator('#ownerLight').evaluate(el=>el.hidden=false);
 }
+await page.locator('[data-settings-group="picture"]').click();
+const miniPreview = page.locator('#desktopSettingsVideo');
+await miniPreview.waitFor({state:'visible'});
+const sameStream = () => page.evaluate(() => {
+  const primary = document.getElementById('video');
+  const mini = document.getElementById('desktopSettingsVideo');
+  return primary.srcObject === mini.srcObject && mini.muted && window.fixtureTrack.readyState === 'live';
+});
+assert.equal(await sameStream(), true);
+await page.locator('#desktopPreviewContrast').fill('126');
+await page.locator('#desktopPreviewSaturation').fill('72');
+assert.equal(await miniPreview.evaluate(el=>getComputedStyle(el).filter), 'contrast(1.26) saturate(0.72)');
+await page.locator('#lightPick').evaluate(el=>{
+  el.dispatchEvent(new Event('pointerdown'));
+  el.value=2;
+  el.dispatchEvent(new Event('input'));
+});
+assert.match(await miniPreview.evaluate(el=>getComputedStyle(el).filter), /brightness\(1\.2\)/);
+await page.locator('#lightPick').dispatchEvent('change');
+assert.doesNotMatch(await miniPreview.evaluate(el=>getComputedStyle(el).filter), /brightness/);
+await page.locator('#desktopResetPicture').click();
+assert.equal(await miniPreview.evaluate(el=>getComputedStyle(el).filter), 'contrast(1) saturate(1)');
+await page.locator('[data-settings-group="sound"]').click();
+assert.equal(await miniPreview.isVisible(),false);
+assert.equal(await miniPreview.evaluate(el=>el.srcObject),null);
+await page.locator('[data-settings-group="picture"]').click();
+await miniPreview.waitFor({state:'visible'});
+await page.evaluate(()=>document.body.classList.add('accessPending'));
+await page.waitForFunction(()=>document.getElementById('desktopSettingsVideo').srcObject===null);
+assert.equal(await page.evaluate(()=>window.fixtureTrack.readyState),'live');
+await page.evaluate(()=>document.body.classList.remove('accessPending'));
+await miniPreview.waitFor({state:'visible'});
+assert.equal(await sameStream(),true);
 assert.deepEqual(errors,[]);
 console.log('PASS desktop sidebar removed; current/checking/offline/equal/older hidden; real offer, download, prepared install and cancellation verified');
 }finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});
