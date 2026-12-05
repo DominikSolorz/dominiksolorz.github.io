@@ -468,3 +468,52 @@ main[data-hs-legal-book="jak-dziala"] .hsBookQuill::after{left:3px}
  .legalPage .hsLegalWinterArt img{height:clamp(96px,16vh,137px)}
 }
 @media print{.legalPage :is(.hsLegalWinterArt,.hsLegalWinterCoverArt){display:none!important}}
+
+/* The book already manages its own colors; do not let auto-darken turn the
+   cream reading surface black while leaving its ink dark in mobile Chromium. */
+:root:has(>body.legalPage){color-scheme:only light}
+.legalPage main[data-hs-book-mode] .hsBookGuidedSheet{
+ color-scheme:only light;color:#2d2117!important;
+ background:#fff5df!important;border:1px solid #cdb386;border-radius:10px;
+}
+.legalPage main[data-hs-book-mode] .hsBookGuidedSheet :is(.hsBookGuideText,.hsBookInkText){
+ color:#2d2117!important;text-shadow:none!important;
+}
+.legalPage main[data-hs-book-mode] .hsBookGuidedSheet .hsBookGuideStatus{color:#59402d!important}
+.legalPage main[data-hs-season="december"][data-hs-book-mode="pages"] .legalHero{
+ background:linear-gradient(130deg,#254f40,#132e26)!important;
+ border-color:#9bb39e!important;box-shadow:none!important;
+}
+.legalPage:has(main[data-hs-season="december"]) .legalNav{
+ background:#18332a!important;border-bottom-color:#78998a!important;
+}
+.legalPage:has(main[data-hs-season="december"]) .legalNav .legalBrand b{color:#f3d9a3!important}
+.legalPage main[data-hs-season="december"][data-hs-book-mode="pages"] .legalTabs a[aria-current="page"]{
+ background:#285449!important;border-color:#94b399!important;color:#fff9e8!important;box-shadow:none!important;
+}
+@media(max-width:550px){
+ .legalPage main[data-hs-book-mode="pages"] .legalHero{padding:14px 14px 14px 22px!important;min-height:0}
+ .legalPage main[data-hs-book-mode="pages"] .legalHero .hsBookHistory,
+ .legalPage main[data-hs-book-mode="pages"] .legalHero .hsBookIndependent,
+ .legalPage main[data-hs-book-mode="pages"] .legalHero .legalMeta{display:none}
+ .legalPage main[data-hs-book-mode="pages"] .legalHero h1{max-width:100%;margin-bottom:2px!important}
+ .legalPage main[data-hs-book-mode] .legalTabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;
+ }
+ .legalPage main[data-hs-book-mode] .legalTabs a{
+  display:flex;align-items:center;min-height:44px;min-width:0;padding:7px 8px;white-space:normal;overflow-wrap:anywhere;line-height:1.28;
+ }
+ .legalPage main[data-hs-book-mode] .hsBookGuidedSheet{padding:12px 12px 16px}
+ .legalPage main[data-hs-book-mode] .hsBookGuidedSheet .hsBookGuideText{font-size:clamp(16px,4.3vw,19px);line-height:1.55}
+ .legalPage main[data-hs-book-mode] .hsBookQuill::after{width:20px;height:26px;opacity:.7;left:2px}
+}
+@media(forced-colors:active){
+ .legalPage main[data-hs-book-mode] .hsBookGuidedSheet{forced-color-adjust:auto;background:Canvas!important;color:CanvasText!important;border-color:CanvasText}
+ .legalPage main[data-hs-book-mode] .hsBookGuidedSheet :is(.hsBookGuideText,.hsBookInkText,.hsBookGuideStatus){color:CanvasText!important}
+}
+:root:has(>body.legalPage main[data-hs-season="december"]){
+ background:#101a16!important;
+}
+.legalPage:has(main[data-hs-season="december"]){
+ background:radial-gradient(ellipse at 50% 0%,#203a30,#101a16 66%)!important;
+}
