@@ -315,3 +315,19 @@
 @keyframes hsDocIcon{0%{transform:translateY(9px) scale(.87);opacity:.72}60%{transform:translateY(-3px) scale(1.05)}100%{transform:none;opacity:1}}
 @keyframes hsDocLine{from{transform:scaleX(.12);opacity:.22}to{transform:scaleX(1);opacity:.8}}
 @keyframes hsDocChapter{from{transform:translateY(7px);text-shadow:0 0 16px var(--hs-doc-accent)}to{transform:none;text-shadow:none}}
+
+/* The guided reading sheet uses the existing paper spread and never replaces the source document. */
+.hsBookGuideStart[hidden],.hsBookGuideStop[hidden],.hsBookGuidedSheet[hidden]{display:none!important}
+.hsBookGuideStart,.hsBookGuideStop{grid-column:1/-1;justify-self:center}
+.hsBookGuideStop{border-color:#e1b478!important}
+.hsBookGuidedSheet{min-height:320px;padding:clamp(20px,4vw,48px);background:#fff7e9;color:#322838;border-radius:0 12px 12px 0}
+.hsBookGuidedSheet .hsBookGuideStatus{color:#5d4434!important;font:700 12px/1.5 system-ui,sans-serif;letter-spacing:.03em;margin:0 0 20px}
+.hsBookGuideText{font:clamp(18px,2.1vw,25px)/1.62 Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap}
+.hsBookGuideLine{display:block;margin-bottom:.62em}
+@media screen{main[data-hs-guide-active] .hsBookPage{display:none!important}}
+@media print{.hsBookGuidedSheet,.hsBookGuideStart,.hsBookGuideStop{display:none!important}}
+.legalPage .hsBookLanguage{order:-1;position:relative;z-index:5;display:flex;justify-content:center;align-items:center;gap:14px;margin:0 auto 12px;color:#ffe9b2;font:650 13px/1.5 system-ui,sans-serif}
+.legalPage main[data-hs-book-mode="pages"]>.hsBookLanguage,.hsBookCoverStatus:empty{display:none}
+.legalPage .hsBookCoverStatus{flex-basis:100%;margin:2px 0;color:#ffe9b2!important}
+.legalPage main[data-hs-book-mode] .hsBookBar{flex-wrap:wrap}
+@media print{.legalPage .hsBookLanguage{display:none!important}}
