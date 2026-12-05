@@ -78,3 +78,15 @@ test('audio-only guest receives the Windows audio track, never video or an outgo
   assert.equal(tracks[0].opt.direction,'sendonly');
   c.close();
 });
+
+test('only explicit exhausted relay quota falls back to direct; no paid relay and no permission bypass',async()=>{
+  const warnings=[];
+  const f=fixture({response:()=>Response.json({error:'relay_quota_exceeded'},{status:429})});
+  const handle=await f.run({role:'guest',onRelayUnavailable:x=>warnings.push(x)});
+  assert.deepEqual(warnings,['free_relay_limit']);
+  assert.deepEqual(f.peer.config.iceServers,[{urls:['stun:stun.turnix.io:3478']}]);
+  handle.close();
+  const g=fixture({response:()=>Response.json({error:'too_many_attempts'},{status:429})});
+  await assert.rejects(g.run({role:'guest'}));
+  assert.equal(g.events.includes('peer-created'),false);
+});
