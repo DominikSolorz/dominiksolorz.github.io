@@ -1,5 +1,5 @@
 // Ekran blokady z klawiaturą PIN (telefon) i wpisywaniem z klawiatury (komputer).
-import { unlock } from "./access.js?v=21";
+import { unlock } from "./access.js?v=22";
 
 export function requireAccess({bindRemote} = {}) {
   const root = document.getElementById("lock");
