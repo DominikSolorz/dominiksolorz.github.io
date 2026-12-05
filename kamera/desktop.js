@@ -1,4 +1,4 @@
-import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=4";
+import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=5";
 import {desktopUpdatePresentation} from "./desktop-update-presentation.mjs?v=1";
 import {iconMarkup} from "./ui-icons.mjs?v=1";
 // HOME SECURITY Desktop: nakładka robocza dla dużego ekranu.
@@ -166,7 +166,9 @@ if (desktopRequested) {
     secondary.append(summary);
     const tools = document.createElement("div");
     tools.className = "desktopMoreTools";
-    for (const selector of ['[data-hs-go="map"]', '[data-hs-go="schedule"]', '[data-desktop-view="diagnostics"]', '[data-hs-go="ctrl"]']) {
+    nav.querySelector('[data-hs-go="schedule"]')?.remove();
+    nav.querySelector('[data-hs-go="ctrl"]')?.remove();
+    for (const selector of ['[data-hs-go="map"]', '[data-desktop-view="diagnostics"]']) {
       const shortcut = nav.querySelector(selector);
       shortcut.title = shortcut.querySelector("b").textContent;
       tools.append(shortcut);
@@ -238,22 +240,29 @@ if (desktopRequested) {
     else action.title=label;
     $("desktopUpdateStatus").textContent = state.message || "";
     if (updateOverlay) {
-      if (updatePanelVisible) updateOverlay.receive(state);
+      // Before the first PIN, only an operation confirmed in the native bar can
+      // report active progress. The DOM never gains permission to start it.
+      startupUpdatePresentation = state.startupPresentation === true && !updatePanelEverVisible;
+      if (updatePanelVisible || startupUpdatePresentation) updateOverlay.receive(state);
+      else hideUpdateFeedback();
     } else {
       const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
       if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
       else progress.removeAttribute("value");
     }
   });
-  // The updater is available only after account login and PIN unlock. Keep
-  // background version checks independent from this presentation boundary.
+  // Sidebar requests still require account login and PIN. An update already
+  // authorized in the native startup bar has a display-only exception.
   function hideUpdateFeedback() { updateOverlay?.hide(); }
   let updatePanelVisible = false;
+  let updatePanelEverVisible = false, startupUpdatePresentation = false;
   const syncUpdateAccess = () => {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
+    updatePanelEverVisible ||= updatePanelVisible;
+    if (updatePanelEverVisible) startupUpdatePresentation = false;
     const quickSearch = $("desktopQuickSearch");
-    if (!updatePanelVisible) hideUpdateFeedback();
+    if (!updatePanelVisible && !startupUpdatePresentation) hideUpdateFeedback();
     if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
@@ -660,9 +669,9 @@ if (desktopRequested) {
   settingsControls.append(deviceManager);
   // Stały właściciel kontrolek. Zmiana ekranu nie zatrzymuje strumienia.
   const controlsScreen = document.createElement("section");
-  controlsScreen.className = "desktopControlsScreen";
+  controlsScreen.className = windowsPanel ? "desktopControlsScreen desktopCameraRoom" : "desktopControlsScreen";
   controlsScreen.hidden = true;
-  controlsScreen.innerHTML = '<header><p class="desktopEyebrow">CENTRUM STEROWANIA</p><h2>Transmisja i nagrywanie</h2><p>Stop kończy zapis, ale pozostawia kamerę na żywo. Pełne wyłączenie jest osobnym trybem.</p></header>';
+  controlsScreen.innerHTML = '<header><p class="desktopEyebrow">KAMERY</p><h2>Transmisja i nagrywanie</h2><p>Stop kończy zapis, ale pozostawia kamerę na żywo. Pełne wyłączenie jest osobnym trybem.</p></header>';
   context.insertAdjacentElement("afterend", controlsScreen);
   if (ctrlBar) controlsScreen.append(ctrlBar);
   if (lockedControls) controlsScreen.append(lockedControls);
@@ -680,7 +689,13 @@ if (desktopRequested) {
   previewCaption.append(previewTitle,previewFormat);
   controlPreview.append(previewVideo,previewEmpty,previewCaption);
   const controlDeviceDock=document.createElement("aside");controlDeviceDock.className="controlDeviceDock";
-  if ($("modeCard")) controlDeviceDock.append($("modeCard"));
+  if ($("modeCard")) {
+    if (windowsPanel) {
+      $("modeCard").setAttribute("aria-label", "Tryb pracy kamery");
+      $("modeCard").querySelector("h2").textContent = "Tryb pracy";
+    }
+    controlDeviceDock.append($("modeCard"));
+  }
   controlWorkspace.append(controlPreview,controlDeviceDock);controlsScreen.querySelector("header").after(controlWorkspace);
   mirrorLivePreview($("video"),previewVideo,previewEmpty);
   controlDock.hidden = true;
@@ -845,13 +860,13 @@ if (desktopRequested) {
     context.querySelector(".desktopContextActions").hidden = view !== "live";
     // Pulpit ma być roboczy: kamera, zdarzenia i oś czasu — bez dodatkowych
     // kart diagnostycznych pod spodem. Ich dane są w module Diagnostyka.
-    summary.hidden = view !== "controls";
+    summary.hidden = windowsPanel || view !== "controls";
     if (view === "live" && $("dvrCard")?.parentElement !== timelineDock) timelineDock.append($("dvrCard"));
     if (view === "live") $("dvrCard").hidden = false;
     if (view === "archive" && $("dvrCard")?.parentElement !== main) main?.prepend($("dvrCard"));
     const labels = {
       live: ["Pulpit", "Monitoring domu", "Twój inteligentny system monitoringu i ochrony domu."],
-      controls: ["Kamery", "Kamery i sterowanie", "Wybór kamery, tryb pracy, start i zatrzymanie zapisu."],
+      controls: ["Kamery", "Kamery", "Podgląd, zapis i urządzenia w jednym miejscu."],
       events: ["Zdarzenia", "Zdarzenia", "Wykrycia ruchu i dźwięku. Transmisja i zapis działają dalej."],
       archive: ["Archiwum", "Nagrania DVR", "Odtwarzanie zapisanych nagrań i miejsce zapisu."],
       settings: ["Ustawienia", "Ustawienia", "Konfiguracja kamery, nagrań, wykrywania i dostępu."],

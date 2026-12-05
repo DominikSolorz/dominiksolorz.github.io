@@ -21,6 +21,69 @@ export function updateClock(milliseconds) {
 const formatMB = new Intl.NumberFormat("pl-PL", {maximumFractionDigits:1});
 function toMB(bytes){return formatMB.format(bytes/1_000_000);}
 function validBytes(bytes){return Number.isSafeInteger(bytes)&&bytes>=0;}
+const clockMarkup = () => `<div class="desktopUpdateSpinner" aria-hidden="true"><svg class="desktopUpdateClock" viewBox="0 0 128 128">
+        <circle cx="64" cy="64" r="57" pathLength="60"/>
+        <path d="M64 3v8 M125 64h-8 M64 125v-8 M3 64h8"/>
+        <path class="desktopUpdateClockHand" d="M64 14V4"/>
+      </svg><img src="assets/hs-logo.webp" width="72" height="72" alt=""></div>`;
+const ACCESS_CLOCK_TEXT = {
+  pin: ["Logowanie", "Sprawdzamy PIN…"],
+  signup: ["Rejestracja", "Proszę czekać, tworzymy konto…"],
+  confirm: ["Rejestracja", "Potwierdzamy rejestrację…"],
+  profile: ["Dziękujemy za rejestrację", "Proszę czekać, aktualizujemy profil…"],
+  profileUpdate: ["Aktualizujemy profil", "Proszę czekać, zapisujemy zmiany…"],
+  confirmed: ["Dziękujemy za rejestrację", "Proszę czekać, przygotowujemy profil…"],
+};
+
+export function beginDesktopAccessClock(kind) {
+  const copy = ACCESS_CLOCK_TEXT[kind];
+  if (!copy || document.documentElement.dataset.clientRuntime !== "windows") {
+    return {finish(){}, profile(){}, panel(){}};
+  }
+  const overlay = document.createElement("dialog");
+  overlay.className = "desktopUpdateOverlay desktopAccessClock";
+  overlay.setAttribute("aria-label", copy[0]);
+  overlay.innerHTML = `
+    <div class="desktopUpdateHero">
+      ${clockMarkup()}
+      <div role="status" aria-live="polite"><strong></strong><p></p></div>
+    </div>
+    <div class="desktopUpdateBottom"><progress aria-label="Trwa przetwarzanie"></progress></div>`;
+  const title = overlay.querySelector("strong"), phase = overlay.querySelector("p");
+  [title.textContent, phase.textContent] = copy;
+  const hand = overlay.querySelector(".desktopUpdateClockHand");
+  const started = performance.now();
+  let deadline, ticker, watch;
+  function finish() {
+    clearTimeout(deadline);
+    clearInterval(ticker);
+    watch?.disconnect();
+    window.removeEventListener("pagehide", finish);
+    if (overlay.open) overlay.close();
+    overlay.remove();
+  }
+  // An access animation cannot retain the modal indefinitely after a stalled request.
+  deadline = setTimeout(finish, 30_000);
+  window.addEventListener("pagehide", finish, {once:true});
+  overlay.addEventListener("cancel", event => { event.preventDefault(); finish(); });
+  document.body.append(overlay);
+  try { overlay.showModal(); } catch { finish(); }
+  if (overlay.open) {
+    ticker = setInterval(() => hand.style.setProperty("--clock-angle",
+      `${Math.floor((performance.now() - started)/1000)*6}deg`), 1000);
+  }
+  return {finish,
+    profile() { [title.textContent, phase.textContent] = ACCESS_CLOCK_TEXT.confirmed; overlay.setAttribute("aria-label", title.textContent); },
+    panel() {
+      phase.textContent = "Otwieramy panel HOME SECURITY…";
+      const app = document.getElementById("app");
+      if (!overlay.open || !app?.hidden) return finish();
+      watch = new MutationObserver(() => { if (!app.hidden) finish(); });
+      watch.observe(app, {attributes:true, attributeFilter:["hidden"]});
+    },
+  };
+}
+
 export function mountDesktopUpdateOverlay({progress}) {
   const overlay=document.createElement("dialog");
   overlay.className="desktopUpdateOverlay";
@@ -28,11 +91,7 @@ export function mountDesktopUpdateOverlay({progress}) {
   overlay.setAttribute("aria-label","Aktualizacja HOME SECURITY");
   overlay.innerHTML=`
     <div class="desktopUpdateHero">
-      <div class="desktopUpdateSpinner" aria-hidden="true"><svg class="desktopUpdateClock" viewBox="0 0 128 128">
-        <circle cx="64" cy="64" r="57" pathLength="60"/>
-        <path d="M64 3v8 M125 64h-8 M64 125v-8 M3 64h8"/>
-        <path class="desktopUpdateClockHand" d="M64 14V4"/>
-      </svg><img src="assets/hs-logo.webp" width="72" height="72" alt=""></div>
+      ${clockMarkup()}
       <div role="status" aria-live="polite"><strong></strong><p></p></div>
       <button type="button" class="desktopUpdateDismiss" hidden>Zamknij</button>
     </div>

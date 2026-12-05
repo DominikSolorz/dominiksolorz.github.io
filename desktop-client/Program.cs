@@ -335,6 +335,7 @@ internal static class Program
             updateState = new {
                 type = "desktop.update.state", status, version = offeredUpdate?.Version,
                 installedVersion = DesktopVersion, hasUpdate = HasUpdateOffer,
+                startupPresentation = !panelEverUnlocked,
                 lastCheckedUtc = lastSuccessfulUpdateCheckUtc.HasValue ? lastSuccessfulUpdateCheckUtc.Value.ToString("O") : null,
                 checkIntervalMinutes = 10,
                 message, percent, receivedBytes, totalBytes

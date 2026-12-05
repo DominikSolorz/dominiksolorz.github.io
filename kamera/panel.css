@@ -3944,6 +3944,36 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettings
   html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopControlsScreen .controlDeviceDock{grid-column:2!important;grid-row:2 / span 2!important}
   html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopControlsScreen #ctrlBar{grid-column:1!important;grid-row:3!important}
 }
+/* Windows / Kamery: akcje nagrywania nad podglądem, urządzenia obok. */
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom:not([hidden]){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(218px,280px)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
+  gap:12px!important;
+  align-items:start;
+}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .controlWorkspace{display:contents!important}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .controlPreview{
+  grid-column:1!important;grid-row:2!important;align-self:start;
+  width:100%;aspect-ratio:16/9;min-height:0!important;height:auto!important;max-height:max(220px,calc(100dvh - 260px));
+}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .controlDeviceDock{
+  grid-column:2!important;grid-row:2!important;align-self:start;gap:12px;
+}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom #ctrlBar{
+  grid-column:1/-1!important;grid-row:1!important;margin:0;
+}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .desktopControlLocked{grid-column:1/-1;grid-row:1}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .modeList{align-items:stretch}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom #modeCard .modeBtn{min-height:50px}
+@media (max-width:980px){
+  html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom:not([hidden]){
+    grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;
+  }
+  html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .controlDeviceDock{
+    grid-column:1!important;grid-row:3!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));
+  }
+}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .eventWorkspaceDetail{background:var(--pl-panel)!important;border:1px solid var(--pl-line2)!important;border-radius:var(--pl-radius-sm)!important;color:var(--pl-text)!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .eventWorkspaceDetail p{color:var(--pl-muted)!important}
 /* =====================================================================
@@ -5649,7 +5679,7 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 
 /* Profil w stopce bocznego paska Windows. Popover pozostaje dostępny po zwinięciu paska. */
 .desktopMode .desktopAccountMoved,.desktopMode .desktopNav [data-hs-go="account"][hidden]{display:none!important}
-html[data-client-runtime="windows"].desktopMode body .desktopSidebar.desktopWindowsSidebar{position:fixed;inset:0 auto 0 0;height:auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0 10px!important;gap:4px}
+html.desktopMode[data-client-runtime="windows"] body .desktopSidebar.desktopWindowsSidebar{position:fixed;inset:0 auto 0 0;height:auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0 10px!important;gap:4px}
 .desktopRailScroll{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding-block:2px}
 .desktopRailFooter{flex:none;display:grid;min-width:0;gap:4px;padding-block:6px;border-top:1px solid var(--hs-line,#39363b)}
 .desktopProfileDock{min-width:0;color:var(--hs-text,#fafafa)}
@@ -5713,8 +5743,8 @@ html.desktopMode body #stage.desktopWindowsStage .desktopStageTools .face-local-
 html.desktopMode body #stage.desktopWindowsStage .desktopStageTools #audioHud{flex-wrap:wrap;padding:4px}
 html.desktopMode body #stage.desktopWindowsStage #audioHud #soundBtn::after{content:none!important}
 @media(prefers-reduced-motion:no-preference){
-  html[data-client-runtime="windows"].desktopMode body .desktopSidebar{transition:width 160ms ease-out}
-  html[data-client-runtime="windows"].desktopMode body :is(.desktopQuickSearch,.desktopProfileMenu):popover-open{animation:desktopPanelReveal 140ms ease-out}
+  html.desktopMode[data-client-runtime="windows"] body .desktopSidebar{transition:width 160ms ease-out}
+  html.desktopMode[data-client-runtime="windows"] body :is(.desktopQuickSearch,.desktopProfileMenu):popover-open{animation:desktopPanelReveal 140ms ease-out}
   @keyframes desktopPanelReveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }
 
@@ -6376,42 +6406,42 @@ body.desktopRefined .desktopWindowsSidebar .desktopUpdateIcon{
 }
 body.desktopRefined .desktopWindowsSidebar .desktopUpdateIcon svg{display:block;width:17px;height:17px}
 /* Full-window update screen. Only the native updater may start an update. */
-body.desktopRefined .desktopUpdateOverlay[open]:not([hidden]){
+html[data-client-runtime="windows"] body .desktopUpdateOverlay[open]:not([hidden]){
   position:fixed;inset:0;max-width:none;max-height:none;box-sizing:border-box;
   width:100%;height:100%;margin:0;padding:clamp(20px,5vh,50px) clamp(18px,7vw,100px);
   display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:18px;
   overflow:auto;border:0;color:#faf6ff;background:#121016;text-align:center;outline:none;
   background-image:radial-gradient(ellipse at 50% 40%,#321f3a 0%,#17121e 47%,#121016 75%)
 }
-body.desktopRefined .desktopUpdateOverlay::backdrop{background:#121016}
-body.desktopRefined .desktopUpdateHero{align-self:center;display:grid;justify-items:center;gap:16px;max-width:550px}
-body.desktopRefined .desktopUpdateOverlay strong{display:block;font:750 clamp(21px,4vw,36px)/1.28 system-ui;color:#fff}
-body.desktopRefined .desktopUpdateOverlay p{margin:8px 0 0;color:#cfc1db;font:500 14px/1.45 system-ui;overflow-wrap:anywhere}
-body.desktopRefined .desktopUpdateSpinner{
+html[data-client-runtime="windows"] body .desktopUpdateOverlay::backdrop{background:#121016}
+html[data-client-runtime="windows"] body .desktopUpdateHero{align-self:center;display:grid;justify-items:center;gap:16px;max-width:550px}
+html[data-client-runtime="windows"] body .desktopUpdateOverlay strong{display:block;font:750 clamp(21px,4vw,36px)/1.28 system-ui;color:#fff}
+html[data-client-runtime="windows"] body .desktopUpdateOverlay p{margin:8px 0 0;color:#cfc1db;font:500 14px/1.45 system-ui;overflow-wrap:anywhere}
+html[data-client-runtime="windows"] body .desktopUpdateSpinner{
   position:relative;display:grid;place-items:center;width:clamp(94px,20vh,128px);aspect-ratio:1;border-radius:50%;
   border:1px solid #513963;background:radial-gradient(circle,#2d203b,#1b1423 72%);box-shadow:0 0 56px #9d68e83d
 }
-body.desktopRefined .desktopUpdateSpinner img{display:block;width:56%;height:auto;object-fit:contain;border-radius:50%}
-body.desktopRefined .desktopUpdateClock{position:absolute;inset:0;width:100%;height:100%;fill:none}
-body.desktopRefined .desktopUpdateClock circle{stroke:#846b9b;stroke-width:3;stroke-dasharray:.17 .83}
-body.desktopRefined .desktopUpdateClock path{stroke:#a78bc5;stroke-width:2;stroke-linecap:round}
-body.desktopRefined .desktopUpdateClock .desktopUpdateClockHand{
+html[data-client-runtime="windows"] body .desktopUpdateSpinner img{display:block;width:56%;height:auto;object-fit:contain;border-radius:50%}
+html[data-client-runtime="windows"] body .desktopUpdateClock{position:absolute;inset:0;width:100%;height:100%;fill:none}
+html[data-client-runtime="windows"] body .desktopUpdateClock circle{stroke:#846b9b;stroke-width:3;stroke-dasharray:.17 .83}
+html[data-client-runtime="windows"] body .desktopUpdateClock path{stroke:#a78bc5;stroke-width:2;stroke-linecap:round}
+html[data-client-runtime="windows"] body .desktopUpdateClock .desktopUpdateClockHand{
   stroke:#d4a9ff;stroke-width:4;filter:drop-shadow(0 0 4px #a56bf9);
   transform-origin:50% 50%;transform:rotate(var(--clock-angle,0deg))
 }
-body.desktopRefined .desktopUpdateBottom{align-self:end;width:min(620px,100%);display:grid;justify-items:center;gap:10px}
-body.desktopRefined .desktopUpdateOverlay progress:not([hidden]){width:100%;height:9px;accent-color:#a780f7}
-body.desktopRefined .desktopUpdateMetrics{
+html[data-client-runtime="windows"] body .desktopUpdateBottom{align-self:end;width:min(620px,100%);display:grid;justify-items:center;gap:10px}
+html[data-client-runtime="windows"] body .desktopUpdateOverlay progress:not([hidden]){width:100%;height:9px;accent-color:#a780f7}
+html[data-client-runtime="windows"] body .desktopUpdateMetrics{
   display:flex;flex-wrap:wrap;justify-content:center;gap:8px;color:#f1e7fa;font:700 17px/1.2 system-ui;font-variant-numeric:tabular-nums
 }
-body.desktopRefined .desktopUpdateMetrics>div:not([hidden]){
+html[data-client-runtime="windows"] body .desktopUpdateMetrics>div:not([hidden]){
   display:grid;gap:4px;min-width:132px;padding:8px 14px;border:1px solid #4d3a60;border-radius:10px;background:#20182a
 }
-body.desktopRefined .desktopUpdateMetrics small{color:#c7b5d8;font:600 11px/1.2 system-ui}
-body.desktopRefined .desktopUpdatePercent span{color:#d8b5ff}
-body.desktopRefined .desktopUpdateDismiss:not([hidden]){min-height:44px;padding:0 14px;border:1px solid #7960a0;border-radius:8px;background:#302047;color:#f5eaff}
+html[data-client-runtime="windows"] body .desktopUpdateMetrics small{color:#c7b5d8;font:600 11px/1.2 system-ui}
+html[data-client-runtime="windows"] body .desktopUpdatePercent span{color:#d8b5ff}
+html[data-client-runtime="windows"] body .desktopUpdateDismiss:not([hidden]){min-height:44px;padding:0 14px;border:1px solid #7960a0;border-radius:8px;background:#302047;color:#f5eaff}
 @media(prefers-reduced-motion:no-preference){
   @keyframes desktop-update-screen-in{from{opacity:0}to{opacity:1}}
-  body.desktopRefined .desktopUpdateOverlay[open]{animation:desktop-update-screen-in 180ms ease-out}
-  body.desktopRefined .desktopUpdateClockHand{transition:transform 240ms ease-out}
+  html[data-client-runtime="windows"] body .desktopUpdateOverlay[open]{animation:desktop-update-screen-in 180ms ease-out}
+  html[data-client-runtime="windows"] body .desktopUpdateClockHand{transition:transform 240ms ease-out}
 }
