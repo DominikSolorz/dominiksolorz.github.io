@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test guest-invites.test.mjs guest-http.test.mjs guest-live.test.mjs turn-cloudflare.test.mjs guest-client.test.mjs guest-owner-panel.test.mjs guest-receiver-panel.test.mjs turn-turnix.test.mjs",
+    "test": "node --test guest-invites.test.mjs guest-http.test.mjs guest-live.test.mjs turn-cloudflare.test.mjs guest-client.test.mjs guest-owner-panel.test.mjs guest-receiver-panel.test.mjs turn-turnix.test.mjs guest-gateway.test.mjs",
     "test:webrtc": "node --test guest-webrtc.test.mjs",
     "test:owner-browser": "node --test guest-owner-browser.test.mjs",
     "test:guest-browser": "node --test guest-receiver-browser.test.mjs"
