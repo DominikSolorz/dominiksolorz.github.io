@@ -54,7 +54,8 @@ const accountReturnBridge = `<script src="desktop-auth-return.js?v=1"></script><
   location.replace(target.href);
 })();</script>`;
 const publicHome=head('Monitoring domu i podgląd','HOME SECURITY: monitoring domowy przez komputer Windows i telefon. Zobacz podgląd, archiwum nagrań, wymagania i instrukcje konfiguracji.','')
- .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=9"></script><script type="module" src="demo-podgladu.mjs?v=1"></script><script type="module" src="language-picker.mjs?v=5"></script><link rel="manifest" href="manifest.webmanifest?v=4"></head>')
+ .replace('marketing-motion.css?v=3','marketing-motion.css?v=4')
+ .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=9"></script><script type="module" src="demo-podgladu.mjs?v=1"></script><script type="module" src="marketing-book.mjs?v=1"></script><script type="module" src="language-picker.mjs?v=5"></script><link rel="manifest" href="manifest.webmanifest?v=4"></head>')
  +home+'\n</body></html>\n';
 await emit('index.html',publicHome);
 // Keep old inbound product links working; canonical points at the single homepage.

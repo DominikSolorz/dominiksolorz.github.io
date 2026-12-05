@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,stat} from 'node:fs/promises';
+const dir=new URL('../kamera/book-narration/',import.meta.url);
+const read=name=>readFile(new URL(name,dir),'utf8');
+
+test('each public book has Henry recordings and ordered timestamps in all six languages',async()=>{
+ const manifest=JSON.parse(await read('manifest-v1.json'));
+ assert.equal(manifest.voice,'Henry');
+ const tracks=Object.keys(manifest.tracks);
+ assert.equal(tracks.length,30);
+ for(const book of ['polityka-prywatnosci','rodo','regulamin','zasady-korzystania','instrukcja']){
+  for(const lng of ['pl','en','de','fr','es','uk']){
+   const name=book+'-'+lng;
+   assert.ok(tracks.includes(name),name);
+   assert.ok((await stat(new URL(name+'.m4a',dir))).size>10000,name);
+   const pages=JSON.parse(await read(name+'.json'));
+   assert.ok(pages.length>2,name);
+   let last=0;
+   for(const [hash,from,to,words] of pages.flat()){
+    assert.match(hash,/^[0-9a-f]{1,8}$/);
+    // Word boundaries from the provider may touch the preceding normalized line.
+    assert.ok(from>=last-180&&to>=from,name);
+    assert.ok(words.length>0&&words.every(([t,c],i)=>Number.isInteger(t)&&Number.isInteger(c)&&(i===0||c>words[i-1][1])),name);
+    last=to;
+   }
+  }
+ }
+});

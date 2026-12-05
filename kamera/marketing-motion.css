@@ -119,3 +119,78 @@
   #authDialog:not([hidden]) [data-auth-step].authForm:not([hidden]){animation:none!important}
   #authDialog :is(.authPrimary,.authSecondary,.authGoogleButton,.authTextBtn,.authClose){transition:none!important;transform:none!important}
 }
+
+/* The public homepage opens as a book; the authenticated panel keeps its existing UI. */
+body.marketingPage #publicHome .hsHomeBook{--book-ink:#261e36;--book-paper:#fff7e7;--book-gold:#e7bc70;isolation:isolate;width:min(1240px,calc(100% - 38px));margin:18px auto 50px}
+body.marketingPage #publicHome .hsHomeBook [hidden]{display:none!important}
+.hsHomeBookQuick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 13px}
+.hsHomeBookQuickLink{color:#fae3b2!important;border:1px solid #786248;background:#241d25;padding:8px 18px;font:650 13px/1.2 system-ui,sans-serif;border-radius:999px;text-decoration:none!important}
+.hsHomeBookQuickLink:hover{background:#46324a}
+.hsHomeBookCover{position:relative;overflow:hidden;padding:32px 32px 42px 45px;border:1px solid #8e6e52;border-radius:15px 32px 32px 15px;
+ background:radial-gradient(ellipse at 87% 14%,#39345f 0,transparent 58%),linear-gradient(125deg,#2c1e39,#171528 78%);
+ box-shadow:inset 13px 0 16px #0e0a17bb,inset 27px 0 0 #e7bc7014,0 6px 0 -3px #8e6c52,6px 10px 0 -4px #ceb786,13px 17px 0 -10px #87664f,0 27px 70px #08080abb}
+.hsHomeBookCover:before{content:"";position:absolute;inset:12px 12px 12px 29px;pointer-events:none;border:1px solid #d5ab775e;border-radius:9px 23px 23px 9px}
+.hsHomeBookCover:after{content:"";position:absolute;inset:0 auto 0 14px;width:2px;background:#d3ad746e;pointer-events:none}
+.hsHomeBookCoverRibbon{color:#e7bc81;font:740 10px/1.4 system-ui,sans-serif;letter-spacing:.24em;text-align:center;margin:0 12px 17px;text-transform:uppercase}
+.hsHomeBookSeal,.hsHomeBookSmallSeal{display:block;width:60px;height:60px;margin:0 auto 12px;border:1px solid #997a55;border-radius:16px;box-shadow:0 3px 14px #0f101980}
+body.marketingPage #publicHome .hsHomeBookCover .hsHero{width:100%;margin:0;padding:16px 10px 15px;align-items:center}
+body.marketingPage #publicHome .hsHomeBookCover .hsHero h1{font-family:Georgia,"Times New Roman",serif;color:#fff4d9}
+body.marketingPage #publicHome .hsHomeBookCover .hsHero h1 em{color:#e7bd77}
+body.marketingPage #publicHome .hsHomeBookCover .hsHeroVisual{box-shadow:0 16px 28px #0c0a2175;border-color:#96795c}
+.hsHomeBookOpen{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;background:linear-gradient(145deg,#ffe4a3,#d6a861);border:1px solid #ffe4a9;border-radius:9px;color:#271c31;font-weight:780;cursor:pointer}
+.hsHomeBookOpen:hover{background:#ffe5ad}
+.hsHomeBookBar{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;scroll-margin-top:94px}
+.hsHomeBookArrow,.hsHomeBookClose{appearance:none;border:1px solid #917556;border-radius:11px;background:#30243c;color:#ffe9bb;min-width:42px;min-height:42px;padding:4px 11px;font-weight:740;cursor:pointer}
+.hsHomeBookArrow{font-size:25px;line-height:1}
+.hsHomeBookArrow:disabled{opacity:.42;cursor:default}
+.hsHomeBookCount{min-width:90px;color:#f4d8a4;font-weight:700;text-align:center}
+.hsHomeSpread{position:relative;display:grid;grid-template-columns:30% minmax(0,1fr);perspective:1700px;min-height:470px;border:2px solid #bc9867;border-radius:16px 23px 23px 16px;isolation:isolate;
+ box-shadow:1px 5px 0 -1px #e1ccac,4px 10px 0 -3px #b19a7b,8px 17px 0 -8px #8f7150,0 24px 64px #090710aa}
+.hsHomeBookLeft{padding:30px 21px 38px;background:linear-gradient(90deg,#f1e2c9,#fffaeb 15%,#f8ebd4 90%,#d8bd94);border-radius:14px 0 0 14px;color:var(--book-ink)}
+.hsHomeBookSmallSeal{width:44px;height:44px;border-radius:10px;margin:0 0 14px}
+.hsHomeBookTocTitle{color:var(--book-ink)!important;font:700 clamp(24px,3vw,34px)/1.12 Georgia,serif!important;margin:0 0 18px!important}
+.hsHomeBookToc{display:grid;gap:6px}
+.hsHomeBookChapter{appearance:none;cursor:pointer;text-align:left;background:#fff7e7;color:#332641;padding:9px 11px;border:1px solid #d4bb93;border-radius:8px;font:650 13px/1.35 system-ui,sans-serif}
+.hsHomeBookChapter[aria-current="page"]{background:#e2cba8;border-color:#a57840;color:#332238}
+.hsHomeBookRight{background:linear-gradient(90deg,#dfc39c,#fff8eb 24px,#fff8eb);min-width:0;border-radius:0 20px 20px 0;padding:25px clamp(15px,3vw,39px) 34px;touch-action:pan-y}
+body.marketingPage #publicHome .hsHomeBookRight>section{width:100%;margin:0;padding:0;scroll-margin-top:110px;box-shadow:none}
+body.marketingPage #publicHome .hsHomeBookRight>section :is(h2,h3,p,li){color:#2d2037}
+body.marketingPage #publicHome .hsHomeBookRight .hsDemoInfo{background:#f4e3c9;color:#30223b}
+body.marketingPage #publicHome .hsHomeBookRight .hsDocsCard,
+body.marketingPage #publicHome .hsHomeBookRight .hsWhyGrid article,
+body.marketingPage #publicHome .hsHomeBookRight :is(details,.hsSteps li){background:#f6ead7;border-color:#ddc39f;color:#31243a}
+body.marketingPage #publicHome .hsHomeBookRight :is(.hsDocsCard,.hsWhyGrid,details,.hsSteps) :is(a,summary){color:#473259}
+.hsHomeTurnLeaf{z-index:5;pointer-events:none;position:absolute;inset:0 0 0 30%;transform-style:preserve-3d;transform-origin:left center;animation:hsHomeLeafForward 2s cubic-bezier(.27,.12,.33,1) both}
+.hsHomeTurnLeaf[data-direction="prev"]{inset:0 70% 0 0;transform-origin:right center;animation-name:hsHomeLeafBack}
+.hsHomeTurnFront,.hsHomeTurnRear{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:13px;border:1px solid #b89a6b;border-radius:4px 19px 19px 4px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;padding:25px;color:#433047;background:linear-gradient(90deg,#e1c49b,#fff8e9 20%,#f0debf);box-shadow:8px 12px 37px #1c142160}
+.hsHomeTurnFront h2,.hsHomeTurnRear h2{color:inherit!important;font-family:Georgia,serif!important;margin:0!important}
+.hsHomeTurnFront[data-cover]{color:#ffe0a2;background:linear-gradient(105deg,#231932,#45345a,#1b1529)}
+.hsHomeTurnRear{transform:rotateY(180deg);border-radius:19px 4px 4px 19px}
+@keyframes hsHomeLeafForward{from{transform:rotateY(0)}to{transform:rotateY(-179deg)}}
+@keyframes hsHomeLeafBack{from{transform:rotateY(0)}to{transform:rotateY(179deg)}}
+@media (prefers-reduced-motion:no-preference){.hsHomeBookCover{animation:hsHomeCoverIn .68s cubic-bezier(.15,.55,.3,1) both}}
+@keyframes hsHomeCoverIn{from{opacity:.75;transform:translateY(12px) scale(.978)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ body.marketingPage #publicHome .hsHomeBook{width:min(100% - 24px,620px);margin-top:12px}
+ .hsHomeBookCover{padding:21px 16px 26px 26px;border-radius:12px 21px 21px 12px}
+ .hsHomeBookCover:before{inset:9px 8px 9px 19px;border-radius:6px 15px 15px 6px}
+ .hsHomeBookCover:after{left:10px}
+ .hsHomeBookCoverRibbon{letter-spacing:.14em}
+ body.marketingPage #publicHome .hsHomeBookCover .hsHero{padding-inline:3px}
+ .hsHomeSpread{grid-template-columns:minmax(0,1fr)}
+ .hsHomeBookLeft{border-radius:13px 19px 0 0;padding:15px 13px;background:#f3e5cb}
+ .hsHomeBookSmallSeal{display:none}
+ .hsHomeBookTocTitle{font-size:19px!important;margin-bottom:7px!important}
+ .hsHomeBookToc{display:flex;overflow-x:auto;gap:6px;max-width:100%;padding-bottom:4px}
+ .hsHomeBookChapter{flex:0 0 auto;max-width:240px}
+ .hsHomeBookRight{border-radius:0 0 19px 13px}
+ .hsHomeTurnLeaf,.hsHomeTurnLeaf[data-direction="prev"]{inset:0}
+ .hsHomeBookBar{scroll-margin-top:80px}
+}
+@media(min-width:1101px){
+ body.marketingPage #publicHome:has(.hsHomeBook) .mktHeader .mktTopNav a{padding-inline:6px!important}
+}
+body.marketingPage #publicHome .hsHomeBookCover .hsHero h1{font-size:clamp(39px,3.8vw,57px)!important}
+body.marketingPage #publicHome .hsHomeBookRight :is(.hsStartSteps li,.hsDocsCard,.hsWhyGrid article,details){background:#f3e5cd!important;border-color:#dbc09a!important}
+body.marketingPage #publicHome .hsHomeBookRight :is(.hsStartSteps,.hsDocsCard,.hsWhyGrid,details) :is(a,summary){color:#5b2c47!important}
+body.marketingPage #publicHome .hsHomeBookRight .hsStartSteps .hsStepNo{background:#e5c7a2!important;color:#51324b!important}

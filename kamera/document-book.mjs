@@ -1,5 +1,6 @@
 const main=document.querySelector('body.legalPage main[data-hs-legal-book]');
 const article=main?.querySelector(':scope > .legalContent');
+const imprint=main?.querySelector(':scope > [data-hs-book-imprint]');
 const hero=main?.querySelector(':scope > .legalHero');
 if(main&&article&&hero){
  const make=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n;};
@@ -51,6 +52,7 @@ if(main&&article&&hero){
  const guidedSheet=make('div','hsBookGuidedSheet');guidedSheet.hidden=true;guidedSheet.setAttribute('translate','no');
  const guideStatus=make('p','hsBookGuideStatus');guideStatus.setAttribute('role','status');
  const guideText=make('div','hsBookGuideText');guideText.dir='auto';guidedSheet.append(guideStatus,guideText);article.append(guidedSheet);
+ if(imprint)article.prepend(imprint);
  spread.append(left,article);
  const reading=make('div','hsBookReading');
  const strip=make('div','hsBookBar');strip.setAttribute('role','group');strip.setAttribute('aria-label','Przewracanie kartek');
@@ -94,6 +96,7 @@ if(main&&article&&hero){
  function render(){
   main.dataset.hsBookMode=mode;shell.hidden=mode==='cover';
   coverAct.hidden=mode!=='cover';foot.hidden=strip.hidden=mode!=='pages';
+  if(imprint)imprint.hidden=mode!=='pages'||index!==0;
   pages.forEach(({sec},i)=>{sec.hidden=mode==='pages'&&i!==index;});
   prev.disabled=bottomPrev.disabled=index===0;
   next.disabled=bottomNext.disabled=index===pages.length-1;
@@ -153,8 +156,130 @@ if(main&&article&&hero){
   onChange();return returnAfter;
  }
  function showCover(){stopGuide();stopIntro();mode='cover';spread.querySelector('.hsPhysicalLeaf')?.remove();skipTurn.hidden=true;render();if(byHash(location.hash)>=0)history.replaceState(null,'',location.pathname+location.search);open.focus({preventScroll:true});hero.scrollIntoView({block:'start',behavior:'instant'});onChange();}
- let guide=null;
+ let guide=null,recordings;
  const audio=globalThis.speechSynthesis;
+ const recordedLocales=new Set(['pl','en','de','fr','es','uk']);
+ const audioFolder=new URL('book-narration/',import.meta.url);
+ function getRecording(track){
+  if(!recordings)recordings=new Map();
+  if(!recordings.has(track)){
+   recordings.set(track,fetch(new URL(track+'.json?v=1',audioFolder)).then(response=>{
+    if(!response.ok)throw Error('Missing narration timestamps');
+    return response.json();
+   }).catch(()=>{recordings.delete(track);return null;}));
+  }
+  return recordings.get(track);
+ }
+ function guidedLine(){
+  guideText.querySelector('.hsBookQuill')?.remove();
+  const row=make('div','hsBookInkRow');
+  const number=make('span','hsBookInkNumber',String(guideText.children.length+1).padStart(2,'0'));
+  number.setAttribute('aria-hidden','true');
+  const line=make('span','hsBookGuideLine');
+  const written=make('span','hsBookInkText');
+  const quill=make('i','hsBookQuill');quill.setAttribute('aria-hidden','true');
+  line.append(written,quill);row.append(number,line);guideText.append(row);
+  return {written,quill};
+ }
+ function writeInk(surface,text,complete=false){
+  setText(surface.written,text);
+  if(complete)surface.quill.remove();
+ }
+ const phraseHash=s=>{
+  let hash=2166136261;
+  for(let i=0;i<s.length;i++)hash=Math.imul(hash^s.charCodeAt(i),16777619);
+  return (hash>>>0).toString(16);
+ };
+ function prepareRecording(g){
+  const book=main.dataset.hsLegalBook;
+  if(!recordedLocales.has(g.lang)||!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)$/.test(book))return;
+  g.track=book+'-'+g.lang;
+  const media=new Audio(new URL(g.track+'.m4a',audioFolder));
+  g.media=media;media.preload='auto';
+  g.manifest=getRecording(g.track);
+  media.muted=true;
+  // Prime this media element within the user's Start activation, without making cover audio audible.
+  try{media.play().then(()=>{if(!g.recording)media.pause();}).catch(()=>{});}catch{}
+ }
+ function detachRecording(g){
+  const media=g.media;
+  if(!media)return;
+  media.pause();media.removeAttribute('src');media.load();
+ }
+ function seekable(media,signal){
+  if(media.readyState>=1&&Number.isFinite(media.duration))return Promise.resolve(true);
+  return new Promise(resolve=>{
+   let timer;
+   const finish=ok=>{
+    clearTimeout(timer);
+    media.removeEventListener('loadedmetadata',loaded);media.removeEventListener('error',failed);
+    signal.removeEventListener('abort',failed);resolve(ok);
+   };
+   const loaded=()=>finish(true),failed=()=>finish(false);
+   media.addEventListener('loadedmetadata',loaded,{once:true});
+   media.addEventListener('error',failed,{once:true});
+   signal.addEventListener('abort',failed,{once:true});
+   timer=setTimeout(failed,3800);
+   if(signal.aborted||media.error)failed();
+  });
+ }
+ async function playRecording(g,i,lines){
+  if(!g.media||!lines.length)return false;
+  const manifest=await g.manifest;
+  if(guide!==g)return false;
+  const cues=manifest?.[i];
+  if(!Array.isArray(cues)||cues.length!==lines.length||!cues.every((c,j)=>c[0]===phraseHash(lines[j])))return false;
+  const media=g.media,signal=g.controller.signal;
+  if(!(await seekable(media,signal))||guide!==g)return false;
+  const beginning=cues[0][1]/1000,end=cues.at(-1)[2]/1000;
+  if(!(beginning<=end&&beginning>=0&&end<=media.duration+.5))return false;
+  setText(guideStatus,'Lektor • Henry');
+  g.recording=true;media.pause();media.currentTime=beginning;media.muted=false;
+  try{await media.play();}
+  catch{g.recording=false;media.pause();return false;}
+  if(guide!==g){media.pause();return false;}
+  return new Promise(resolve=>{
+   let idx=0,node=null,timer;
+   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const finish=ok=>{
+    clearInterval(timer);media.removeEventListener('timeupdate',tick);media.removeEventListener('ended',finishOnEnd);
+    media.removeEventListener('error',abort);signal.removeEventListener('abort',abort);
+    g.recording=false;media.pause();resolve(ok);
+   };
+   const abort=()=>finish(false),finishOnEnd=()=>{tick(true);};
+   function tick(force=false){
+    if(guide!==g){finish(false);return;}
+    const now=force===true?end*1000+10:media.currentTime*1000;
+    while(idx<lines.length&&now+15>=cues[idx][1]){
+     if(!node)node=guidedLine();
+     const [,,stop,words]=cues[idx];
+     if(now+15>=stop){
+      writeInk(node,lines[idx],true);idx++;node=null;continue;
+     }
+     let position=0;
+     for(let j=0;j<words.length;j++){
+      const [starts,last]=words[j];
+      if(starts>now+15)break;
+      const ends=words[j+1]?.[0]??stop;
+      if(now+15>=ends){position=last;continue;}
+      position+=Math.floor((last-position)*Math.min(1,Math.max(0,(now+15-starts)/Math.max(25,ends-starts))));
+      break;
+     }
+     writeInk(node,reduce?lines[idx]:lines[idx].slice(0,Math.max(1,position)));
+     break;
+    }
+    const last=guideText.lastElementChild;
+    if(last&&last.getBoundingClientRect().bottom>innerHeight-115)last.scrollIntoView({block:'end',behavior:'instant'});
+    if(now/1000+.005>=end||force===true)finish(true);
+   }
+   timer=setInterval(tick,42);
+   media.addEventListener('timeupdate',tick);
+   media.addEventListener('ended',finishOnEnd);
+   media.addEventListener('error',abort);
+   signal.addEventListener('abort',abort,{once:true});
+   tick();
+  });
+ }
  const chooseVoice=lang=>{
   const locale=lang.toLowerCase().replace('_','-'),base=locale.split('-')[0];
   const options=audio?.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().split(/[-_]/)[0]===(base==='no'?'nb':base))||[];
@@ -163,7 +288,7 @@ if(main&&article&&hero){
  };
  function stopGuide(){
   if(!guide)return;
-  const old=guide;guide=null;old.controller.abort();audio?.cancel();
+  const old=guide;guide=null;old.controller.abort();detachRecording(old);audio?.cancel();
   guidedSheet.hidden=true;guideText.replaceChildren();guideStop.hidden=true;guideHere.hidden=false;open.disabled=false;
   delete main.dataset.hsGuideActive;stopIntro();
  }
@@ -176,9 +301,10 @@ if(main&&article&&hero){
   }
   setText(coverStatus,'');
   const g={controller:new AbortController(),lang,voice:chooseVoice(lang),voiceFailed:false};guide=g;
+  prepareRecording(g);
   guideText.replaceChildren();guidedSheet.lang=lang;
   // Queue a cover title in the user's click handler so devices with a gesture gate can start audio.
-  if(onCover&&g.voice&&globalThis.SpeechSynthesisUtterance&&animated){
+  if(onCover&&!g.media&&g.voice&&globalThis.SpeechSynthesisUtterance&&animated){
    const title=new SpeechSynthesisUtterance(hero.querySelector('h1')?.textContent?.trim()||'HOME SECURITY');
    title.voice=g.voice;title.lang=g.voice.lang;title.rate=.94;
    try{audio.speak(title);}catch{}
@@ -225,12 +351,12 @@ if(main&&article&&hero){
   return new Promise(done=>{
    if(guide!==g){done();return;}
    const signal=g.controller.signal;
-   const node=make('span','hsBookGuideLine');guideText.append(node);
+   const node=guidedLine();
    const started=performance.now();
    const instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const estimated=Math.max(2100,line.length*72);
    let pos=0,ended=false,utterance=null,usingVoice=false,heard=false;
-   const show=n=>{pos=Math.max(pos,n);node.textContent=line.slice(0,pos);};
+   const show=n=>{pos=Math.max(pos,n);writeInk(node,line.slice(0,pos),pos>=line.length);};
    const finish=(complete)=>{
     if(ended)return;ended=true;clearInterval(timer);signal.removeEventListener('abort',abort);
     if(complete)show(line.length);
@@ -269,9 +395,11 @@ if(main&&article&&hero){
   strip.scrollIntoView({block:'start',behavior:'instant'});
   await waitForLeaf(leaf,g);
   if(guide!==g)return;
-  setGuideStatus(g);
   const lines=chunksFor(pages[i].sec,g.lang);
-  for(const sentence of lines){
+  const recorded=await playRecording(g,i,lines);
+  if(guide!==g)return;
+  if(!recorded)setGuideStatus(g);
+  if(!recorded)for(const sentence of lines){
    if(guide!==g)return;
    await revealLine(sentence,g);
    if(guide!==g)return;

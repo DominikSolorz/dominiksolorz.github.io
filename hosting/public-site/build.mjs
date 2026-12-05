@@ -35,7 +35,7 @@ async function image(ref,base){
 async function moduleAsset(names){
  const name=names.join('+');
  if(modules.has(name))return modules.get(name);
- if(names.some(entry=>!['marketing-motion.mjs','marketing-navigation.mjs','marketing-gallery.mjs','marketing-start.mjs','marketing-auto-update.mjs','android-install.mjs','odsluch-rodo.mjs','demo-podgladu.mjs','language-picker.mjs','document-book.mjs','document-motion.mjs'].includes(entry)))throw Error('Unexpected public entry '+name);
+ if(names.some(entry=>!['marketing-motion.mjs','marketing-navigation.mjs','marketing-gallery.mjs','marketing-start.mjs','marketing-auto-update.mjs','android-install.mjs','odsluch-rodo.mjs','demo-podgladu.mjs','language-picker.mjs','document-book.mjs','document-motion.mjs','marketing-book.mjs'].includes(entry)))throw Error('Unexpected public entry '+name);
  const result=await build({stdin:{contents:names.map(entry=>'import '+JSON.stringify(join(repo,'kamera',entry))+';').join('\n'),resolveDir:repo,sourcefile:'public-enhancements.mjs'},outfile:join(output,'build','public-enhancements.mjs'),write:false,bundle:true,format:'esm',platform:'browser',minify:true,keepNames:true,sourcemap:'external',legalComments:'inline',plugins:[{name:'public-module-urls',setup(b){
   b.onResolve({filter:/\?v=\d+$/},args=>({path:resolve(args.resolveDir,args.path.split('?')[0])}));
   b.onLoad({filter:/\.(?:mjs|js)$/},async args=>{
@@ -68,6 +68,10 @@ for(const name of names){
   const cssPath=resolve(repo,'.'+new URL(m[1],base).pathname);
   if(!styles.has(cssPath)){
    let css=await readFile(cssPath,'utf8');
+   if(basename(cssPath)==='legal-premium.css'){
+    const inkFont=await asset(await readFile(join(repo,'kamera/assets/caveat-ink-v1.woff2')),'.woff2');
+    css=css.replace('assets/caveat-ink-v1.woff2',inkFont);
+   }
    if(basename(cssPath)==='tech-theme.css'){
     const flags=await asset(await readFile(join(repo,'kamera/assets/language-flags.png')),'.png');
     css=css.replace('assets/language-flags.png',flags);
@@ -113,6 +117,15 @@ for(const [path,destination] of [['kamera/panel.html',legacy+'/kamera/panel.html
 }
 await writeFile(join(output,'kamera/version.json'),JSON.stringify({version})+'\n');
 await writeFile(join(output,'kamera/language-pack.json'),await readFile(join(repo,'kamera/language-pack.json')));
+const narrationDir=join(repo,'kamera/book-narration');
+const narrationManifest=JSON.parse(await readFile(join(narrationDir,'manifest-v1.json'),'utf8'));
+await mkdir(join(output,'kamera/book-narration'),{recursive:true});
+for(const track of Object.keys(narrationManifest.tracks)){
+ if(!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)-(pl|en|de|fr|es|uk)$/.test(track))throw Error('Unexpected public narration '+track);
+ await writeFile(join(output,'kamera/book-narration',track+'.m4a'),await readFile(join(narrationDir,track+'.m4a')));
+ await writeFile(join(output,'kamera/book-narration',track+'.json'),await readFile(join(narrationDir,track+'.json')));
+}
+await writeFile(join(output,'kamera/book-narration/manifest-v1.json'),JSON.stringify(narrationManifest)+'\n');
 const sitemapPaths=[...topicFiles,'','pobierz.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html'];
 await writeFile(join(output,'kamera/sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapPaths.map(p=>'<url><loc>'+origin+'/kamera/'+p+'</loc></url>').join('\n')+'\n</urlset>\n');
 await writeFile(join(output,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+origin+'/kamera/sitemap.xml\n');

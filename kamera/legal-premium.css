@@ -331,3 +331,31 @@
 .legalPage .hsBookCoverStatus{flex-basis:100%;margin:2px 0;color:#ffe9b2!important}
 .legalPage main[data-hs-book-mode] .hsBookBar{flex-wrap:wrap}
 @media print{.legalPage .hsBookLanguage{display:none!important}}
+
+/* Ink lettering and the inline feather travel with the spoken words. */
+@font-face{font-family:HSBookInk;src:url('assets/caveat-ink-v1.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+.hsBookGuidedSheet{position:relative;overflow:clip;
+ background:repeating-linear-gradient(180deg,transparent 0,transparent 2.92rem,#be9a6d18 2.94rem,#be9a6d18 2.99rem),radial-gradient(ellipse at 9% 0%,#f0dfc2,#fff8eb 65%);
+ box-shadow:inset 4px 0 16px #ab7c4024;
+}
+.hsBookGuidedSheet::before{content:"";position:absolute;inset:0 auto 0 clamp(41px,6.1vw,76px);width:1px;background:#a45e522a;pointer-events:none}
+.hsBookGuideText{font:600 clamp(26px,3.2vw,38px)/1.35 HSBookInk,"Segoe Print","Bradley Hand",Georgia,serif;letter-spacing:.015em;color:#202b4a;text-shadow:0 .2px #4d506431}
+.hsBookInkRow{display:grid;grid-template-columns:2.4rem minmax(0,1fr);align-items:baseline;gap:.45rem;margin-bottom:.8rem}
+.hsBookInkNumber{padding-top:.25em;color:#684a35;font:650 clamp(10px,1vw,13px)/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.10em}
+.hsBookGuideLine{position:relative;display:block;margin-bottom:0;min-height:1.35em}
+.hsBookQuill{position:relative;display:inline-block;width:0;height:0;vertical-align:baseline;white-space:nowrap;pointer-events:none}
+.hsBookQuill::after{content:"";position:absolute;width:58px;height:68px;left:-4px;bottom:-6px;background-position:center;background-repeat:no-repeat;background-size:contain;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 84'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='.65'%3E%3Cstop stop-color='%23b96937'/%3E%3Cstop offset='.55' stop-color='%23e3b775'/%3E%3Cstop offset='1' stop-color='%23734535'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M13 68C20 37 40 14 69 4 69 24 61 43 46 52l-10 4 5-7-13 12-10 4z' fill='url(%23g)' stroke='%23784b34' stroke-width='1.5'/%3E%3Cpath d='M6 80c12-24 30-45 55-67M22 56l3-14m5 7 12-3m-7-5 5-14m5 9 10-4m-5-4 4-11' fill='none' stroke='%23774832' stroke-linecap='round' stroke-width='1.6'/%3E%3Cpath d='m12 70-2 8-7 4 3-8z' fill='%23c39b57' stroke='%23724c32'/%3E%3Ccircle cx='4' cy='81' r='1.6' fill='%23202b4a'/%3E%3C/svg%3E");
+ filter:drop-shadow(2px 3px 2px #66402e55);transform-origin:5px 96%;animation:hsBookQuillStroke .32s ease-in-out infinite alternate}
+@keyframes hsBookQuillStroke{from{transform:rotate(-4deg) translateY(.6px)}to{transform:rotate(3deg) translateY(-1px)}}
+@media(max-width:550px){.hsBookInkRow{grid-template-columns:1.35rem minmax(0,1fr);gap:.35rem}.hsBookQuill::after{width:39px;height:49px}.hsBookGuidedSheet::before{left:36px}}
+@media(prefers-reduced-motion:reduce){.hsBookQuill{display:none!important}}
+.hsBookImprint[hidden]{display:none!important}
+.hsBookImprint{display:grid;justify-items:center;gap:4px;padding:17px 12px 15px;
+ background:radial-gradient(ellipse at 50% 0%,#fffcf2,#f4e3c9 80%);
+ color:#352645;border-bottom:1px solid #d5bd98;text-align:center;min-width:0}
+.hsBookImprint img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 4px #47314f40)}
+.legalPage .hsBookImprint strong{font:650 clamp(20px,2.4vw,27px)/1.1 HSBookInk,"Segoe Print",Georgia,serif;color:#273458!important}
+.legalPage .hsBookImprint a{color:#4d3761!important;font-size:12px;overflow-wrap:anywhere;max-width:100%;text-underline-offset:2px}
+.legalPage .hsBookSpread .hsBookLeft .hsBookLeftTitle{color:#382746!important}
+.legalPage .hsBookSpread .hsBookLeft :is(.hsBookLeftKicker,.hsBookLeftSummary,.hsBookIndexTitle,.hsBookLeftHint){color:#695970!important}

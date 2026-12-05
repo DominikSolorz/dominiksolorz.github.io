@@ -1,0 +1,120 @@
+const home=document.querySelector('body.marketingPage #publicHome');
+const main=home?.querySelector('#mkt-content');
+const coverSection=main?.querySelector(':scope > .hsHero');
+const chapters=Array.from(main?.querySelectorAll(':scope > section:not(.hsHero)')||[]);
+if(home&&main&&coverSection&&chapters.length){
+ const make=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e};
+ const button=(cls,label)=>{const b=make('button',cls,label);b.type='button';return b};
+ const ui={
+  pl:['Otwórz książkę','Do okładki','Spis rozdziałów','Poprzednia karta','Następna karta','Karta','Książka HOME SECURITY','Logowanie','Monitoring','Pobierz'],
+  en:['Open the book','Back to cover','Contents','Previous page','Next page','Page','HOME SECURITY book','Sign in','Monitoring','Download'],
+  de:['Buch öffnen','Zurück zum Umschlag','Inhaltsverzeichnis','Vorherige Seite','Nächste Seite','Seite','HOME SECURITY Buch','Anmelden','Überwachung','Downloads'],
+  fr:['Ouvrir le livre','Retour à la couverture','Sommaire','Page précédente','Page suivante','Page','Livre HOME SECURITY','Connexion','Surveillance','Télécharger'],
+  es:['Abrir el libro','Volver a la portada','Índice','Página anterior','Página siguiente','Página','Libro HOME SECURITY','Iniciar sesión','Monitorización','Descargar'],
+  uk:['Відкрити книгу','До обкладинки','Зміст','Попередня сторінка','Наступна сторінка','Сторінка','Книга HOME SECURITY','Увійти','Моніторинг','Завантажити']
+ };
+ const getUi=()=>ui[(document.documentElement.lang||'pl').split('-')[0]]||ui.pl;
+ const headerLogo=home.querySelector('.mktHeader .mktBrand img');
+ const emblem=(cls)=>{const img=headerLogo?.cloneNode(false);if(img){img.className=cls;img.removeAttribute('loading');img.alt='';return img;}return make('span',cls,'HS');};
+ const root=make('div','hsHomeBook');root.dataset.hsHomeBook='';root.setAttribute('role','region');
+ const cover=make('div','hsHomeBookCover'),ribbon=make('div','hsHomeBookCoverRibbon','HOME SECURITY · PRZEWODNIK');
+ ribbon.setAttribute('aria-hidden','true');
+ const seal=emblem('hsHomeBookSeal'),entry=button('hsHomeBookOpen','Otwórz książkę');
+ cover.append(seal,ribbon,coverSection);
+ coverSection.querySelector('.hsHeroActions')?.prepend(entry);
+ const shortcuts=make('nav','hsHomeBookQuick');
+ shortcuts.setAttribute('aria-label','Szybkie odnośniki');
+ const account=home.querySelector('.mktHeader .mktLoginLink')?.href;
+ const download=home.querySelector('.mktTopNav a[href*="pobierz"]')?.href;
+ const links=[make('a','hsHomeBookQuickLink'),make('a','hsHomeBookQuickLink'),make('a','hsHomeBookQuickLink')];
+ links[0].href=account||'panel.html?auth=login';
+ links[1].href=account||'panel.html?auth=login';
+ links[2].href=download||'pobierz.html';
+ shortcuts.append(...links);
+ const shell=make('div','hsHomeBookShell');shell.hidden=true;
+ const bar=make('div','hsHomeBookBar');
+ const back=button('hsHomeBookArrow','‹'),forward=button('hsHomeBookArrow','›'),closed=button('hsHomeBookClose','Do okładki');
+ const count=make('span','hsHomeBookCount');count.setAttribute('role','status');
+ bar.append(back,count,forward,closed);
+ const spread=make('div','hsHomeSpread');
+ const left=make('aside','hsHomeBookLeft'),tocTitle=make('h2','hsHomeBookTocTitle','Spis rozdziałów');
+ const toc=make('nav','hsHomeBookToc');
+ const right=make('div','hsHomeBookRight'),tocButtons=[];
+ let index=-1,lastLeaf=null,startX=null;
+ chapters.forEach((section,i)=>{
+  if(!section.id)section.id='ksiazka-rozdzial-'+(i+1);
+  section.hidden=true;right.append(section);
+  const c=button('hsHomeBookChapter','');tocButtons.push(c);c.addEventListener('click',()=>show(i,true,true));toc.append(c);
+ });
+ left.append(emblem('hsHomeBookSmallSeal'),tocTitle,toc);
+ spread.append(left,right);shell.append(bar,spread);
+ root.append(shortcuts,cover,shell);main.insertBefore(root,main.querySelector(':scope > .hsHonest'));
+ const title=i=>chapters[i]?.querySelector('h2')?.textContent?.trim()||'';
+ function label(){
+  const l=getUi();
+  root.setAttribute('aria-label',l[6]);entry.textContent=l[0];closed.textContent=l[1];tocTitle.textContent=l[2];toc.setAttribute('aria-label',l[2]);back.setAttribute('aria-label',l[3]);forward.setAttribute('aria-label',l[4]);
+  links.forEach((link,i)=>link.textContent=l[7+i]);
+  count.textContent=index<0?'':l[5]+' '+(index+1)+' / '+chapters.length;
+  tocButtons.forEach((b,i)=>b.textContent=String(i+1).padStart(2,'0')+'. '+title(i));
+ }
+ function flip(previous,current){
+  lastLeaf?.remove();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const leaf=make('div','hsHomeTurnLeaf');leaf.dataset.direction=current>=previous?'next':'prev';leaf.setAttribute('aria-hidden','true');
+  const front=make('div','hsHomeTurnFront'),rear=make('div','hsHomeTurnRear');
+  const name=previous<0?'HOME SECURITY':title(previous);
+  front.append(make('p',null,'HOME SECURITY'),make('h2',null,name));
+  rear.append(make('p',null,'HOME SECURITY'),make('h2',null,title(current)));
+  if(previous<0)front.dataset.cover='';
+  leaf.append(front,rear);spread.append(leaf);lastLeaf=leaf;
+  const finish=()=>{leaf.remove();if(lastLeaf===leaf)lastLeaf=null;};
+  leaf.addEventListener('animationend',finish,{once:true});leaf.addEventListener('animationcancel',finish,{once:true});setTimeout(finish,2300);
+ }
+ function show(i,moving=true,scroll=false){
+  if(i<-1||i>=chapters.length||i===index)return;
+  const previous=index;index=i;
+  if(previous>=0)chapters[previous].querySelectorAll('video,audio').forEach(m=>m.pause());
+  cover.hidden=i>=0;shell.hidden=i<0;
+  chapters.forEach((p,j)=>p.hidden=j!==i);
+  tocButtons.forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  back.disabled=i<=0;forward.disabled=i===chapters.length-1;
+  label();
+  if(i>=0&&moving)flip(previous,i);else{lastLeaf?.remove();lastLeaf=null;}
+  if(scroll){
+   const target=i<0?entry:bar;
+   target.scrollIntoView({block:'start',behavior:'instant'});
+   if(i<0)entry.focus({preventScroll:true});else count.setAttribute('tabindex','-1'),count.focus({preventScroll:true});
+  }
+ }
+ const byHash=hash=>{
+  try{const id=decodeURIComponent(hash.slice(1));return id?chapters.findIndex(c=>c.id===id||c.contains(document.getElementById(id))):-1;}catch{return -1;}
+ };
+ entry.addEventListener('click',()=>show(0,true,true));
+ back.addEventListener('click',()=>show(index-1,true,true));forward.addEventListener('click',()=>show(index+1,true,true));closed.addEventListener('click',()=>show(-1,false,true));
+ root.addEventListener('keydown',e=>{
+  if(index<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,textarea,select,video,[contenteditable]'))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=index+(e.key==='ArrowRight'?1:-1);if(n>=0)show(n,true,true);}
+ });
+ const goToHash=()=>{
+  const i=byHash(location.hash);
+  if(i<0)return;
+  show(i,false);
+  requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start',behavior:'instant'}));
+ };
+ document.addEventListener('click',e=>{
+  const a=e.target.closest?.('a[href^="#"]');
+  if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+  const i=byHash(a.hash);if(i<0)return;
+  e.preventDefault();history.pushState(null,'',a.hash);show(i,true,true);
+ });
+ window.addEventListener('hashchange',()=>{if(location.hash)goToHash();else show(-1,false);});
+ right.addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.target.closest?.('a,button,input,video,audio'))startX=[e.pointerId,e.clientX,e.clientY];});
+ right.addEventListener('pointercancel',()=>startX=null);
+ right.addEventListener('pointerup',e=>{
+  const g=startX;startX=null;if(g?.[0]!==e.pointerId||globalThis.getSelection()?.toString())return;
+  const x=e.clientX-g[1],y=e.clientY-g[2];
+  if(Math.abs(x)>75&&Math.abs(x)>Math.abs(y)*1.5){const n=index+(x<0?1:-1);if(n>=0)show(n,true,true);}
+ });
+ const observer=new MutationObserver(label);observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ window.addEventListener('pagehide',e=>{if(!e.persisted)observer.disconnect();});
+ label();goToHash();
+}
