@@ -1,0 +1,26 @@
+<resources>
+    <color name="hs_background">#121013</color>
+    <color name="hs_bottombar">#1C171B</color>
+    <color name="hs_text">#FFF4F6</color>
+    <color name="hs_muted">#CEC4CD</color>
+    <color name="hs_secondary_text">#CFC3CB</color>
+    <color name="hs_icon">#D8CFD7</color>
+    <color name="hs_accent_light">#FF8296</color>
+    <color name="hs_accent">#AE1536</color>
+    <color name="hs_surface">#21191F</color>
+    <color name="hs_surface_edge">#54303D</color>
+    <color name="hs_hero_start">#3C1B29</color>
+    <color name="hs_hero_end">#20171E</color>
+    <color name="hs_hero_edge">#6A3144</color>
+    <color name="hs_tab_active">#411B2A</color>
+    <color name="hs_focus_primary">#95122F</color>
+    <color name="hs_button_edge">#805062</color>
+    <color name="hs_button_text">#FFF7F9</color>
+    <color name="hs_link">#FF9CAC</color>
+    <color name="hs_error_back">#331F2A</color>
+    <color name="hs_copy">#DED1D8</color>
+    <color name="hs_label">#E9DDE4</color>
+    <color name="hs_subtitle">#F1E2EA</color>
+    <color name="hs_primary_ripple">#40FFFFFF</color>
+    <color name="hs_secondary_ripple">#33FF8296</color>
+</resources>
