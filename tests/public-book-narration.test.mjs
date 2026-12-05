@@ -17,7 +17,8 @@ test('each public book has Henry recordings and ordered timestamps in all six la
    const pages=JSON.parse(await read(name+'.json'));
    assert.ok(pages.length>2,name);
    let last=0;
-   for(const [hash,from,to,words] of pages.flat()){
+   assert.ok(pages.every(p=>Array.isArray(p.lines)&&Array.isArray(p.cues)&&p.lines.length===p.cues.length),name);
+   for(const [hash,from,to,words] of pages.flatMap(p=>p.cues)){
     assert.match(hash,/^[0-9a-f]{1,8}$/);
     // Word boundaries from the provider may touch the preceding normalized line.
     assert.ok(from>=last-180&&to>=from,name);

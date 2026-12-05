@@ -359,3 +359,7 @@
 .legalPage .hsBookImprint a{color:#4d3761!important;font-size:12px;overflow-wrap:anywhere;max-width:100%;text-underline-offset:2px}
 .legalPage .hsBookSpread .hsBookLeft .hsBookLeftTitle{color:#382746!important}
 .legalPage .hsBookSpread .hsBookLeft :is(.hsBookLeftKicker,.hsBookLeftSummary,.hsBookIndexTitle,.hsBookLeftHint){color:#695970!important}
+.hsBookImprint .hsBookContacts{margin:2px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;max-width:100%;font:600 12px/1.5 system-ui,sans-serif}
+.hsBookImprint .hsBookContacts span{overflow-wrap:anywhere}
+.hsBookSoundUnlock[hidden],.hsBookGuidedSheet audio[hidden]{display:none!important}
+.hsBookSoundUnlock{margin:0 6px 12px 0}

@@ -10,7 +10,7 @@
   target.searchParams.set("auth", "confirmed");
   target.hash = location.hash;
   location.replace(target.href);
-})();</script><script src="public-entry.js?v=9"></script><script type="module" src="demo-podgladu.mjs?v=1"></script><script type="module" src="marketing-book.mjs?v=1"></script><script type="module" src="language-picker.mjs?v=5"></script><link rel="manifest" href="manifest.webmanifest?v=4"></head>
+})();</script><script src="public-entry.js?v=9"></script><script type="module" src="marketing-book.mjs?v=1"></script><script type="module" src="language-picker.mjs?v=5"></script><link rel="manifest" href="manifest.webmanifest?v=4"></head>
 <body class="marketingPage">
 <div role="group" id="publicHome" class="publicHome mktSite" aria-label="Strona główna HOME SECURITY">
   <a class="mktSkip" href="#mkt-content">Przejdź do treści</a>
@@ -23,32 +23,10 @@
         <p class="mktLead">Komputer z kamerą nagrywa. Ty otwierasz podgląd na telefonie, tablecie lub w przeglądarce.</p>
         <div class="mktActions hsHeroActions" role="group" aria-label="Zacznij z HOME SECURITY">
           <a class="mktButton hsStartBtn" href="#hs-start">Zacznij konfigurację <span aria-hidden="true">↓</span></a>
-          <a class="hsSecondaryLink" href="#hs-demo">Zobacz demo bez logowania <span aria-hidden="true">↓</span></a><a class="hsSecondaryLink hsAccountShortcut" href="panel.html?auth=login">Mam konto · Otwórz panel <span aria-hidden="true">→</span></a>
+          <a class="hsSecondaryLink hsAccountShortcut" href="panel.html?auth=login">Mam konto · Otwórz panel <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <figure class="hsHeroVisual"><img src="assets/site-hero-dom.webp" width="1540" height="610" alt="Dom nocą z kamerą monitoringu" fetchpriority="high"><figcaption>Zdjęcie poglądowe, nie transmisja z kamery.</figcaption></figure>
-    </section>
-    <section class="mktContainer hsDemoLive" id="hs-demo" aria-labelledby="hs-demo-title" data-hs-demo>
-      <div class="hsDemoInfo">
-        <p class="hsHomeEyebrow">DEMO · BEZ LOGOWANIA</p>
-        <h2 id="hs-demo-title">Tak działa podgląd</h2>
-        <p>Uruchom krótki film próbny. Sprawdź pełny ekran i przybliż szczegół tak jak w panelu.</p>
-        <p class="hsDemoPrivacy">To symulacja na materiale ilustracyjnym. Nie korzysta z kamery, mikrofonu ani konta. <a href="prezentacja.html">Zobacz też zrzuty panelu</a>.</p>
-      </div>
-      <div class="hsDemoScreen" data-demo-screen>
-        <div class="hsDemoTop"><span>◇ HOME SECURITY</span><span class="hsDemoBadge">MATERIAŁ DEMO</span></div>
-        <div class="hsDemoMedia"><img src="assets/site-hero-dom.webp" alt="Materiał poglądowy: dom nocą" width="1540" height="610" loading="lazy" decoding="async" data-demo-poster>
-          <video width="640" height="360" loop muted playsinline preload="none" data-hs-clip="assets/demo-monitoringu.mp4" aria-label="Film poglądowy, nie obraz z kamery" hidden></video>
-        </div>
-        <div class="hsDemoTools"><button type="button" class="hsDemoPlay" data-demo-play>Uruchom</button>
-          <button type="button" data-demo-zoom="-1" aria-label="Oddal obraz demo" disabled>−</button>
-          <output data-demo-factor aria-label="Powiększenie">1×</output>
-          <button type="button" data-demo-zoom="1" aria-label="Przybliż obraz demo" disabled>+</button>
-          <button type="button" data-demo-full aria-pressed="false" disabled>Pełny ekran</button>
-        </div>
-        <p role="status" data-demo-status>Materiał pokazowy. Wybierz „Uruchom”.</p>
-        <noscript><p>Interaktywne demo wymaga JavaScriptu. Zobacz <a href="prezentacja.html">zrzuty panelu</a>.</p></noscript>
-      </div>
     </section>
     <section id="hs-start" class="mktContainer hsHomeStart" aria-labelledby="hsStartTitle">
       <p class="hsHomeEyebrow">PIERWSZE URUCHOMIENIE</p>
