@@ -176,16 +176,23 @@ if(main&&article&&hero){
   }
   return recordings.get(track);
  }
- function guidedLine(){
+ function guidedLine(length){
   guideText.querySelector('.hsBookQuill')?.remove();
-  const row=make('div','hsBookInkRow');
-  const number=make('span','hsBookInkNumber',String(guideText.children.length+1).padStart(2,'0'));
-  number.setAttribute('aria-hidden','true');
-  const line=make('span','hsBookGuideLine');
+  let block=guideText.lastElementChild;
+  const chars=Number(block?.dataset.inkLength||0);
+  let line=block?.querySelector('.hsBookGuideLine');
+  if(!line||chars+length>185){
+   block=make('div','hsBookInkRow');
+   const number=make('span','hsBookInkNumber',String(guideText.children.length+1).padStart(2,'0'));
+   number.setAttribute('aria-hidden','true');
+   line=make('span','hsBookGuideLine');
+   block.append(number,line);guideText.append(block);block.dataset.inkLength=String(length);
+  }else{
+   line.append(document.createTextNode(' '));block.dataset.inkLength=String(chars+length+1);
+  }
   const written=make('span','hsBookInkText');
   const quill=make('i','hsBookQuill');quill.setAttribute('aria-hidden','true');
-  line.append(written,quill);row.append(number,line);guideText.append(row);
-  return {written,quill};
+  line.append(written,quill);return {written,quill};
  }
  function writeInk(surface,text,complete=false){
   setText(surface.written,text);
@@ -323,7 +330,7 @@ if(main&&article&&hero){
     if(guide!==g){finish(false);return;}
     const now=force===true?end*1000+10:media.currentTime*1000;
     while(idx<lines.length&&now+15>=cues[idx][1]){
-     if(!node)node=guidedLine();
+     if(!node)node=guidedLine(lines[idx].length);
      const [,,stop,words]=cues[idx];
      if(now+15>=stop){
       writeInk(node,lines[idx],true);idx++;node=null;continue;
@@ -423,7 +430,7 @@ if(main&&article&&hero){
   return new Promise(done=>{
    if(guide!==g){done();return;}
    const signal=g.controller.signal;
-   const node=guidedLine();
+   const node=guidedLine(line.length);
    const started=performance.now();
    const instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const estimated=Math.max(2100,line.length*72);
