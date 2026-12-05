@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {buildNameQuery,mergePlaces,brandId,logoUrl,parseLogos,walkingMinutes,nearestResults,searchViewbox,buildPlacesQuery,describeLocationError,parsePlaces,parseGeocode,placeSearchUrl,directionsUrl,formatDistance,validCoordinates} from '../kamera/mobile-map.mjs';
+import {buildNameQuery,mergePlaces,brandId,logoUrl,parseLogos,walkingMinutes,nearestResults,searchViewbox,buildPlacesQuery,describeLocationError,parsePlaces,parseGeocode,placeSearchUrl,directionsUrl,formatDistance,validCoordinates,getInitialLocation} from '../kamera/mobile-map.mjs';
 import {panelStylesheet,panelSection} from './helpers/panel-css.mjs';
 
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
@@ -72,8 +72,8 @@ test('navigation and photo links open Google Maps with the place only',()=>{
 test('Leaflet is served from the same origin and the panel mounts the map',async()=>{
  const [mobile,sw,panel]=await Promise.all(['kamera/mobile.js','kamera/sw.js','kamera/panel.html'].map(read));
  for(const f of ['leaflet.js','leaflet.css','LICENSE','images/marker-icon.png'])await readFile(new URL('../kamera/vendor/leaflet/'+f,import.meta.url));
- assert.ok(mobile.includes('./mobile-map.mjs?v=8')&&mobile.includes('mountLocationMap()'));
- assert.ok(sw.includes('./mobile-map.mjs?v=8'));
+ assert.ok(mobile.includes('./mobile-map.mjs?v=9')&&mobile.includes('mountLocationMap()'));
+ assert.ok(sw.includes('./mobile-map.mjs?v=9'));
  const mobileScript=panel.match(/src="(mobile\.js\?v=\d+)"/)?.[1];
  assert.ok(mobileScript,'the same-origin mobile script must be versioned');
  assert.ok(sw.includes('"./'+mobileScript+'"'),'service worker and panel must use the same mobile script');
@@ -122,10 +122,27 @@ test('chain name search looks nearby by name or brand and merges duplicates',()=
 
 test('Windows panel opens the same consent-first map; WebView2 grants location only to the official site',async()=>{
  const [desktop,program,css]=await Promise.all([read('kamera/desktop.js'),read('desktop-client/Program.cs'),panelSection('operator-layout.css')]);
- assert.match(desktop,/import \{ mountLocationMap \} from "\.\/mobile-map\.mjs\?v=8"/);
+ assert.match(desktop,/import \{ mountLocationMap \} from "\.\/mobile-map\.mjs\?v=9"/);
  assert.equal((desktop.match(/mountLocationMap\(/g)||[]).length,1,'map mounted once');
  assert.match(desktop,/monitoringStatus: windowsPanel \?/);
  assert.match(desktop,/localCamera && state\.freshness === "fresh" && state\.status === "recording"/);
  assert.match(program,/string\.Equals\(permissionUri\.Host, PublicHost[\s\S]{0,200}CoreWebView2PermissionKind\.Geolocation/);
  assert.match(css,/\.desktopSidebar \.mobileMapOpen\{/);
+});
+
+test('fresh location tries system provider, skips retry after denial or closure',async()=>{
+ const fresh={coords:{latitude:52.2,longitude:21,accuracy:400}};
+ let calls=[];
+ assert.equal(await getInitialLocation(async options=>{calls.push(options);return fresh}),fresh);
+ assert.deepEqual(calls,[{enableHighAccuracy:false,timeout:7000,maximumAge:0}]);
+ for(const code of [2,3]){
+  calls=[];
+  assert.equal(await getInitialLocation(async options=>{calls.push(options);if(calls.length===1)throw {code};return fresh}),fresh);
+  assert.deepEqual(calls,[{enableHighAccuracy:false,timeout:7000,maximumAge:0},{enableHighAccuracy:true,timeout:15000,maximumAge:0}]);
+ }
+ for(const [code,isCurrent] of [[1,true],[3,false]]){
+  calls=[];
+  await assert.rejects(getInitialLocation(async options=>{calls.push(options);throw {code}},()=>isCurrent),error=>error.code===code);
+  assert.equal(calls.length,1);
+ }
 });

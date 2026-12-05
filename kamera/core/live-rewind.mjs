@@ -4,6 +4,25 @@ const LIMIT = 300;
 const jpeg = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 export const validRewindFrame = image => typeof image === "string" && image.length <= FRAME_LIMIT && jpeg.test(image);
 
+export function captureRewindFrame(video, canvas) {
+  if (!video?.videoWidth || !video.videoHeight || video.readyState < 2) return null;
+  try {
+    const context=canvas.getContext("2d");
+    if (!context) return null;
+    // The rich event thumbnail can exceed the rewind channel's 40 kB limit.
+    for (const [width, height, quality] of [[320,180,.55],[320,180,.35],[240,135,.4],[160,90,.32]]) {
+      const scale=Math.min(1,width/video.videoWidth,height/video.videoHeight);
+      const w=Math.max(1,Math.round(video.videoWidth*scale)), h=Math.max(1,Math.round(video.videoHeight*scale));
+      if(canvas.width!==w)canvas.width=w;
+      if(canvas.height!==h)canvas.height=h;
+      context.drawImage(video,0,0,w,h);
+      const data=canvas.toDataURL("image/jpeg",quality);
+      if(validRewindFrame(data))return data;
+    }
+  } catch { /* No camera frame; leave the active recorder undisturbed. */ }
+  return null;
+}
+
 export function createRewindRing({ limit = LIMIT, now = Date.now } = {}) {
   const capacity = Math.max(1, Math.min(LIMIT, Math.floor(limit) || LIMIT));
   const images = new Map();

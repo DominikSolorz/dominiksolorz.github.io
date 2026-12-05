@@ -12,7 +12,7 @@ import { requireAccess } from "./lock.js?v=24";
 import { createRemoteUnlockHost } from "./remote-unlock-host.mjs?v=2";
 import { mountRemoteUnlockPhone } from "./remote-unlock-phone.mjs?v=2";
 import { createLocationStore } from "./location-history.mjs?v=1";
-import { setLocationStore } from "./mobile-map.mjs?v=8";
+import { setLocationStore } from "./mobile-map.mjs?v=9";
 import { channelFor, lock } from "./access.js?v=22";
 import { createDetector, EVENT_LABEL } from "./detect.js?v=33";
 import { createZoomer, normalize, MAX_ZOOM } from "./zoom.js?v=17";
@@ -25,8 +25,8 @@ import { fixMp4Duration } from "./mp4fix.js?v=3";
 import * as diskstore from "./diskstore.js?v=12";
 import { closeRecordingFragment } from './close-recording-fragment.mjs?v=1';
 import { createPictureInPicture } from './picture-in-picture.mjs?v=1';
-import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=36";
-import { mountDvr } from "./dvr-ui.js?v=118";
+import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=37";
+import { mountDvr } from "./dvr-ui.js?v=119";
 import { accountLoginUrl } from "./recent-accounts.mjs?v=1";
 import { accountClient, usesNeonAccounts } from "./auth.js?v=18";
 import { currentAccountUser, requestPasswordReset, changeCurrentPin, rememberSignedOutAccount } from "./auth.js?v=18";
@@ -42,8 +42,8 @@ import { createAgentTelemetry } from "./communication/agent-telemetry.mjs?v=2";
 import { createReconnectingChannel } from "./core/reconnecting-channel.mjs?v=2";
 import { createNeonSignalClient } from "./core/neon-signal-client.mjs";
 import { captureEventFrame } from "./workspace-panels.mjs?v=7";
-import { createRewindRing, rewindProof, validRewindRequest } from "./core/live-rewind.mjs?v=1";
-import { mountLiveRewind } from "./live-rewind-ui.mjs?v=2";
+import { captureRewindFrame, createRewindRing, rewindProof, validRewindRequest } from "./core/live-rewind.mjs?v=2";
+import { mountLiveRewind } from "./live-rewind-ui.mjs?v=3";
 import { CommandClient, CommandDispatcher } from "./communication/commands.mjs";
 import { createPeerDiagnostics } from "./core/peer-diagnostics.mjs";
 import { sealFolder, openFolder } from "./communication/folder-channel.mjs";
@@ -91,7 +91,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "303"; // musi się zgadzać z version.json
+const VERSION = "304"; // musi się zgadzać z version.json
 const rewindRing = createRewindRing();
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
@@ -1652,6 +1652,7 @@ const sender = (() => {
   }
 
   let rewindCaptureTimer=0, rewindMediaTime=-1;
+  const rewindCanvas=document.createElement("canvas");
   function collectRewindFrame(){
     const vt=stream?.getVideoTracks()[0];
     if(!live||!archive.status().recording||!vt?.enabled||vt.readyState!=="live"){
@@ -1659,7 +1660,7 @@ const sender = (() => {
     }
     if(video.currentTime===rewindMediaTime)return;
     rewindMediaTime=video.currentTime;
-    const frame=captureEventFrame(video);
+    const frame=captureRewindFrame(video,rewindCanvas);
     if(frame)rewindRing.capture(Date.now(),frame);
   }
 
@@ -2136,7 +2137,7 @@ const viewer = (() => {
 
   async function readRewind(at){
     if(RECEIVER_ONLY||!ACCESS_KEY||!active||!recClient.connected)throw Error("Czekam na połączenie z komputerem nagrywającym.");
-    const ts=Date.now();
+    const ts=Math.round(Date.now()+(Number.isFinite(ctrlState.skew)?ctrlState.skew:0));
     const mac=await sign(ACCESS_KEY,rewindProof(viewerId,at,ts));
     try{return await recClient.rewind(at,ts,mac);}
     catch(error){
@@ -2603,7 +2604,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "303";
+  const SERVICE_WORKER_BUILD = "304";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{
