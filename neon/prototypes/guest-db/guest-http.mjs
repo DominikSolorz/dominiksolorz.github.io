@@ -11,7 +11,7 @@ const fail=(status)=>reply(status,{error:({400:'invalid_request',401:'sign_in_re
 const validId=x=>typeof x==='string' && ID.test(x);
 const serial=x=>typeof x==='string' && /^[1-9][0-9]{0,18}$/.test(x) && BigInt(x)<=MAX_SERIAL;
 const text=x=>typeof x==='string' && x.length>0 && x.length<=80;
-const post=new Set(['/guest/issue','/guest/accept','/guest/revoke','/guest/permissions']);
+const post=new Set(['/guest/issue','/guest/accept','/guest/revoke','/guest/permissions','/guest/live-grant']);
 
 async function boundedBody(request){
   const reader=request.body?.getReader();
@@ -90,6 +90,16 @@ export function createGuestHandler({origin,query,auth,ownsCamera,allowAttempt,ma
         if(!serial(d.serial)) return fail(400);
         const {rows}=await query('select hs_guest_private.revoke_invitation($1,$2) as revoked',[id,d.serial]);
         return rows[0]?.revoked ? reply(200,{revoked:true}) : fail(404);
+      }
+      if(url.pathname==='/guest/live-grant'){
+        if(!serial(d.serial) || !validId(d.recipient) || !validId(d.camera)) return fail(400);
+        const {rows}=await query('select * from hs_guest_private.live_grant($1,$2,$3,$4)',
+          [id,d.recipient,d.camera,d.serial]);
+        if(!rows.length) return fail(404);
+        const {expires,...scope}=rows[0];
+        const expiresAtMs=Number(expires);
+        if(!Number.isSafeInteger(expiresAtMs)) return fail(503);
+        return reply(200,{...scope,expiresAtMs});
       }
       if(!validId(d.camera)) return fail(400);
       const {rows}=await query('select capability from hs_guest_private.camera_permissions($1,$2)',[id,d.camera]);
