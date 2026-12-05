@@ -8,7 +8,7 @@ const read=path=>readFile(new URL(path,root),'utf8');
 test('website redesign is applied to the public source, generated pages and embedded landing without replacing the camera app',async()=>{
   const [home,panel,index,brochure]=await Promise.all(['design/marketing/home.html','kamera/panel.html','kamera/index.html','kamera/o-systemie.html'].map(read));
   const source=home.trimEnd();
-  const markers=['id="hsHeroTitle"','class="hsStartSteps"','class="mktContainer hsHomeFaq"','id="hsWhyTitle"','id="hsAppTitle"'];
+  const markers=['id="hsHeroTitle"','id="hs-start"','id="hs-konto"','id="hs-wejscie"','class="mktContainer hsHomeFaq"','id="hsWhyTitle"','id="hsAppTitle"'];
   for(const marker of markers) assert.ok(source.includes(marker),'source template is missing '+marker);
   // The release builder adjusts generated HTML. Template equivalence is tested
   // separately by scripts/build-marketing.mjs --check before release processing.
@@ -16,6 +16,8 @@ test('website redesign is applied to the public source, generated pages and embe
   for(const [name,page] of [['panel',panel],['index',index],['brochure',brochure]]){
     for(const marker of markers) assert.ok(page.includes(marker),name+' is missing public website feature: '+marker);
   }
+  assert.ok(index.indexOf('id="hs-start"')<index.indexOf('id="hs-konto"')&&index.indexOf('id="hs-konto"')<index.indexOf('id="hs-wejscie"'),'guest guidance reads in order');
+  assert.ok(index.includes('panel.html?auth=login&amp;prowadzenie=1'),'guided path hands off to the real sign-in screen');
   assert.match(index, /href="pobierz\.html"/, 'public index must retain real download link');
   const slot=/<(?:section|div)(?: role="group")? id="publicHome"[\s\S]*?<\/(?:section|div)>(?=\s*<section id="authDialog")/;
   const publicSlot=panel.match(slot)?.[0];
