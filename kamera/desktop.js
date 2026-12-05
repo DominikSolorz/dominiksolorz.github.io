@@ -1,4 +1,4 @@
-import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=1";
+import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=2";
 import {desktopUpdatePresentation} from "./desktop-update-presentation.mjs?v=1";
 import {iconMarkup} from "./ui-icons.mjs?v=1";
 // HOME SECURITY Desktop: nakładka robocza dla dużego ekranu.
@@ -223,27 +223,7 @@ if (desktopRequested) {
   const updateDock = windowsPanel && shell.querySelector(".desktopRailFooter");
   if (updateDock) updateDock.prepend(updateNotice);
   else railScroll.insertBefore(updateNotice, shell.querySelector(".desktopNav"));
-  const updateOverlay = windowsPanel ? mountDesktopUpdateOverlay({stage: $("stage"),progress:$("desktopUpdateProgress")}) : null;
-  const updateTip = document.createElement("div");
-  updateTip.className = "desktopUpdateTip";
-  updateTip.setAttribute("aria-hidden", "true");
-  updateTip.hidden = true;
-  if (windowsPanel) document.body.append(updateTip);
-  const updateAction = $("desktopUpdateAction");
-  const hideUpdateTip = () => { updateTip.hidden = true; };
-  const showUpdateTip = () => {
-    if (!windowsPanel || !updatePanelVisible || updateAction.hidden || !updateAction.dataset.shortHint) return;
-    const rect = updateAction.getBoundingClientRect();
-    updateTip.textContent = updateAction.dataset.shortHint;
-    updateTip.style.left = `${rect.right + 8}px`;
-    updateTip.style.top = `${rect.top + rect.height / 2}px`;
-    updateTip.hidden = false;
-  };
-  updateAction.addEventListener("mouseenter", showUpdateTip);
-  updateAction.addEventListener("focus", showUpdateTip);
-  for (const event of ["mouseleave","blur","click"]) updateAction.addEventListener(event,hideUpdateTip);
-  window.addEventListener("resize",hideUpdateTip);
-  document.addEventListener("keydown",event => { if(event.key==="Escape") hideUpdateTip(); });
+  const updateOverlay = windowsPanel ? mountDesktopUpdateOverlay({progress:$("desktopUpdateProgress")}) : null;
   $("desktopUpdateAction").addEventListener("click", () => { if (updatePanelVisible) window.chrome?.webview?.postMessage({ type: "desktop.update.request" }); });
   window.chrome?.webview?.addEventListener("message", event => {
     const state = event.data;
@@ -254,12 +234,10 @@ if (desktopRequested) {
     $("desktopUpdateAction").disabled = !presentation.enabled;
     const action = $("desktopUpdateAction");
     const label = presentation.label.replace(/^↻\s*/, "");
-    const shortHint = state.status === "available" ? "Dostępna aktualizacja" : label;
     action.querySelector(".desktopUpdateLabel").textContent=label;
     action.setAttribute("aria-label",label);
-    action.title=shortHint;
-    action.dataset.shortHint=shortHint;
-    hideUpdateTip();
+    if(windowsPanel) action.removeAttribute("title");
+    else action.title=label;
     $("desktopUpdateStatus").textContent = state.message || "";
     if (updateOverlay) {
       if (updatePanelVisible) updateOverlay.receive(state,{manual:manualUpdateCheck});
@@ -278,7 +256,7 @@ if (desktopRequested) {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
     const quickSearch = $("desktopQuickSearch");
-    if (!updatePanelVisible) { hideUpdateTip(); hideUpdateFeedback(); }
+    if (!updatePanelVisible) hideUpdateFeedback();
     if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };

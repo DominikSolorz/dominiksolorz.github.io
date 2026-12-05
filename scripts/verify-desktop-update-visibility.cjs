@@ -13,7 +13,7 @@ assert.equal(await page.locator('#desktopUpdateNotice').isVisible(),true);
 assert.equal(await page.locator('#desktopUpdateAction').isEnabled(),true);
 const update = page.locator('#desktopUpdateAction');
 assert.equal(await page.locator('.desktopRailFooter #desktopUpdateAction').count(),1);
-assert.equal(await update.getAttribute('title'),'Dostępna aktualizacja');
+assert.equal(await update.getAttribute('title'),null);
 assert.equal(await update.locator('.desktopUpdateIcon svg').count(),1);
 assert.equal(await page.locator('.desktopSidebar .desktopCenteredBrand').count(),0);
 for (const width of [1440,820]) {
@@ -22,7 +22,7 @@ for (const width of [1440,820]) {
    await page.evaluate(value=>document.documentElement.classList.toggle('desktopSidebarCollapsed',value),collapsed);
    const brand = await page.locator('.topbar .desktopCenteredBrand').boundingBox();
    assert.ok(brand && Math.abs(brand.x+brand.width/2-width/2)<2, JSON.stringify({brand,width,collapsed}));
-   assert.equal(await update.locator('.desktopUpdateLabel').isVisible(),false);
+   assert.equal(await update.locator('.desktopUpdateLabel').isVisible(),!collapsed);
    assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),false);
    const appearance = await update.evaluate(button => {
      const card = button.closest('.desktopUpdateNotice');
@@ -46,10 +46,7 @@ for (const width of [1440,820]) {
    }
  }
  await update.focus();
- await page.waitForFunction(()=>!document.querySelector('.desktopUpdateTip').hidden);
- assert.equal(await page.locator('.desktopUpdateTip').innerText(),'Dostępna aktualizacja');
- await page.keyboard.press('Escape');
- assert.equal(await page.locator('.desktopUpdateTip').isVisible(),false);
+ assert.equal(await page.locator('.desktopUpdateTip').count(),0);
  await update.blur();
 }
 await page.setViewportSize({width:1440,height:1000});
@@ -62,27 +59,29 @@ const target='2.34.56';
 await send({status:'downloading',version:target,hasUpdate:true,percent:42});
 assert.equal(await overlay.locator('strong').innerText(),'Aktualizujemy do wersji '+target);
 assert.equal(await overlay.locator('.desktopUpdateMetrics span').innerText(),'42%');
-const centered = await overlay.evaluate(node=>{
- const stage=document.getElementById('stage').getBoundingClientRect();
+const fullscreen = await overlay.evaluate(node=>{
  const box=node.getBoundingClientRect();
- const left=Math.max(0,stage.left),right=Math.min(innerWidth,stage.right);
- const top=Math.max(0,stage.top),bottom=Math.min(innerHeight,stage.bottom);
- const inView=right-left>=280&&bottom-top>=210;
- return Math.abs(box.x+box.width/2-(inView?(left+right)/2:innerWidth/2))<2
-   && Math.abs(box.y+box.height/2-(inView?(top+bottom)/2:innerHeight/2))<2;
+ const track=node.querySelector('progress').getBoundingClientRect();
+ const metrics=node.querySelector('.desktopUpdateMetrics').getBoundingClientRect();
+ return node.matches(':modal') && box.x===0 && box.y===0
+   && Math.abs(box.width-innerWidth)<2 && Math.abs(box.height-innerHeight)<2
+   && track.top>innerHeight*.70 && metrics.top>track.bottom
+   && Math.abs(metrics.x+metrics.width/2-innerWidth/2)<2;
 });
-assert.equal(centered,true);
-
+assert.equal(fullscreen,true);
+await page.keyboard.press('Escape');
+assert.equal(await overlay.isVisible(),true,'Escape cannot interfere with an update that is already underway');
 await page.waitForFunction(()=>document.querySelector('.desktopUpdateOverlay time').textContent!=='Czas: 00:00');
 await send({status:'verifying',hasUpdate:true});
 assert.equal(await overlay.locator('strong').innerText(),'Aktualizujemy do wersji '+target);
-assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),false);
+assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),true);
+assert.equal(await page.locator('#desktopUpdateProgress').getAttribute('value'),null);
 await send({status:'downloading',version:target,hasUpdate:true,percent:42});
 assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),true);
 assert.equal(await page.locator('#desktopUpdateAction').isEnabled(),false);
 await send({status:'staged',hasUpdate:true});
 assert.equal(await page.locator('#desktopUpdateAction').isEnabled(),true);
-assert.equal(await update.innerText(),'');
+assert.equal(await update.innerText(),'Zainstaluj teraz');
 await send({status:'error',version:target,hasUpdate:true,message:'Instalacja zatrzymana'});
 assert.equal(await overlay.locator('p').innerText(),'Instalacja zatrzymana');
 await overlay.getByRole('button',{name:'Zamknij'}).click();
