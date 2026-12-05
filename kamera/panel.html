@@ -13,10 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kamera domowa">
 <script src="desktop-auth-return.js?v=1"></script>
-<script>if(new Date().getMonth()===11)document.documentElement.dataset.hsDecemberFlow="";</script>
 <script src="core/client-layout.js?v=3"></script>
 <script>
   const routeParams = new URLSearchParams(location.search);
+  if (document.documentElement.dataset && new Date().getMonth()===11) document.documentElement.dataset.hsDecemberFlow="";
   // Starsze instalacje PWA otwieraja panel bezposrednio. Przekieruj wylacznie
   // ich domyslny start, nie skroty DVR/kamery, konta ani wersje Windows.
   const legacyPhoneHome = routeParams.get('panel') === 'owner'
