@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test guest-invites.test.mjs guest-http.test.mjs"
+    "test": "node --test guest-invites.test.mjs guest-http.test.mjs guest-live.test.mjs",
+    "test:webrtc": "node --test guest-webrtc.test.mjs"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.1"
+    "@electric-sql/pglite": "0.6.1",
+    "playwright-core": "1.58.2"
   }
 }
