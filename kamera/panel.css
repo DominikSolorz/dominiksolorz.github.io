@@ -6022,3 +6022,6 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view=
   width:16px;height:16px;border-radius:50%;border:2px solid #ffd1d8;background:#ff3357
 }
 .dvrClipControls #dvrClipSlider:focus-visible{outline:2px solid #ff8397;outline-offset:1px;border-radius:8px}
+html.mobileOwnerMode body[data-mobile-view="recordings"] #app #dvrCard.dvrCompact:not(.mobileHidden){
+  position:relative;z-index:12;overflow:visible!important
+}
