@@ -16,7 +16,8 @@ test('website redesign is applied to the public source, generated pages and embe
   for(const [name,page] of [['panel',panel],['index',index],['brochure',brochure]]){
     for(const marker of markers) assert.ok(page.includes(marker),name+' is missing public website feature: '+marker);
   }
-  assert.ok(index.indexOf('id="hs-start"')<index.indexOf('id="hs-konto"')&&index.indexOf('id="hs-konto"')<index.indexOf('id="hs-wejscie"'),'guest guidance reads in order');
+  const guide=['hs-start','hs-wejscie','hs-prawo','hs-konto'].map(id=>index.indexOf('id="'+id+'"'));
+  assert.ok(guide[0]>=0&&guide.every((at,i)=>!i||at>guide[i-1]),'guest guidance reads in order');
   assert.ok(index.includes('panel.html?auth=login&amp;prowadzenie=1'),'guided path hands off to the real sign-in screen');
   assert.match(index, /href="pobierz\.html"/, 'public index must retain real download link');
   const slot=/<(?:section|div)(?: role="group")? id="publicHome"[\s\S]*?<\/(?:section|div)>(?=\s*<section id="authDialog")/;

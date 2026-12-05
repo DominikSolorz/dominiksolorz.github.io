@@ -19,7 +19,7 @@ test('honest sign-up, offer and assistant actions have actual destinations',asyn
   const [home,support,contact]=await Promise.all([
     'design/marketing/home.html','kamera/support-entry.mjs','kamera/marketing-contact.js'
   ].map(read));
-  assert.ok(home.includes('href="panel.html?auth=register"'));
+  assert.ok(home.includes('href="panel.html?auth=register&amp;konto=neon&amp;prowadzenie=1"'));
   assert.ok(home.includes('href="kontakt.html?temat=produkt"'));
   assert.ok((await read('kamera/pytania.html')).includes('data-hs-open-support'));
   assert.ok(support.includes("button.click()"));

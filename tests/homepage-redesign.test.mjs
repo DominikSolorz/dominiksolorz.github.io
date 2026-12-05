@@ -26,7 +26,7 @@ test('public topic pages explain real use cases and privacy responsibilities wit
 
 test('new homepage conversion actions point to actual account and contact paths',async()=>{
  const home=await read('design/marketing/home.html');
- assert.ok(home.includes('href="panel.html?auth=register"'));
+ assert.ok(home.includes('href="panel.html?auth=register&amp;konto=neon&amp;prowadzenie=1"'));
  assert.ok(home.includes('href="kontakt.html?temat=produkt"'));
  assert.ok(home.includes('href="prezentacja.html"'),'homepage leads to the current presentation');
  assert.ok((await read('design/marketing/pytania.html')).includes('data-hs-open-support'));
