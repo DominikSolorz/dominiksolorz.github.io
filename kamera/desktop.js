@@ -1,6 +1,7 @@
 import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=5";
 import {desktopUpdatePresentation} from "./desktop-update-presentation.mjs?v=1";
 import {iconMarkup} from "./ui-icons.mjs?v=1";
+import {mountWindowsLocale, translateWindows, windowsLanguage} from "./desktop-locale.mjs?v=1";
 // HOME SECURITY Desktop: nakładka robocza dla dużego ekranu.
 // Używa tego samego silnika transmisji, zapisu i archiwum co index.html.
 // Nie uruchamia kamery ani nie zmienia jej konfiguracji samodzielnie.
@@ -49,7 +50,7 @@ function mountWindowsRecordingStrip({header, status, app, controls, badge, timer
   action.addEventListener("click", () => {
     if (!allowed() || start.disabled || stop.disabled) return;
     if (running()) {
-      if (window.confirm("Zatrzymać nagrywanie? Podgląd na żywo pozostanie włączony.")) stop.click();
+      if (window.confirm(translateWindows("Zatrzymać nagrywanie? Podgląd na żywo pozostanie włączony.", document.documentElement.dataset.hsWindowsLanguage || "pl"))) stop.click();
     } else start.click();
     paint();
   });
@@ -74,6 +75,7 @@ const desktopRequested = !isTransmitter && document.documentElement.classList.co
 if (desktopRequested) {
   const $ = id => document.getElementById(id);
   const windowsPanel = document.documentElement.dataset.clientRuntime === "windows";
+  const locale = () => windowsPanel && windowsLanguage()==="en" ? "en-GB" : "pl-PL";
   let cameraWorkspace = null;
   document.documentElement.classList.add("desktopMode");
   document.body.classList.add("desktopMode");
@@ -399,7 +401,7 @@ if (desktopRequested) {
   }
   mountRecentEvents(overview.querySelector(".hsEventsCard"), { limit: 4, onAll: () => setActive("events") });
   $("hsRecCard").addEventListener("click", () => $("hsQuickRecord").click());
-  const paintClock = () => { const now = new Date(); $("hsDate").textContent = now.toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); $("hsTime").textContent = now.toLocaleTimeString("pl-PL"); };
+  const paintClock = () => { const now = new Date(); $("hsDate").textContent = now.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }); $("hsTime").textContent = now.toLocaleTimeString(locale()); };
   paintClock(); setInterval(paintClock, 1000);
   $("hsQuickRecord").addEventListener("click", () => { const recording = systemStore.read("recording", 45000).status === "recording"; ($(recording ? "ctrlStop" : "ctrlStart"))?.click(); });
   $("hsQuickSnap").addEventListener("click", () => overview.querySelector(".hsSnap")?.click());
@@ -914,7 +916,19 @@ if (desktopRequested) {
   };
   const router = createRouter({ routes: ["live", "controls", "events", "archive", "settings", "diagnostics"], render: renderRoute });
   const setActive = view => router.navigate(view);
-  document.addEventListener("hs-open-program-settings", event => { event.preventDefault(); setActive("settings"); });
+  document.addEventListener("hs-open-program-settings", event => {
+    if (event.detail?.group === "recording") {
+      if (!windowsPanel || main.hidden || document.body.classList.contains("accessPending")) return;
+      event.preventDefault();
+      setActive("settings");
+      const recordingTab = settingsScreen.querySelector('[data-settings-group="recording"]');
+      recordingTab?.click();
+      recordingTab?.focus({preventScroll:true});
+      return;
+    }
+    event.preventDefault();
+    setActive("settings");
+  });
   homeGuide.querySelectorAll("[data-home-view]").forEach(button => button.addEventListener("click", () => setActive(button.dataset.homeView)));
   document.addEventListener('hs-panel-ready',()=>{if(router.current==='archive')document.dispatchEvent(new Event('hs-open-recordings'));});
   shell.querySelectorAll("[data-desktop-view]").forEach(button => button.addEventListener("click", () => setActive(button.dataset.desktopView)));
@@ -1093,4 +1107,8 @@ if (desktopRequested) {
   // starym pulpicie po aktualizacji. Bez parametru zachowujemy Pulpit.
   const initialView = viewMemory.read(routeParams.get('view'));
   setActive(initialView);
+  if (windowsPanel) {
+    document.addEventListener("hs-windows-language-change", paintClock);
+    mountWindowsLocale();
+  }
 }

@@ -1186,7 +1186,7 @@ function paintMode(m, until = 0) {
 const sender = (() => {
   const peers = new Map();
   let zoomer = null, cropWidth = 0; // zbliżenie: wycinany kadr z pełnej rozdzielczości kamery
-  let stream = null, noisePipeline = null, live = false, heartbeat = null, reportTimer = null, keepAlive = null, camTimer = null, scheduleTimer = null, camAttempt = 0, wakeLock = null, lastCameraError = "";
+  let stream = null, noisePipeline = null, live = false, heartbeat = null, reportTimer = null, keepAlive = null, camTimer = null, scheduleTimer = null, camAttempt = 0, wakeLock = null, lastCameraError = "", cameraFault = "";
   function stopCapture() {
     stream?.getTracks().forEach(track => track.stop());
     stream = null;
@@ -1493,6 +1493,25 @@ const sender = (() => {
     return s;
   }
 
+  function missingVideoTrackMessage() {
+    if (camWaitSince) return "Komputer nadal czeka na dostęp do kamery. Sprawdź stan w Monitoringu.";
+    if (cameraFault) return cameraFault;
+    return "Brak aktywnej ścieżki kamery. Sprawdź stan w Monitoringu.";
+  }
+  function publicCaptureFault(error, openingDevice) {
+    if (!openingDevice) return "Nie udało się przygotować obrazu z kamery. Szczegóły są w Diagnostyce.";
+    switch (error?.name) {
+      case "NotAllowedError": case "SecurityError":
+        return "System nie zezwolił na dostęp do kamery.";
+      case "NotReadableError": case "TrackStartError":
+        return "System nie udostępnił obrazu z kamery. Urządzenie może być zajęte.";
+      case "NotFoundError": case "DevicesNotFoundError":
+        return "System nie znalazł dostępnej kamery.";
+      default:
+        return "Nie udało się otworzyć kamery. Szczegóły są w Diagnostyce.";
+    }
+  }
+
   let camWaitSince = 0; // >0 = czekamy na kamerę (np. okno zgody przeglądarki)
   async function acquireCamera() {
     camWaitSince = Date.now();
@@ -1514,7 +1533,7 @@ const sender = (() => {
         try { await setAudioProfile(prefs.audioProfile || 'clean'); }
         catch(error) { if ($('audioProfileStatus')) $('audioProfileStatus').textContent=error.message; }
       }
-      lastCameraError = ""; $("retryCameraBtn").hidden = true;
+      lastCameraError = ""; cameraFault = ""; $("retryCameraBtn").hidden = true;
       video.srcObject = s; video.muted = true;
       await video.play();
       // Na komputerze z kamerą odsłuch startuje wyciszony, aby nie powstało
@@ -1528,14 +1547,24 @@ const sender = (() => {
       s.getVideoTracks()[0]?.addEventListener("ended", () => { if (live && stream === s) cameraLost(); });
       camAttempt = 0;
       applyMedia();
-      if (prefs.mode !== "preview" && recordingScheduledNow()) await archive.start(s);
-      else archive.stop();
+      if (prefs.mode !== "preview" && recordingScheduledNow()) {
+        // A recorder failure is not a capture failure. Preserve the active preview.
+        try { await archive.start(s); }
+        catch {
+          if (live && stream === s && RECORDING_MODES.has(prefs.mode)) {
+            setStatus("Nie potwierdzono rozpoczęcia nagrywania. Szczegóły są w Diagnostyce.");
+          }
+        }
+      } else archive.stop();
+      // An explicit stop/off or switch may have changed the stream while awaiting the recorder.
+      if (!live || stream !== s || prefs.mode === "off") return false;
       if (prefs.detect) detector.start(s, video);
       return true;
     } catch (e) {
       camWaitSince = 0;
       if (stream) stopCapture();
       else captured?.getTracks().forEach(track => track.stop());
+      cameraFault = publicCaptureFault(e, !captured);
       lastCameraError = `${cameraErrorMessage(e)} [${e?.name || "błąd"}]`;
       showPlaceholder(lastCameraError);
       $("retryCameraBtn").hidden = false;
@@ -1545,6 +1574,7 @@ const sender = (() => {
   }
 
   function cameraLost() {
+    cameraFault = "Utracono obraz z kamery po jej uruchomieniu.";
     archive.stop(); detector.stop(); closeAll();
     zoomer?.stop(); zoomer = null;
     stopCapture();
@@ -1670,6 +1700,7 @@ const sender = (() => {
   async function start() {
     if (live) return;
     if (!claimSenderLock()) {
+      cameraFault = "Kamera działa już w innym oknie na tym komputerze.";
       $("startBtn").hidden = false; $("stopBtn").hidden = true;
       showLive(""); showPlaceholder("Kamera działa już w innym oknie na tym komputerze.");
       setStatus("Nie uruchomiono drugiej kamery, aby nie powstały podwójne nagrania.");
@@ -1824,7 +1855,7 @@ const sender = (() => {
     }).catch(() => {});
   }
 
-return { setAudioProfile, start, stop, restart, forceReload, takeover, setMedia, setLight, applyMedia, retryCamera, switchCamera, listCameras, applyRecordingPlan, notifyViewers, setQuality, setMode, beat: () => beat(), get live() { return live; }, get hasCamera() { return !!stream?.getVideoTracks().some(track => track.readyState === "live"); } };
+return { setAudioProfile, start, stop, restart, forceReload, takeover, setMedia, setLight, applyMedia, retryCamera, switchCamera, listCameras, applyRecordingPlan, notifyViewers, setQuality, setMode, missingVideoTrackMessage, beat: () => beat(), get live() { return live; }, get hasCamera() { return !!stream?.getVideoTracks().some(track => track.readyState === "live"); } };
 })();
 
 // ---------- PODGLĄD (telefon) ----------
@@ -2210,10 +2241,12 @@ const commandDispatcher = new CommandDispatcher({ handlers: {
     if (!sender.live && mode === "off") { prefs.mode = "off"; savePrefs(); return { mode: "off", recording: false, hasCamera: false }; }
     if (!sender.live && mode !== "off") await sender.start();
     await sender.setMode(mode, minutes);
-    if (mode !== "off" && !sender.hasCamera) throw new Error("Brak aktywnej ścieżki kamery.");
+    if (mode !== "off" && !sender.hasCamera) throw new Error(sender.missingVideoTrackMessage());
     const state=archive.status();
-    if(RECORDING_MODES.has(prefs.mode)&&recordingScheduledNow()&&!state.recording)throw new Error(state.recordingError||"Rejestrator nie potwierdził startu zapisu.");
-    return { mode: prefs.mode, recording: state.recording, hasCamera: sender.hasCamera, reason:state.reason };
+    const constrainedBySchedule = RECORDING_MODES.has(prefs.mode) && !recordingScheduledNow();
+    if(RECORDING_MODES.has(prefs.mode)&&!constrainedBySchedule&&!state.recording)throw new Error(state.recordingError||"Rejestrator nie potwierdził startu zapisu.");
+    return { mode: prefs.mode, recording: state.recording, hasCamera: sender.hasCamera, reason:state.reason,
+      ...(constrainedBySchedule && !state.recording ? { recordingBlock:"outside-schedule" } : {}) };
   },
   restart: async () => {
     await sender.restart();
@@ -2651,10 +2684,26 @@ if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   window.addEventListener('pagehide',event=>{if(!event.persisted){clearInterval(webUpdateInterval);webUpdates.dispose();}});
 }
 $("startBtn").addEventListener("click", () => sender.start());
-function setControlAction(text, kind = "") {
+function setControlAction(text, kind = "", showRecordingSettings = false) {
   const status = $("ctrlActionStatus");
   status.textContent = text;
   status.dataset.kind = kind;
+  let action = $("ctrlRecordingScheduleSettings");
+  if (showRecordingSettings && !action) {
+    action = document.createElement("button");
+    action.id = "ctrlRecordingScheduleSettings";
+    action.type = "button";
+    action.className = "btn ghost";
+    action.textContent = "Otwórz ustawienia nagrywania";
+    action.addEventListener("click", () => {
+      if (!canControlCamera() || $("app")?.hidden !== false) return;
+      document.dispatchEvent(new CustomEvent("hs-open-program-settings", {
+        cancelable: true, detail: { group: "recording" }
+      }));
+    });
+    status.after(action);
+  }
+  if (action) action.hidden = !showRecordingSettings;
 }
 async function runControl(button, pendingText, doneText, task) {
   if (button.disabled) return;
@@ -2663,8 +2712,14 @@ async function runControl(button, pendingText, doneText, task) {
   setControlAction(pendingText, "pending");
   try {
     const result = await task();
-    const confirmed = result?.mode === "record" && !result.recording ? "Zapis nie rozpoczął się — poza godzinami harmonogramu. Sprawdź Ustawienia → Nagrywanie." : doneText;
-    setControlAction(confirmed, "ok");
+    const noRecording = result?.mode === "record" && result.recording !== true;
+    const scheduleBlocked = result?.recording === false && noRecording && result.recordingBlock === "outside-schedule";
+    const confirmed = scheduleBlocked
+      ? "Nagrywanie nie rozpoczęło się: teraz jest poza godzinami harmonogramu. Podgląd na żywo pozostaje włączony."
+      : noRecording ? "Nie potwierdzono rozpoczęcia nagrywania. Sprawdź stan w Monitoringu." : doneText;
+    const windowsPanel = document.documentElement.dataset.clientRuntime === "windows"
+      && (window.__HOME_SECURITY_DESKTOP__ === true || Boolean(window.chrome?.webview));
+    setControlAction(confirmed, noRecording ? "error" : "ok", scheduleBlocked && windowsPanel);
     toastMsg(confirmed);
   } catch (error) {
     const message = error?.uncertain ? error.message : `Nie wykonano polecenia: ${error?.message || "błąd kamery"}`;
