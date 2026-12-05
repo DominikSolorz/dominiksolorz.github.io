@@ -439,3 +439,8 @@ main[data-hs-legal-book="jak-dziala"] .hsHowArtSlot .hsHowPop{margin-block:.55re
  main[data-hs-legal-book="jak-dziala"] .hsBookQuill::after{width:26px;height:35px}
  main[data-hs-legal-book="jak-dziala"] .hsHowStage{max-width:min(100%,230px)}
 }
+/* Give the pop-up art, its caption and the moving pen non-overlapping paint areas. */
+main[data-hs-legal-book="jak-dziala"] .hsHowStage{margin-block-end:26px;clip-path:inset(-32px -28px -13px)}
+main[data-hs-legal-book="jak-dziala"] .hsHowStage::before{inset-block-end:13%;box-shadow:0 6px 12px #684328}
+main[data-hs-legal-book="jak-dziala"] .hsHowPop figcaption{padding:.32rem .55rem .32rem .6rem;background:#fff2d6}
+main[data-hs-legal-book="jak-dziala"] .hsBookQuill::after{left:3px}
