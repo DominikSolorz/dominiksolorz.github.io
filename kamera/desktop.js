@@ -28,10 +28,14 @@ function mountWindowsRecordingStrip({header, status, app, controls, badge, timer
     const active = running();
     strip.hidden = !allowed();
     strip.dataset.recording = String(active);
-    elapsed.textContent = active ? timer.textContent.trim() || "00:00:00" : "—";
+    const pending = start.disabled || stop.disabled;
+    const value = active ? timer.textContent.trim() || "00:00:00" : "wył.";
+    if(elapsed.textContent!==value)elapsed.textContent=value;
+    action.setAttribute("aria-busy", String(pending));
     indicator.setAttribute("aria-label", active ? "Nagrywanie aktywne" : "Nagrywanie nieaktywne");
-    action.textContent = active ? "Zatrzymaj zapis" : "Nagrywaj";
-    action.disabled = start.disabled || stop.disabled;
+    const label = pending ? "Czekaj…" : active ? "Zatrzymaj zapis" : "Nagrywaj";
+    if(action.textContent!==label)action.textContent=label;
+    action.disabled = pending;
   }
   function place() {
     // The archive/fullscreen header is outside the normal Windows toolbar.
@@ -773,7 +777,7 @@ if (desktopRequested) {
     }
     else if (go === "map") document.querySelector(".mobileMapOpen")?.click();
   }));
-  document.addEventListener("hs-recordings-closed", () => setActive("live"));
+  document.addEventListener("hs-recordings-closed", () => { if (!windowsPanel || router.current==="archive") setActive("live"); });
   const mountWindowsAccount = (actions, profile, logout) => {
     const footer = document.createElement("div");
     footer.className = "desktopProfileDock";

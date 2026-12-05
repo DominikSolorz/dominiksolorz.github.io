@@ -6253,3 +6253,11 @@ body.desktopRefined .desktopRecordingAction:hover:not(:disabled){background:#522
 html.desktopMode body.desktopRefined #stage.desktopWindowsStage .hsLiveBar #audioHud:not(.audioExpanded) .audioVolume{
   display:none!important
 }
+body.desktopRefined .archiveDesktopDvr .dvrBadge:not([hidden]){
+  white-space:normal;overflow-wrap:anywhere;line-height:1.55
+}
+@media(max-width:850px){
+ html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined .topbar .hsHeadActions{gap:4px;padding-inline:0}
+ body.desktopRefined .topbar .desktopRecordingStrip:not([hidden]){gap:5px;margin-inline:4px}
+ body.desktopRefined .archiveDesktopDvr .archiveModalHead{align-items:flex-start}
+}

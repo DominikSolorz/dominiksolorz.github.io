@@ -40,18 +40,20 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   let downloadQueue = Promise.resolve(), playRevision = 0, embedded = false, desktopArchive = false;
   const thumbnails = new Map(); // bounded decoded frames; no background video downloads
   let archiveReadState={connected:false};
-  let archiveModal = null, restoreStage = null, restoreDvr = null, restoreList = null, restoreStorage = null;
+  let archiveModal = null, returnFocus = null, restoreStage = null, restoreDvr = null, restoreList = null, restoreStorage = null;
 
   // Prawy klik na obrazie otwiera pełne archiwum. To te same działające elementy,
   // więc w oknie jest prawdziwy obraz kamery/odtwarzacz i prawdziwy pasek doby.
   function openArchive() {
     if (archiveModal) return Promise.resolve();
+    returnFocus = document.activeElement;
     restoreStage = document.createComment("kamera-stage");
     restoreDvr = document.createComment("kamera-dvr");
     stage.before(restoreStage); root.before(restoreDvr);
     if (listRoot) { restoreList = document.createComment("kamera-dvr-list"); listRoot.before(restoreList); }
-    const closeBtn = el("button", { className: "archiveClose", type: "button", textContent: "● Wróć na żywo", onclick: () => closeArchive() });
     desktopArchive = document.documentElement.classList.contains("desktopMode");
+    const isWindows = document.documentElement.dataset.clientRuntime==="windows";
+    const closeBtn = el("button", { className: "archiveClose", type: "button", textContent: isWindows ? "‹ Wróć" : "● Wróć na żywo", onclick: () => closeArchive() });
     const hint = el("p", { className: "archiveHint", textContent: desktopArchive
       ? "Wybierz dzień, a potem nagranie. Przeglądanie archiwum nie zmienia stanu zapisu."
       : "Wybierz dzień i nagranie. Kolorowe odcinki na osi czasu oznaczają dostępny zapis. Kamera i nagrywanie działają niezależnie od tego widoku." });
@@ -103,15 +105,37 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     archiveModal.remove(); archiveModal = null; restoreStage = restoreDvr = restoreList = null;
     document.body.classList.remove("archiveOpen");
     document.dispatchEvent(new Event("hs-recordings-closed"));
+    if(returnFocus?.isConnected && returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
+    returnFocus=null;
   }
   liveStage.addEventListener("contextmenu", e => {
     if (e.target.closest("#zoomBar, #startHere")) return;
     e.preventDefault(); openArchive();
   });
   document.addEventListener("keydown", e => {
-    if(e.key!=="Escape")return;
-    if(fullDialog.open){e.preventDefault();e.stopPropagation();closeClipFullscreen();}
-    else if(archiveModal){e.preventDefault();e.stopPropagation();closeArchive();}
+    if(e.key==="Escape"){
+      if(fullDialog.open){e.preventDefault();e.stopPropagation();closeClipFullscreen();}
+      else if(archiveModal){e.preventDefault();e.stopPropagation();closeArchive();}
+      return;
+    }
+    const modal=fullDialog.open?fullDialog:archiveModal;
+    if(!desktopArchive || !modal || !modal.contains(document.activeElement))return;
+    if(e.key==="Tab" && !fullDialog.open){
+      const focusable=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],summary')]
+        .filter(el=>el.tabIndex>=0 && el.getClientRects().length);
+      const target=e.shiftKey?focusable.at(-1):focusable[0];
+      const edge=e.shiftKey?focusable[0]:focusable.at(-1);
+      if(target && document.activeElement===edge){e.preventDefault();target.focus();}
+      return;
+    }
+    if(clipControls.hidden || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+       e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+    if(e.key==="ArrowLeft")scrubTo(playback.currentTime-1);
+    else if(e.key==="ArrowRight")scrubTo(playback.currentTime+1);
+    else if(e.key.toLowerCase()==="k")clipToggle.click();
+    else if(e.key.toLowerCase()==="f")fullDialog.open?closeClipFullscreen():openClipFullscreen();
+    else return;
+    e.preventDefault();e.stopPropagation();
   });
   document.addEventListener("hs-open-recordings", openArchive);
   document.addEventListener("hs-close-recordings",closeArchive);
@@ -122,6 +146,11 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     await openArchive();
     const targetDay=dayKey(new Date(at));
     if(targetDay!==day)await setDay(targetDay,true);
+    if(!archiveModal)return;
+    if(desktopArchive){
+      selectedArchiveDay=targetDay;
+      paintDayCards();drawLib();
+    }
     cursor=at;draw();
     const f=fileAt(at);
     if(desktopArchive)stage.hidden=false;
@@ -129,7 +158,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     progressBadge.hidden=false;
     progressBadge.textContent=f?.recording
       ?`Fragment z ${hms(at)} jest jeszcze zapisywany na komputerze. Będzie do obejrzenia po zamknięciu pliku. Możesz odtworzyć ostatnie gotowe nagranie.`
-      :`Brak nagrania z ${hms(at)}. Cofanie działa tylko wtedy, gdy komputer z kamerą nagrywa.`;
+      :`Brak nagrania z ${hms(at)}. Wybierz inny zapis z listy albo inną datę.`;
     latestButton.hidden=!files.some(x=>!x.recording);
   }
   document.addEventListener("hs-open-recordings-at",e=>{void openAt(Number(e.detail?.at));});
@@ -792,6 +821,14 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     paintCompactDvr(embedded);
     playback.controls=!embedded;
     paintClipButtons();
+    if(desktopArchive && embedded){
+      clipFull.title="Pełny ekran (F)";
+      clipFull.setAttribute("aria-keyshortcuts","F");
+      clipToggle.title="Odtwórz lub wstrzymaj (K)";
+      clipToggle.setAttribute("aria-keyshortcuts","K");
+      scrubBack.title="Cofnij o sekundę (strzałka w lewo)";
+      scrubAhead.title="Przesuń o sekundę (strzałka w prawo)";
+    }
     listTitle.textContent=embedded?"Nagrania z wybranego dnia":"Lista nagrań (archiwum)";
     if (embedded) { stage.hidden = !playing; drawLib(); paintDayCards(); refreshSavedDays(); }
     else { goLive(); cache.clear(); }
