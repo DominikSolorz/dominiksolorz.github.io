@@ -1,6 +1,6 @@
 // Ekran blokady z klawiaturą PIN (telefon) i wpisywaniem z klawiatury (komputer).
 import { beginDesktopAccessClock } from "./desktop-update-overlay.mjs?v=5";
-import { unlock } from "./access.js?v=23";
+import { unlock } from "./access.js?v=24";
 
 export function requireAccess({bindRemote} = {}) {
   const root = document.getElementById("lock");

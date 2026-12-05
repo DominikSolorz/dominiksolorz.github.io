@@ -1,10 +1,13 @@
 // Use Neon by default for web owner and sign-in links, including existing
 // shortcuts without konto=neon. The native WebView selects its own backend.
-export function isNeonAccountRoute(search, userAgent = "") {
-  // The installed Android WebView blocks external OAuth navigation and
-  // has no handoff back to this panel yet. Keep its existing account flow.
-  if (/\bHomeSecurityNative\/\S+ Android\b/.test(userAgent)) return false;
+export function isNeonAccountRoute(search, userAgent = "", androidHandoffAvailable = false) {
   const params = new URLSearchParams(search);
+  // Only an opt-in, verified Android App Link build can select Neon.
+  if (/\bHomeSecurityNative\/\S+ Android\b/.test(userAgent)) {
+    return androidHandoffAvailable === true && !params.has("odbiorca") &&
+      !params.has("code") && !params.has("access_token") &&
+      params.getAll("konto").join() === "neon" && params.getAll("panel").join() === "owner";
+  }
   if (params.has("odbiorca")) return false;
   if (params.has("konto")) return params.get("konto") === "neon";
   // Keep the legacy sign-up and recovery routes separate from owner login.

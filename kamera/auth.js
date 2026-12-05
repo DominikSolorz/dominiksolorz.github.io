@@ -6,11 +6,14 @@ import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
 import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
 
 import { recentAccounts } from "./recent-accounts.mjs?v=1";
+import { androidOAuthBridge, beginAndroidNeonAuthorization, isAndroidNative } from "./android-neon-oauth.mjs?v=1";
 
 const { createClient } = window.supabase;
+const androidNative = isAndroidNative(navigator.userAgent);
+const androidBridge = androidNative ? androidOAuthBridge() : null;
 export const usesNeonAccounts = window.chrome?.webview
   ? window.__HOME_SECURITY_NEON_OAUTH__ === true
-  : isNeonAccountRoute(location.search, navigator.userAgent);
+  : isNeonAccountRoute(location.search, navigator.userAgent, Boolean(androidBridge));
 export const accountClient = usesNeonAccounts ? await createNeonWebAccountClient() : createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: window.chrome?.webview ? "pkce" : "implicit", storageKey: "home-security-account-v1" },
 });
@@ -129,6 +132,7 @@ let googleLoginController = null;
 async function signInWithGoogle(email = "") {
   if (googleLoginPending) return;
   const native = !!window.chrome?.webview;
+  const android = Boolean(usesNeonAccounts && androidBridge);
   if (native && window.__HOME_SECURITY_ACCOUNT_OAUTH__ !== true) {
     message("Zaktualizuj HOME SECURITY Desktop, aby zalogować się przez Google.", true);
     return;
@@ -138,13 +142,14 @@ async function signInWithGoogle(email = "") {
   googleLoginController = new AbortController();
   const button = $("googleLoginBtn"), cancel = $("cancelGoogleLogin");
   if (button) button.disabled = true;
-  if (cancel) cancel.hidden = !native;
-  message(email && usesNeonAccounts ? `W Google wybierz konto ${email}. Panel nadal wymaga PIN-u.` : native ? "Dokończ logowanie Google w otwartej przeglądarce. Następnie wróć do programu i wpisz PIN." : "Przekierowuję do Google. Po potwierdzeniu konta nadal wymagany będzie PIN.");
+  if (cancel) cancel.hidden = !native && !android;
+  message(email && usesNeonAccounts ? `W Google wybierz konto ${email}. Panel nadal wymaga PIN-u.` : (native || android) ? "Dokończ logowanie Google w otwartej przeglądarce. Następnie wróć do programu i wpisz PIN." : "Przekierowuję do Google. Po potwierdzeniu konta nadal wymagany będzie PIN.");
   try {
-    if (native && usesNeonAccounts) {
+    if ((native || android) && usesNeonAccounts) {
       const signal = googleLoginController.signal;
-      const authorizeUrl = await beginDesktopNeonAuthorization({ signal });
-      const verifier = await desktopNeonVerifier(authorizeUrl, { signal });
+      const verifier = android
+        ? await beginAndroidNeonAuthorization({ signal, bridge: androidBridge })
+        : await desktopNeonVerifier(await beginDesktopNeonAuthorization({ signal }), { signal });
       const url = new URL(location.href);
       url.searchParams.set("neon_auth_session_verifier", verifier);
       history.replaceState(history.state, "", url.href);
@@ -156,7 +161,17 @@ async function signInWithGoogle(email = "") {
         url.searchParams.delete("neon_auth_session_verifier");
         history.replaceState(history.state, "", url.href);
       }
-      await continueWithSession();
+      if (android) {
+        let mapped;
+        try {
+          mapped = await currentAccountUser();
+          if (!mapped) throw new Error("Nie potwierdzono przypisania konta Google do HOME SECURITY.");
+        } catch (error) {
+          await accountClient.auth.signOut({ scope: "local" }).catch(() => {});
+          throw error;
+        }
+        await continueWithSession(mapped); // The normal owner flow still requires the existing PIN.
+      } else await continueWithSession();
       return;
     }
     const { data, error } = await accountClient.auth.signInWithOAuth({
