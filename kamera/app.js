@@ -2458,6 +2458,14 @@ function showViewer() {
   $("roleBtn").textContent = "To jest komputer z kamerą — nadawaj z niego";
   $("roleBtn").hidden = !IS_DESKTOP;
   applyControlVisibility();
+  if(!MOBILE_OWNER_APP && !RECEIVER_ONLY && !desktopRewind){
+    desktopRewind=mountLiveRewind({target:$("stage"),read:at=>viewer.readRewind(at),onReview:on=>{if(on)silenceRewindPreview();}});
+    const sync=()=>desktopRewind.setAvailable($("topStatus").classList.contains("live")&&!$("app").hidden);
+    const observer=new MutationObserver(sync);
+    observer.observe($("topStatus"),{attributes:true,attributeFilter:["class"]});
+    observer.observe($("app"),{attributes:true,attributeFilter:["hidden"]});
+    sync();
+  }
   if (MOBILE_OWNER_APP) {
     const syncMobileViewer = view => {
       dvr.setEmbedded(view === "recordings");
@@ -2475,14 +2483,6 @@ function showViewer() {
     });
   } else {
     viewer.start();
-    if(!RECEIVER_ONLY && !desktopRewind){
-      desktopRewind=mountLiveRewind({target:$("stage"),read:at=>viewer.readRewind(at),onReview:on=>{if(on)silenceRewindPreview();}});
-      const sync=()=>desktopRewind.setAvailable($("topStatus").classList.contains("live")&&!$("app").hidden);
-      const observer=new MutationObserver(sync);
-      observer.observe($("topStatus"),{attributes:true,attributeFilter:["class"]});
-      observer.observe($("app"),{attributes:true,attributeFilter:["hidden"]});
-      sync();
-    }
   }
 }
 
