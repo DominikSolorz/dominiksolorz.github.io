@@ -27,8 +27,9 @@ import { closeRecordingFragment } from './close-recording-fragment.mjs?v=1';
 import { createPictureInPicture } from './picture-in-picture.mjs?v=1';
 import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=34";
 import { mountDvr } from "./dvr-ui.js?v=110";
-import { accountClient, usesNeonAccounts } from "./auth.js?v=17";
-import { currentAccountUser, requestPasswordReset, changeCurrentPin } from "./auth.js?v=17";
+import { accountLoginUrl } from "./recent-accounts.mjs?v=1";
+import { accountClient, usesNeonAccounts } from "./auth.js?v=18";
+import { currentAccountUser, requestPasswordReset, changeCurrentPin, rememberSignedOutAccount } from "./auth.js?v=18";
 import { mountAccountUI } from "./account-ui.mjs?v=5";
 import { audioConstraints, applyAudioProfile, audioStatus } from './audio-profile.mjs?v=2';
 import { createCleanAudioStream } from './audio-cleaner.mjs?v=3';
@@ -3078,10 +3079,8 @@ if (RECEIVER_ONLY) {
       } catch (error) { if (wasLive) await archive.abortUpdate(); throw error; }
       sender.stop(); viewer.stop(); lock(); ACCESS_KEY = null;
       sessionStorage.removeItem("hs-device-entry-v1");
-      const loginUrl = new URL(location.pathname, location.origin);
-      loginUrl.searchParams.set("auth", "login");
-      if (usesNeonAccounts) loginUrl.searchParams.set("konto", "neon");
-      location.replace(loginUrl.href);
+      rememberSignedOutAccount(panelAccount);
+      location.replace(accountLoginUrl(location.href, usesNeonAccounts ? "neon" : "supabase"));
     },
     onError: toastMsg,
   });
