@@ -34,6 +34,6 @@ export function guestRuntimeConfig(env){
        !neonHost.test(api.hostname)||!identityPath.test(api.pathname))return null;
     if(!production&&!/^\/hs_guest_preview\/rest\/v1\/?$/.test(api.pathname))return null;
     if(production&&/^\/hs_guest_preview\/rest\/v1\/?$/.test(api.pathname))return null;
-    return {dbUrl:db.href,identityUrl:api.href,origin,origins:[...new Set(origins)],token,codeKey};
+    return {mode,dbUrl:db.href,identityUrl:api.href,origin,origins:[...new Set(origins)],token,codeKey};
   } catch {return null;}
 }

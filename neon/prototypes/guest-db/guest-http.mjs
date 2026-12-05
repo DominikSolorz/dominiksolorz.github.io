@@ -58,7 +58,7 @@ export function createGuestHandler({origin,query,auth,ownsCamera,allowAttempt,ma
            new Set(d.capabilities).size!==d.capabilities.length || d.capabilities.some(x=>!CAPS.has(x)) ||
            !Number.isInteger(d.minutes) || d.minutes<15 || d.minutes>43200 || !Number.isInteger(start) || start<0 || start>43200) return fail(400);
         if(!await allowAttempt('issue',id)) return fail(429);
-        if(!await ownsCamera(id,d.camera)) return fail(403);
+        if(!await ownsCamera(id,d.camera,request)) return fail(403);
         let manualCode, invitationId, accessWindow;
         const {token,expiresAt}=await issueGuestQr({
           nextSerial:async()=> (await query("select nextval('hs_guest_private.invitation_serial')::text as serial",[])).rows[0].serial,

@@ -1,7 +1,7 @@
 // Node handler; each environment requires a separately scoped configuration.
 import {Readable} from 'node:stream';
 import {neon} from '@neondatabase/serverless';
-import {createGuestGateway} from './guest-gateway.mjs';
+import {createGuestGateway,neonCameraOwnershipResolver} from './guest-gateway.mjs';
 import {guestRuntimeConfig} from './guest-deployment-config.mjs';
 let gateway;
 const table='hs_guest_private';
@@ -14,7 +14,7 @@ function gatewayFromConfig(config){
     panelOrigins:config.origins,
     neonDataApiUrl:config.identityUrl,
     query,
-    ownsCamera:async(owner,camera)=>(await query(`select exists(select 1 from ${table}.camera_owner
+    ownsCamera:config.mode==='production'?neonCameraOwnershipResolver({dataApiUrl:config.identityUrl}):async(owner,camera)=>(await query(`select exists(select 1 from ${table}.camera_owner
       where owner_id=$1 and camera_id=$2 and enabled) as allowed`,[owner,camera])).rows[0]?.allowed===true,
     allowAttempt:async(action,actor)=>{
       if(!Object.hasOwn(limits,action))return false;

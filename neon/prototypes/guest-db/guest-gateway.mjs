@@ -6,11 +6,30 @@ const NEON_HOST=/^ep-[a-z0-9-]+(?:\.[a-z0-9-]+)*\.neon\.(?:tech|build)$/i;
 const JWT=/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 const VALID_PATH=/^\/guest\/(issue|accept|revoke|permissions|live-grant|turn)$/;
 const header=(status,extra={})=>new Response(null,{status,headers:{'cache-control':'no-store','referrer-policy':'no-referrer',...extra}});
-export function neonAccountResolver({dataApiUrl,fetcher=fetch}){
+function identityEndpoint(dataApiUrl,route){
   const u=new URL(dataApiUrl);
   if(u.protocol!=='https:'||u.port||u.username||u.password||u.search||u.hash||!NEON_HOST.test(u.hostname)||
      !/^\/[A-Za-z_][A-Za-z0-9_]*\/rest\/v1\/?$/.test(u.pathname))throw new TypeError('Expected fixed Neon Data API URL');
-  u.pathname=u.pathname.replace(/\/$/,'')+'/rpc/account_id';
+  u.pathname=u.pathname.replace(/\/$/,'')+'/'+route;
+  return u;
+}
+export function neonCameraOwnershipResolver({dataApiUrl,fetcher=fetch}){
+  const cameras=identityEndpoint(dataApiUrl,'user_cameras');
+  return async (owner,camera,request)=>{
+    const token=request?.headers.get('authorization');
+    if(!UUID.test(owner)||!UUID.test(camera)||!token||token.length>8192||!JWT.test(token))return false;
+    const url=new URL(cameras);
+    url.search=new URLSearchParams({select:'id,owner_id',id:'eq.'+camera,owner_id:'eq.'+owner,enabled:'eq.true',limit:'2'}).toString();
+    const res=await fetcher(url.href,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),
+      headers:{authorization:token,accept:'application/json','accept-profile':'hs_api'}});
+    if(res.status===401||res.status===403)return false;
+    if(!res.ok)throw new Error('Neon camera ownership service unavailable');
+    const data=await res.json();
+    return Array.isArray(data)&&data.length===1&&data[0]?.id===camera&&data[0]?.owner_id===owner;
+  };
+}
+export function neonAccountResolver({dataApiUrl,fetcher=fetch}){
+  const u=identityEndpoint(dataApiUrl,'rpc/account_id');
   return async request=>{
     const token=request.headers.get('authorization');
     if(!token||token.length>8192||!JWT.test(token))return null;
