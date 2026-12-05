@@ -164,6 +164,7 @@ final class NativeBook {
 
         ValueAnimator turn = ValueAnimator.ofFloat(0f, 1f);
         running = turn;
+        stage.setTag(R.id.nativeBookStage, turn);
         turn.setDuration(TURN_MILLIS);
         turn.setInterpolator(new AccelerateDecelerateInterpolator());
         turn.addUpdateListener(a -> {
@@ -182,6 +183,7 @@ final class NativeBook {
                 stage.getOverlay().remove(leaf);
                 leaf.setImageDrawable(null);
                 stage.setTag(null);
+                stage.setTag(R.id.nativeBookStage, null);
                 stage.setMinimumHeight(oldMinHeight);
                 running = null;
                 close.setEnabled(true); action.setEnabled(true);

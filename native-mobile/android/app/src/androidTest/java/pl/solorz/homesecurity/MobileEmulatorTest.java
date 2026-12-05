@@ -226,6 +226,26 @@ public class MobileEmulatorTest {
         }, 8000);
     }
 
+    private void captureBookTurn(ActivityScenario<MainActivity> scenario, int button, String name) throws Exception {
+        scenario.onActivity(a -> {
+            View stage = a.findViewById(R.id.nativeBookStage);
+            assertTrue(stage.getWidth() > 0 && stage.getHeight() > 0);
+            assertTrue(a.findViewById(button).performClick());
+            assertEquals("book-turn", stage.getTag());
+            Object state = stage.getTag(R.id.nativeBookStage);
+            assertTrue("A real leaf animator must start", state instanceof android.animation.ValueAnimator);
+            android.animation.ValueAnimator animation = (android.animation.ValueAnimator) state;
+            animation.setCurrentPlayTime(650);
+            animation.pause();
+        });
+        capture(scenario, name);
+        scenario.onActivity(a -> {
+            Object state = a.findViewById(R.id.nativeBookStage).getTag(R.id.nativeBookStage);
+            assertTrue(state instanceof android.animation.ValueAnimator);
+            ((android.animation.ValueAnimator) state).resume();
+        });
+    }
+
     @Test public void g_nativeBookTurnsAndKeepsDirectMonitoring() throws Exception {
         final String oldScale = device.executeShellCommand("settings get global animator_duration_scale").trim();
         device.executeShellCommand("settings put global animator_duration_scale 1");
@@ -241,20 +261,14 @@ public class MobileEmulatorTest {
             assertTrue(visible(scenario,R.id.navHome));
             capture(scenario,"09-native-book-cover");
             waitFor(android.animation.ValueAnimator::areAnimatorsEnabled,8000);
-            scenario.onActivity(a->a.findViewById(R.id.nativeBookOpen).performClick());
-            waitForBookLeaf(scenario,true);
-            SystemClock.sleep(480);
-            capture(scenario,"09b-native-book-opening-frame");
+            captureBookTurn(scenario,R.id.nativeBookOpen,"09b-native-book-opening-frame");
             waitForBookLeaf(scenario,false);
             assertTrue(visible(scenario,R.id.nativeBookReader));
             scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,1,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
             assertFalse("No duplicate monitoring card below the open book",visible(scenario,R.id.liveCard));
             assertTrue("Bottom monitoring route stays visible",visible(scenario,R.id.navHome));
             capture(scenario,"10-native-book-paper");
-            scenario.onActivity(a->a.findViewById(R.id.nativeBookNext).performClick());
-            waitForBookLeaf(scenario,true);
-            SystemClock.sleep(480);
-            capture(scenario,"10b-native-book-turn-frame");
+            captureBookTurn(scenario,R.id.nativeBookNext,"10b-native-book-turn-frame");
             waitForBookLeaf(scenario,false);
             scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,2,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
             capture(scenario,"11-native-book-monitoring-chapter");
