@@ -6083,3 +6083,22 @@ html:is(.desktopMode,.mobileOwnerMode) #app .hsLiveRewindBar input[type="range"]
   appearance:none;-webkit-appearance:none;margin-top:-7px;width:20px;height:20px;border-radius:50%;
   border:2px solid #ffd1d8!important;background:#ff3357!important
 }
+
+/* Saved days come first, with playback opened only after a clip is selected. */
+.dvrDayCards:not([hidden]){display:grid;gap:7px;margin:0 0 12px;color:#fff}
+.dvrDayCards h2{margin:0;color:#faf3f6;font-size:clamp(18px,5vw,25px)}
+.dvrDayCardStatus{margin:0;color:#c6bbc2;font-size:13px}
+.dvrDayCardList{display:grid;gap:12px;max-height:42dvh;overflow-y:auto;overscroll-behavior:contain}
+.dvrDayMonth h3{margin:3px 0 5px;color:#e3cdd5;font-size:13px;font-weight:650}
+.dvrDayGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(114px,1fr));gap:7px}
+.dvrDayTile{display:grid;justify-items:start;gap:4px;padding:8px 10px;min-height:59px;border:1px solid #55434b;border-radius:10px;background:#1a1418;color:#fff;text-align:start}
+.dvrDayTile small{color:#d0b8c2}
+.dvrDayTile[aria-pressed=true]{border-color:#ff4265;background:#3a1924}
+.dvrDayTile:focus-visible{outline:2px solid #ff8397;outline-offset:-2px}
+.dvrCompact .dvrSavedDayRow{display:none!important}
+.hsLiveRewind:not(.hsReviewOpen) .hsLiveRewindBar:not([hidden]){
+  grid-template-columns:1fr;padding:0 10px 0;background:#17101595
+}
+.hsLiveRewind:not(.hsReviewOpen) :is(.hsLiveRewindAt,.hsLiveRewindStatus){display:none}
+.hsLiveRewind:not(.hsReviewOpen) .hsLiveRewindBar input[type="range"]{height:36px}
+.hsLiveRewindBar .hsRewindArchive:not([hidden]){grid-column:2;min-height:36px;font-size:12px}
