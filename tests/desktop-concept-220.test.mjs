@@ -105,7 +105,8 @@ test('native Windows navigation groups secondary tools and preserves matching ca
  assert.ok(compact,'the compact menu must not run in desktop browsers or PWA');
  assert.match(compact,/createElement\("details"\)/);
  assert.match(compact,/createElement\("summary"\)/);
- for(const tool of ['map','schedule','diagnostics','ctrl','updates']) assert.ok(compact.includes('"'+tool+'"'),tool+' is still reachable');
+ for(const tool of ['map','schedule','diagnostics','ctrl']) assert.ok(compact.includes('"'+tool+'"'),tool+' is still reachable');
+ assert.doesNotMatch(desktop,/data-hs-go="updates"|desktop\.update\.check/, 'no manual check; the native offer appears automatically');
  assert.match(compact,/profile\.title = "Mój profil"/);
  assert.match(compact,/textContent = "Dom"/);
  assert.match(css,/\.desktopMore:not\(\[open\]\)>\.desktopMoreTools\{display:none\}/);

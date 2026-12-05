@@ -113,7 +113,6 @@ if (desktopRequested) {
       <hr class="hsNavSep">
       <button type="button" class="hsNavLink" data-hs-go="ctrl"><i>${navIcon('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/><path d="M4 12h6M14 12h6"/><circle cx="12" cy="12" r="2.2"/>')}</i><span><b>Sterowanie</b><small>tryb pracy i zapis</small></span></button>
       <button type="button" class="hsNavLink" data-hs-go="account"><i>${navIcon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')}</i><span><b>Konta</b><small>profil i dostęp</small></span></button>
-      <button type="button" class="hsNavLink" data-hs-go="updates"><i>${navIcon('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>')}</i><span><b>Aktualizacje</b><small>wersja programu</small></span></button>
     </nav>
     <button type="button" class="hsSideStatus" id="hsSideStatus" data-tone="off"><span class="hsShield">${ICONS.shield}</span><span><b id="hsSideStatusTitle">Brak transmisji</b><small id="hsSideStatusDetail">Sprawdzam system…</small></span></button>
     <section class="desktopCapabilities" aria-label="Możliwości urządzenia">
@@ -167,7 +166,7 @@ if (desktopRequested) {
     secondary.append(summary);
     const tools = document.createElement("div");
     tools.className = "desktopMoreTools";
-    for (const selector of ['[data-hs-go="map"]', '[data-hs-go="schedule"]', '[data-desktop-view="diagnostics"]', '[data-hs-go="ctrl"]', '[data-hs-go="updates"]']) {
+    for (const selector of ['[data-hs-go="map"]', '[data-hs-go="schedule"]', '[data-desktop-view="diagnostics"]', '[data-hs-go="ctrl"]']) {
       const shortcut = nav.querySelector(selector);
       shortcut.title = shortcut.querySelector("b").textContent;
       tools.append(shortcut);
@@ -216,7 +215,6 @@ if (desktopRequested) {
   }
   document.body.prepend(shell);
   const updateNotice = document.createElement("section");
-  let manualUpdateCheck = false;
   updateNotice.id = "desktopUpdateNotice"; updateNotice.className = "desktopUpdateNotice"; updateNotice.hidden = true;
   updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY" title="Aktualizacja programu"><span aria-hidden="true" class="desktopUpdateIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span> <span class="desktopUpdateLabel">Zaktualizuj</span></button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
   // Always show the available native update inside the LEFT navigation rail.
@@ -229,7 +227,7 @@ if (desktopRequested) {
     const state = event.data;
     if (state?.type !== "desktop.update.state") return;
     const presentation=desktopUpdatePresentation(state);
-    updateNotice.hidden = !presentation.visible && (windowsPanel || !manualUpdateCheck);
+    updateNotice.hidden = !presentation.visible;
     $("desktopUpdateAction").hidden = !presentation.visible;
     $("desktopUpdateAction").disabled = !presentation.enabled;
     const action = $("desktopUpdateAction");
@@ -240,8 +238,7 @@ if (desktopRequested) {
     else action.title=label;
     $("desktopUpdateStatus").textContent = state.message || "";
     if (updateOverlay) {
-      if (updatePanelVisible) updateOverlay.receive(state,{manual:manualUpdateCheck});
-      if (state.status !== "checking") manualUpdateCheck = false;
+      if (updatePanelVisible) updateOverlay.receive(state);
     } else {
       const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
       if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
@@ -811,17 +808,6 @@ if (desktopRequested) {
     if (go === "ctrl") { setActive("controls"); setTimeout(() => $("ctrlBar")?.scrollIntoView({ behavior: "smooth", block: "center" }), 0); }
     else if (go === "account") document.querySelector(".topbar .accountActions>button:not(#lockBtn):not(.hsAccount)")?.click();
     else if (go === "schedule") { setActive("settings"); setTimeout(() => settingsScreen.querySelector('[data-settings-group="recording"]')?.click(), 0); }
-    else if (go === "updates") {
-      if (!window.chrome?.webview) { setActive("diagnostics"); return; }
-      if (!updatePanelVisible) return;
-      manualUpdateCheck = true;
-      if (updateOverlay) updateOverlay.receive({status:"checking"},{manual:true});
-      else {
-        updateNotice.hidden = false;
-        $("desktopUpdateStatus").textContent = "Sprawdzam dostępność aktualizacji…";
-      }
-      window.chrome.webview.postMessage({ type: "desktop.update.check" });
-    }
     else if (go === "map") mapCard.querySelector(".mobileMapOpen").click();
   }));
   document.addEventListener("hs-recordings-closed", () => { if (!windowsPanel || router.current==="archive") setActive("live"); });

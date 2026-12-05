@@ -4,6 +4,39 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 const assert=require('node:assert/strict');
 assert.equal(await page.locator('.desktopSidebarFoot').count(),0);
 assert.equal(await page.locator('.desktopSidebar [data-open-project-gallery]').count(),0);
+assert.equal(await page.locator('.desktopSidebar [data-hs-go="updates"]').count(),0,'no manual update check in the Windows menu');
+const appSource=fs.readFileSync('kamera/app.js','utf8');
+const zoomSource=appSource.slice(appSource.indexOf('const zoomUi ='),appSource.indexOf('// ---------- Widoki ----------'));
+assert.ok(zoomSource.includes('const zoomUi ='));
+const {normalize,MAX_ZOOM}=await import('../kamera/zoom.js');
+await page.evaluate(({source,normalizeSource,maximum})=>{
+ const $=id=>document.getElementById(id);
+ const video=$("video"), prefs={role:"send"}, NATIVE_DESKTOP=true, MAX_ZOOM=maximum;
+ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ const normalize=eval('('+normalizeSource+')');
+ const viewer={sendZoom:()=>{throw new Error('Windows must not zoom the transmitted stream');}};
+ let viewingArchive=false;
+ const zoomUi=eval(source+';zoomUi');
+ zoomUi.apply({supported:true,max:16,z:4});
+ window.testDesktopWheel=(targetId,deltaY,options={})=>{
+   viewingArchive=!!options.archive;
+   const target=$(targetId), rect=target.getBoundingClientRect();
+   const event=new WheelEvent('wheel',{deltaY,bubbles:true,cancelable:true,clientX:rect.left+rect.width*.65,clientY:rect.top+rect.height*.5,...options});
+   const stream=video.srcObject;
+   target.dispatchEvent(event);
+   return {handled:event.defaultPrevented, transform:video.style.transform, sameStream:video.srcObject===stream};
+ };
+},{source:zoomSource,normalizeSource:normalize.toString(),maximum:MAX_ZOOM});
+await page.locator('[data-desktop-view="live"]').click();
+await page.locator('#stage').waitFor({state:'visible'});
+const wheel=(targetId,deltaY,options)=>page.evaluate(([id,dy,opts])=>window.testDesktopWheel(id,dy,opts),[targetId,deltaY,options]);
+assert.deepEqual(await wheel('video',-100),{handled:true,transform:'scale(1.15)',sameStream:true});
+assert.deepEqual(await wheel('video',100),{handled:true,transform:'',sameStream:true});
+assert.equal((await wheel('stage',-100)).handled,false);
+assert.equal((await wheel('video',-100,{ctrlKey:true})).handled,false);
+assert.equal((await wheel('video',-100,{archive:true})).handled,false);
+await page.locator('[data-desktop-view="controls"]').click();
+
 const send=state=>page.evaluate(state=>window.replyUpdate({type:'desktop.update.state',installedVersion:'1.4.75',...state}),state);
 for(const state of [{status:'none'},{status:'checking',hasUpdate:false},{status:'current',hasUpdate:false},{status:'error',hasUpdate:false},{status:'available',version:'1.4.75'},{status:'available',version:'1.4.74'}]){
  await send(state);assert.equal(await page.locator('#desktopUpdateNotice').isVisible(),false,JSON.stringify(state));
