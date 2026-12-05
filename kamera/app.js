@@ -1,7 +1,7 @@
 import {prepareRecordingVideo,recorderActuallyRunning,waitForRecorderData} from "./recording-init.mjs?v=1";
 import {applyCameraFit,fitAction} from './camera-fit.mjs?v=1';
 import {RecordingStorageClient,mountRecordingStorage,storageDescription} from './recording-storage.mjs?v=1';
-import "./gallery-viewer.mjs?v=1";
+import "./gallery-viewer.mjs?v=2";
 // vendor/supabase.js (@supabase/supabase-js 2.117.2) ładowany w index.html przed tym modułem.
 // Pliki mają numer wersji w adresie (?v=…), bo GitHub Pages trzyma je w pamięci podręcznej przez 10 min.
 const { createClient } = window.supabase;

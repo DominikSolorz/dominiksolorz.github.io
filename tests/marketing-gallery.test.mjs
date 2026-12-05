@@ -70,3 +70,19 @@ assert.ok(sw.includes('kamera-domowa-shell-v'+shell));
   assert.ok(index.includes('home-security-build" content="'+release+'"'));
   assert.ok(index.includes('app.js?v='+release));
 });
+
+test('all eight gallery cards use phone-sized WebP previews while retaining full PNG links',async()=>{
+ const [page,viewer]=await Promise.all([read('kamera/galeria.html'),read('kamera/gallery-viewer.mjs')]);
+ const cards=[...page.matchAll(/<a class="mktConceptOpen" href="([^"]+\.png)"[^>]*><picture><source type="image\/webp" srcset="([^"]+)" sizes="([^"]+)"><img([^>]*)><\/picture>/g)];
+ assert.equal(cards.length,8);
+ for(const [,original,srcset,sizes,img] of cards){
+  for(const width of [480,640,720,960])
+   assert.ok(srcset.includes(original.replace(/\.png$/,'-'+width+'.webp')+' '+width+'w'),original);
+  assert.match(sizes,/max-width: 700px/);
+  assert.ok(img.includes('src="'+original+'"'),original+' retains a PNG fallback');
+  assert.match(img,/loading="lazy"/);
+ }
+ assert.match(viewer,/link\.href=board\.url/);
+ assert.match(viewer,/picture\.append\(source,img\);link\.append\(picture\)/);
+ assert.match(viewer,/source\.remove\(\),\{once:true\}/);
+});

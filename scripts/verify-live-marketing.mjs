@@ -97,7 +97,10 @@ for(const [path,tokens] of checks){
     assert.ok(html.includes('home-security-build" content="'+expectedBuild+'"'),'Outdated marketing build on '+path);
     assert.ok(html.includes(currentUpdateModule),'New public update notice is missing from '+path);
   }
-  if(path==='galeria.html')assert.equal((html.match(/class="mktConceptCard"/g)||[]).length,8);
+  if(path==='galeria.html'){
+    assert.equal((html.match(/class="mktConceptCard"/g)||[]).length,8);
+    assert.equal((html.match(/<source type="image\/webp" srcset=/g)||[]).length,8);
+  }
   if(path==='panel.html')assert.ok(html.includes('app.js?v='+expectedBuild)&&html.includes('content="noindex,follow"'));
   if(path==='index.html')assert.ok(!html.includes('id="authDialog"')&&!html.includes('app.js?v='));
   console.log('OK document '+path);
