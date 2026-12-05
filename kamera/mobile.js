@@ -81,8 +81,8 @@ if (isMobileOwnerApp) {
   menuDrawer.id = 'mobileSideMenu';
   menuDrawer.setAttribute('aria-labelledby', 'mobileSideMenuTitle');
   menuDrawer.innerHTML = '<header class="mobileDrawerHead"><h2 id="mobileSideMenuTitle">Menu</h2><button type="button" class="mobileDrawerClose" aria-label="Zamknij menu" autofocus>×</button></header>';
-  const drawerLinks = menuPage.querySelector('.mobileFunctionLinks').cloneNode(true);
-  menuDrawer.append(drawerLinks);
+  menuDrawer.append(menuPage.querySelector('.mobileFunctionLinks').cloneNode(true));
+  const drawerLinks = menuDrawer.querySelector('.mobileFunctionLinks');
   const drawerLogout = document.createElement('button');
   drawerLogout.type = 'button';
   drawerLogout.id = 'mobileDrawerLogout';
