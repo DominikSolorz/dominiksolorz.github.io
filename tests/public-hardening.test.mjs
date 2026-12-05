@@ -23,7 +23,7 @@ test('deployment CSS is inline and strict CSP hashes match the exact deployed sc
  const temp=await mkdtemp(join(tmpdir(),'home-security-public-'));
  try{
   const topicFiles=JSON.parse(await read('design/marketing/pages.json')).map(p=>p.slug+'.html');
-  const htmlPaths=[...topicFiles,'kontakt.html','pobierz.html','index.html','o-systemie.html','galeria.html','pomoc.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html','polityka-prywatnosci.html','regulamin.html','rodo.html'];
+  const htmlPaths=[...topicFiles,'jak-dziala.html','kontakt.html','pobierz.html','index.html','o-systemie.html','galeria.html','pomoc.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html','polityka-prywatnosci.html','regulamin.html','rodo.html'];
   const files=new Set(['kamera/sitemap.xml','kamera/public-entry.js']);
   for(const name of htmlPaths){
    const path='kamera/'+name;files.add(path);

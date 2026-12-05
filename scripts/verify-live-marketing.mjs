@@ -39,8 +39,7 @@ const get=async(path,{method='GET'}={})=>{
 const checks=[
   ['o-systemie.html',['id="publicHome"','Wydanie rozwojowe','href="jak-dziala.html"']],
   ['przygotowanie.html',['id="przygotowanie"','data-mkt-setup','marketing-start.mjs?v=2']],
-  ['jak-dziala.html',['id="w-praktyce"']],
-  ['mozliwosci.html',['id="mozliwosci"']],
+  ['jak-dziala.html',['data-hs-legal-book="jak-dziala"','data-hs-book-art','id="w-praktyce"']],
   ['wymagania.html',['id="specyfikacja"']],
   ['stan-projektu.html',['id="stan-projektu"']],
   ['pytania.html',['id="faq"']],
@@ -60,7 +59,7 @@ const checks=[
 const assets=[
  'marketing-start.css?v=4','marketing-start.mjs?v=2',
  'marketing-auto-update.css?v=3',currentUpdateModule,
- 'core/web-updates.mjs?v=3','sw.js?v='+currentSW,'panel-entry.mjs?v=4','public-entry.js?v=9',
+ 'core/web-updates.mjs?v=3','sw.js?v='+currentSW,'panel-entry.mjs?v=4','public-entry.js?v=10',
  'marketing-gallery.css?v=3','marketing-gallery.mjs?v=2',
  currentPanelCSS,
  'marketing-motion.css?v=3',currentMarketingCSS,'marketing-navigation.css?v=5','marketing-navigation.mjs?v=2',
@@ -87,7 +86,7 @@ while(true){
 for(const [path,tokens] of checks){
   const html=await get(path);
   for(const token of tokens)assert.ok(html.includes(token),'Missing '+JSON.stringify(token)+' in '+path);
-  if(path.endsWith('.html')&&!['panel.html','../index.html','polityka-prywatnosci.html','regulamin.html','rodo.html'].includes(path)){
+  if(path.endsWith('.html')&&!['panel.html','../index.html','polityka-prywatnosci.html','regulamin.html','rodo.html','jak-dziala.html'].includes(path)){
     assert.ok(html.includes('home-security-build" content="'+expectedBuild+'"'),'Outdated marketing build on '+path);
     assert.ok(html.includes(currentUpdateModule),'New public update notice is missing from '+path);
   }
@@ -96,8 +95,12 @@ for(const [path,tokens] of checks){
   if(path==='index.html')assert.ok(!html.includes('id="authDialog"')&&!html.includes('app.js?v='));
   console.log('OK document '+path);
 }
+const retired=new URL('mozliwosci.html',root);
+retired.searchParams.set('release_check',process.env.GITHUB_SHA?.slice(0,12)||expectedBuild);
+assert.equal((await fetch(retired,{redirect:'manual',signal:AbortSignal.timeout(timeoutMs)})).status,404,'The removed Features page must not be served');
+assert.ok(!(await get('sitemap.xml')).includes('mozliwosci.html'),'The removed Features page must not appear in the sitemap');
 // Reject the original cause of invisible releases: redirect to an outdated public mirror.
-const entryScript=await get('public-entry.js?v=9');
+const entryScript=await get('public-entry.js?v=10');
 assert.ok(!entryScript.includes('home-security-dominik-solorz.vercel.app'),'The public entry must not redirect to stale Vercel');
 assert.ok(entryScript.includes('panel.html')&&entryScript.includes('location.replace'), 'Private panel routing must remain in the deployed minified bridge');
 const publicHTML=await get('index.html');

@@ -12,9 +12,12 @@ test('public marketing is generated from one source without replacing the privat
  const result=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/build-marketing.mjs',import.meta.url)),'--check'],{encoding:'utf8'});
  assert.equal(result.status,0,result.stderr||result.error?.message);
 });
+test('the retired Features page is absent from both source and output',async()=>{
+ for(const path of ['kamera/mozliwosci.html','design/marketing/mozliwosci.html'])await assert.rejects(stat(new URL(path,root)),{code:'ENOENT'});
+});
 test('landing page routes to product pages and preserves the private panel',async()=>{
  const html=await read('panel.html');
- for(const [id,page] of Object.entries({mozliwosci:'mozliwosci', 'jak-dziala':'jak-dziala',specyfikacja:'wymagania','stan-projektu':'stan-projektu',faq:'pytania'})){assert.ok(!html.includes('id="'+id+'"'));assert.ok((await read(page+'.html')).includes('id="'+id+'"'));}
+ for(const [id,page] of Object.entries({'jak-dziala':'jak-dziala',specyfikacja:'wymagania','stan-projektu':'stan-projektu',faq:'pytania'})){assert.ok(!html.includes('id="'+id+'"'));assert.ok((await read(page+'.html')).includes('id="'+id+'"'));}
  assert.equal((html.match(/id="authDialog"/g)||[]).length,1);assert.equal((html.match(/id="app"/g)||[]).length,1);
  assert.ok(html.includes('marketing.css?v=21'));assert.ok(html.includes('id="publicHome"'));
 });

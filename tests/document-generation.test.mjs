@@ -13,7 +13,7 @@ test('legal document generation and checks agree for Windows CRLF source checkou
   const run=args=>execFileSync(process.execPath,['scripts/build-documents.mjs',...args],{cwd:directory,encoding:'utf8'});
   run([]);const before=await readFile(join(directory,'kamera/rodo.html'),'utf8');
   for(const name of await readdir(join(directory,'design/documents'))){const file=join(directory,'design/documents',name);await writeFile(file,(await readFile(file,'utf8')).replaceAll('\r\n','\n').replaceAll('\n','\r\n'));}
-  assert.match(run(['--check']),/Verified six/);
+  assert.match(run(['--check']),/Verified seven/);
   run([]);assert.equal(await readFile(join(directory,'kamera/rodo.html'),'utf8'),before);
  }finally{
   if(dirname(resolve(directory))!==resolve(tmpdir())||!basename(directory).startsWith('HomeSecurity-documents-'))throw Error('Unexpected test cleanup path');

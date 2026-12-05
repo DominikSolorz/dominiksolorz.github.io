@@ -6,13 +6,15 @@ const root=new URL('../',import.meta.url);
 const read=path=>readFile(new URL(path,root),'utf8');
 
 test('product explanation remains on its own page with real illustrations and explicit limits',async()=>{
- const source=await read('design/marketing/jak-dziala.html'),page=await read('kamera/jak-dziala.html');
+ const source=await read('design/documents/jak-dziala.html'),page=await read('kamera/jak-dziala.html');
  for(const html of [source,page]){
-  for(const token of ['id="w-praktyce"','id="mktVisualTitle"','assets/home-security-how-it-works.png','loading="lazy"','Ilustracja koncepcji produktu'])assert.ok(html.includes(token),token);
-  assert.ok(!html.includes('Odtwórz film'));
-  assert.equal((html.match(/id="w-praktyce"/g)||[]).length,1);
+  assert.equal((html.match(/data-hs-book-art/g)||[]).length,4);
+  assert.equal((html.match(/Ilustracja poglądowa/g)||[]).length,4);
+  assert.doesNotMatch(html,/Odtwórz film/);
  }
- assert.ok((await stat(new URL('kamera/assets/home-security-how-it-works.png',root))).size>50000);
+ assert.match(page,/data-hs-legal-book="jak-dziala"/);
+ assert.match(page,/document-book\.mjs\?v=17/);
+ assert.match(await read('kamera/legal-premium.css'),/@keyframes hsHowFoldOut/);
  assert.ok((await read('kamera/pytania.html')).includes('Czy założenie konta oznacza zakup?'));
 });
 
