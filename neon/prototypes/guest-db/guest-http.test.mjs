@@ -18,6 +18,7 @@ test('two authenticated simulated devices through HTTP and local PostgreSQL',asy
   const handle=createGuestHandler({origin,query:db.query.bind(db),manualKey:Buffer.alloc(32,99),
     auth:async request=>({id:sessions.get(request.headers.get('authorization'))}),
     ownsCamera:async (owner,camera)=>owner==='owner'&&camera==='demo-camera',
+    issueTurn:async ({seconds})=>[{urls:['turns:turn.cloudflare.com:443?transport=tcp'],username:'short',credential:'temporary-'+seconds}],
     allowAttempt:async action=>!(action==='accept'&&limited),
   });
   const server=createServer(async (req,res)=>{
@@ -62,9 +63,18 @@ test('two authenticated simulated devices through HTTP and local PostgreSQL',asy
   assert.equal(l.data.id,a.data.invitationId);
   assert.equal(l.data.live,true);
   verdict('Inne konto nie może sprawdzić pozwolenia',(await post('live-grant','other-session',lease)).status,404);
+  const guestTurn={role:'guest',serial:a.data.invitationId,camera:'demo-camera',counterparty:'owner'};
+  const ownerTurn={role:'owner',serial:a.data.invitationId,camera:'demo-camera',counterparty:'guest'};
+  const relay=await post('turn','guest-session',guestTurn);
+  verdict('Ważny gość może pobrać tymczasowy TURN',relay.status,200);
+  assert.equal(relay.cache,'no-store');
+  assert.equal(relay.data.validForSeconds,900);
+  verdict('Właściciel też otrzymuje TURN',(await post('turn','owner-session',ownerTurn)).status,200);
+  verdict('Obce konto nie otrzymuje TURN',(await post('turn','other-session',guestTurn)).status,404);
   verdict('Właściciel cofa dostęp',(await post('revoke','owner-session',{serial:a.data.invitationId})).status,200);
   verdict('Po cofnięciu brak dostępu',(await post('permissions','guest-session',{camera:'demo-camera'})).status,404);
   verdict('Nadajnik traci pozwolenie po cofnięciu',(await post('live-grant','owner-session',lease)).status,404);
+  verdict('Cofnięty gość nie otrzyma nowych danych TURN',(await post('turn','guest-session',guestTurn)).status,404);
   const b=await post('issue','owner-session',proposal);
   verdict('Właściciel wydaje osobne zaproszenie',b.status,201);
   assert.notEqual(a.data.manualCode,b.data.manualCode);
