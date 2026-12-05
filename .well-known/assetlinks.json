@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "pl.solorz.homesecurity",
+      "sha256_cert_fingerprints": [
+        "77:07:E0:AB:96:16:E8:8E:A2:E9:84:16:D7:E6:B9:8F:30:FD:B7:9F:8B:D6:73:B0:83:F9:5B:02:A4:E0:7D:47"
+      ]
+    }
+  }
+]
