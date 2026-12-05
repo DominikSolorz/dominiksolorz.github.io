@@ -6270,7 +6270,7 @@ html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSide
  .desktopNav button>span,.desktopNav button>kbd,.desktopMore>summary>span,
  .desktopSearchTrigger>span,.desktopSearchTrigger>kbd,.desktopProfileName,
  .desktopDevice>span:not(.desktopDot),.desktopRailFooter .hsSideStatus>span:last-child,
- .desktopUpdateLabel,.desktopCapabilities
+ .desktopCapabilities
 ){display:none!important}
 html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar :is(
  .desktopNav button,.desktopMore>summary,.desktopSearchTrigger,.desktopProfileTrigger,.desktopUpdateNotice button
@@ -6282,7 +6282,7 @@ html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSide
   position:absolute;top:7px;right:9px;min-width:7px;width:7px;height:7px;
   margin:0;padding:0;border-radius:50%;font-size:0;pointer-events:none
 }
-html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar .desktopUpdateNotice>small{
+body.desktopRefined .desktopWindowsSidebar .desktopUpdateNotice>small{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
 }
 @media(max-width:850px){
@@ -6319,7 +6319,7 @@ body.desktopRefined .desktopRailFooter .desktopUpdateNotice{
   --desktop-update-progress-height:4px;--desktop-update-progress-color:#a780f7;
   gap:2px;min-width:0
 }
-body.desktopRefined .desktopRailFooter .desktopUpdateNotice button{display:flex;align-items:center;gap:8px;text-align:left}
+body.desktopRefined .desktopRailFooter .desktopUpdateNotice button{display:flex;align-items:center;gap:8px;min-width:0;padding:0 6px;text-align:left}
 body.desktopRefined .desktopRailFooter .desktopUpdateNotice button:hover:not(:disabled) .desktopUpdateIcon{background:#7b51d0}
 body.desktopRefined .desktopRailFooter .desktopUpdateNotice button:focus-visible{outline:2px solid #c1a8ff;outline-offset:-2px}
 html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopRailFooter .desktopUpdateNotice button{
@@ -6327,13 +6327,58 @@ html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopRailFooter 
 }
 body.desktopRefined .desktopRailFooter .desktopUpdateNotice :is(button,progress)[hidden],
 body.desktopRefined .desktopRailFooter .desktopUpdateNotice small:empty{display:none!important}
+body.desktopRefined .desktopWindowsSidebar .desktopUpdateLabel{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.28}
+html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar .desktopUpdateLabel{display:none}
+/* Wait for the 160 ms rail expansion before showing the label; hide it
+   immediately on collapse. Reduced-motion mode skips the reveal delay. */
+@media(prefers-reduced-motion:no-preference){
+ @keyframes desktop-update-label-reveal{from{visibility:hidden}to{visibility:visible}}
+ html.desktopMode:not(.desktopSidebarCollapsed) body.desktopRefined .desktopWindowsSidebar .desktopUpdateLabel{
+  animation:desktop-update-label-reveal 180ms step-end both
+ }
+}
 body.desktopRefined .desktopWindowsSidebar .desktopUpdateIcon{
   display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;
   color:#fff;background:#693cbe
 }
 body.desktopRefined .desktopWindowsSidebar .desktopUpdateIcon svg{display:block;width:17px;height:17px}
-body.desktopRefined .desktopUpdateTip:not([hidden]){
-  position:fixed;z-index:100;transform:translateY(-50%);pointer-events:none;
-  padding:6px 10px;border:1px solid #674994;border-radius:14px;background:#302047;color:#efe2ff;
-  font:500 12px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 6px 18px #0005
+/* Full-window update screen. Only the native updater may start an update. */
+body.desktopRefined .desktopUpdateOverlay[open]:not([hidden]){
+  position:fixed;inset:0;max-width:none;max-height:none;box-sizing:border-box;
+  width:100%;height:100%;margin:0;padding:clamp(20px,5vh,50px) clamp(18px,7vw,100px);
+  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:18px;
+  overflow:auto;border:0;color:#faf6ff;background:#121016;text-align:center;outline:none;
+  background-image:radial-gradient(ellipse at 50% 40%,#321f3a 0%,#17121e 47%,#121016 75%)
+}
+body.desktopRefined .desktopUpdateOverlay::backdrop{background:#121016}
+body.desktopRefined .desktopUpdateHero{align-self:center;display:grid;justify-items:center;gap:16px;max-width:550px}
+body.desktopRefined .desktopUpdateOverlay strong{display:block;font:750 clamp(21px,4vw,36px)/1.28 system-ui;color:#fff}
+body.desktopRefined .desktopUpdateOverlay p{margin:8px 0 0;color:#cfc1db;font:500 14px/1.45 system-ui;overflow-wrap:anywhere}
+body.desktopRefined .desktopUpdateSpinner{
+  position:relative;display:grid;place-items:center;width:clamp(94px,20vh,128px);aspect-ratio:1;border-radius:50%;
+  border:1px solid #513963;background:radial-gradient(circle,#2d203b,#1b1423 72%);box-shadow:0 0 56px #9d68e83d
+}
+body.desktopRefined .desktopUpdateSpinner img{display:block;width:56%;height:auto;object-fit:contain;border-radius:50%}
+body.desktopRefined .desktopUpdateClock{position:absolute;inset:0;width:100%;height:100%;fill:none}
+body.desktopRefined .desktopUpdateClock circle{stroke:#846b9b;stroke-width:3;stroke-dasharray:.17 .83}
+body.desktopRefined .desktopUpdateClock path{stroke:#a78bc5;stroke-width:2;stroke-linecap:round}
+body.desktopRefined .desktopUpdateClock .desktopUpdateClockHand{
+  stroke:#d4a9ff;stroke-width:4;filter:drop-shadow(0 0 4px #a56bf9);
+  transform-origin:50% 50%;transform:rotate(var(--clock-angle,0deg))
+}
+body.desktopRefined .desktopUpdateBottom{align-self:end;width:min(620px,100%);display:grid;justify-items:center;gap:10px}
+body.desktopRefined .desktopUpdateOverlay progress:not([hidden]){width:100%;height:9px;accent-color:#a780f7}
+body.desktopRefined .desktopUpdateMetrics{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;color:#f1e7fa;font:700 17px/1.2 system-ui;font-variant-numeric:tabular-nums
+}
+body.desktopRefined .desktopUpdateMetrics>div:not([hidden]){
+  display:grid;gap:4px;min-width:132px;padding:8px 14px;border:1px solid #4d3a60;border-radius:10px;background:#20182a
+}
+body.desktopRefined .desktopUpdateMetrics small{color:#c7b5d8;font:600 11px/1.2 system-ui}
+body.desktopRefined .desktopUpdatePercent span{color:#d8b5ff}
+body.desktopRefined .desktopUpdateDismiss:not([hidden]){min-height:44px;padding:0 14px;border:1px solid #7960a0;border-radius:8px;background:#302047;color:#f5eaff}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes desktop-update-screen-in{from{opacity:0}to{opacity:1}}
+  body.desktopRefined .desktopUpdateOverlay[open]{animation:desktop-update-screen-in 180ms ease-out}
+  body.desktopRefined .desktopUpdateClockHand{transition:transform 240ms ease-out}
 }

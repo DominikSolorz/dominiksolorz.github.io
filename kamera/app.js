@@ -91,7 +91,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "305"; // musi się zgadzać z version.json
+const VERSION = "306"; // musi się zgadzać z version.json
 const rewindRing = createRewindRing();
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
@@ -2267,7 +2267,7 @@ function showAlert(ev) {
 
 // ---------- Zbliżenie na telefonie: szczypanie, przesuwanie, kółko myszy, przyciski ----------
 const zoomUi = (() => {
-  let state = { z: 1, cx: 0.5, cy: 0.5 }, lossless = 1, max = MAX_ZOOM, enabled = false, hardware = false, timer = null;
+  let state = { z: 1, cx: 0.5, cy: 0.5 }, lossless = 1, max = MAX_ZOOM, enabled = NATIVE_DESKTOP, hardware = false, timer = null;
   const pointers = new Map();
   let pinch = null;
 
@@ -2279,7 +2279,8 @@ const zoomUi = (() => {
       video.style.transformOrigin = "";
       return;
     }
-    video.style.transformOrigin = `${(state.cx * 100).toFixed(2)}% ${(state.cy * 100).toFixed(2)}%`;
+    const origin = center => NATIVE_DESKTOP ? (state.z * center - 0.5) / (state.z - 1) : center;
+    video.style.transformOrigin = `${(origin(state.cx) * 100).toFixed(2)}% ${(origin(state.cy) * 100).toFixed(2)}%`;
     video.style.transform = `scale(${state.z.toFixed(3)})`;
   }
 
@@ -2303,11 +2304,11 @@ const zoomUi = (() => {
   function set(next) { state = normalize(next); push(); }
 
   function apply(sig) {
-    hardware = !!sig.supported;
+    hardware = !NATIVE_DESKTOP && !!sig.supported;
     // Przycisk zbliżenia jest zawsze dostępny dla osoby oglądającej. Na
     // wspieranej kamerze wycina prawdziwy kadr po stronie nadajnika, a na
     // pozostałych bezpiecznie powiększa tylko lokalny widok.
-    enabled = prefs.role !== "send";
+    enabled = NATIVE_DESKTOP || prefs.role !== "send";
     lossless = sig.lossless || 1;
     max = hardware ? Math.min(MAX_ZOOM, Math.max(1, Number(sig.max) || MAX_ZOOM)) : MAX_ZOOM;
     $("zoomBar").hidden = !enabled; $("stage").classList.toggle("zoomable", enabled);
@@ -2317,6 +2318,7 @@ const zoomUi = (() => {
 
   const stage = $("stage");
   const rect = () => stage.getBoundingClientRect();
+  if (NATIVE_DESKTOP) stage.querySelector(".zoomWheelHelp").textContent = "Kółko nad kamerą: przybliż / oddal";
   stage.addEventListener("pointerdown", e => { if (!enabled || prefs.role === "send" || e.target.closest("#zoomBar, #startHere, .playback")) return; stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
   stage.addEventListener("pointermove", e => {
     if (!pointers.has(e.pointerId)) return;
@@ -2335,11 +2337,16 @@ const zoomUi = (() => {
   const end = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; };
   stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
   stage.addEventListener("wheel", e => {
-    // Ordinary wheel/trackpad movement scrolls the page, including over video.
-    // Alt explicitly selects camera zoom; Ctrl remains browser/page zoom.
-    if (!e.altKey || e.ctrlKey || !enabled || prefs.role === "send") return;
-    e.preventDefault();
+    // On Windows, plain wheel zoom is local to the live camera preview.
+    // Outside the camera, keep scrolling; never crop recording or streaming.
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !enabled || e.deltaY === 0) return;
+    if (NATIVE_DESKTOP) {
+      if (e.target !== video || !video.srcObject || video.hidden || viewingArchive ||
+          stage.querySelector(".hsLiveRewindPicture:not([hidden]), .hsLiveRewindCover:not([hidden])")) return;
+    } else if (!e.altKey || prefs.role === "send") return;
     const r = rect();
+    if (!r.width || !r.height) return;
+    e.preventDefault();
     // Zbliżaj w miejsce kursora.
     const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
     const z = Math.min(max, Math.max(1, state.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
@@ -2604,7 +2611,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "305";
+  const SERVICE_WORKER_BUILD = "306";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{

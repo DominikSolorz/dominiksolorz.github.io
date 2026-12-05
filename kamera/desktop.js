@@ -1,3 +1,4 @@
+import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=4";
 import {desktopUpdatePresentation} from "./desktop-update-presentation.mjs?v=1";
 import {iconMarkup} from "./ui-icons.mjs?v=1";
 // HOME SECURITY Desktop: nakładka robocza dla dużego ekranu.
@@ -112,7 +113,6 @@ if (desktopRequested) {
       <hr class="hsNavSep">
       <button type="button" class="hsNavLink" data-hs-go="ctrl"><i>${navIcon('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/><path d="M4 12h6M14 12h6"/><circle cx="12" cy="12" r="2.2"/>')}</i><span><b>Sterowanie</b><small>tryb pracy i zapis</small></span></button>
       <button type="button" class="hsNavLink" data-hs-go="account"><i>${navIcon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')}</i><span><b>Konta</b><small>profil i dostęp</small></span></button>
-      <button type="button" class="hsNavLink" data-hs-go="updates"><i>${navIcon('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>')}</i><span><b>Aktualizacje</b><small>wersja programu</small></span></button>
     </nav>
     <button type="button" class="hsSideStatus" id="hsSideStatus" data-tone="off"><span class="hsShield">${ICONS.shield}</span><span><b id="hsSideStatusTitle">Brak transmisji</b><small id="hsSideStatusDetail">Sprawdzam system…</small></span></button>
     <section class="desktopCapabilities" aria-label="Możliwości urządzenia">
@@ -166,7 +166,7 @@ if (desktopRequested) {
     secondary.append(summary);
     const tools = document.createElement("div");
     tools.className = "desktopMoreTools";
-    for (const selector of ['[data-hs-go="map"]', '[data-hs-go="schedule"]', '[data-desktop-view="diagnostics"]', '[data-hs-go="ctrl"]', '[data-hs-go="updates"]']) {
+    for (const selector of ['[data-hs-go="map"]', '[data-hs-go="schedule"]', '[data-desktop-view="diagnostics"]', '[data-hs-go="ctrl"]']) {
       const shortcut = nav.querySelector(selector);
       shortcut.title = shortcut.querySelector("b").textContent;
       tools.append(shortcut);
@@ -215,63 +215,45 @@ if (desktopRequested) {
   }
   document.body.prepend(shell);
   const updateNotice = document.createElement("section");
-  let manualUpdateCheck = false;
   updateNotice.id = "desktopUpdateNotice"; updateNotice.className = "desktopUpdateNotice"; updateNotice.hidden = true;
   updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY" title="Aktualizacja programu"><span aria-hidden="true" class="desktopUpdateIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span> <span class="desktopUpdateLabel">Zaktualizuj</span></button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
   // Always show the available native update inside the LEFT navigation rail.
   const updateDock = windowsPanel && shell.querySelector(".desktopRailFooter");
   if (updateDock) updateDock.prepend(updateNotice);
   else railScroll.insertBefore(updateNotice, shell.querySelector(".desktopNav"));
-  const updateTip = document.createElement("div");
-  updateTip.className = "desktopUpdateTip";
-  updateTip.setAttribute("aria-hidden", "true");
-  updateTip.hidden = true;
-  if (windowsPanel) document.body.append(updateTip);
-  const updateAction = $("desktopUpdateAction");
-  const hideUpdateTip = () => { updateTip.hidden = true; };
-  const showUpdateTip = () => {
-    if (!windowsPanel || !updatePanelVisible || updateAction.hidden || !updateAction.dataset.shortHint ||
-      !document.documentElement.classList.contains("desktopSidebarCollapsed")) return;
-    const rect = updateAction.getBoundingClientRect();
-    updateTip.textContent = updateAction.dataset.shortHint;
-    updateTip.style.left = `${rect.right + 8}px`;
-    updateTip.style.top = `${rect.top + rect.height / 2}px`;
-    updateTip.hidden = false;
-  };
-  updateAction.addEventListener("mouseenter", showUpdateTip);
-  updateAction.addEventListener("focus", showUpdateTip);
-  for (const event of ["mouseleave","blur","click"]) updateAction.addEventListener(event,hideUpdateTip);
-  window.addEventListener("resize",hideUpdateTip);
-  document.addEventListener("keydown",event => { if(event.key==="Escape") hideUpdateTip(); });
+  const updateOverlay = windowsPanel ? mountDesktopUpdateOverlay({progress:$("desktopUpdateProgress")}) : null;
   $("desktopUpdateAction").addEventListener("click", () => { if (updatePanelVisible) window.chrome?.webview?.postMessage({ type: "desktop.update.request" }); });
   window.chrome?.webview?.addEventListener("message", event => {
     const state = event.data;
     if (state?.type !== "desktop.update.state") return;
     const presentation=desktopUpdatePresentation(state);
-    updateNotice.hidden = !presentation.visible && !manualUpdateCheck;
+    updateNotice.hidden = !presentation.visible;
     $("desktopUpdateAction").hidden = !presentation.visible;
     $("desktopUpdateAction").disabled = !presentation.enabled;
     const action = $("desktopUpdateAction");
     const label = presentation.label.replace(/^↻\s*/, "");
-    const shortHint = state.status === "available" ? "Dostępna aktualizacja" : label;
     action.querySelector(".desktopUpdateLabel").textContent=label;
     action.setAttribute("aria-label",label);
-    action.title=shortHint;
-    action.dataset.shortHint=shortHint;
-    hideUpdateTip();
+    if(windowsPanel) action.removeAttribute("title");
+    else action.title=label;
     $("desktopUpdateStatus").textContent = state.message || "";
-    const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
-    if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
-    else progress.removeAttribute("value");
+    if (updateOverlay) {
+      if (updatePanelVisible) updateOverlay.receive(state);
+    } else {
+      const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
+      if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
+      else progress.removeAttribute("value");
+    }
   });
   // The updater is available only after account login and PIN unlock. Keep
   // background version checks independent from this presentation boundary.
+  function hideUpdateFeedback() { updateOverlay?.hide(); }
   let updatePanelVisible = false;
   const syncUpdateAccess = () => {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
     const quickSearch = $("desktopQuickSearch");
-    if (!updatePanelVisible) hideUpdateTip();
+    if (!updatePanelVisible) hideUpdateFeedback();
     if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
@@ -826,14 +808,6 @@ if (desktopRequested) {
     if (go === "ctrl") { setActive("controls"); setTimeout(() => $("ctrlBar")?.scrollIntoView({ behavior: "smooth", block: "center" }), 0); }
     else if (go === "account") document.querySelector(".topbar .accountActions>button:not(#lockBtn):not(.hsAccount)")?.click();
     else if (go === "schedule") { setActive("settings"); setTimeout(() => settingsScreen.querySelector('[data-settings-group="recording"]')?.click(), 0); }
-    else if (go === "updates") {
-      if (!window.chrome?.webview) { setActive("diagnostics"); return; }
-      if (!updatePanelVisible) return;
-      manualUpdateCheck = true;
-      updateNotice.hidden = false;
-      $("desktopUpdateStatus").textContent = "Sprawdzam dostępność aktualizacji…";
-      window.chrome.webview.postMessage({ type: "desktop.update.check" });
-    }
     else if (go === "map") mapCard.querySelector(".mobileMapOpen").click();
   }));
   document.addEventListener("hs-recordings-closed", () => { if (!windowsPanel || router.current==="archive") setActive("live"); });
