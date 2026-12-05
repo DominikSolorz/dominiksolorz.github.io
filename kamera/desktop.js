@@ -574,11 +574,14 @@ if (desktopRequested) {
     </nav>
     <div class="desktopSettingsGrid">
       <section id="desktopSettingsControls" class="desktopSettingsControls" aria-labelledby="desktopSettingsGroupTitle">
-        <header class="desktopSettingsGroupHeading"><h2 id="desktopSettingsGroupTitle" aria-live="polite"></h2></header>
+        <header class="desktopSettingsGroupHeading">
+          <div><p class="desktopSettingsEyebrow">USTAWIENIA SYSTEMU</p><h2 id="desktopSettingsGroupTitle" aria-live="polite"></h2></div>
+          <span class="desktopSettingsStep" aria-hidden="true"></span>
+        </header>
       </section>
       <aside class="desktopSettingsSide">
         <section class="desktopSettingsPreview" aria-label="Podgląd zmian obrazu" hidden>
-          <div class="desktopSettingsPreviewHead"><b>Podgląd zmian</b></div>
+          <div class="desktopSettingsPreviewHead"><b>Podgląd zmian</b><span class="desktopSettingsSignal"><span>Na żywo</span><span>Brak sygnału</span></span></div>
           <div class="desktopSettingsLiveFrame">
             <video id="desktopSettingsVideo" muted playsinline aria-label="Mały podgląd aktywnej kamery" hidden></video>
             <p id="desktopSettingsNoImage">Brak obrazu z aktywnej kamery</p>
@@ -716,10 +719,15 @@ if (desktopRequested) {
     application: []
   };
   let activeSettingsGroup = "picture";
+  let settingsTransition;
+  const reducedSettingsMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  reducedSettingsMotion.addEventListener("change", event => { if (event.matches) settingsTransition?.cancel(); });
+  const settingsStep = settingsScreen.querySelector(".desktopSettingsStep");
   const settingsTabs = settingsScreen.querySelector(".desktopSettingsTabs");
   const emptySettings = document.createElement("p");
   emptySettings.className = "desktopSettingsEmpty";
-  const setSettingsGroup = group => {
+  const setSettingsGroup = (group, { animate = false } = {}) => {
+    const previousGroup = activeSettingsGroup;
     activeSettingsGroup = settingsGroups[group] ? group : "picture";
     settingsPreview.hidden = activeSettingsGroup !== "picture";
     settingsScreen.dataset.activeSettingsGroup = activeSettingsGroup;
@@ -740,17 +748,28 @@ if (desktopRequested) {
     emptySettings.hidden = Boolean(visible.size) || !emptySettings.textContent;
     if (!emptySettings.parentElement) setCard?.append(emptySettings);
     if (setCard) setCard.hidden = ![...visible].some(row => setCard.contains(row)) && emptySettings.hidden;
-    settingsTabs.querySelectorAll("button").forEach(button => {
+    settingsTabs.querySelectorAll("button").forEach((button, index, buttons) => {
       const active = button.dataset.settingsGroup === activeSettingsGroup;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
-      if (active) $("desktopSettingsGroupTitle").textContent = button.querySelector("b").textContent;
+      if (active) {
+        $("desktopSettingsGroupTitle").textContent = button.querySelector("b").textContent;
+        settingsStep.textContent = `${String(index + 1).padStart(2, "0")} / ${String(buttons.length).padStart(2, "0")}`;
+      }
     });
+    if (animate && previousGroup !== activeSettingsGroup && !reducedSettingsMotion.matches) {
+      settingsTransition?.cancel();
+      // Animuj tylko pola kategorii, nigdy węzeł podglądu ani strumień.
+      settingsTransition = settingsControls.animate(
+        [{ opacity: .76, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 230, easing: "cubic-bezier(.2,.8,.2,1)" }
+      );
+    }
   };
   if (setCard) {
     settingsTabs.addEventListener("click", event => {
       const button = event.target.closest("button[data-settings-group]");
-      if (button) setSettingsGroup(button.dataset.settingsGroup);
+      if (button) setSettingsGroup(button.dataset.settingsGroup, { animate: true });
     });
     setSettingsGroup(activeSettingsGroup);
   }
@@ -765,7 +784,11 @@ if (desktopRequested) {
     stage?.style.setProperty("--desktop-preview-saturation", `${saturation}%`);
     ["desktopPreviewContrast", "desktopPreviewSaturation"].forEach(id => {
       const input = $(id); const output = input?.parentElement?.querySelector("output");
-      if (input && output) output.value = `${input.value}%`;
+      if (input && output) {
+        output.value = `${input.value}%`;
+        const fraction = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
+        input.style.setProperty("--settings-range-position", `${100 * fraction}%`);
+      }
     });
     if (!settingsPreview.hidden && !settingsScreen.hidden) updateSettingsPreviewFilter();
     localStorage.setItem(previewPrefsKey, JSON.stringify({ contrast, saturation }));

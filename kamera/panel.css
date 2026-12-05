@@ -912,8 +912,13 @@ body.archiveOpen{overflow:hidden}
   .desktopMode .desktopSettingsGrid{display:grid;grid-template-columns:minmax(430px,1fr) minmax(390px,1.1fr);gap:18px;padding:18px;border:1px solid var(--hl35,#393636);border-top:0}.desktopMode .desktopSettingsControls>#setCard:not([hidden]){display:block!important;height:100%;margin:0;padding:20px;border:1px solid var(--hl201,#3c3838);border-radius:8px;box-shadow:none}.desktopMode .desktopSettingsControls>#setCard>.panelHead{display:none}.desktopMode .desktopSettingsControls>#setCard .setRow{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(260px,1.2fr);align-items:center;gap:15px;margin:0;padding:13px 0;border-bottom:1px solid var(--hl204,rgba(131,123,123,0.18))}.desktopMode .desktopSettingsControls>#setCard .setRow:last-of-type{border-bottom:0}.desktopMode .desktopSettingsControls>#setCard .setRow>svg{display:none}.desktopMode .desktopSettingsControls>#setCard .setRow label::before,.desktopMode .desktopSettingsControls>#setCard .lightHead{color:var(--hl205,#f0f0f0);font-size:14px;font-weight:650}.desktopMode .desktopSettingsControls>#setCard .setRow label::before{content:attr(aria-label)}.desktopMode .desktopSettingsControls>#setCard #ownerQuality label::before{content:"Jakość nagrywania"}.desktopMode .desktopSettingsControls>#setCard #ownerMedia label::before{content:"Źródło transmisji"}.desktopMode .desktopSettingsControls>#setCard #ownerOnce label::before{content:"Czas zapisu"}.desktopMode .desktopSettingsControls>#setCard .lightHead{display:flex;align-items:center;justify-content:space-between}.desktopMode .desktopSettingsControls>#setCard .lightHead b{color:var(--hl14,#ee4f59);font-size:12px;font-weight:600}.desktopMode .desktopSettingsControls>#setCard select{width:100%;min-height:42px;border:1px solid var(--hl30,#3f3b3b);border-radius:7px;background:var(--hl128,#161515);color:var(--hl206,#f2f2f2);padding:0 11px;font-family:inherit;font-weight:normal;font-size:13px;line-height:normal}.desktopMode .desktopSettingsControls>#setCard .lightCtl{display:grid;grid-template-columns:34px 1fr 34px;gap:9px;align-items:center}.desktopMode .desktopSettingsControls>#setCard .lightCtl button{height:34px;border:1px solid var(--hl30,#3f3b3b);border-radius:7px;background:var(--hl22,#211f1f);color:var(--hl174,#f1f1f1);font-size:19px;cursor:pointer}.desktopMode .desktopSettingsControls>#setCard input[type=range],.desktopMode .desktopPreviewTweaks input[type=range]{accent-color:var(--hl207,#ec3a46)}.desktopMode .desktopSettingsControls>#setCard .reloadPc{margin-top:16px}
   .desktopMode .desktopPreviewTweaks{display:grid;gap:12px;padding:0 0 6px}.desktopMode .desktopSettingNote{margin:0;padding:10px 12px;border:1px solid var(--hl35,#393636);border-radius:7px;background:var(--hl208,#171616);color:var(--hl209,#aeaaaa);font-size:11px;line-height:1.45}.desktopMode .desktopPreviewTweaks label{display:grid;grid-template-columns:minmax(150px,.8fr) 1fr 52px;gap:12px;align-items:center;color:var(--hl205,#f0f0f0);font-size:14px;font-weight:650}.desktopMode .desktopPreviewTweaks output{padding:7px 6px;border:1px solid var(--hl30,#3f3b3b);border-radius:6px;background:var(--hl128,#161515);color:var(--hl20,#e6e5e5);text-align:center;font-size:12px}.desktopMode .desktopPreviewTweaks .desktopPreviewSelect{grid-template-columns:minmax(150px,.8fr) 1fr}.desktopMode .desktopPreviewTweaks select{grid-column:2;width:100%;min-height:40px;border:1px solid var(--hl30,#3f3b3b);border-radius:7px;background:var(--hl128,#161515);color:var(--hl210,#b3afaf);padding:0 10px}.desktopMode .desktopSettingsEmpty{margin:18px 0 0;padding:14px;border:1px solid var(--hl35,#393636);border-radius:8px;background:var(--hl208,#171616);color:var(--hl211,#bebbbb);font-size:13px;line-height:1.55}
   .desktopMode .desktopSettingsSide{display:grid;gap:14px;min-width:0;align-self:start}
-  .desktopMode .desktopSettingsPreview{display:grid;gap:10px;padding:12px;border:1px solid var(--hs3-edge);border-radius:8px;background:var(--hs-panel)}
-  .desktopMode .desktopSettingsPreviewHead{font-size:14px}
+  .desktopMode .desktopSettingsPreview{display:grid;gap:10px;padding:12px;border:1px solid var(--hs3-edge);border-radius:10px;background:radial-gradient(ellipse at 70% 0%,rgba(216,42,73,.14),transparent 72%),var(--hs-panel)}
+  .desktopMode .desktopSettingsPreview:has(video:not([hidden])){border-color:rgba(255,87,113,.42);box-shadow:0 12px 30px -20px rgba(255,59,96,.55)}
+  .desktopMode .desktopSettingsSignal{font-size:11px;color:var(--hs3-muted);white-space:nowrap}
+  .desktopMode .desktopSettingsSignal span:first-child{display:none;color:var(--hl213,#59e49e)}
+  .desktopMode .desktopSettingsPreview:has(video:not([hidden])) .desktopSettingsSignal span:first-child{display:inline}
+  .desktopMode .desktopSettingsPreview:has(video:not([hidden])) .desktopSettingsSignal span:last-child{display:none}
+  .desktopMode .desktopSettingsPreviewHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:14px}
   .desktopMode .desktopSettingsLiveFrame{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--hl201,#3c3838);border-radius:8px;background:var(--hl214,#0b0a0a)}
   .desktopMode .desktopSettingsLiveFrame>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   .desktopMode .desktopSettingsLiveFrame>p{margin:0;padding:10px;text-align:center;font-size:12px}
@@ -4187,7 +4192,7 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettings
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsTabs button.active{
   border-color:#ff5969!important;
-  background:linear-gradient(135deg,#bd1830,#961024)!important;
+  background:linear-gradient(118deg,#c91937,#791629 82%)!important;
   color:#fff!important;
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsTabs button svg{flex:none;width:20px;height:20px}
@@ -4201,10 +4206,34 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettings
   gap:16px!important;
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsGroupHeading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
   padding:18px 20px 14px;
   border-bottom:1px solid var(--hs3-edge);
+  background:radial-gradient(ellipse at 0% 0%,rgba(227,44,74,.15),transparent 72%);
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsGroupHeading h2{margin:4px 0 0;font-size:23px}
+html.desktopMode body #app .desktopSettingsEyebrow{margin:0;color:var(--hs3-muted);font-size:10px;font-weight:700;letter-spacing:.13em}
+html.desktopMode body #app .desktopSettingsStep{border:1px solid var(--hs3-edge);border-radius:999px;padding:4px 10px;color:var(--hs3-muted);font:600 11px/1.5 ui-monospace,monospace}
+html.desktopMode body #app .desktopSettingsControls .desktopPreviewTweaks input[type="range"]::-webkit-slider-runnable-track{
+  height:6px;border-radius:20px;
+  background:linear-gradient(90deg,#ff6079 0,#e5264b var(--settings-range-position,50%),var(--hs3-edge) var(--settings-range-position,50%));
+}
+html.desktopMode body #app .desktopSettingsControls .desktopPreviewTweaks input[type="range"]::-webkit-slider-thumb{
+  margin-top:-5px;
+  box-shadow:0 0 0 3px rgba(255,73,109,.26);
+}
+html.desktopMode body #app .desktopSettingsControls .desktopPreviewTweaks input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(255,104,135,.54)}
+@media (prefers-reduced-motion:no-preference){
+  html.desktopMode body #app .desktopSettingsScreen .desktopSettingsTabs button{transition:filter .16s ease,transform .16s ease}
+  html.desktopMode body #app .desktopSettingsScreen .desktopSettingsTabs button:hover{filter:brightness(1.13)}
+  html.desktopMode body #app .desktopSettingsScreen .desktopSettingsTabs button:active{transform:scale(.982)}
+  html.desktopMode body #app .desktopSettingsControls .desktopPreviewTweaks input[type="range"]::-webkit-slider-thumb{transition:box-shadow .16s ease}
+}
+
 html.desktopMode body #app .desktopSettingsScreen .desktopSettingsControls :is([data-settings-filtered],[hidden]){display:none!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsControls #setCard{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .settingsHelp{position:static!important}
