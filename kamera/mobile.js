@@ -1,3 +1,4 @@
+import {detailLabel} from "./mobile-detail-language.mjs?v=1";
 import {toolLabel} from "./mobile-tools-language.mjs?v=1";
 // HOME SECURITY Mobile: osobny układ PWA dla właściciela.
 // Przełącza tylko widoki istniejącej strony — transmisja i nagrywanie działają dalej.
@@ -232,7 +233,7 @@ if (isMobileOwnerApp) {
   mediaTabs.innerHTML = '<button type="button" data-setting-section="image">Obraz</button><button type="button" data-setting-section="sound">Dźwięk</button>';
   document.querySelector(".mainCol")?.prepend(mediaTabs);
   headerControls.append(backSettings);
-  backSettings.addEventListener("click", () => { document.body.dataset.mobileSettings = "root"; byId("mobilePageTitle").textContent = "Ustawienia"; });
+  backSettings.addEventListener("click", () => { document.body.dataset.mobileSettings = "root"; paintMobileTitle("settings"); });
 
   const overview = document.createElement("section");
   overview.id = "mobileOverview";
@@ -544,6 +545,44 @@ if (isMobileOwnerApp) {
     const title=byId('mobilePageTitle');
     if(title){title.textContent=phoneLanguage.label(view)||phoneLanguage.label('panel');title.lang=phoneLanguage.language;}
   }
+  const detail=key=>detailLabel(phoneLanguage.language,key);
+  const sectionHeads={controls:"controlsHead",image:"imageHead",sound:"soundHead",recording:"recordingHead",system:"systemHead"};
+  function paintSettingSection(section){
+    if(!Object.hasOwn(sectionHeads,section))return;
+    const title=byId('mobilePageTitle'),card=byId('setCard');
+    if(title){title.textContent=detail(section);title.lang=phoneLanguage.language;}
+    if(card){
+      card.setAttribute('aria-label',detail(sectionHeads[section]));
+      const heading=card.querySelector('h2');
+      if(heading){heading.textContent=detail(sectionHeads[section]);heading.lang=phoneLanguage.language;}
+    }
+  }
+  function paintSettingsDetails(){
+    for(const [selector,key] of [
+      ['[data-setting-section="controls"] small','sourcesHint'],
+      ['[data-setting-section="image"] small','mediaHint'],
+      ['[data-setting-section="recording"] small','recordingHint'],
+      ['[data-settings-events] small','eventsHint'],
+      ['[data-settings-remote] small','remoteHint'],
+      ['[data-settings-account] small','accountHint'],
+      ['a[href$="/dokumenty.html"] small','legalHint'],
+    ]){
+      const node=settingsHome.querySelector(selector);
+      if(node){node.textContent=detail(key);node.lang=phoneLanguage.language;}
+    }
+    for(const [node,key] of [[byId('deviceLayoutBtn'),'device'],[settingsHome.querySelector('[data-setting-section="system"]'),'about']]){
+      const direct=node&&[...node.childNodes].find(n=>n.nodeType===3&&n.data.trim());
+      if(direct){direct.data=(key==='about'?'ⓘ ':'')+detail(key)+' ';node.lang=phoneLanguage.language;}
+    }
+    settingsHome.querySelector('.settingsVersion').textContent='HOME SECURITY · '+detail('settingsFoot');
+    backSettings.setAttribute('aria-label',detail('categories'));backSettings.lang=phoneLanguage.language;
+    const backCaption=backSettings.querySelector('span');
+    if(backCaption)backCaption.textContent=detail('categories');
+    mediaTabs.querySelectorAll('button[data-setting-section]').forEach(node=>{
+      node.textContent=detail(node.dataset.settingSection);node.lang=phoneLanguage.language;
+    });
+    if(document.body.dataset.mobileView==='settings')paintSettingSection(document.body.dataset.mobileSettings);
+  }
   function paintMobileLanguage(){
     document.documentElement.dataset.hsMobileLanguage=phoneLanguage.language;
     phoneLanguageLabel.lang=phoneLanguage.language;
@@ -563,6 +602,7 @@ if (isMobileOwnerApp) {
       if(key&&direct){direct.data=phoneLanguage.label(key)+' ';node.lang=phoneLanguage.language;}
     }
     paintMobileTitle(document.body.dataset.mobileView||'home');
+    paintSettingsDetails();
     for(const id of ['hsPhoneLiveTitle','hsHomePreviewAction','hsPhoneLiveBadge','hsHomeStop','hsHomeFrameToggle','hsHomeFullscreen','hsHomeListen','hsHomeTalk']){
       const node=byId(id);if(node)node.lang=phoneLanguage.language;
     }
@@ -743,10 +783,7 @@ if (isMobileOwnerApp) {
     const button = event.target.closest("button[data-setting-section]");
     if (!button) return;
     document.body.dataset.mobileSettings = button.dataset.settingSection;
-    const title=({controls:'Sterowanie i zapis na komputerze',image:'Ustawienia obrazu',sound:'Ustawienia dźwięku',recording:'Ustawienia nagrywania',system:'Ustawienia systemu i diagnostyki'})[button.dataset.settingSection] || 'Ustawienia';
-    const card=byId('setCard');
-    byId('mobilePageTitle').textContent=({controls:'Sterowanie',image:'Obraz',sound:'Dźwięk',recording:'Nagrywanie',system:'System'})[button.dataset.settingSection]||title;
-    if(card){card.setAttribute('aria-label',title);const heading=card.querySelector('h2');if(heading)heading.textContent=title;}
+    paintSettingSection(button.dataset.settingSection);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   settingsHome.addEventListener("click", openSettingSection);

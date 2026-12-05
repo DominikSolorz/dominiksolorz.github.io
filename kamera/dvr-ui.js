@@ -1,3 +1,4 @@
+import {detailLabel,archiveListMessage} from "./mobile-detail-language.mjs?v=1";
 import {toolLabel,archiveLabels} from "./mobile-tools-language.mjs?v=1";
 // Podgląd jak w rejestratorze (DVR) na telefonie: pod obrazem na żywo pasek czasu dnia z nagraniami z Google Drive
 // (plus pliki, które komputer-kamera jeszcze wysyła),
@@ -22,8 +23,26 @@ const nameTime = n => { const m = /(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2
 const SEG_MS = 600000;
 
 export function mountDvr({ client, drive, allowUpload = true, removeRecording=null, canRemove=()=>false, root, listRoot = null, stage: liveStage, toast, onState = () => {} }) {
-  const mobileLocale=()=>document.documentElement?.classList?.contains('mobileOwnerMode')?document.documentElement.dataset.hsMobileLanguage||'pl':'pl';
+  const isMobile=()=>document.documentElement?.classList?.contains('mobileOwnerMode');
+  const mobileLocale=()=>isMobile()?document.documentElement.dataset.hsMobileLanguage||'pl':'pl';
   const label=key=>toolLabel(mobileLocale(),key);
+  // Only bind authored text to existing nodes. Switching language must not
+  // rebuild the list, move focus, read files, or change the current playback.
+  const detailBindings=new WeakMap();
+  function paintDetail(node){
+    for(const [attribute,key,fallback,values] of detailBindings.get(node)||[]){
+      const value=isMobile()?detailLabel(mobileLocale(),key,values):fallback;
+      if(attribute)node.setAttribute(attribute,value);else node.textContent=value;
+    }
+    if(isMobile())node.lang=mobileLocale();
+  }
+  function bindDetail(node,...bindings){
+    detailBindings.set(node,bindings);
+    node.classList.add('dvrLocalized');
+    paintDetail(node);
+    return node;
+  }
+  const emptyList=()=>bindDetail(el("p",{className:"muted small"}),[null,archiveListMessage(archiveReadState),archiveEmptyText(archiveReadState)]);
   // Odtwarzacz ma własny kontener. Nigdy nie przenosi i nie modyfikuje liveVideo.
   const stage = el("div", { className: "stage archivePlaybackStage", hidden: true });
   root.before(stage);
@@ -34,6 +53,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   stage.append(playback, frame);
   const progressBadge = el("div", { className: "badge dvrBadge", hidden: true });
   stage.append(progressBadge);
+  const setBadgeText=value=>{detailBindings.delete(progressBadge);progressBadge.classList.remove("dvrLocalized");progressBadge.removeAttribute("lang");progressBadge.textContent=value;};
   const latestButton=el('button',{className:'archivePlayLatest',type:'button',textContent:'Odtwórz ostatnie nagranie',hidden:true,onclick:()=>{const latest=files.filter(f=>!f.recording).at(-1);if(latest){latestButton.hidden=true;cursor=latest.start;play(latest,0,true);}}});
   stage.append(latestButton);
 
@@ -84,11 +104,11 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       return refresh();
     }
     stage.hidden = false;
-    progressBadge.hidden = false; progressBadge.textContent = "Wybierz nagranie lub dzień. Otwarcie archiwum nie zmienia stanu kamery ani zapisu.";
+    progressBadge.hidden = false; setBadgeText("Wybierz nagranie lub dzień. Otwarcie archiwum nie zmienia stanu kamery ani zapisu.");
     return refresh().then(() => {
       const latest = files.filter(f => !f.recording).at(-1);
-      if (latest) {latestButton.hidden=false;progressBadge.hidden=false;progressBadge.textContent='Archiwum gotowe. Wybierz nagranie — plik zostanie wczytany dopiero po naciśnięciu odtwarzania.';}
-      else { progressBadge.hidden = false; progressBadge.textContent = "Brak zamkniętych nagrań z wybranego dnia. Wybierz inny dzień."; }
+      if (latest) {latestButton.hidden=false;progressBadge.hidden=false;setBadgeText('Archiwum gotowe. Wybierz nagranie — plik zostanie wczytany dopiero po naciśnięciu odtwarzania.');}
+      else { progressBadge.hidden = false; setBadgeText("Brak zamkniętych nagrań z wybranego dnia. Wybierz inny dzień."); }
     });
   }
   function closeArchive() {
@@ -159,9 +179,9 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     if(desktopArchive)stage.hidden=false;
     if(f&&!f.recording){latestButton.hidden=true;await play(f,at-f.start);return;}
     progressBadge.hidden=false;
-    progressBadge.textContent=f?.recording
+    setBadgeText(f?.recording
       ?`Fragment z ${hms(at)} jest jeszcze zapisywany na komputerze. Będzie do obejrzenia po zamknięciu pliku. Możesz odtworzyć ostatnie gotowe nagranie.`
-      :`Brak nagrania z ${hms(at)}. Wybierz inny zapis z listy albo inną datę.`;
+      :`Brak nagrania z ${hms(at)}. Wybierz inny zapis z listy albo inną datę.`);
     latestButton.hidden=!files.some(x=>!x.recording);
   }
   document.addEventListener("hs-open-recordings-at",e=>{void openAt(Number(e.detail?.at));});
@@ -476,16 +496,18 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     return queued;
   }
   async function downloadFile(f) {
-    progressBadge.hidden = false; progressBadge.textContent = `Pobieram ${hm(f.start)}… 0%`;
+    progressBadge.hidden = false;
+    const downloadStatus=percent=>bindDetail(progressBadge,[null,"downloading",`Pobieram ${hm(f.start)}… ${percent}%`,{time:hm(f.start),percent}]);
+    downloadStatus(0);
     try {
       let lastPercent=-1;
       const { blob: raw } = await client.get(f.name, (got, size) => {
         const percent=Math.max(0,Math.min(99,Math.floor(100*got/Math.max(1,size))));
         if(percent===lastPercent)return;
         lastPercent=percent;
-        progressBadge.textContent=`Pobieram ${hm(f.start)}… ${percent}%`;
+        downloadStatus(percent);
       });
-      progressBadge.textContent = "Pobrano. Przygotowuję do odtworzenia…";
+      bindDetail(progressBadge,[null,"preparing","Pobrano. Przygotowuję do odtworzenia…"]);
       // Naprawa metadanych czyta wyłącznie nagłówki, bez kopiowania całego filmu.
       const blob = await fixMp4Duration(raw).catch(() => raw);
       cache.clear();
@@ -653,7 +675,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       if (revision === playRevision) {
         toast(`Nie udało się otworzyć nagrania: ${e.message || e}`);
         progressBadge.hidden=false;
-        progressBadge.textContent="Nie udało się odtworzyć. Możesz wybrać inne nagranie lub pobrać ten plik.";
+        setBadgeText("Nie udało się odtworzyć. Możesz wybrać inne nagranie lub pobrać ten plik.");
       }
     }
   }
@@ -692,7 +714,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     if(!playing || playback.hidden || !playback.getAttribute("src"))return;
     clipControls.hidden=true;
     progressBadge.hidden=false;
-    progressBadge.textContent="Nie udało się odtworzyć tego pliku. Spróbuj pobrać go lub wybierz inne nagranie.";
+    setBadgeText("Nie udało się odtworzyć tego pliku. Spróbuj pobrać go lub wybierz inne nagranie.");
   });
   // Po końcu pliku od razu następny — ciągłe oglądanie.
   playback.addEventListener("ended", () => {
@@ -774,21 +796,24 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     listCount.textContent = real.length ? String(real.length) : "";
     if(desktopArchive)latestButton.hidden=!real.length;
     if(listRoot)listRoot.hidden=embedded&&(selectedArchiveDay!==day||(!desktopArchive&&!real.length));
-    if (!real.length) return lib.replaceChildren(el("p", { className: "muted small", textContent: archiveEmptyText(archiveReadState) }));
+    if (!real.length) return lib.replaceChildren(emptyList());
     lib.replaceChildren(el("ul", { className: "recList" }, ...real.map(f => {
       const ruch = (f.events || []).filter(e => e.kind === "ruch").length, dzwiek = (f.events || []).filter(e => e.kind === "dzwiek").length;
       const min = Math.max(1, Math.round((f.end - f.start) / 60000));
       const playIt = () => { cursor = f.start; play(f); if (window.innerWidth < 1100) window.scrollTo({ top: 0, behavior: "smooth" }); };
       return el("li", { className: playing && playing.name === f.name ? "on" : "" },
-        el('button',{className:'recPlay recPreview',type:'button',ariaLabel:`Odtwórz nagranie ${hms(f.start)}`,onclick:playIt},thumbnailFor(f)?el("img",{className:"recThumbnail",src:thumbnailFor(f),alt:`Klatka nagrania ${hm(f.start)}`}):el("span",{className:"recThumbnail recThumbnailEmpty",textContent:"▶",title:"Klatka pojawi się po otwarciu nagrania"})),
+        bindDetail(el('button',{className:'recPlay recPreview',type:'button',onclick:playIt},
+          thumbnailFor(f)?bindDetail(el("img",{className:"recThumbnail",src:thumbnailFor(f)}),["alt","frameAt",`Klatka nagrania ${hm(f.start)}`,{time:hm(f.start)}]):
+            bindDetail(el("span",{className:"recThumbnail recThumbnailEmpty",textContent:"▶"}),["title","frameMissing","Klatka pojawi się po otwarciu nagrania"])),
+          ["aria-label","clipAt",`Odtwórz nagranie ${hms(f.start)}`,{time:hms(f.start)}]),
         el('div',{className:'recDetails'},
         el("button", { className: "recTimes", onclick: playIt },
           el("b", { textContent: `${hms(f.start)} – ${hms(f.end)}` }),
           el("small", { textContent: [`${min} min`, f.size ? mb(f.size) : "", ruch ? `🏃${ruch}` : "", dzwiek ? `🔊${dzwiek}` : "", f.uploaded || !f.local ? "☁️" : ""].filter(Boolean).join(" · ") })),
         el("span", { className: "recActs" },
-          el("button", { className: "recIcon", title: "Pobierz plik nagrania", textContent: "Pobierz", onclick: () => save(f) }),
-          el("button", { className: "recIcon", title: "Wyślij plik przez menu udostępniania urządzenia; gdy niedostępne, pobierz plik", textContent: "Wyślij", onclick: () => share(f) }),
-          allowUpload && f.local && !f.uploaded ? el("button", { className: "recIcon", title: "Prześlij do Google Drive", textContent: "Google Drive", onclick: () => toDrive(f) }) : null,
+          bindDetail(el("button", { className: "recIcon", onclick: () => save(f) }),[null,"download","Pobierz"],["title","downloadTitle","Pobierz plik nagrania"]),
+          bindDetail(el("button", { className: "recIcon", onclick: () => share(f) }),[null,"share","Wyślij"],["title","shareTitle","Wyślij plik przez menu udostępniania urządzenia; gdy niedostępne, pobierz plik"]),
+          allowUpload && f.local && !f.uploaded ? bindDetail(el("button", { className: "recIcon", textContent: "Google Drive", onclick: () => toDrive(f) }),["title","upload","Prześlij do Google Drive"]) : null,
           f.local&&removeRecording&&canRemove()?el('button',{className:'recIcon recDelete',type:'button',textContent:removing.has(f.name)?'Usuwanie…':'Usuń',disabled:removing.has(f.name),onclick:()=>removeFile(f)}):null)));
     })));
   }
@@ -870,6 +895,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     const dateCaption=[...compactDate.childNodes].find(n=>n.nodeType===3);
     if(dateCaption)dateCaption.data=label("date")+" ";
     if(embedded)listTitle.textContent=label("archiveDay");
+    for(const host of [lib,stage])host.querySelectorAll(".dvrLocalized").forEach(paintDetail);
     paintCalendarLocale();paintClipButtons();
   }
   document.addEventListener("hs-mobile-language",paintToolsLocale);

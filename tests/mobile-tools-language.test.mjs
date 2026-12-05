@@ -32,9 +32,9 @@ test('locale updates only the controlled camera and archive labels, with consist
  assert.match(archive,/document.addEventListener\("hs-mobile-language",paintToolsLocale\)/);
  const paint=archive.slice(archive.indexOf('  function paintToolsLocale()'),archive.indexOf('  document.addEventListener("hs-mobile-language"'));
  assert.doesNotMatch(paint,/playback\.play\(|goLive\(|refresh\(|replaceChildren\(/);
- for(const rev of ['mobile.js?v=74','app.js?v=306&pin=24&monitor=3&archive=1&control=2&locale=2']){
+ for(const rev of ['mobile.js?v=75','app.js?v=306&pin=24&monitor=3&archive=1&control=2&locale=3']){
   assert.ok(html.includes(rev));assert.ok(worker.includes(rev));
  }
  assert.ok(worker.includes('mobile-tools-language.mjs?v=1'));
- assert.ok(worker.includes('dvr-ui.js?v=121')&&app.includes('dvr-ui.js?v=121'));
+ assert.ok(worker.includes('dvr-ui.js?v=122')&&app.includes('dvr-ui.js?v=122'));
 });
