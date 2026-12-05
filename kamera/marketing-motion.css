@@ -171,7 +171,7 @@ body.marketingPage #publicHome .hsHomeBookRight :is(.hsDocsCard,.hsWhyGrid,detai
 @media (prefers-reduced-motion:no-preference){.hsHomeBookCover{animation:hsHomeCoverIn .68s cubic-bezier(.15,.55,.3,1) both}}
 @keyframes hsHomeCoverIn{from{opacity:.75;transform:translateY(12px) scale(.978)}to{opacity:1;transform:none}}
 @media(max-width:760px){
- body.marketingPage #publicHome .hsHomeBook{width:min(100% - 24px,620px);margin-top:12px}
+ body.marketingPage #publicHome .hsHomeBook{width:min(calc(100% - 24px),620px);margin-top:12px}
  .hsHomeBookCover{padding:21px 16px 26px 26px;border-radius:12px 21px 21px 12px}
  .hsHomeBookCover:before{inset:9px 8px 9px 19px;border-radius:6px 15px 15px 6px}
  .hsHomeBookCover:after{left:10px}
