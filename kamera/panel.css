@@ -6050,3 +6050,36 @@ html.mobileOwnerMode body[data-mobile-view="recordings"] #app #dvrCard.dvrCompac
   }
   .dvrFullscreen .dvrScrubPreview:not([hidden]){bottom:calc(100% + 8px)}
 }
+
+/* Private preview of elapsed seconds without changing the recorder or live stream. */
+.hsLiveRewind:not([hidden]){
+  position:absolute;z-index:18;left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 53px);
+  display:flex;justify-content:flex-start;pointer-events:none
+}
+.hsLiveRewind button{
+  min-height:44px;padding:3px 12px;border:1px solid #fff5;border-radius:10px;background:#171015eF;color:#fff;
+  pointer-events:auto;touch-action:manipulation
+}
+.hsLiveRewindBar:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;
+  width:100%;padding:6px 10px;border:1px solid #ffffff44;border-radius:12px;background:#171015eF;color:#fff;pointer-events:auto
+}
+.hsLiveRewindBar input[type="range"]{width:100%;height:44px;min-width:0;margin:0;accent-color:#ff3357}
+.hsLiveRewindAt{font-variant-numeric:tabular-nums;font-weight:650;font-size:13px}
+.hsLiveRewindStatus{font-size:12px;grid-column:1/-1}
+.hsLiveRewindStatus:empty{display:none}
+.hsLiveRewindPicture:not([hidden]){
+  position:absolute;inset:0;z-index:9;width:100%;height:100%;object-fit:contain;background:#090708;pointer-events:none
+}
+.hsLiveRewindCover:not([hidden]){position:absolute;inset:0;z-index:8;background:#100e10;pointer-events:none}
+#app .hsLiveRewindBar input[type="range"]{-webkit-appearance:none;appearance:none;background:transparent!important;border:0!important}
+html:is(.desktopMode,.mobileOwnerMode) #app .hsLiveRewindBar input[type="range"]::-webkit-slider-runnable-track{
+  height:6px;border-radius:20px;background:linear-gradient(to right,#ff3357 var(--hs-rewind-progress,100%),#774950 var(--hs-rewind-progress,100%))!important
+}
+#app .hsLiveRewindBar input[type="range"]::-moz-range-track{
+  height:6px;border-radius:20px;background:linear-gradient(to right,#ff3357 var(--hs-rewind-progress,100%),#774950 var(--hs-rewind-progress,100%))!important
+}
+#app .hsLiveRewindBar input[type="range"]::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;margin-top:-7px;width:20px;height:20px;border-radius:50%;
+  border:2px solid #ffd1d8!important;background:#ff3357!important
+}

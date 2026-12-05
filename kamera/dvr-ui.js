@@ -127,8 +127,8 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     daysPending = true;
     client.days().then(items=>{
       if(!embedded || !Array.isArray(items))return;
-      lastDaysCheck=Date.now();
       const available=items.filter(x=>typeof x?.day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(x.day) && x.count>0);
+      if(available.length)lastDaysCheck=Date.now();
       savedDay.replaceChildren(el("option",{value:"",textContent:"Wybierz zapisany dzień"}),...available.map(x=>
         el("option",{value:x.day,textContent:`${x.day.split("-").reverse().join(".")} · ${x.count}`})
       ));

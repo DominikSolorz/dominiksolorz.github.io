@@ -197,6 +197,38 @@ const artifacts=process.env.HS_MOBILE_PROOF;
      await page.evaluate(()=>document.querySelector('#topStatus').classList.add('live'));
     }
     await fullscreen.click();
+    if(!process.env.HS_REAL_MOBILE_LIVE){
+     const sample=await page.evaluate(()=>{
+      const now=Math.floor(Date.now()/1000), canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      canvas.width=16;canvas.height=9;ctx.fillStyle='#ff003c';ctx.fillRect(0,0,16,9);
+      const image=canvas.toDataURL('image/jpeg');
+      const channel={readyState:'open',send(request){
+       const {id,op,at,ts,mac}=JSON.parse(request);
+       queueMicrotask(()=>{
+        let response={id,data:[]};
+        if(op==='list')response={id,data:{now:Date.now(),files:[]}};
+        if(op==='rewind'){
+         if(!Number.isSafeInteger(ts)||typeof mac!=='string')throw Error('Missing owner access proof');
+         response={id,data:{from:now-5,to:now,...(at===null?{}:{at,image})}};
+        }
+        this.onmessage({data:JSON.stringify(response)});
+       });
+      }};
+      window.__fixtureAttachArchive(channel);
+      return now-2;
+     });
+     const rewind=page.getByRole('button',{name:'Cofnij',exact:true});
+     await rewind.click();
+     const range=page.getByRole('slider',{name:'Cofnij obraz z kamery'});
+     await page.waitForFunction(()=>!document.querySelector('.hsLiveRewindBar input').disabled);
+     await range.evaluate((el,at)=>{el.value=String(at);el.dispatchEvent(new Event('input',{bubbles:true}));},sample);
+     const past=page.getByAltText('Klatka z wybranej sekundy');
+     await past.waitFor({state:'visible'});
+     assert.match(await past.getAttribute('src'),/^data:image\/jpeg;base64,/);
+     await page.locator('.hsLiveRewindBar').getByRole('button',{name:'Na żywo',exact:true}).click();
+     assert.equal(await past.isVisible(),false);
+     assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'true','Returning to live never restarts the live receiver');
+    }
     assert.equal(await speaker.isVisible(),true,'Speaker stays accessible in fullscreen');
     assert.equal(await microphone.isVisible(),true,'Microphone stays accessible in fullscreen');
     assert.equal(await page.locator('.hsOnlyLive').evaluate(el=>el.classList.contains('hsHomeInFullscreen')),true);

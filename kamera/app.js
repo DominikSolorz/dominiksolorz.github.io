@@ -25,8 +25,8 @@ import { fixMp4Duration } from "./mp4fix.js?v=2";
 import * as diskstore from "./diskstore.js?v=12";
 import { closeRecordingFragment } from './close-recording-fragment.mjs?v=1';
 import { createPictureInPicture } from './picture-in-picture.mjs?v=1';
-import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=34";
-import { mountDvr } from "./dvr-ui.js?v=113";
+import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=35";
+import { mountDvr } from "./dvr-ui.js?v=114";
 import { accountLoginUrl } from "./recent-accounts.mjs?v=1";
 import { accountClient, usesNeonAccounts } from "./auth.js?v=18";
 import { currentAccountUser, requestPasswordReset, changeCurrentPin, rememberSignedOutAccount } from "./auth.js?v=18";
@@ -42,6 +42,8 @@ import { createAgentTelemetry } from "./communication/agent-telemetry.mjs?v=2";
 import { createReconnectingChannel } from "./core/reconnecting-channel.mjs?v=2";
 import { createNeonSignalClient } from "./core/neon-signal-client.mjs";
 import { captureEventFrame } from "./workspace-panels.mjs?v=6";
+import { createRewindRing, rewindProof, validRewindRequest } from "./core/live-rewind.mjs?v=1";
+import { mountLiveRewind } from "./live-rewind-ui.mjs?v=1";
 import { CommandClient, CommandDispatcher } from "./communication/commands.mjs";
 import { createPeerDiagnostics } from "./core/peer-diagnostics.mjs";
 import { sealFolder, openFolder } from "./communication/folder-channel.mjs";
@@ -89,7 +91,8 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "297"; // musi się zgadzać z version.json
+const VERSION = "298"; // musi się zgadzać z version.json
+const rewindRing = createRewindRing();
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
 const localRecClient = {
@@ -1289,7 +1292,18 @@ const sender = (() => {
       if (peer.talkWanted) playTalk(peer, viewerId, ch);
     };
     // Kanał danych: telefon ogląda i pobiera nagrania z pamięci tego komputera.
-    serveRecordings(pc.createDataChannel("nagrania", { ordered: true }), archive.local);
+    let lastRewindRead=0;
+    serveRecordings(pc.createDataChannel("nagrania", { ordered: true }), {
+      ...archive.local,
+      rewind: async ({at,ts,mac})=>{
+        const now=Date.now();
+        if(now-lastRewindRead<120)throw Error("Przesuwaj wolniej, żeby odczytać klatkę.");
+        lastRewindRead=now;
+        if(!ACCESS_KEY||!validRewindRequest(at,ts,now)||typeof mac!=="string"||mac!==await sign(ACCESS_KEY,rewindProof(viewerId,at,ts)))
+          throw Error("Cofanie wymaga dostępu właściciela.");
+        return rewindRing.read(at);
+      }
+    });
     preferH264(pc);
     pc.onicecandidate = e => { if (e.candidate) send(ch, { type: "ice", viewerId, from: "broadcaster", candidate: e.candidate.toJSON() }); };
     pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(pc.connectionState) && peers.get(viewerId)?.pc === pc) closePeer(viewerId); };
@@ -1637,6 +1651,18 @@ const sender = (() => {
     } else scheduleCameraRetry();
   }
 
+  let rewindCaptureTimer=0, rewindMediaTime=-1;
+  function collectRewindFrame(){
+    const vt=stream?.getVideoTracks()[0];
+    if(!live||!archive.status().recording||!vt?.enabled||vt.readyState!=="live"){
+      rewindRing.clear();rewindMediaTime=-1;return;
+    }
+    if(video.currentTime===rewindMediaTime)return;
+    rewindMediaTime=video.currentTime;
+    const frame=captureEventFrame(video);
+    if(frame)rewindRing.capture(Date.now(),frame);
+  }
+
   async function start() {
     if (live) return;
     if (!claimSenderLock()) {
@@ -1646,6 +1672,7 @@ const sender = (() => {
       return false;
     }
     live = true;
+    if(CAN_MANAGE_CAMERA){clearInterval(rewindCaptureTimer);rewindCaptureTimer=setInterval(collectRewindFrame,1000);}
     clearInterval(senderLockTimer); senderLockTimer = setInterval(renewSenderLock, 10000);
     $("startBtn").hidden = true; $("stopBtn").hidden = false;
     showLive("");
@@ -1676,6 +1703,7 @@ const sender = (() => {
   function stop() {
     if (!live) return;
     live = false;
+    clearInterval(rewindCaptureTimer);rewindRing.clear();rewindMediaTime=-1;
     releaseSenderLock();
     archive.stop(); detector.stop();
     clearInterval(heartbeat); clearInterval(reportTimer); clearInterval(keepAlive); clearInterval(updateTimer); clearInterval(scheduleTimer); clearTimeout(camTimer);
@@ -2106,6 +2134,17 @@ const viewer = (() => {
   window.addEventListener("pagehide", stop);
   window.addEventListener("beforeunload", () => { stopTalkback(); if (active) send(chan.channel, { type: "viewer-leave", viewerId }); });
 
+  async function readRewind(at){
+    if(RECEIVER_ONLY||!ACCESS_KEY||!active||!recClient.connected)throw Error("Czekam na połączenie z komputerem nagrywającym.");
+    const ts=Date.now();
+    const mac=await sign(ACCESS_KEY,rewindProof(viewerId,at,ts));
+    try{return await recClient.rewind(at,ts,mac);}
+    catch(error){
+      if(String(error?.message).includes("nieznane polecenie"))throw Error("Cofanie trwającego nagrania wymaga nowej wersji na komputerze.");
+      throw error;
+    }
+  }
+
   function sendZoom(st) { send(chan.channel, { type: "zoom", ...st }); }
 
   async function setMedia(m) { return requestControl("media-set", { media: m });
@@ -2127,7 +2166,7 @@ const viewer = (() => {
   async function restart() { return requestControl("restart");
   }
 
-  return { start, stop, restart, reloadPc, sendZoom, setMode, setQuality, setMedia, setLight, requestControl, rejoin() { reset(); setStatus("Łączę ponownie…"); join(); } };
+  return { start, stop, restart, reloadPc, sendZoom, setMode, setQuality, setMedia, setLight, requestControl, readRewind, rejoin() { reset(); setStatus("Łączę ponownie…"); join(); } };
 })();
 
 function requireCommandSuccess(result) {
@@ -2397,6 +2436,15 @@ function applyControlVisibility() {
   $("roleBtn").hidden = !CAN_MANAGE_CAMERA;
   document.querySelectorAll('a[href="nagrania.html"]').forEach(a => { a.hidden = receiverOnly; });
 }
+let desktopRewind=null;
+function silenceRewindPreview(){
+  listeningWanted=false;muteListeningPlayers();paintListeningControls();
+}
+document.addEventListener("hs-live-rewind-read",event=>{
+  if(!MOBILE_OWNER_APP||document.body.dataset.mobileView!=="home"||$("app").hidden)return;
+  event.detail.reply(viewer.readRewind(event.detail.at));
+});
+document.addEventListener("hs-live-rewind-review",silenceRewindPreview);
 function showViewer() {
   $("sendPanel").hidden = true; $("watchPanel").hidden = false; $("viewEventsCard").hidden = false; $("layout").classList.remove("sender");
   // Oś czasu i biblioteka pokazują nagrania zapisane na stronie (nie z Google Drive).
@@ -2427,6 +2475,14 @@ function showViewer() {
     });
   } else {
     viewer.start();
+    if(!RECEIVER_ONLY && !desktopRewind){
+      desktopRewind=mountLiveRewind({target:$("stage"),read:at=>viewer.readRewind(at),onReview:on=>{if(on)silenceRewindPreview();}});
+      const sync=()=>desktopRewind.setAvailable($("topStatus").classList.contains("live")&&!$("app").hidden);
+      const observer=new MutationObserver(sync);
+      observer.observe($("topStatus"),{attributes:true,attributeFilter:["class"]});
+      observer.observe($("app"),{attributes:true,attributeFilter:["hidden"]});
+      sync();
+    }
   }
 }
 
@@ -2538,7 +2594,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "297";
+  const SERVICE_WORKER_BUILD = "298";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{

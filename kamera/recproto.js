@@ -38,6 +38,10 @@ export function serve(dc, api) {
       if (m.op === "get") { chain = chain.then(() => sendFile(m.id, m.name)).catch(err => send({ t: "res", id: m.id, error: String(err?.message || err) })); return; }
       if (m.op === "list") return send({ t: "res", id: m.id, data: await api.list(m.day) });
       if (m.op === "days") return send({ t: "res", id: m.id, data: await api.days() });
+      if (m.op === "rewind" && api.rewind) {
+        if (dc.bufferedAmount > 256 * 1024) return send({t:"res",id:m.id,error:"Transfer nagrania trwa. Spróbuj za chwilę."});
+        return send({t:"res",id:m.id,data:await api.rewind(m)});
+      }
       if (m.op === "upload") return send({ t: "res", id: m.id, data: await api.upload(m.name) });
       send({ t: "res", id: m.id, error: "nieznane polecenie" });
     } catch (err) { send({ t: "res", id: m.id, error: String(err?.message || err) }); }
@@ -104,6 +108,7 @@ export function createClient() {
     days: () => request("days"),
     list: day => request("list", { day }),
     upload: name => request("upload", { name }),
+    rewind: (at,ts,mac) => request("rewind", { at,ts,mac }),
     // Pobranie pliku z postępem; zwraca { blob, meta }.
     get: (name, onProgress) => request("get", { name }, onProgress),
   };
