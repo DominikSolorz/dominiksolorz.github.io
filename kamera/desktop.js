@@ -14,6 +14,52 @@ import { ICONS, mountRecentEvents, mountLiveOverlay, systemStatus } from "./home
 // „Łączenie…” mówi więcej: z czym się łączymy (pomysł z rundy Replit).
 const clarifyConnectionText=()=>{const node=document.getElementById("placeholder");if(!node)return;const fix=()=>{if(node.textContent.trim()==="Łączenie…")node.textContent="Łączenie z komputerem z kamerą…";};const watch=new MutationObserver(fix);watch.observe(node,{childList:true,characterData:true,subtree:true});fix();window.addEventListener("pagehide",()=>watch.disconnect(),{once:true});};
 
+function mountWindowsRecordingStrip({header, status, app, controls, badge, timer, start, stop}) {
+  if (![header, status, app, controls, badge, timer, start, stop].every(Boolean)) return;
+  const strip = document.createElement("div");
+  strip.className = "desktopRecordingStrip";
+  strip.innerHTML = '<span class="desktopRecordingClock" aria-label="Stan i czas nagrywania"><i aria-hidden="true"></i><span>REC</span><time>—</time></span><button type="button" class="desktopRecordingAction"></button>';
+  const indicator = strip.querySelector(".desktopRecordingClock");
+  const elapsed = strip.querySelector("time");
+  const action = strip.querySelector("button");
+  const allowed = () => !app.hidden && !controls.hidden && !document.body.classList.contains("accessPending");
+  const running = () => !badge.hidden;
+  function paint() {
+    const active = running();
+    strip.hidden = !allowed();
+    strip.dataset.recording = String(active);
+    elapsed.textContent = active ? timer.textContent.trim() || "00:00:00" : "—";
+    indicator.setAttribute("aria-label", active ? "Nagrywanie aktywne" : "Nagrywanie nieaktywne");
+    action.textContent = active ? "Zatrzymaj zapis" : "Nagrywaj";
+    action.disabled = start.disabled || stop.disabled;
+  }
+  function place() {
+    // The archive/fullscreen header is outside the normal Windows toolbar.
+    const host = document.querySelector(".dvrFullscreen[open] .dvrFullscreenHeader")
+      || document.querySelector(".archiveModal .archiveModalHead") || header;
+    if (strip.parentElement === host) return;
+    if (host === header) status.after(strip);
+    else host.insertBefore(strip, host.querySelector("button"));
+  }
+  action.addEventListener("click", () => {
+    if (!allowed() || start.disabled || stop.disabled) return;
+    if (running()) {
+      if (window.confirm("Zatrzymać nagrywanie? Podgląd na żywo pozostanie włączony.")) stop.click();
+    } else start.click();
+    paint();
+  });
+  const stateObserver = new MutationObserver(paint);
+  for (const node of [app, controls, badge, start, stop])
+    stateObserver.observe(node, {attributes:true, attributeFilter:["hidden", "disabled"]});
+  stateObserver.observe(timer, {childList:true, characterData:true, subtree:true});
+  stateObserver.observe(document.body, {attributes:true, attributeFilter:["class"]});
+  const routeObserver = new MutationObserver(place);
+  routeObserver.observe(document.body, {childList:true});
+  window.addEventListener("pagehide", () => { stateObserver.disconnect(); routeObserver.disconnect(); }, {once:true});
+  paint();
+  place();
+}
+
 const isTransmitter = location.hash === "#nadaj";
 // Tryb urządzenia jest rozstrzygany raz, przed załadowaniem CSS w index.html.
 // Dzięki temu Chrome w telefonie i wersja instalowana PWA nie rozchodzą się
@@ -35,6 +81,8 @@ if (desktopRequested) {
   desktopTopStatus.className = "desktopTopStatus";
   desktopTopStatus.innerHTML = '<i></i><span><b id="desktopTopStatusText">Sprawdzam system…</b><small id="desktopTopStatusDetail">—</small></span>';
   header?.prepend(desktopTopStatus);
+  if (windowsPanel) mountWindowsRecordingStrip({header, status:desktopTopStatus, app:$("app"),
+    controls:$("ctrlBar"), badge:$("recBadge"), timer:$("recTime"), start:$("ctrlStart"), stop:$("ctrlStop")});
   const search = document.createElement("label");
   search.className = "desktopSearch";
   search.innerHTML = '<span aria-hidden="true">⌕</span><input id="desktopSearchInput" type="search" placeholder="Szukaj zdarzeń i nagrań…" aria-label="Szukaj zdarzeń i nagrań">';

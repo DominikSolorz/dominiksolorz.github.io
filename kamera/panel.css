@@ -6102,3 +6102,13 @@ html:is(.desktopMode,.mobileOwnerMode) #app .hsLiveRewindBar input[type="range"]
 .hsLiveRewind:not(.hsReviewOpen) :is(.hsLiveRewindAt,.hsLiveRewindStatus){display:none}
 .hsLiveRewind:not(.hsReviewOpen) .hsLiveRewindBar input[type="range"]{height:36px}
 .hsLiveRewindBar .hsRewindArchive:not([hidden]){grid-column:2;min-height:36px;font-size:12px}
+
+/* Windows recording controls, mirrored from the existing authorized controls. */
+.desktopRecordingStrip:not([hidden]){display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:36px;margin-inline:8px;color:#f5eef1;white-space:nowrap}
+.desktopRecordingClock{display:inline-flex;align-items:center;gap:5px;font:650 12px/1.2 system-ui,sans-serif}
+.desktopRecordingClock i{width:7px;height:7px;border-radius:50%;background:#95898f}
+.desktopRecordingStrip[data-recording=true] .desktopRecordingClock i{background:#ff4d61}
+.desktopRecordingClock time{font-variant-numeric:tabular-nums}
+.desktopRecordingAction{min-height:32px;padding:4px 10px;border:1px solid #d94554;border-radius:7px;background:#24191d;color:#fff;font:650 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.desktopRecordingAction:focus-visible{outline:2px solid #ff8190;outline-offset:2px}
+.desktopRecordingAction:disabled{opacity:.55;cursor:wait}
