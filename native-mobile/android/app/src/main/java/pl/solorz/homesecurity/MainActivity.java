@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -70,7 +69,7 @@ public final class MainActivity extends ComponentActivity {
         // Opening the camera panel is explicit; allow its video track to start when connected.
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUserAgentString(settings.getUserAgentString()+" HomeSecurityNative/"+BuildConfig.VERSION_NAME+" Android");
-        web.setBackgroundColor(Color.rgb(9,13,22));
+        web.setBackgroundColor(getColor(R.color.hs_background));
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -226,7 +225,7 @@ public final class MainActivity extends ComponentActivity {
         for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount}) {
             TextView tab=findViewById(id); boolean active=id==selected;
             tab.setSelected(active); tab.setBackgroundResource(active?R.drawable.nav_active:0);
-            int tint=Color.parseColor(active?"#51EAE2":"#B6CDD8");
+            int tint=getColor(active?R.color.hs_accent_light:R.color.hs_muted);
             tab.setTextColor(tint); tab.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(tint));
         }
     }
