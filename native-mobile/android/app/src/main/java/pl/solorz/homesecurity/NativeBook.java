@@ -24,7 +24,7 @@ final class NativeBook {
     interface OnAction { void open(int page); }
 
     private final Activity host;
-    private final View stage, cover, reader;
+    private final View stage, cover, reader, shortcuts;
     private final Button open, previous, next, action;
     private final TextView counter, heading, body;
     private final OnAction actions;
@@ -37,6 +37,7 @@ final class NativeBook {
         stage = host.findViewById(R.id.nativeBookStage);
         cover = host.findViewById(R.id.nativeBookCover);
         reader = host.findViewById(R.id.nativeBookReader);
+        shortcuts = host.findViewById(R.id.nativeHomeShortcuts);
         open = host.findViewById(R.id.nativeBookOpen);
         previous = host.findViewById(R.id.nativeBookPrev);
         next = host.findViewById(R.id.nativeBookNext);
@@ -63,10 +64,13 @@ final class NativeBook {
     void dispose() { if (running != null) running.cancel(); }
 
     private void render(int index) {
+        final boolean wasCover=page<0;
         page = index;
+        shortcuts.setVisibility(index < 0 ? View.VISIBLE : View.GONE);
         cover.setVisibility(index < 0 ? View.VISIBLE : View.GONE);
         reader.setVisibility(index < 0 ? View.GONE : View.VISIBLE);
         if (index < 0) return;
+        if(wasCover)((android.widget.ScrollView)host.findViewById(R.id.homeScreen)).scrollTo(0,0);
         counter.setText(host.getString(R.string.book_counter, index + 1, TITLES.length));
         heading.setText(TITLES[index]);
         body.setText(TEXTS[index]);

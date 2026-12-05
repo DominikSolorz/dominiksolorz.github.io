@@ -226,6 +226,8 @@ public class MobileEmulatorTest {
             control("nativeBookOpen").click();
             waitFor(()->visible(scenario,R.id.nativeBookReader),8000);
             scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,1,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
+            assertFalse("No duplicate monitoring card below the open book",visible(scenario,R.id.liveCard));
+            assertTrue("Bottom monitoring route stays visible",visible(scenario,R.id.navHome));
             capture(scenario,"10-native-book-paper");
             control("nativeBookNext").click();
             waitFor(()->{
