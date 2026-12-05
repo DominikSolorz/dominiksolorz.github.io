@@ -325,6 +325,49 @@ html:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #auth
 <link rel="stylesheet" href="panel.css?v=56">
 
 </template>
+<style>
+/* Only the Windows welcome screen has a native app-language picker here.
+   Reserve a separate row for account actions so the links cannot cover sign-in. */
+#publicHome.mktSite .mktHeader:has(> #desktopWelcomeLanguage){
+  flex-wrap:wrap;
+  column-gap:12px;
+  row-gap:8px;
+}
+#publicHome.mktSite .mktHeader:has(> #desktopWelcomeLanguage) > .mktAccountLinks,
+#publicHome.mktSite .mktHeader > #desktopWelcomeLanguage{
+  flex:0 0 auto;
+}
+@media(min-width:1180px){
+  #publicHome.mktSite .mktHeader:has(> #desktopWelcomeLanguage){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) max-content max-content;
+  }
+  #publicHome.mktSite .mktHeader:has(> #desktopWelcomeLanguage) > .mktTopNav{
+    grid-column:2 / -1;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  #publicHome.mktSite .mktHeader:has(> #desktopWelcomeLanguage) > .mktAccountLinks{
+    grid-column:2;
+    justify-self:end;
+  }
+}
+@media(max-width:500px){
+  #publicHome.mktSite .mktHeader:has(> #desktopWelcomeLanguage) > .mktBrand{
+    flex:1 1 0;
+    min-width:0;
+  }
+  #publicHome.mktSite .mktHeader:has(> #desktopWelcomeLanguage) > .mktBrand span{
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  #publicHome.mktSite .mktHeader > #desktopWelcomeLanguage{
+    order:4;
+    margin-inline:0!important;
+    flex-basis:100%;
+  }
+}
+</style>
 <style>html,body{margin:0;min-height:100%;background:#090b11;color:#f4f3ef;font:15px/1.5 system-ui,sans-serif}[hidden]{display:none!important}.publicLanding body>:not(#publicHome):not(script):not(template):not(#bootError){display:none!important}.publicLanding #publicHome{position:relative;z-index:200;min-height:100vh;overflow:hidden}.publicLanding #bootError{position:fixed;z-index:999;inset:auto 16px 16px;padding:18px;background:#24141a;color:#fff}</style>
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"></head>
 <body>
