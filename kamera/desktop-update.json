@@ -1,7 +1,7 @@
 {
-  "version": "1.4.164",
-  "packageUrl": "https://dominiksolorz.github.io/kamera/updates/HomeSecurityDesktop-1.4.164-win-x64.zip",
-  "sha256": "D7BCBC49F727851E91BCCED311CCE494DA3D66D7DAB0ABC5370AC92B0072B998",
-  "installerSha256": "81E581674C38A96C0D35238A5AA79C571DAFD3566B8243894FA9DB633B62FAFB",
-  "sourceFingerprint": "aea3a1d5b909745ce9da256cc7548d3f3b8c98faf91be9a07124b55428635dd4"
+  "version": "1.4.165",
+  "packageUrl": "https://dominiksolorz.github.io/kamera/updates/HomeSecurityDesktop-1.4.165-win-x64.zip",
+  "sha256": "1E7B71772D4AB72715036C8D7C0F722D24E8FB2CF00242F65B74C6B096AE0F01",
+  "installerSha256": "0405BEE78B91DD0E23D6F105FE46133C957D2C0E4F6310660853AF333C3697DB",
+  "sourceFingerprint": "c6d79be09d6fafa4256f179872d477c709c0cfde8af372519842641d5431718f"
 }
