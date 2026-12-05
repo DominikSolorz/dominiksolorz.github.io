@@ -11,7 +11,7 @@ import { mountLocationMap } from "./mobile-map.mjs?v=8";
 import { ICONS, mountLiveOverlay } from "./home-dashboard.mjs?v=3";
 import { systemStore } from "./core/store.mjs";
 import { mirrorLivePreview } from "./workspace-panels.mjs?v=6";
-import { mountLiveRewind } from "./live-rewind-ui.mjs?v=1";
+import { mountLiveRewind } from "./live-rewind-ui.mjs?v=2";
 // „Łączenie…” mówi więcej: z czym się łączymy (pomysł z rundy Replit).
 const clarifyConnectionText=()=>{const node=document.getElementById("placeholder");if(!node)return;const fix=()=>{if(node.textContent.trim()==="Łączenie…")node.textContent="Łączenie z komputerem z kamerą…";};const watch=new MutationObserver(fix);watch.observe(node,{childList:true,characterData:true,subtree:true});fix();window.addEventListener("pagehide",()=>watch.disconnect(),{once:true});};
 const isMobileOwnerApp = document.documentElement.classList.contains("mobileOwnerMode");
@@ -265,7 +265,8 @@ if (isMobileOwnerApp) {
       document.dispatchEvent(new CustomEvent("hs-live-rewind-read",{detail:{at,reply:result=>{handled=true;resolve(result);}}}));
       if(!handled)reject(Error("Panel nie jest jeszcze połączony."));
     }),
-    onReview:on=>{if(on)document.dispatchEvent(new Event("hs-live-rewind-review"));}
+    onReview:on=>{if(on)document.dispatchEvent(new Event("hs-live-rewind-review"));},
+    onArchive:()=>setView("recordings")
   });
   const homeVideo=homeTile.querySelector("video");
   homeVideo.id="hsHomeLiveVideo";
