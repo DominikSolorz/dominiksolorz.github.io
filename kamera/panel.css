@@ -1074,6 +1074,14 @@ body.desktopMode .desktopControlsScreen #ctrlBar .ctrl{flex:1;min-height:72px;bo
 body.desktopMode .desktopOverview[hidden],body.desktopMode .desktopSettingsScreen[hidden],body.desktopMode .desktopContextActions[hidden]{display:none!important}
 body.desktopMode .mainCol[data-desktop-view="diagnostics"]>:not(#diagCard){display:none!important}
 body.desktopMode .desktopControlsScreen #modeCard{max-width:none;margin:24px 0 0}
+html.desktopMode body #app .desktopSettingsScreen .desktopSettingsControls :is([data-settings-filtered],[hidden]){display:none!important}
+@media (max-width:980px){
+  .desktopMode .desktopSettingsScreen[data-active-settings-group="picture"] .desktopSettingsSide{grid-row:1}
+  .desktopMode .desktopSettingsScreen[data-active-settings-group="picture"] .settingsHelp{display:none}
+  .desktopMode .desktopSettingsPreview{grid-template-columns:minmax(0,1fr) min(130px,35%);align-items:center}
+  .desktopMode .desktopSettingsLiveFrame{grid-column:2;grid-row:1/span 2}
+  .desktopMode .desktopResetPicture{justify-self:start}
+}
 body.desktopMode .desktopControlDock[hidden],body.desktopMode .desktopSettingsPreview[hidden],body.desktopMode .desktopControlsScreen[hidden],body.desktopMode #layout[hidden]{display:none!important}
 body.desktopMode .desktopSettingsGrid.settingsOnly{display:block;max-width:1100px}
 body.desktopMode .desktopSettingsScreen{border:1px solid var(--hl246,#3d272e);background:var(--hl252,#131216);border-radius:12px;padding:24px}
@@ -3927,13 +3935,6 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopControls
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopControlsScreen #ctrlBar :is(#ctrlStart,#ctrlStop,.ctrl){min-height:48px!important}
 /* Ustawienia: w wąskim oknie podgląd obrazu nad suwakami. */
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsScreen .desktopSettingsTabs button{justify-content:flex-start;gap:10px;text-align:left}
-@media (max-width:980px){
-  .desktopMode .desktopSettingsScreen[data-active-settings-group="picture"] .desktopSettingsSide{grid-row:1}
-  .desktopMode .desktopSettingsScreen[data-active-settings-group="picture"] .settingsHelp{display:none}
-  .desktopMode .desktopSettingsPreview{grid-template-columns:minmax(0,1fr) min(130px,35%);align-items:center}
-  .desktopMode .desktopSettingsLiveFrame{grid-column:2;grid-row:1/span 2}
-  .desktopMode .desktopResetPicture{justify-self:start}
-}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsScreen :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range])){max-width:100%;box-sizing:border-box}
 @media (min-width:900px) and (max-width:1099px){
   html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopControlsScreen:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) 280px!important;grid-template-rows:auto auto 1fr!important;gap:14px!important;align-items:start}
@@ -4234,7 +4235,6 @@ html.desktopMode body #app .desktopSettingsControls .desktopPreviewTweaks input[
   html.desktopMode body #app .desktopSettingsControls .desktopPreviewTweaks input[type="range"]::-webkit-slider-thumb{transition:box-shadow .16s ease}
 }
 
-html.desktopMode body #app .desktopSettingsScreen .desktopSettingsControls :is([data-settings-filtered],[hidden]){display:none!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsControls #setCard{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .settingsHelp{position:static!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettingsFooter{border-top-color:var(--hs3-edge)!important}
