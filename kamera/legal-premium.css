@@ -222,7 +222,7 @@
 .hsBookTocToggle{display:none!important}
 .hsBookMotion[aria-pressed="true"]::after{content:' • ON';padding-inline-start:5px;color:#ffe7a4;font-size:10px}
 .hsBookMotion[aria-pressed="false"]::after{content:' • OFF';padding-inline-start:5px;color:#cbd9ef;font-size:10px}
-.hsPhysicalLeaf{position:absolute;inset:0 auto auto 50%;z-index:12;width:50%;height:100%;max-height:min(75vh,740px);min-height:340px;transform-origin:left center;transform-style:preserve-3d;will-change:transform;pointer-events:none;animation:hsPhysicalForward 3s cubic-bezier(.27,.12,.33,1) both}
+.hsPhysicalLeaf{position:absolute;inset:0 auto auto 50%;z-index:12;width:50%;height:100%;max-height:min(75vh,740px);min-height:340px;transform-origin:left center;transform-style:preserve-3d;will-change:transform;pointer-events:none;animation:hsPhysicalForward 2s cubic-bezier(.27,.12,.33,1) both}
 .hsPhysicalLeaf[data-hs-flip="prev"]{inset-inline-start:0;transform-origin:right center;animation-name:hsPhysicalBack}
 .hsPhysicalFront,.hsPhysicalBack{position:absolute;inset:0;border:1px solid #c5a981;border-left:0;border-radius:0 13px 13px 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;padding:32px clamp(23px,3.4vw,50px);background:linear-gradient(90deg,#d9bc95,#fff8e9 8%,#fcf2e0 86%,#d1af87);color:#322332;box-shadow:10px 14px 32px #27120752;box-sizing:border-box}
 .hsPhysicalBack{transform:rotateY(180deg);background:linear-gradient(90deg,#d7b78d,#f9ebd2 10%,#fdf5e5 92%,#ceaf89);border-left:1px solid #c5a981;border-right:0;border-radius:12px 0 0 12px}
