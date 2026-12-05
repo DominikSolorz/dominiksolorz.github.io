@@ -58,7 +58,8 @@ final class UpdateNotifications {
         SharedPreferences state = prefs(context);
         if (manager == null || !canNotify(context) || state.getLong("announced", 0) >= offer.version) return;
 
-        manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Aktualizacje HOME SECURITY",
+        Context localized = AppLanguage.localized(context);
+        manager.createNotificationChannel(new NotificationChannel(CHANNEL, localized.getString(R.string.update_channel),
             NotificationManager.IMPORTANCE_DEFAULT));
         String token = UUID.randomUUID().toString();
         Intent launch = new Intent(context, MainActivity.class)
@@ -70,8 +71,8 @@ final class UpdateNotifications {
         if (!state.edit().putString("token", token).putLong("announced", offer.version).commit()) return;
         Notification notification = new Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_refresh)
-            .setContentTitle("Aktualizacja HOME SECURITY " + offer.name)
-            .setContentText("Dotknij, aby pobrać i potwierdzić instalację.")
+            .setContentTitle(localized.getString(R.string.update_title, offer.name))
+            .setContentText(localized.getString(R.string.update_notification))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build();

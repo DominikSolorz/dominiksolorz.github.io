@@ -127,7 +127,7 @@ public class MobileEmulatorTest {
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
             control("navAccount").click();
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='menu'")),20000);
-            assertEquals("true",js(scenario,"typeof window.hsMobileBack==='function' && location.origin==='https://dominiksolorz.github.io' && location.pathname.startsWith('/kamera/')"));
+            assertEquals("true",js(scenario,"typeof window.hsMobileBack==='function' && location.origin==='https://dominiksolorz.github.io' && location.pathname.startsWith('/kamera/') && new URLSearchParams(location.search).get('lang')==='en'"));
             // Exercise the same native callback registered for Android back without depending on emulator key injection.
             scenario.onActivity(a->a.getOnBackPressedDispatcher().onBackPressed());
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
@@ -279,7 +279,7 @@ public class MobileEmulatorTest {
                 View controls = a.findViewById(R.id.nativeBookControls);
                 assertSame("Controls are outside the animated snapshot stage",
                         a.findViewById(R.id.nativeBookStage).getParent(), controls.getParent());
-                assertEquals("Od początku", ((android.widget.Button) a.findViewById(R.id.nativeBookClose)).getText().toString());
+                assertEquals(a.getString(R.string.book_close), ((android.widget.Button) a.findViewById(R.id.nativeBookClose)).getText().toString());
             });
             assertEquals(NativeBook.isWinter(java.util.Calendar.getInstance()),
                     visible(scenario,R.id.nativeBookChapterArt));
@@ -312,6 +312,27 @@ public class MobileEmulatorTest {
             } else {
                 device.executeShellCommand("settings delete global animator_duration_scale");
             }
+        }
+    }
+
+    @Test public void h_nativeLanguageChangesAllMainControlsAndPersists() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = launch(true)) {
+            assertEquals("EN", control("nativeLanguage").getText());
+            assertEquals("Recordings", control("navRecordings").getText());
+            control("nativeLanguage").click();
+            device.wait(Until.findObject(By.text("Polski")), 5000).click();
+            waitFor(() -> "PL".equals(control("nativeLanguage").getText()), 8000);
+            assertEquals("Nagrania", control("navRecordings").getText());
+            assertEquals("Więcej", control("navAccount").getText());
+            scenario.recreate();
+            assertEquals("PL", control("nativeLanguage").getText());
+            capture(scenario, "12-native-language-polish");
+            control("nativeLanguage").click();
+            device.wait(Until.findObject(By.text("English")), 5000).click();
+            waitFor(() -> "EN".equals(control("nativeLanguage").getText()), 8000);
+            assertEquals("Recordings", control("navRecordings").getText());
+            assertEquals("More", control("navAccount").getText());
+            capture(scenario, "13-native-language-english");
         }
     }
 

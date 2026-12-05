@@ -39,11 +39,30 @@ public final class MainActivity extends ComponentActivity {
         try { return provider!=null && Integer.parseInt(provider.versionName.split("[.]")[0])>=124; }
         catch(RuntimeException invalidVersion) { return false; }
     }
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(AppLanguage.localized(base));
+    }
+
+    private String panelUrl(String route) {
+        return NavigationPolicy.view(route) + "&lang=" + AppLanguage.current(this);
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_main);
+        android.widget.Button language = findViewById(R.id.nativeLanguage);
+        String locale = AppLanguage.current(this);
+        language.setText(locale.toUpperCase(java.util.Locale.ROOT));
+        language.setContentDescription(getString(R.string.language_selected, AppLanguage.labels()[AppLanguage.selected(this)]));
+        language.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.language_choose)
+                .setSingleChoiceItems(AppLanguage.labels(), AppLanguage.selected(this), (dialog, selected) -> {
+                    dialog.dismiss();
+                    if (AppLanguage.choose(this, selected)) recreate();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show());
         if (NativeBook.isWinter(java.util.Calendar.getInstance())) WinterFrame.apply(this);
         book = new NativeBook(this, page -> {
             if (page == 1) openPanel("home", false);
@@ -140,7 +159,8 @@ public final class MainActivity extends ComponentActivity {
         });
         if(state!=null && !state.getBoolean("native.home",true)) {
             currentRoute=state.getString("native.route","home");
-            if(web.restoreState(state)!=null) showPanel(); else openPanel(currentRoute,true);
+            if(AppLanguage.current(this).equals(state.getString("native.locale")) && web.restoreState(state)!=null) showPanel();
+            else openPanel(currentRoute,true);
         } else showHome();
     }
     private int dp(float value) { return Math.round(value*getResources().getDisplayMetrics().density); }
@@ -200,9 +220,9 @@ public final class MainActivity extends ComponentActivity {
                     byte[] buffer=new byte[4096]; int count; while((count=stream.read(buffer))!=-1) bytes.write(buffer,0,count);
                     html=new String(bytes.toByteArray(),StandardCharsets.UTF_8);
                 }
-                web.loadDataWithBaseURL(NavigationPolicy.view(route),html,"text/html","UTF-8",null);
+                web.loadDataWithBaseURL(panelUrl(route),html,"text/html","UTF-8",null);
             } catch(IOException failed) { showError(); }
-        } else web.loadUrl(NavigationPolicy.view(route));
+        } else web.loadUrl(panelUrl(route));
     }
     private void applyPhoneRoute() {
         String route=org.json.JSONObject.quote(currentRoute);
@@ -217,7 +237,7 @@ public final class MainActivity extends ComponentActivity {
     }
     private void openBookDocument(String document) {
         if(!document.equals("dokumenty.html") && !document.equals("instrukcja.html"))return;
-        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://dominiksolorz.github.io/kamera/"+document))); }
+        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://dominiksolorz.github.io/kamera/"+document).buildUpon().appendQueryParameter("lang", AppLanguage.current(this)).build())); }
         catch(android.content.ActivityNotFoundException ignored) { status.setText(R.string.no_browser); }
     }
     private void openEngineUpdate() {
@@ -244,7 +264,7 @@ public final class MainActivity extends ComponentActivity {
             tab.setTextColor(tint); tab.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(tint));
         }
     }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("native.home",showingHome); state.putString("native.route",currentRoute); state.putInt("native.book.page",book.page()); web.saveState(state); super.onSaveInstanceState(state); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("native.locale", getResources().getConfiguration().getLocales().get(0).getLanguage()); state.putBoolean("native.home",showingHome); state.putString("native.route",currentRoute); state.putInt("native.book.page",book.page()); web.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onPause() { if(updater!=null)updater.pause(); if(!showingHome) web.setVisibility(View.INVISIBLE); web.onPause(); background=true; super.onPause(); }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);

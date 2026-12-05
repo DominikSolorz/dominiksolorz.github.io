@@ -5,6 +5,7 @@
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/app_brand" android:textColor="@color/hs_gilt" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.08"/>
             <TextView android:id="@+id/nativeStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/private_access" android:textColor="@color/hs_text_muted" android:textSize="12sp" android:layout_marginTop="3dp"/>
         </LinearLayout>
+        <Button android:id="@+id/nativeLanguage" android:layout_width="48dp" android:layout_height="48dp" android:minWidth="0dp" android:padding="0dp" android:textAllCaps="false" android:textColor="@color/hs_gilt" android:fontFamily="sans-serif-medium" android:contentDescription="@string/language_choose" android:background="?android:attr/selectableItemBackgroundBorderless"/>
         <ImageButton android:id="@+id/refreshPanel" android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_refresh" android:contentDescription="@string/refresh" android:background="?android:attr/selectableItemBackgroundBorderless"/>
     </LinearLayout>
     <FrameLayout android:id="@+id/nativeContentFrame" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
