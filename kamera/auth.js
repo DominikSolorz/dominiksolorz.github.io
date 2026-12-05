@@ -4,6 +4,8 @@ import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization }
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
 import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
 
+import { recentAccounts } from "./recent-accounts.mjs?v=1";
+
 const { createClient } = window.supabase;
 export const usesNeonAccounts = window.chrome?.webview
   ? window.__HOME_SECURITY_NEON_OAUTH__ === true
@@ -15,8 +17,98 @@ export const accountClient = usesNeonAccounts ? await createNeonWebAccountClient
 const $ = id => document.getElementById(id);
 const clean = value => String(value || "").trim();
 const message = (text, bad = false) => { const el = $("authMessage"); el.textContent = text || ""; el.classList.toggle("bad", !!bad); };
-const section = name => document.querySelectorAll("[data-auth-step]").forEach(el => {
-  el.hidden = el.dataset.authStep !== name || (usesNeonAccounts && el.id === "loginForm");
+const section = name => {
+  document.querySelectorAll("[data-auth-step]").forEach(el => {
+    el.hidden = el.dataset.authStep !== name || (usesNeonAccounts && ["loginForm", "authToRegister", "forgotPasswordBtn"].includes(el.id));
+  });
+  const google = $("googleLoginBtn");
+  if (google) {
+    google.firstElementChild.nextSibling.textContent = usesNeonAccounts && accountChoice === "other"
+      ? " Użyj innego konta Google" : " Zaloguj się przez Google";
+  }
+};
+const savedAccounts = recentAccounts(() => window.localStorage, usesNeonAccounts ? "neon" : "supabase");
+let accountChoice = "";
+const GOOGLE_CHOICE = "hs-google-choice-v1";
+function saveGoogleChoice(email = "") {
+  try {
+    if (email) sessionStorage.setItem(GOOGLE_CHOICE, JSON.stringify({ email, at: Date.now() }));
+    else sessionStorage.removeItem(GOOGLE_CHOICE);
+  } catch { /* Google still verifies the account without local storage. */ }
+}
+function requestedGoogleEmail() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(GOOGLE_CHOICE) || "null");
+    const age = Date.now() - saved?.at;
+    return age >= 0 && age < 600000 && typeof saved.email === "string" ? saved.email : "";
+  } catch { return ""; }
+}
+export function rememberSignedOutAccount(user) {
+  const google = usesNeonAccounts || user?.app_metadata?.provider === "google" ||
+    (user?.identities?.some(identity => identity.provider === "google") &&
+      !user.identities.some(identity => identity.provider === "email"));
+  savedAccounts.remember(user?.email, google ? "google" : "password");
+}
+function showLogin() {
+  const { entries, disabled } = savedAccounts.read();
+  const accounts = $("recentAccountList");
+  accountChoice = "";
+  if (accounts) accounts.replaceChildren();
+  for (const { email, method } of entries) {
+    const row = document.createElement("div");
+    row.className = "authForm";
+    const choose = document.createElement("button");
+    choose.type = "button";
+    choose.className = "authSecondary";
+    choose.textContent = email;
+    choose.addEventListener("click", () => {
+      if (method === "google") {
+        // Neon’s adapter still delegates final account selection to Google.
+        accountChoice = "";
+        section("login");
+        void signInWithGoogle(email);
+      } else {
+        const form = $("loginForm");
+        if (!form) return;
+        section("login");
+        form.elements.email.value = email;
+        form.elements.password.value = "";
+        form.elements.password.focus();
+      }
+    });
+    const forget = document.createElement("button");
+    forget.type = "button";
+    forget.className = "authTextBtn";
+    forget.textContent = "Usuń z listy";
+    forget.setAttribute("aria-label", "Usuń konto " + email + " z listy");
+    forget.addEventListener("click", () => {
+      savedAccounts.forget(email);
+      showLogin();
+      (accounts.querySelector("button") || $("googleLoginBtn"))?.focus();
+    });
+    row.append(choose, forget);
+    accounts?.append(row);
+  }
+  $("rememberRecentAccounts").checked = !disabled;
+  $("recentAccountBack").hidden = !entries.length;
+  section(entries.length ? "accounts" : "login");
+}
+$("recentAccountOther")?.addEventListener("click", () => {
+  accountChoice = "other";
+  saveGoogleChoice();
+  const form = $("loginForm");
+  if (form) form.reset();
+  section("login");
+  (usesNeonAccounts ? $("googleLoginBtn") : form?.elements.email)?.focus();
+});
+$("recentAccountBack")?.addEventListener("click", () => {
+  showLogin();
+  $("recentAccountList")?.querySelector("button")?.focus();
+});
+$("rememberRecentAccounts")?.addEventListener("change", event => {
+  savedAccounts.enable(event.currentTarget.checked);
+  showLogin();
+  message(event.currentTarget.checked ? "Konto będzie zapamiętane po wylogowaniu." : "Lista kont na tym urządzeniu została wyczyszczona.");
 });
 // Zostawiamy adres bez parametrów. Jest zgodny z dozwolonym adresem strony
 // w Supabase, a po potwierdzeniu zdarzenie SIGNED_IN otworzy konfigurację.
@@ -33,19 +125,20 @@ let continuing = false;
 let googleLoginPending = false;
 
 let googleLoginController = null;
-async function signInWithGoogle() {
+async function signInWithGoogle(email = "") {
   if (googleLoginPending) return;
   const native = !!window.chrome?.webview;
   if (native && window.__HOME_SECURITY_ACCOUNT_OAUTH__ !== true) {
     message("Zaktualizuj HOME SECURITY Desktop, aby zalogować się przez Google.", true);
     return;
   }
+  saveGoogleChoice(email);
   googleLoginPending = true;
   googleLoginController = new AbortController();
   const button = $("googleLoginBtn"), cancel = $("cancelGoogleLogin");
   if (button) button.disabled = true;
   if (cancel) cancel.hidden = !native;
-  message(native ? "Dokończ logowanie Google w otwartej przeglądarce. Następnie wróć do programu i wpisz PIN." : "Przekierowuję do Google. Po potwierdzeniu konta nadal wymagany będzie PIN.");
+  message(email && usesNeonAccounts ? `W Google wybierz konto ${email}. Panel nadal wymaga PIN-u.` : native ? "Dokończ logowanie Google w otwartej przeglądarce. Następnie wróć do programu i wpisz PIN." : "Przekierowuję do Google. Po potwierdzeniu konta nadal wymagany będzie PIN.");
   try {
     if (native && usesNeonAccounts) {
       const signal = googleLoginController.signal;
@@ -67,7 +160,7 @@ async function signInWithGoogle() {
     }
     const { data, error } = await accountClient.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: callbackUrl(), scopes: "openid email profile", queryParams: { prompt: "select_account" }, skipBrowserRedirect: native },
+      options: { redirectTo: callbackUrl(), scopes: "openid email profile", queryParams: email && !native ? { login_hint: email } : { prompt: "select_account" }, skipBrowserRedirect: native },
     });
     if (error) throw error;
     if (native) {
@@ -77,7 +170,7 @@ async function signInWithGoogle() {
       if (!result.data?.user || !result.data?.session) throw new Error('Nie potwierdzono sesji konta Google.');
       await continueWithSession(result.data.user);
     }
-  } catch (error) { message(explainAuthError(error), true); }
+  } catch (error) { saveGoogleChoice(); message(explainAuthError(error), true); }
   finally {
     googleLoginPending = false;
     googleLoginController = null;
@@ -88,7 +181,7 @@ async function signInWithGoogle() {
 $("cancelGoogleLogin")?.addEventListener('click',()=>googleLoginController?.abort());
 $("authClose")?.addEventListener('click',()=>googleLoginController?.abort());
 
-$("googleLoginBtn")?.addEventListener("click", signInWithGoogle);
+$("googleLoginBtn")?.addEventListener("click", () => void signInWithGoogle());
 function takeDeviceEntry(user) {
   let ticket = null;
   try { ticket = JSON.parse(sessionStorage.getItem(ENTRY_TICKET) || "null"); sessionStorage.removeItem(ENTRY_TICKET); } catch (_) {}
@@ -204,10 +297,20 @@ async function continueWithSession(signedInUser = null) {
   // Korzystamy z niego od razu, aby drugi odczyt sesji nie cofał logowania.
   const user = signedInUser || await currentAccountUser();
   if (!user) {
-    section("login");
+    showLogin();
     message("");
     return;
   }
+  const expectedEmail = requestedGoogleEmail();
+  if (expectedEmail && expectedEmail.toLowerCase() !== (user.email || "").toLowerCase()) {
+    const { error } = await accountClient.auth.signOut({ scope: "local" });
+    if (error) throw error;
+    saveGoogleChoice();
+    showLogin();
+    message("Google potwierdził inne konto. Wybierz właściwe konto w Google lub użyj opcji „Użyj innego konta”.", true);
+    return;
+  }
+  saveGoogleChoice();
   const profile = await profileFor(user);
   const missingProfile = !profile || !profile.first_name || !profile.last_name || !profile.address_line || !profile.postal_code;
   const missingConsent = !profile?.privacy_accepted_at || !profile?.terms_accepted_at;
@@ -240,9 +343,9 @@ window.__showAccount = async () => {
   if (recoveryReturn) { section("forgot-password"); message("Otwórz nowy link resetujący z wiadomości e-mail.", true); return; }
   const callback = new URLSearchParams(location.hash.slice(1));
   const callbackFailure = callback.get("error_description") || callback.get("error");
-  if (callbackFailure) { section("login"); message("Nie udało się zakończyć logowania: " + callbackFailure, true); return; }
+  if (callbackFailure) { showLogin(); message("Nie udało się zakończyć logowania: " + callbackFailure, true); return; }
   try { await continueWithSession(); }
-  catch (error) { section("login"); message(explainAuthError(error), true); }
+  catch (error) { showLogin(); message(explainAuthError(error), true); }
 };
 // Osobny adres ?auth=register otwiera formularz niezależnie od skryptów strony głównej.
 // Pozwala to wkleić link bezpośrednio w przeglądarce lub aplikacji Windows.
@@ -260,6 +363,7 @@ $("loginForm")?.addEventListener("submit", async event => {
   const submit = form.querySelector('[type="submit"]');
   if (submit?.disabled) return;
   if (submit) submit.disabled = true;
+  saveGoogleChoice();
   message("Sprawdzam dane logowania…");
   try {
     const { data, error } = await accountClient.auth.signInWithPassword({ email: clean(form.email.value), password: form.password.value });
@@ -364,7 +468,7 @@ accountClient.auth.onAuthStateChange((event, session) => {
         const user = await currentAccountUser();
         if (user && pendingEntry) takeDeviceEntry(user);
         await continueWithSession(user);
-      } catch (error) { section("login"); message(explainAuthError(error), true); }
+      } catch (error) { showLogin(); message(explainAuthError(error), true); }
     }, 0);
   }
 });

@@ -8,12 +8,12 @@ const { createClient } = window.supabase;
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, TURN_SERVER, DRIVE_SCRIPT_URL, driveWatchUrl } from "./config.js?v=34";
 import { b64, sign, targetString } from "./pin.js?v=14";
 import { mountLibrary } from "./library-ui.js?v=23";
-import { requireAccess } from "./lock.js?v=23";
+import { requireAccess } from "./lock.js?v=24";
 import { createRemoteUnlockHost } from "./remote-unlock-host.mjs?v=2";
 import { mountRemoteUnlockPhone } from "./remote-unlock-phone.mjs?v=2";
 import { createLocationStore } from "./location-history.mjs?v=1";
 import { setLocationStore } from "./mobile-map.mjs?v=8";
-import { channelFor, lock } from "./access.js?v=21";
+import { channelFor, lock } from "./access.js?v=22";
 import { createDetector, EVENT_LABEL } from "./detect.js?v=33";
 import { createZoomer, normalize, MAX_ZOOM } from "./zoom.js?v=17";
 import * as recstore from "./recstore.js?v=78";
@@ -27,8 +27,9 @@ import { closeRecordingFragment } from './close-recording-fragment.mjs?v=1';
 import { createPictureInPicture } from './picture-in-picture.mjs?v=1';
 import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=34";
 import { mountDvr } from "./dvr-ui.js?v=110";
-import { accountClient, usesNeonAccounts } from "./auth.js?v=17";
-import { currentAccountUser, requestPasswordReset, changeCurrentPin } from "./auth.js?v=17";
+import { accountLoginUrl } from "./recent-accounts.mjs?v=1";
+import { accountClient, usesNeonAccounts } from "./auth.js?v=18";
+import { currentAccountUser, requestPasswordReset, changeCurrentPin, rememberSignedOutAccount } from "./auth.js?v=18";
 import { mountAccountUI } from "./account-ui.mjs?v=5";
 import { audioConstraints, applyAudioProfile, audioStatus } from './audio-profile.mjs?v=2';
 import { createCleanAudioStream } from './audio-cleaner.mjs?v=3';
@@ -88,7 +89,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "292"; // musi się zgadzać z version.json
+const VERSION = "293"; // musi się zgadzać z version.json
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
 const localRecClient = {
@@ -2489,7 +2490,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "292";
+  const SERVICE_WORKER_BUILD = "293";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{
@@ -3078,10 +3079,8 @@ if (RECEIVER_ONLY) {
       } catch (error) { if (wasLive) await archive.abortUpdate(); throw error; }
       sender.stop(); viewer.stop(); lock(); ACCESS_KEY = null;
       sessionStorage.removeItem("hs-device-entry-v1");
-      const loginUrl = new URL(location.pathname, location.origin);
-      loginUrl.searchParams.set("auth", "login");
-      if (usesNeonAccounts) loginUrl.searchParams.set("konto", "neon");
-      location.replace(loginUrl.href);
+      rememberSignedOutAccount(panelAccount);
+      location.replace(accountLoginUrl(location.href, usesNeonAccounts ? "neon" : "supabase"));
     },
     onError: toastMsg,
   });
