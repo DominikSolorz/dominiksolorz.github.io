@@ -137,7 +137,7 @@ if(main&&article&&hero){
   const remove=()=>{leaf.remove();if(!spread.querySelector('.hsPhysicalLeaf'))skipTurn.hidden=true;};
   leaf.addEventListener('animationend',remove,{once:true});
   leaf.addEventListener('animationcancel',remove,{once:true});
-  window.setTimeout(()=>{if(!leaf.getAnimations().some(a=>a.playState==='paused'))remove();},9300);
+  window.setTimeout(()=>{if(!leaf.getAnimations().some(a=>a.playState==='paused'))remove();},4300);
  }
  function turn(i,moveFocus=true,showAnimation=moveFocus){
   if(i<0||i>=pages.length||mode==='pages'&&i===index)return;
