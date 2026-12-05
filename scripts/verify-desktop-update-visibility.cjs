@@ -170,6 +170,88 @@ const beforeScroll=(await page.locator('.desktopBrandedTopbar').boundingBox()).y
 await page.evaluate(()=>window.scrollTo(0,260));
 const scrolled=(await page.locator('.desktopBrandedTopbar').boundingBox()).y;
 assert.ok(scrolled<beforeScroll-80,JSON.stringify({beforeScroll,scrolled}));
+await page.evaluate(()=>document.dispatchEvent(new CustomEvent("hs-open-program-settings",{cancelable:true})));
+await page.locator('.desktopSettingsScreen').waitFor({state:'visible'});
+const groups = {
+  picture: ['#ownerLight','#desktopPreviewContrast','#pictureStyle','#gridToggle'],
+  sound: ['#ownerMedia','#audioProfilePick'],
+  quality: ['#ownerQuality'],
+  recording: ['#ownerOnce','#recordPlan'],
+  detection: ['#detectToggle'],
+  devices: ['.desktopSettingsControls .desktopDeviceManager']
+};
+for (const [width,height] of [[1440,1000],[1024,700],[820,650]]) {
+  await page.setViewportSize({width,height});
+  for (const [name, ids] of Object.entries(groups)) {
+    const button = page.locator(`[data-settings-group="${name}"]`);
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.desktopSettingsTabs [aria-pressed="true"]').count(),1);
+    for(const [other, selectors] of Object.entries(groups)){
+      for(const selector of selectors){
+        const node=page.locator(selector);
+        if(await node.count() && (other!==name || ['picture','sound','quality'].includes(name)))
+          assert.equal(await node.isVisible(),other===name,selector+' '+name);
+      }
+    }
+    const labelsFit=await page.locator('.desktopSettingsTabs small').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth <= el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
+    assert.equal(labelsFit,true,'category text fits '+width);
+
+  }
+  for(const name of ['access','application']){
+    await page.locator(`[data-settings-group="${name}"]`).click();
+    assert.equal(await page.locator('.desktopSettingsEmpty').isVisible(),true);
+  }
+  await page.locator('[data-settings-group="picture"]').click();
+  await page.locator('#ownerLight').evaluate(el=>el.hidden=true);
+  await page.locator('[data-settings-group="sound"]').click();
+  await page.locator('[data-settings-group="picture"]').click();
+  assert.equal(await page.locator('#ownerLight').isVisible(),false);
+  await page.locator('#ownerLight').evaluate(el=>el.hidden=false);
+}
+await page.locator('[data-settings-group="picture"]').click();
+const miniPreview = page.locator('#desktopSettingsVideo');
+await miniPreview.waitFor({state:'visible'});
+const sameStream = () => page.evaluate(() => {
+  const primary = document.getElementById('video');
+  const mini = document.getElementById('desktopSettingsVideo');
+  return primary.srcObject === mini.srcObject && mini.muted && window.fixtureTrack.readyState === 'live';
+});
+assert.equal(await sameStream(), true);
+await page.locator('#desktopPreviewContrast').fill('126');
+await page.locator('#desktopPreviewSaturation').fill('72');
+assert.equal(await miniPreview.evaluate(el=>getComputedStyle(el).filter), 'contrast(1.26) saturate(0.72)');
+await page.locator('#lightPick').evaluate(el=>{
+  el.dispatchEvent(new Event('pointerdown'));
+  el.value=2;
+  el.dispatchEvent(new Event('input'));
+});
+assert.match(await miniPreview.evaluate(el=>getComputedStyle(el).filter), /brightness\(1\.2\)/);
+await page.locator('#lightPick').dispatchEvent('change');
+assert.doesNotMatch(await miniPreview.evaluate(el=>getComputedStyle(el).filter), /brightness/);
+await page.locator('#desktopResetPicture').click();
+assert.equal(await miniPreview.evaluate(el=>getComputedStyle(el).filter), 'contrast(1) saturate(1)');
+await page.locator('[data-settings-group="sound"]').click();
+assert.equal(await miniPreview.isVisible(),false);
+assert.equal(await miniPreview.evaluate(el=>el.srcObject),null);
+await page.locator('[data-settings-group="picture"]').click();
+await miniPreview.waitFor({state:'visible'});
+await page.evaluate(()=>document.body.classList.add('accessPending'));
+await page.waitForFunction(()=>document.getElementById('desktopSettingsVideo').srcObject===null);
+assert.equal(await page.evaluate(()=>window.fixtureTrack.readyState),'live');
+await page.evaluate(()=>document.body.classList.remove('accessPending'));
+await miniPreview.waitFor({state:'visible'});
+assert.equal(await sameStream(),true);
+await page.emulateMedia({reducedMotion:'no-preference'});
+await page.locator('[data-settings-group="sound"]').evaluate(button=>button.click());
+assert.equal(await page.locator('#desktopSettingsControls').evaluate(el=>el.getAnimations().some(animation=>animation.effect.getTiming().duration===230)),true);
+assert.equal(await miniPreview.evaluate(el=>el.getAnimations().length),0);
+await page.emulateMedia({reducedMotion:'reduce'});
+await page.waitForFunction(()=>document.getElementById('desktopSettingsControls').getAnimations().length===0);
+await page.locator('[data-settings-group="picture"]').evaluate(button=>button.click());
+assert.equal(await page.locator('#desktopSettingsControls').evaluate(el=>el.getAnimations().length),0);
+assert.equal(await page.locator('.desktopSettingsStep').innerText(),'01 / 08');
+assert.equal(await sameStream(),true);
 assert.deepEqual(errors,[]);
 console.log('PASS desktop sidebar removed; current/checking/offline/equal/older hidden; real offer, download, prepared install and cancellation verified');
 }finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

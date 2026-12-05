@@ -563,22 +563,33 @@ if (desktopRequested) {
       <div><h2>Ustawienia kamery</h2><p>Dostosuj obraz, dźwięk, nagrywanie i dostęp do wybranej kamery.</p></div>
     </header>
     <nav class="desktopSettingsTabs" aria-label="Kategorie ustawień kamery">
-      <button type="button" data-settings-group="picture">${ICONS.camera}<span><b>Obraz</b><small>Kontrast, kolory, ostrość</small></span></button>
-      <button type="button" data-settings-group="sound">${ICONS.sound}<span><b>Dźwięk</b><small>Mikrofon i odsłuch</small></span></button>
-      <button type="button" data-settings-group="quality">${ICONS.record}<span><b>Jakość</b><small>Rozdzielczość nagrań</small></span></button>
-      <button type="button" data-settings-group="recording">${ICONS.list}<span><b>Nagrywanie</b><small>Zapis i harmonogram</small></span></button>
-      <button type="button" data-settings-group="detection">${ICONS.motion}<span><b>Detekcja</b><small>Ruch i dźwięk</small></span></button>
-      <button type="button" data-settings-group="devices">${ICONS.gear}<span><b>Urządzenia</b><small>Kamery i mikrofony</small></span></button>
-      <button type="button" data-settings-group="access">${ICONS.shield}<span><b>Dostęp</b><small>PIN i link odbiorcy</small></span></button>
-      <button type="button" data-settings-group="application">${ICONS.home}<span><b>Aplikacja</b><small>Autostart i wygląd</small></span></button>
+      <button type="button" data-settings-group="picture" aria-controls="desktopSettingsControls">${ICONS.camera}<span><b>Obraz</b><small>Jasność i kolory</small></span></button>
+      <button type="button" data-settings-group="sound" aria-controls="desktopSettingsControls">${ICONS.sound}<span><b>Dźwięk</b><small>Mikrofon i źródło</small></span></button>
+      <button type="button" data-settings-group="quality" aria-controls="desktopSettingsControls">${ICONS.record}<span><b>Jakość</b><small>Rozdzielczość nagrań</small></span></button>
+      <button type="button" data-settings-group="recording" aria-controls="desktopSettingsControls">${ICONS.list}<span><b>Nagrywanie</b><small>Czas i harmonogram</small></span></button>
+      <button type="button" data-settings-group="detection" aria-controls="desktopSettingsControls">${ICONS.motion}<span><b>Detekcja</b><small>Ruch i dźwięk</small></span></button>
+      <button type="button" data-settings-group="devices" aria-controls="desktopSettingsControls">${ICONS.gear}<span><b>Urządzenia</b><small>Kamery i mikrofony</small></span></button>
+      <button type="button" data-settings-group="access" aria-controls="desktopSettingsControls">${ICONS.shield}<span><b>Dostęp</b><small>PIN i link odbiorcy</small></span></button>
+      <button type="button" data-settings-group="application" aria-controls="desktopSettingsControls">${ICONS.home}<span><b>Aplikacja</b><small>Autostart i aktualizacje</small></span></button>
     </nav>
     <div class="desktopSettingsGrid">
-      <section class="desktopSettingsControls" aria-label="Parametry wybranej kategorii"></section>
-      <section class="desktopSettingsPreview" aria-label="Rzeczywisty podgląd kamery">
-        <div class="desktopSettingsPreviewHead"><b id="desktopSettingsCameraName">Podgląd kamery</b><span id="desktopSettingsLiveState">● oczekiwanie</span></div>
-        <div class="desktopSettingsLiveFrame"></div>
-        <button id="desktopResetPicture" class="desktopResetPicture" type="button">⟳ Przywróć naturalne kolory</button>
+      <section id="desktopSettingsControls" class="desktopSettingsControls" aria-labelledby="desktopSettingsGroupTitle">
+        <header class="desktopSettingsGroupHeading">
+          <div><p class="desktopSettingsEyebrow">USTAWIENIA SYSTEMU</p><h2 id="desktopSettingsGroupTitle" aria-live="polite"></h2></div>
+          <span class="desktopSettingsStep" aria-hidden="true"></span>
+        </header>
       </section>
+      <aside class="desktopSettingsSide">
+        <section class="desktopSettingsPreview" aria-label="Podgląd zmian obrazu" hidden>
+          <div class="desktopSettingsPreviewHead"><b>Podgląd zmian</b><span class="desktopSettingsSignal"><span>Na żywo</span><span>Brak sygnału</span></span></div>
+          <div class="desktopSettingsLiveFrame">
+            <video id="desktopSettingsVideo" muted playsinline aria-label="Mały podgląd aktywnej kamery" hidden></video>
+            <p id="desktopSettingsNoImage">Brak obrazu z aktywnej kamery</p>
+            <div class="desktopSettingsPreviewGrid" aria-hidden="true" hidden></div>
+          </div>
+          <button id="desktopResetPicture" class="desktopResetPicture" type="button">Przywróć ustawienia podglądu</button>
+        </section>
+      </aside>
     </div>
     <footer class="desktopSettingsFooter">
       <div><span id="desktopSettingsDevice">Kamera: sprawdzam…</span><span id="desktopSettingsResolution">—</span><span id="desktopSettingsFps">FPS: —</span></div>
@@ -586,7 +597,65 @@ if (desktopRequested) {
     </footer>`;
   context.insertAdjacentElement("afterend", settingsScreen);
   const settingsControls = settingsScreen.querySelector(".desktopSettingsControls");
-  const settingsPreviewFrame = settingsScreen.querySelector(".desktopSettingsLiveFrame");
+  const settingsPreview = settingsScreen.querySelector(".desktopSettingsPreview");
+  const settingsVideo = settingsScreen.querySelector("#desktopSettingsVideo");
+  const settingsGridOverlay = settingsScreen.querySelector(".desktopSettingsPreviewGrid");
+  let draftBrightness = null;
+  const lightPick = $("lightPick");
+  const clearDraftBrightness = () => {
+    draftBrightness = null;
+    updateSettingsPreviewFilter();
+  };
+  lightPick?.addEventListener("input", () => {
+    const base = Number(lightPick.dataset.settingsBrightnessStart ?? lightPick.defaultValue);
+    draftBrightness = 1 + (Number(lightPick.value) - base) * .10;
+    updateSettingsPreviewFilter();
+  });
+  const startBrightnessChange = () => { lightPick.dataset.settingsBrightnessStart = lightPick.value; };
+  lightPick?.addEventListener("pointerdown", startBrightnessChange);
+  lightPick?.addEventListener("keydown", startBrightnessChange);
+  for (const id of ["lightUp", "lightDown"]) $(id)?.addEventListener("pointerdown", startBrightnessChange);
+  lightPick?.addEventListener("change", () => {
+    delete lightPick.dataset.settingsBrightnessStart;
+    clearDraftBrightness();
+  });
+  const updateSettingsPreviewFilter = () => {
+    const source = $("video");
+    if (!source) return;
+    const sourceFilter = getComputedStyle(source).filter;
+    const contrast = Number($("desktopPreviewContrast")?.value || 100);
+    const saturation = Number($("desktopPreviewSaturation")?.value || 100);
+    settingsVideo.style.filter = `${sourceFilter === "none" ? "" : sourceFilter + " "}contrast(${contrast}%) saturate(${saturation}%)${draftBrightness === null ? "" : ` brightness(${draftBrightness})`}`;
+    settingsGridOverlay.hidden = !$("stage")?.classList.contains("frame-grid");
+  };
+  let releaseSettingsPreview;
+  const syncSettingsPreview = () => {
+    const source = $("video");
+    const allowed = Boolean(source && !settingsScreen.hidden && !settingsPreview.hidden && !$("app")?.hidden && !document.body.classList.contains("accessPending"));
+    if (!allowed) {
+      releaseSettingsPreview?.();
+      releaseSettingsPreview = undefined;
+      draftBrightness = null;
+      settingsVideo.hidden = true;
+      $("desktopSettingsNoImage").hidden = false;
+      return;
+    }
+    if (!releaseSettingsPreview) {
+      const stop = mirrorLivePreview(source, settingsVideo, $("desktopSettingsNoImage"));
+      const filterWatch = new MutationObserver(updateSettingsPreviewFilter);
+      filterWatch.observe(source, {attributes:true, attributeFilter:["style"]});
+      if ($("stage")) filterWatch.observe($("stage"), {attributes:true, attributeFilter:["class"]});
+      releaseSettingsPreview = () => { filterWatch.disconnect(); stop(); };
+    }
+    updateSettingsPreviewFilter();
+  };
+  const settingsAccessWatch = new MutationObserver(syncSettingsPreview);
+  settingsAccessWatch.observe($("app"), {attributes:true, attributeFilter:["hidden"]});
+  settingsAccessWatch.observe(document.body, {attributes:true, attributeFilter:["class"]});
+  settingsAccessWatch.observe(settingsScreen, {attributes:true, attributeFilter:["hidden"]});
+  window.addEventListener("pagehide", event => {
+    if (!event.persisted) { settingsAccessWatch.disconnect(); releaseSettingsPreview?.(); }
+  });
   if (setCard && settingsControls) settingsControls.append(setCard);
   settingsControls.append(deviceManager);
   // Stały właściciel kontrolek. Zmiana ekranu nie zatrzymuje strumienia.
@@ -615,15 +684,14 @@ if (desktopRequested) {
   controlWorkspace.append(controlPreview,controlDeviceDock);controlsScreen.querySelector("header").after(controlWorkspace);
   mirrorLivePreview($("video"),previewVideo,previewEmpty);
   controlDock.hidden = true;
-  settingsScreen.querySelector(".desktopSettingsPreview").hidden = true;
   settingsScreen.querySelector(".desktopSettingsGrid").classList.add("settingsOnly");
   const settingsHelp=document.createElement("aside");settingsHelp.className="settingsHelp";
-  settingsHelp.innerHTML='<h3>Pomoc</h3><p></p><small>Zmiana zakładki nie zatrzymuje kamery ani nagrywania. Dostępność ustawień zależy od urządzenia i uprawnień.</small>';
-  settingsScreen.querySelector(".desktopSettingsGrid").append(settingsHelp);
+  settingsHelp.innerHTML='<h3>Warto wiedzieć</h3><p></p><small>Zmiana kategorii nie zatrzymuje kamery ani nagrywania.</small>';
+  settingsScreen.querySelector(".desktopSettingsSide").append(settingsHelp);
   settingsScreen.querySelector(".desktopSettingsFooter button").remove();
   const autoSaveNote = document.createElement("p");
   autoSaveNote.className = "muted small";
-  autoSaveNote.textContent = "Zmiany są stosowane przez poszczególne kontrolki. Parametry dostępne tylko na nadajniku pozostają zablokowane w podglądzie.";
+  autoSaveNote.textContent = "Dostępność ustawień zależy od urządzenia i uprawnień.";
   settingsScreen.querySelector(".desktopSettingsFooter").append(autoSaveNote);
 
   const previewTweaks = document.createElement("section");
@@ -646,20 +714,31 @@ if (desktopRequested) {
     quality: [$("ownerQuality")],
     recording: [$("ownerOnce"), recordingSettings],
     detection: [detectionSettings],
-    devices: [deviceManager],
+    devices: [deviceManager, $("reloadPcBtn")],
     access: [],
     application: []
   };
   let activeSettingsGroup = "picture";
+  let settingsTransition;
+  const reducedSettingsMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  reducedSettingsMotion.addEventListener("change", event => { if (event.matches) settingsTransition?.cancel(); });
+  const settingsStep = settingsScreen.querySelector(".desktopSettingsStep");
   const settingsTabs = settingsScreen.querySelector(".desktopSettingsTabs");
   const emptySettings = document.createElement("p");
   emptySettings.className = "desktopSettingsEmpty";
-  const setSettingsGroup = group => {
+  const setSettingsGroup = (group, { animate = false } = {}) => {
+    const previousGroup = activeSettingsGroup;
     activeSettingsGroup = settingsGroups[group] ? group : "picture";
-    settingsHelp.querySelector("p").textContent=({picture:"Korekta podglądu zmienia wygląd obrazu na tym ekranie. Nie udaje sprzętowej regulacji obiektywu.",sound:"Wybierz obraz z dźwiękiem lub sam obraz. Mikrofon wymaga zgody na komputerze nadającym.",quality:"Wyższa jakość zwiększa rozmiar nagrań i obciążenie łącza. Faktyczne parametry odczytasz w Diagnostyce.",recording:"Harmonogram i długość segmentu dotyczą nowych nagrań. Zatrzymanie zapisu pozostawia podgląd na żywo.",detection:"Zdarzenia ruchu i dźwięku pojawią się w zakładce Zdarzenia. Nie są klasyfikacją osób ani pojazdów.",devices:"Podłącz urządzenie, wykryj je i wybierz z listy. Zmiana źródła wymaga dostępu do komputera.",access:"PIN odblokowuje panel. Dostęp do folderu oraz autoryzacja Google Drive są osobnymi zgodami.",application:"Program Windows działa bez Chrome. Aktualizacja jest pokazywana dopiero po wykryciu nowszej wersji."})[activeSettingsGroup]||"";
+    settingsPreview.hidden = activeSettingsGroup !== "picture";
+    settingsScreen.dataset.activeSettingsGroup = activeSettingsGroup;
+    syncSettingsPreview();
+    settingsHelp.querySelector("p").textContent=({picture:"Kontrast i nasycenie zmieniają podgląd na tym urządzeniu, nie parametry obiektywu.",sound:"Wybierz obraz z dźwiękiem lub sam obraz. Mikrofon wymaga zgody na komputerze nadającym.",quality:"Wyższa jakość zwiększa rozmiar nagrań i obciążenie łącza. Faktyczne parametry odczytasz w Diagnostyce.",recording:"Harmonogram i długość segmentu dotyczą nowych nagrań. Zatrzymanie zapisu pozostawia podgląd na żywo.",detection:"Zdarzenia ruchu i dźwięku pojawią się w zakładce Zdarzenia. Nie są klasyfikacją osób ani pojazdów.",devices:"Podłącz urządzenie, wykryj je i wybierz z listy. Zmiana źródła wymaga dostępu do komputera.",access:"PIN odblokowuje panel. Dostęp do folderu oraz autoryzacja Google Drive są osobnymi zgodami.",application:"Program Windows działa bez Chrome. Aktualizacja jest pokazywana dopiero po wykryciu nowszej wersji."})[activeSettingsGroup]||"";
     if (activeSettingsGroup === "devices") settingsControls.append(deviceManager);
     const visible = new Set(settingsGroups[activeSettingsGroup].filter(Boolean));
-    Object.values(settingsGroups).flat().filter(Boolean).forEach(row => { row.hidden = !visible.has(row); });
+    Object.values(settingsGroups).flat().filter(Boolean).forEach(row => {
+      // Filtr kategorii nie może nadpisywać stanu widoczności nadanego przez panel.
+      row.toggleAttribute("data-settings-filtered", !visible.has(row));
+    });
     emptySettings.textContent = ({
       detection: "Detekcja ruchu i dźwięku jest konfigurowana na komputerze-kamerze. Po uruchomieniu transmisji pokażemy tu faktycznie dostępne opcje urządzenia.",
       devices: "Ta kamera korzysta obecnie z urządzenia wybranego na komputerze-kamerze. Nie zmieniamy źródła zdalnie bez potwierdzenia tego komputera.",
@@ -668,16 +747,29 @@ if (desktopRequested) {
     })[activeSettingsGroup] || "";
     emptySettings.hidden = Boolean(visible.size) || !emptySettings.textContent;
     if (!emptySettings.parentElement) setCard?.append(emptySettings);
-    settingsTabs.querySelectorAll("button").forEach(button => {
+    if (setCard) setCard.hidden = ![...visible].some(row => setCard.contains(row)) && emptySettings.hidden;
+    settingsTabs.querySelectorAll("button").forEach((button, index, buttons) => {
       const active = button.dataset.settingsGroup === activeSettingsGroup;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
+      if (active) {
+        $("desktopSettingsGroupTitle").textContent = button.querySelector("b").textContent;
+        settingsStep.textContent = `${String(index + 1).padStart(2, "0")} / ${String(buttons.length).padStart(2, "0")}`;
+      }
     });
+    if (animate && previousGroup !== activeSettingsGroup && !reducedSettingsMotion.matches) {
+      settingsTransition?.cancel();
+      // Animuj tylko pola kategorii, nigdy węzeł podglądu ani strumień.
+      settingsTransition = settingsControls.animate(
+        [{ opacity: .76, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 230, easing: "cubic-bezier(.2,.8,.2,1)" }
+      );
+    }
   };
   if (setCard) {
     settingsTabs.addEventListener("click", event => {
       const button = event.target.closest("button[data-settings-group]");
-      if (button) setSettingsGroup(button.dataset.settingsGroup);
+      if (button) setSettingsGroup(button.dataset.settingsGroup, { animate: true });
     });
     setSettingsGroup(activeSettingsGroup);
   }
@@ -692,12 +784,17 @@ if (desktopRequested) {
     stage?.style.setProperty("--desktop-preview-saturation", `${saturation}%`);
     ["desktopPreviewContrast", "desktopPreviewSaturation"].forEach(id => {
       const input = $(id); const output = input?.parentElement?.querySelector("output");
-      if (input && output) output.value = `${input.value}%`;
+      if (input && output) {
+        output.value = `${input.value}%`;
+        const fraction = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
+        input.style.setProperty("--settings-range-position", `${100 * fraction}%`);
+      }
     });
+    if (!settingsPreview.hidden && !settingsScreen.hidden) updateSettingsPreviewFilter();
     localStorage.setItem(previewPrefsKey, JSON.stringify({ contrast, saturation }));
   };
   ["desktopPreviewContrast", "desktopPreviewSaturation"].forEach(id => {
-    if ($(id)) $(id).value = String(savedPreviewTweaks[id === "desktopPreviewContrast" ? "contrast" : "saturation"] || 100);
+    if ($(id)) $(id).value = String(savedPreviewTweaks[id === "desktopPreviewContrast" ? "contrast" : "saturation"] ?? 100);
     $(id)?.addEventListener("input", applyPreviewTweaks);
   });
   applyPreviewTweaks();
@@ -889,8 +986,6 @@ if (desktopRequested) {
     if (homeOperation && homeOperation.textContent !== operation.text) homeOperation.textContent = operation.text;
     desktopTopStatus.classList.toggle("live", operation.severity==='active');
     desktopTopStatus.classList.toggle("warning", operation.severity==='warning');
-    const settingsState = $("desktopSettingsLiveState");
-    if (settingsState) { settingsState.textContent = isLive ? "● Na żywo" : "● oczekiwanie"; settingsState.classList.toggle("live", Boolean(isLive)); }
     const mediaSettings = document.querySelector("#video")?.srcObject?.getVideoTracks?.()[0]?.getSettings?.() || {};
     if ($("desktopSettingsDevice")) $("desktopSettingsDevice").textContent = `Kamera: ${mediaSettings.deviceId ? "PC Camera" : "brak transmisji"}`;
     if ($("desktopSettingsResolution")) $("desktopSettingsResolution").textContent = mediaSettings.width && mediaSettings.height ? `${mediaSettings.width} × ${mediaSettings.height}` : "Rozdzielczość: —";
