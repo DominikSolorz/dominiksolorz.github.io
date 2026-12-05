@@ -11,7 +11,7 @@ import { mountLocationMap } from "./mobile-map.mjs?v=9";
 import { ICONS, mountLiveOverlay } from "./home-dashboard.mjs?v=3";
 import { systemStore } from "./core/store.mjs";
 import { mirrorLivePreview } from "./workspace-panels.mjs?v=6";
-import { mountLiveRewind } from "./live-rewind-ui.mjs?v=3";
+import { mountLiveRewind } from "./live-rewind-ui.mjs?v=4";
 // „Łączenie…” mówi więcej: z czym się łączymy (pomysł z rundy Replit).
 const clarifyConnectionText=()=>{const node=document.getElementById("placeholder");if(!node)return;const fix=()=>{if(node.textContent.trim()==="Łączenie…")node.textContent="Łączenie z komputerem z kamerą…";};const watch=new MutationObserver(fix);watch.observe(node,{childList:true,characterData:true,subtree:true});fix();window.addEventListener("pagehide",()=>watch.disconnect(),{once:true});};
 const isMobileOwnerApp = document.documentElement.classList.contains("mobileOwnerMode");

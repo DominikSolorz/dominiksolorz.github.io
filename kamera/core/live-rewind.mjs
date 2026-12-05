@@ -63,3 +63,95 @@ export function validRewindRequest(at, ts, now = Date.now()) {
   return (at === null || (Number.isSafeInteger(at) && at >= 0)) &&
     Number.isSafeInteger(ts) && Math.abs(now - ts) <= 30_000;
 }
+
+// Volatile recordings are indexed in a separate database on the sender.
+// Initiating this store does not open it on a receiver or touch the DVR files.
+export function createLocalRewindStore({idb = globalThis.indexedDB, range = globalThis.IDBKeyRange, now = Date.now} = {}) {
+  let opening;
+  function open() {
+    opening ??= new Promise((resolve, reject) => {
+      if (!idb || !range) return reject(new Error("Local preview storage unavailable"));
+      const request=idb.open("hs-live-rewind-v1", 1);
+      request.onupgradeneeded=()=>{
+        request.result.createObjectStore("frames",{keyPath:["session","sec"]}).createIndex("capturedAt","capturedAt");
+      };
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    }).catch(error=>{opening=undefined;throw error;});
+    return opening;
+  }
+  async function transaction(mode, action) {
+    const db=await open();
+    return new Promise((resolve,reject) => {
+      const tx=db.transaction("frames",mode);
+      let result;
+      tx.oncomplete=()=>resolve(result);
+      tx.onabort=()=>reject(tx.error ?? new Error("Preview storage operation aborted"));
+      const request=action(tx.objectStore("frames"));
+      if(request)request.onsuccess=()=>{result=request.result;};
+    });
+  }
+  return {
+    put(session,sec,image){return transaction("readwrite",s=>s.put({session,sec,image,capturedAt:now()}));},
+    async get(session,sec){return (await transaction("readonly",s=>s.get([session,sec])))?.image;},
+    deleteSession(session){return transaction("readwrite",s=>s.delete(range.bound([session,0],[session,Number.MAX_SAFE_INTEGER])));},
+    // Clean up any crash leftovers without touching an active session: its
+    // sender owns the only camera task before starting a new session.
+    clearAbandoned(){return transaction("readwrite",s=>s.clear());},
+  };
+}
+
+export function createRewindSession({store, now = Date.now, newId = () => crypto.randomUUID()} = {}) {
+  let active=null, work=Promise.resolve(), saving=false;
+  const enqueue=task=>{work=work.then(task,task).catch(()=>{});return work;};
+  function clear(){
+    const previous=active;
+    active=null;
+    if(previous)enqueue(()=>store.deleteSession(previous.id));
+  }
+  return {
+    clear,
+    clearAbandoned(){return enqueue(()=>store.clearAbandoned());},
+    begin(since){
+      if(!Number.isSafeInteger(since)||since<=0){clear();return;}
+      if(active?.since===since)return;
+      clear();
+      active={id:newId(),since,from:null,to:null,limited:false,retryAt:0};
+    },
+    capture(at,image){
+      const session=active;
+      const sec=Math.floor(at / SECOND);
+      if(!session||saving||at<session.since||!Number.isSafeInteger(sec)||
+         (session.to!==null&&sec<=session.to)||now()<session.retryAt||!validRewindFrame(image))return false;
+      saving=true;
+      enqueue(async()=>{
+        try{
+          if(active!==session)return;
+          await store.put(session.id,sec,image);
+          session.from??=sec;
+          session.to=sec;
+          session.limited=false;
+        }catch{
+          session.limited=true;
+          session.retryAt=now()+15_000;
+        }finally{saving=false;}
+      });
+      return true;
+    },
+    async read(sec = null){
+      const session=active;
+      if(!session)return {empty:true};
+      if(session.from===null)await work;
+      if(active!==session)return {empty:true};
+      if(session.from===null)return {empty:true,...(session.limited?{limited:true}:{})};
+      const meta={from:session.from,to:session.to,...(session.limited?{limited:true}:{})};
+      if(sec===null)return meta;
+      if(!Number.isSafeInteger(sec)||sec<meta.from||sec>meta.to)return {...meta,missing:true};
+      let image;
+      try{image=await store.get(session.id,sec);}
+      catch{return active===session?{...meta,limited:true,missing:true}:{empty:true};}
+      if(active!==session)return {empty:true};
+      return validRewindFrame(image)?{...meta,at:sec,image}:{...meta,missing:true};
+    }
+  };
+}
