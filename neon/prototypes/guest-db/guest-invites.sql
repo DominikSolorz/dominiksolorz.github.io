@@ -94,6 +94,22 @@ as $$
   select exists (select from revoked);
 $$;
 
+-- Server-side authorization of one existing guest peer, scoped to the
+-- transmitter's authenticated owner, guest, camera and specific invitation.
+create function hs_guest_private.live_grant(p_owner text,p_recipient text,p_camera text,p_serial bigint)
+returns table (id text,recipient text,camera text,"live" boolean,expires bigint)
+language sql stable security invoker
+set search_path = pg_catalog, pg_temp
+as $$
+  select i.serial::text, i.recipient_id, i.camera_id, true,
+         floor(extract(epoch from i.access_until)*1000)::bigint
+    from hs_guest_private.invitation as i
+    join hs_guest_private.camera_grant as g using (serial)
+   where i.owner_id=p_owner and i.recipient_id=p_recipient and i.camera_id=p_camera and i.serial=p_serial
+     and i.used_at is not null and i.revoked_at is null and g.revoked_at is null
+     and 'live'=any(i.capabilities) and i.access_until>statement_timestamp();
+$$;
+
 revoke all on all tables in schema hs_guest_private from public;
 revoke all on all sequences in schema hs_guest_private from public;
 revoke all on all functions in schema hs_guest_private from public;
