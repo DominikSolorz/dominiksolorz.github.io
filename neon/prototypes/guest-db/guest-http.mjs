@@ -4,7 +4,7 @@ import {issueGuestQr,guestQrDigest} from '../guest-qr.mjs';
 const ID=/^[A-Za-z0-9._:@-]{1,200}$/;
 const CODE=/^([1-9][0-9]{0,18})[ -]([0-9]{8})$/;
 const MAX_SERIAL=9223372036854775807n;
-const CAPS=new Set(['live','audio','archive']);
+const CAPS=new Set(['live','audio','archive','settings.preview_zoom','settings.preview_quality']);
 const HEADERS={'content-type':'application/json; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer'};
 const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:HEADERS});
 const fail=(status)=>reply(status,{error:({400:'invalid_request',401:'sign_in_required',403:'not_allowed',404:'not_found',405:'method_not_allowed',413:'request_too_large',415:'json_required',429:'too_many_attempts',503:'unavailable'})[status]});
@@ -51,26 +51,28 @@ export function createGuestHandler({origin,query,auth,ownsCamera,allowAttempt,ma
       if(body.status) return fail(body.status);
       const d=body.data;
       if(url.pathname==='/guest/issue'){
+        const start=d.startInMinutes===undefined?0:d.startInMinutes;
         if(!validId(d.camera) || !validId(d.recipient) || d.recipient===id ||
-           !Array.isArray(d.capabilities) || !d.capabilities.length || d.capabilities.length>3 ||
+           !Array.isArray(d.capabilities) || !d.capabilities.length || d.capabilities.length>CAPS.size ||
            new Set(d.capabilities).size!==d.capabilities.length || d.capabilities.some(x=>!CAPS.has(x)) ||
-           !Number.isInteger(d.minutes) || d.minutes<15 || d.minutes>43200) return fail(400);
+           !Number.isInteger(d.minutes) || d.minutes<15 || d.minutes>43200 || !Number.isInteger(start) || start<0 || start>43200) return fail(400);
         if(!await allowAttempt('issue',id)) return fail(429);
         if(!await ownsCamera(id,d.camera)) return fail(403);
-        let manualCode, invitationId;
+        let manualCode, invitationId, accessWindow;
         const {token,expiresAt}=await issueGuestQr({
           nextSerial:async()=> (await query("select nextval('hs_guest_private.invitation_serial')::text as serial",[])).rows[0].serial,
           reserve:async ({serial,tokenDigest,expiresAt})=>{
             invitationId=serial;
             manualCode=serial+' '+String(randomInt(100_000_000)).padStart(8,'0');
             const r=await query(`insert into hs_guest_private.invitation
-               (serial,qr_digest,manual_digest,owner_id,recipient_id,camera_id,expires_at,access_until,capabilities)
-               values ($1,$2,$3,$4,$5,$6,$7,$7::timestamptz+make_interval(mins=>$8::int-15),$9::text[]) returning serial`,
-               [serial,tokenDigest,hashCode(manualCode),id,d.recipient,d.camera,expiresAt,d.minutes,d.capabilities]);
+               (serial,qr_digest,manual_digest,owner_id,recipient_id,camera_id,expires_at,access_from,access_until,capabilities)
+               values ($1,$2,$3,$4,$5,$6,$7,$7::timestamptz+make_interval(mins=>$10::int-15),$7::timestamptz+make_interval(mins=>$10::int+$8::int-15),$9::text[]) returning access_from,access_until`,
+               [serial,tokenDigest,hashCode(manualCode),id,d.recipient,d.camera,expiresAt,d.minutes,d.capabilities,start]);
+            accessWindow=r.rows[0];
             return r.rows.length===1;
           },
         });
-        return reply(201,{invitationId,token,manualCode,expiresAt});
+        return reply(201,{invitationId,token,manualCode,expiresAt,...accessWindow});
       }
       if(url.pathname==='/guest/accept'){
         if(!await allowAttempt('accept',id)) return fail(429);
