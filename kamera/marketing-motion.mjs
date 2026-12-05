@@ -2,6 +2,35 @@
 // No camera, account, recording or support state is read or changed here.
 const site = document.querySelector('#publicHome.mktSite') || document.querySelector('body.marketingPage');
 if (site) {
+  // Independent of the fold-out: the embedded landing and a failed book module still get December art.
+  if(document.documentElement?.dataset&&new Date().getMonth()===11){
+    document.documentElement.dataset.hsPublicDecember='';
+    const winterFallback=()=>{
+      if(site.hidden||site.querySelector('.hsDecemberHomeArt'))return;
+      const frame=site.querySelector('.hsHeroVisual'),image=frame?.querySelector('img');
+      if(!image||image.dataset.hsDecemberFallback)return;
+      const url=new URL('/kamera/assets/december-book-cover.webp',document.baseURI);
+      const old={src:image.getAttribute('src'),srcset:image.getAttribute('srcset'),sizes:image.getAttribute('sizes'),alt:image.alt};
+      image.dataset.hsDecemberFallback='1';
+      image.addEventListener('error',()=>{
+        if(old.srcset)image.setAttribute('srcset',old.srcset);if(old.sizes)image.setAttribute('sizes',old.sizes);
+        image.src=old.src;image.alt=old.alt;delete frame.dataset.hsWinterArt;
+      },{once:true});
+      image.addEventListener('load',()=>{
+        if(image.src!==url.href)return;
+        frame.dataset.hsWinterArt='1';image.alt='';
+        const caption=frame.querySelector('figcaption');
+        if(caption&&(document.documentElement.lang||'pl').startsWith('pl'))caption.textContent='Ilustracja świąteczna';
+      },{once:true});
+      image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=url.href;
+    };
+    window.setTimeout?.(winterFallback,350);
+    if(site.hidden&&site.id==='publicHome'&&typeof MutationObserver==='function'){
+      const watch=new MutationObserver(()=>{if(!site.hidden){watch.disconnect();winterFallback();}});
+      watch.observe(site,{attributes:true,attributeFilter:['hidden']});
+    }
+  }
+
   const header = site.querySelector('.mktHeader');
   const navigation = header?.querySelector('nav[aria-label="Nawigacja strony"]');
   const internalLinks = [...(navigation?.querySelectorAll('a[href^="#"]') || [])];

@@ -7,7 +7,7 @@ import { fixMp4Duration } from "./mp4fix.js?v=3";
 import {validThumbnail,captureEventFrame} from "./workspace-panels.mjs?v=7";
 import {localDayRange,previousLocalDay} from './recording-time.mjs?v=1';
 import {confirmRecordingDeletion} from './recording-actions.mjs?v=2';
-import {archiveEmptyText} from './recording-view-state.mjs?v=1';
+import {archiveEmptyText,archiveCalendarHint} from './recording-view-state.mjs?v=2';
 import {localPlaybackTimestamp,completedRecordingAt,nextCompletedRecording,seekLocalPlayback} from './core/dvr-navigation.mjs?v=1';
 const pad = n => String(n).padStart(2, "0");
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -177,7 +177,11 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   const dayCards=el("section",{className:"dvrDayCards","ariaLabel":"Archiwum według dat",hidden:true});
   const dayCardStatus=el("p",{className:"dvrDayCardStatus",role:"status"});
   const dayCardList=el("div",{className:"dvrDayCardList"});
-  dayCards.append(el("h2",{textContent:"Archiwum nagrań"}),dayCardStatus,dayCardList);
+  const dayCardNext=el("p",{className:"dvrDayNext",hidden:true});
+  const dayCardNextCopy=el("span");
+  const dayCardHelp=el("a",{textContent:"Instrukcja nagrań",href:"instrukcja.html#archiwum"});
+  dayCardNext.append(dayCardNextCopy,dayCardHelp);
+  dayCards.append(el("h2",{textContent:"Archiwum nagrań"}),dayCardStatus,dayCardNext,dayCardList);
   let selectedArchiveDay=null, availableArchiveDays=[];
   let lastDaysCheck = 0, daysPending = false, daysFailed = false;
   const monthLabel=new Intl.DateTimeFormat("pl-PL",{month:"long",year:"numeric",timeZone:"UTC"});
@@ -190,9 +194,14 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       if(!groups.has(month))groups.set(month,[]);
       groups.get(month).push(entry);
     }
-    dayCardStatus.textContent=desktopArchive&&daysFailed?"Nie udało się odczytać dat. Wybierz datę ręcznie lub odśwież listę.":groups.size?"Wybierz dzień, aby zobaczyć jego nagrania." :
-      client.connected ? (daysPending?"Odczytuję daty nagrań…":"Nie znaleziono zapisanych dni.") :
-      "Czekam na połączenie z komputerem nagrywającym.";
+    const hint=archiveCalendarHint({connected:client.connected,loading:daysPending,readFailed:daysFailed,count:availableArchiveDays.length});
+    dayCards.dataset.state=hint.kind;
+    if(dayCardStatus.textContent!==hint.text)dayCardStatus.textContent=hint.text;
+    dayCardNext.hidden=!hint.next;
+    if(hint.next){
+      dayCardNextCopy.textContent=hint.next;
+      dayCardHelp.href=hint.href;
+    }
     dayCardList.replaceChildren(...Array.from(groups).map(([month,items])=>el("section",{className:"dvrDayMonth"},
       el("h3",{textContent:monthLabel.format(new Date(month+"-01T12:00:00Z"))}),
       el("div",{className:"dvrDayGrid"},...items.map(({day:d,count})=>{

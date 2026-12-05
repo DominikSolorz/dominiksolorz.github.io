@@ -248,3 +248,23 @@ body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroVis
 .hsHomeBook[data-hs-season="december"] .hsHomeBookShell{border-color:#a7bea6;background:#17332b}
 .hsHomeBook[data-hs-season="december"] .hsHomeBookShell :is(.hsHomeBookArrow,.hsHomeBookClose){background:#285449;border-color:#97b29e;color:#fff8df}
 .hsHomeBook[data-hs-season="december"] .hsHomeWinterChapterArt{display:block;width:min(100%,380px);height:clamp(105px,19vh,173px);object-fit:cover;object-position:center;margin:8px 0 14px;border:1px solid #aeb9a3;border-radius:9px}
+
+/* Shared public navigation: focus and hit areas stay usable outside the seasonal edition. */
+.mktFooter nav a{max-width:100%;overflow-wrap:anywhere;line-height:1.45}
+:is(.mktHeader,.mktFooter,.mktMain) a:focus-visible{outline:2px solid #e8cc8d;outline-offset:3px}
+@media(max-width:760px){.mktFooter nav a{display:flex;align-items:center;min-height:44px}}
+/* The same December navigation on topic pages, articles, and the embedded desktop landing. */
+html[data-hs-public-december] :is(#publicHome.mktSite,body.marketingPage) :is(.mktHeader,.mktFooter){
+ border-color:#81a18e!important;background:linear-gradient(120deg,#172e26,#12231d 84%)!important;
+}
+html[data-hs-public-december] :is(#publicHome.mktSite,body.marketingPage) .mktTopNav a:is(:hover,[aria-current="page"]),
+html[data-hs-public-december] :is(#publicHome.mktSite,body.marketingPage) .mktAccount .mktRegister{
+ background:#2b5745!important;color:#fff4d8!important;border-color:#96bda4!important;box-shadow:none!important;
+}
+html[data-hs-public-december] :is(#publicHome.mktSite,body.marketingPage) .mktFooter nav a:hover{color:#f4dfaa!important;text-decoration:underline;text-underline-offset:.2em}
+html[data-hs-public-december] #publicHome.mktSite .hsHeroVisual[data-hs-winter-art="1"]{display:grid;place-items:center;background:#18382d;border:1px solid #8eac96}
+html[data-hs-public-december] #publicHome.mktSite .hsHeroVisual[data-hs-winter-art="1"]>img{
+ display:block;width:auto!important;max-width:100%!important;height:clamp(170px,48vh,380px)!important;
+ min-height:0!important;object-fit:contain!important;aspect-ratio:4/5!important;margin:10px auto;
+}
+.mktContactForm[hidden]{display:none!important}

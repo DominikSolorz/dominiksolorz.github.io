@@ -70,11 +70,11 @@ test('all marketing pages load the motion styles and script, including the panel
  for(const path of paths){
    const html=await read(path),prefix=path.includes('/blog/')?'../':'';
    const isPublicHome=path==='kamera/index.html'||path==='kamera/o-systemie.html';
-   const cssVersion=isPublicHome?9:3;
+   const cssVersion=10;
    assert.ok(html.includes('href="'+prefix+'marketing-motion.css?v='+cssVersion+'"'),path);
    assert.equal(html.includes('marketing-book.mjs?v=5'),isPublicHome,path);
-   assert.ok(html.includes('src="'+prefix+'marketing-motion.mjs?v=3"'),path);
-   assert.equal((html.match(/marketing-motion\.mjs\?v=3/g)||[]).length,1,path);
+   assert.ok(html.includes('src="'+prefix+'marketing-motion.mjs?v=4"'),path);
+   assert.equal((html.match(/marketing-motion\.mjs\?v=4/g)||[]).length,1,path);
  }
 });
 
@@ -94,7 +94,7 @@ test('scroll effects are progressive, focus-safe and opt out of reduced motion',
 test('PWA, runtime and public pages have matching motion asset and build versions',async()=>{
  const [sw,app,version,index]=await Promise.all([
   'kamera/sw.js','kamera/app.js','kamera/version.json','kamera/panel.html'].map(read));
- for(const asset of ['marketing-motion.css?v=3','marketing-motion.mjs?v=3'])assert.ok(sw.includes('./'+asset));
+ for(const asset of ['marketing-motion.css?v=10','marketing-motion.mjs?v=4'])assert.ok(sw.includes('./'+asset));
  const release=JSON.parse(version).version;
  const shell=app.match(/SERVICE_WORKER_BUILD = "(\d+)"/)?.[1];
  assert.ok(/^\d+$/.test(release)&&/^\d+$/.test(shell),'manifest and service worker revisions must be numeric');
