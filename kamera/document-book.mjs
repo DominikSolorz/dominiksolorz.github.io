@@ -1,4 +1,4 @@
-const main=document.querySelector('body.legalPage main');
+const main=document.querySelector('body.legalPage main[data-hs-privacy-book]');
 const article=main?.querySelector(':scope > .legalContent');
 const hero=main?.querySelector(':scope > .legalHero');
 if(main&&article&&hero){
@@ -26,9 +26,8 @@ if(main&&article&&hero){
  if(!pages.length)start().append(...gap);
  const coverAct=make('div','hsBookCoverActions');
  const open=button('hsBookOpen','Otwórz książkę');
- const plain=button('hsBookMode','Czytaj całość');
  const skip=button('hsBookMode hsBookSkip','Pomiń animację');skip.hidden=true;
- coverAct.append(open,plain,skip);
+ coverAct.append(open,skip);
  const mark=make('div','hsBookEmblem');mark.setAttribute('aria-hidden','true');
  for(let i=0;i<12;i++){
   const star=make('span',null,'★');star.style.setProperty('--star-rotation',(i*30)+'deg');mark.append(star);
@@ -61,7 +60,6 @@ if(main&&article&&hero){
  strip.append(prev,indexLabel,next,skipTurn);
  const tools=make('div','hsBookTools');
  const cover=button('hsBookMode','Wróć do okładki');
- const all=button('hsBookMode','Czytaj całość');
  const motion=button('hsBookMode hsBookMotion','Animacja kartek');
  const tocToggle=button('hsBookMode hsBookTocToggle','Spis rozdziałów');
  tocToggle.setAttribute('aria-expanded','false');
@@ -69,7 +67,7 @@ if(main&&article&&hero){
  let animated=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  motion.setAttribute('aria-pressed',String(animated));
  motion.addEventListener('click',()=>{animated=!animated;motion.setAttribute('aria-pressed',String(animated));if(!animated){spread.querySelector('.hsPhysicalLeaf')?.remove();skipTurn.hidden=true;}});
- tools.append(cover,all,tocToggle,motion);
+ tools.append(cover,tocToggle,motion);
  const foot=make('div','hsBookBottom');
  const bottomPrev=button('hsBookArrow hsBookBottomArrow','← Poprzednia karta');
  const bottomNext=button('hsBookArrow hsBookBottomArrow','Następna karta →');
@@ -90,14 +88,12 @@ if(main&&article&&hero){
  function render(){
   main.dataset.hsBookMode=mode;shell.hidden=mode==='cover';
   coverAct.hidden=mode!=='cover';foot.hidden=strip.hidden=mode!=='pages';
-  reading.classList.toggle('hsBookFull',mode==='all');
   pages.forEach(({sec},i)=>{sec.hidden=mode==='pages'&&i!==index;});
   prev.disabled=bottomPrev.disabled=index===0;
   next.disabled=bottomNext.disabled=index===pages.length-1;
   setText(counter,label()+(index+1)+' / '+pages.length);
   setText(chapter,pages[index].heading?.textContent?.trim()||pages[index].sec.getAttribute('aria-label')||'');
   setText(leftSummary,chapter.textContent);
-  setText(all,mode==='all'?'Wróć do kartek':'Czytaj całość');
   toc?.querySelectorAll('a[href^="#"]').forEach(a=>{
    const target=byHash(a.hash);
    if(mode==='pages'&&target===index)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
@@ -148,14 +144,11 @@ if(main&&article&&hero){
   if(moveFocus){sec.focus({preventScroll:true});strip.scrollIntoView({block:'start',behavior:'instant'});}
   onChange();
  }
- function showAll(){stopIntro();mode='all';spread.querySelector('.hsPhysicalLeaf')?.remove();skipTurn.hidden=true;render();article.scrollIntoView({block:'start',behavior:'instant'});onChange();}
  function showCover(){stopIntro();mode='cover';spread.querySelector('.hsPhysicalLeaf')?.remove();skipTurn.hidden=true;render();if(byHash(location.hash)>=0)history.replaceState(null,'',location.pathname+location.search);open.focus({preventScroll:true});hero.scrollIntoView({block:'start',behavior:'instant'});onChange();}
  open.addEventListener('click',()=>turn(0));
  skip.addEventListener('click',()=>{turn(0,true,false);});
  hero.addEventListener('click',e=>{if(mode==='cover'&&!e.target.closest('a,button,input,summary')&&!getSelection()?.toString())turn(0);});
- plain.addEventListener('click',showAll);
  cover.addEventListener('click',showCover);
- all.addEventListener('click',()=>mode==='all'?turn(index):showAll());
  for(const b of [prev,bottomPrev])b.addEventListener('click',()=>turn(index-1));
  for(const b of [next,bottomNext])b.addEventListener('click',()=>turn(index+1));
  document.addEventListener('keydown',e=>{
@@ -165,12 +158,12 @@ if(main&&article&&hero){
  });
  document.addEventListener('click',e=>{
   const a=e.target.closest?.('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  const found=byHash(a.hash);if(found<0||mode==='all')return;
+  const found=byHash(a.hash);if(found<0)return;
   e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);
   turn(found,false);
   const target=document.getElementById(decodeURIComponent(a.hash.slice(1)));target?.scrollIntoView({block:'start',behavior:'instant'});
  });
- window.addEventListener('hashchange',()=>{const found=byHash(location.hash);if(found>=0&&mode!=='all'){turn(found,false);document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start',behavior:'instant'});}});
+ window.addEventListener('hashchange',()=>{const found=byHash(location.hash);if(found>=0){turn(found,false);document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start',behavior:'instant'});}});
  article.addEventListener('pointerdown',e=>{
   if(mode!=='pages'||!e.isPrimary||e.button!==0||e.target.closest?.('a,button,select,input,textarea'))return;
   gest={id:e.pointerId,x:e.clientX,y:e.clientY,type:e.pointerType};
