@@ -37,7 +37,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   let day = dayKey(new Date()), files = [], now = Date.now(), zoom = "day", cursor = null, playing = null, refreshTimer = null;
   const cache = new Map(); // nazwa → Blob (ostatnie 3 pliki)
   const downloads = new Map();
-  let downloadQueue = Promise.resolve(), playRevision = 0, embedded = false;
+  let downloadQueue = Promise.resolve(), playRevision = 0, embedded = false, desktopArchive = false;
   const thumbnails = new Map(); // bounded decoded frames; no background video downloads
   let archiveReadState={connected:false};
   let archiveModal = null, restoreStage = null, restoreDvr = null, restoreList = null, restoreStorage = null;
@@ -51,20 +51,33 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     stage.before(restoreStage); root.before(restoreDvr);
     if (listRoot) { restoreList = document.createComment("kamera-dvr-list"); listRoot.before(restoreList); }
     const closeBtn = el("button", { className: "archiveClose", type: "button", textContent: "● Wróć na żywo", onclick: () => closeArchive() });
-    const hint = el("p", { className: "archiveHint", textContent: "Wybierz dzień i nagranie. Kolorowe odcinki na osi czasu oznaczają dostępny zapis. Kamera i nagrywanie działają niezależnie od tego widoku." });
+    desktopArchive = document.documentElement.classList.contains("desktopMode");
+    const hint = el("p", { className: "archiveHint", textContent: desktopArchive
+      ? "Wybierz dzień, a potem nagranie. Przeglądanie archiwum nie zmienia stanu zapisu."
+      : "Wybierz dzień i nagranie. Kolorowe odcinki na osi czasu oznaczają dostępny zapis. Kamera i nagrywanie działają niezależnie od tego widoku." });
     const body = el("div", { className: "archiveModalBody" });
     body.append(stage, root);
     if (listRoot) body.append(listRoot);
     const workspace = el("div", { className: "archiveWorkspace" }, body);
     const storage = document.getElementById("archiveStoragePanel");
-    if (document.documentElement.classList.contains("desktopMode") && storage) {
+    if (desktopArchive && storage) {
       restoreStorage = document.createComment("archive-storage-home"); storage.before(restoreStorage);
-      const tools = el("aside", { className: "archiveStorageSidebar", ariaLabel: "Zarządzanie folderem nagrań" }, storage);
+      const tools = el("details", { className: "archiveStorageSidebar", ariaLabel: "Zarządzanie folderem nagrań" }, el("summary",{textContent:"Folder i miejsce zapisu"}),storage);
       workspace.append(tools);
     }
     archiveModal = el("section", { className: "archiveModal", role: "dialog", ariaModal: "true", ariaLabel: "Archiwum nagrań kamery" },
       el("header", { className: "archiveModalHead" }, el("div", {}, el("h2", { textContent: "Nagrania" }), hint), closeBtn), workspace);
+    archiveModal.classList.toggle("archiveDesktopDvr",desktopArchive);
     document.body.append(archiveModal); document.body.classList.add("archiveOpen"); closeBtn.focus();
+    if(desktopArchive){
+      selectedArchiveDay = null;
+      setEmbedded(true);
+      latestButton.className="dvrBtn archiveLatestInFilter";
+      latestButton.textContent="Ostatnie nagranie z tego dnia";
+      compactFilter.append(latestButton,desktopArchiveRefresh);
+      stage.hidden = !playing;
+      return refresh();
+    }
     stage.hidden = false;
     progressBadge.hidden = false; progressBadge.textContent = "Wybierz nagranie lub dzień. Otwarcie archiwum nie zmienia stanu kamery ani zapisu.";
     return refresh().then(() => {
@@ -75,7 +88,15 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   }
   function closeArchive() {
     if (!archiveModal) return;
-    goLive(); progressBadge.hidden = true; latestButton.hidden=true;stage.hidden = true;
+    if(desktopArchive){
+      setEmbedded(false);
+      desktopArchive=false;
+      latestButton.className="archivePlayLatest";
+      latestButton.textContent="Odtwórz ostatnie nagranie";
+      stage.append(latestButton);
+      desktopArchiveRefresh.remove();
+    }else goLive();
+    progressBadge.hidden = true; latestButton.hidden=true;stage.hidden = true;
     restoreStage.replaceWith(stage); restoreDvr.replaceWith(root);
     if (listRoot && restoreList) restoreList.replaceWith(listRoot);
     if (restoreStorage) { restoreStorage.replaceWith(document.getElementById("archiveStoragePanel")); restoreStorage = null; }
@@ -99,6 +120,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     if(targetDay!==day)await setDay(targetDay,true);
     cursor=at;draw();
     const f=fileAt(at);
+    if(desktopArchive)stage.hidden=false;
     if(f&&!f.recording){latestButton.hidden=true;await play(f,at-f.start);return;}
     progressBadge.hidden=false;
     progressBadge.textContent=f?.recording
@@ -124,7 +146,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   const dayCardList=el("div",{className:"dvrDayCardList"});
   dayCards.append(el("h2",{textContent:"Archiwum nagrań"}),dayCardStatus,dayCardList);
   let selectedArchiveDay=null, availableArchiveDays=[];
-  let lastDaysCheck = 0, daysPending = false;
+  let lastDaysCheck = 0, daysPending = false, daysFailed = false;
   const monthLabel=new Intl.DateTimeFormat("pl-PL",{month:"long",year:"numeric",timeZone:"UTC"});
   function paintDayCards(){
     dayCards.hidden=!embedded;
@@ -135,7 +157,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       if(!groups.has(month))groups.set(month,[]);
       groups.get(month).push(entry);
     }
-    dayCardStatus.textContent=groups.size?"Wybierz dzień, aby zobaczyć jego nagrania." :
+    dayCardStatus.textContent=desktopArchive&&daysFailed?"Nie udało się odczytać dat. Wybierz datę ręcznie lub odśwież listę.":groups.size?"Wybierz dzień, aby zobaczyć jego nagrania." :
       client.connected ? (daysPending?"Odczytuję daty nagrań…":"Nie znaleziono zapisanych dni.") :
       "Czekam na połączenie z komputerem nagrywającym.";
     dayCardList.replaceChildren(...Array.from(groups).map(([month,items])=>el("section",{className:"dvrDayMonth"},
@@ -148,6 +170,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   }
   async function selectArchiveDay(d){
     selectedArchiveDay=d;
+    if(desktopArchive && listRoot && d!==day)listRoot.hidden=true;
     paintDayCards();
     await setDay(d);
     if(embedded && selectedArchiveDay===d && listRoot && !listRoot.hidden)
@@ -155,7 +178,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   }
   function refreshSavedDays(){
     if(!embedded || !client.connected || typeof client.days!=="function" || daysPending || Date.now()-lastDaysCheck<5*60000)return;
-    daysPending = true;paintDayCards();
+    daysPending = true;daysFailed=false;paintDayCards();
     client.days().then(items=>{
       if(!embedded || !Array.isArray(items))return;
       const available=items.filter(x=>typeof x?.day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(x.day) && x.count>0);
@@ -168,7 +191,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       ));
       savedDay.value=available.some(x=>x.day===day)?day:"";
       savedDayRow.hidden=!available.length;
-    }).catch(()=>{}).finally(()=>{daysPending=false;paintDayCards();});
+    }).catch(()=>{daysFailed=true;}).finally(()=>{daysPending=false;paintDayCards();});
   }
   const liveBtn = el("button", { className: "dvrBtn dvrLive", textContent: "NA ŻYWO", onclick: () => goLive() });
   const zoomBtn = el("button", { className: "dvrBtn", textContent: "🔍 1 h", onclick: () => { zoom = zoom === "day" ? "hour" : "day"; zoomBtn.textContent = zoom === "day" ? "🔍 1 h" : "🔍 24 h"; draw(); } });
@@ -295,6 +318,13 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   dateInput.before(dateHome);
   dateInput.setAttribute("aria-label","Data nagrania");
   const compactFilter=el("div",{className:"dvrCompactFilter",hidden:true});
+  const desktopArchiveRefresh=el("button",{type:"button",className:"dvrBtn archiveLatestInFilter",textContent:"Odśwież listę",
+    onclick:async()=>{
+      if(desktopArchiveRefresh.disabled)return;
+      desktopArchiveRefresh.disabled=true;
+      try{lastDaysCheck=0;await refresh();}
+      finally{desktopArchiveRefresh.disabled=false;}
+    }});
   const compactDate=el("label",{className:"dvrCompactDate"},"Data",dateInput);
   dateHome.after(dateInput);
   const savedDayHome=document.createComment("dvr-saved-days-home");savedDayRow.before(savedDayHome);
@@ -414,7 +444,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
 
   function showPlayback(on, viaFrame = false) {
     playback.hidden = !on || viaFrame; frame.hidden = !on || !viaFrame;
-    stage.hidden = !on && !archiveModal;
+    stage.hidden = !on && (!archiveModal || desktopArchive);
     if (!on || viaFrame) clipControls.hidden = true;
     onState(on);
     if (!on || !viaFrame) frame.removeAttribute("src");
@@ -682,7 +712,8 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   function drawLib() {
     const real = files.filter(f => !f.recording).slice().reverse();
     listCount.textContent = real.length ? String(real.length) : "";
-    if(listRoot)listRoot.hidden=embedded&&(selectedArchiveDay!==day||!real.length);
+    if(desktopArchive)latestButton.hidden=!real.length;
+    if(listRoot)listRoot.hidden=embedded&&(selectedArchiveDay!==day||(!desktopArchive&&!real.length));
     if (!real.length) return lib.replaceChildren(el("p", { className: "muted small", textContent: archiveEmptyText(archiveReadState) }));
     lib.replaceChildren(el("ul", { className: "recList" }, ...real.map(f => {
       const ruch = (f.events || []).filter(e => e.kind === "ruch").length, dzwiek = (f.events || []).filter(e => e.kind === "dzwiek").length;
