@@ -132,7 +132,20 @@ if (desktopRequested) {
     button.querySelector('i').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${navPaths[button.dataset.desktopView]}</svg>`;
   });
   // Mapa (OSM, ta sama zgoda na lokalizację przy każdym otwarciu) także w programie Windows.
-  shell.append(mountLocationMap());
+  shell.append(mountLocationMap({ monitoringStatus: windowsPanel ? () => {
+    const localCamera = $("layout")?.classList.contains("sender") === true;
+    const state = systemStore.read("recording", 45000);
+    return {
+      recording: localCamera && state.freshness === "fresh" && state.status === "recording",
+      live: localCamera && $("modeNow")?.dataset.mode !== "rec-only" && $("topStatus")?.classList.contains("live") === true
+    };
+  } : null }));
+  if (windowsPanel && $("app")) {
+    const app = $("app");
+    new MutationObserver(() => {
+      if (app.hidden) shell.querySelector(".mobileMapDialog[open]")?.close();
+    }).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  }
   document.body.prepend(shell);
   const updateNotice = document.createElement("section");
   let manualUpdateCheck = false;

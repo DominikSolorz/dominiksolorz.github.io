@@ -123,7 +123,9 @@ test('chain name search looks nearby by name or brand and merges duplicates',()=
 test('Windows panel opens the same consent-first map; WebView2 grants location only to the official site',async()=>{
  const [desktop,program,css]=await Promise.all([read('kamera/desktop.js'),read('desktop-client/Program.cs'),panelSection('operator-layout.css')]);
  assert.match(desktop,/import \{ mountLocationMap \} from "\.\/mobile-map\.mjs\?v=8"/);
- assert.equal((desktop.match(/mountLocationMap\(\)/g)||[]).length,1,'map mounted once');
+ assert.equal((desktop.match(/mountLocationMap\(/g)||[]).length,1,'map mounted once');
+ assert.match(desktop,/monitoringStatus: windowsPanel \?/);
+ assert.match(desktop,/localCamera && state\.freshness === "fresh" && state\.status === "recording"/);
  assert.match(program,/string\.Equals\(permissionUri\.Host, PublicHost[\s\S]{0,200}CoreWebView2PermissionKind\.Geolocation/);
  assert.match(css,/\.desktopSidebar \.mobileMapOpen\{/);
 });
