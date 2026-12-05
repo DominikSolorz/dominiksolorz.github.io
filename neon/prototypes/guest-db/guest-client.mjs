@@ -60,13 +60,17 @@ export async function connectGuestPeer({
   if(signal?.aborted){cancel();throw new Error('Guest connection cancelled');}
   try{
     if(role==='owner'){
-      guard=guardGuestPeer({peer,grant:exact,onClosed:closedByGuard,
+      let media;
+      guard=guardGuestPeer({peer,grant:exact,onClosed:closedByGuard,onInitialAccess:x=>{media=x;},
         readAccess:(_g,abort)=>request('/guest/live-grant',{serial:exact.id,camera:exact.camera,recipient:exact.recipient},abort)});
       if(!await guard.ready||closed||signal?.aborted)throw new Error('Guest view is not authorized');
-      // Deliberately video-only; microphone, recordings, and control channels are not added.
-      const track=sender.stream.getVideoTracks().find(x=>x.readyState==='live');
-      if(!track)throw new Error('Windows is not sending video');
-      peer.addTransceiver(track,{direction:'sendonly',streams:[sender.stream]});
+      // Sending the granted tracks must not attach an incoming microphone,
+      // recording access, or a control channel for the guest.
+      const wanted=[];
+      if(media?.video)wanted.push(sender.stream.getVideoTracks().find(x=>x.readyState==='live'));
+      if(media?.audio)wanted.push(sender.stream.getAudioTracks?.().find(x=>x.readyState==='live'));
+      if(!wanted.length||wanted.some(track=>!track))throw new Error('Windows is not sending the granted media');
+      for(const track of wanted)peer.addTransceiver(track,{direction:'sendonly',streams:[sender.stream]});
     }
     return {
       peer,close:cancel,
