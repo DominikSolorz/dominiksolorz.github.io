@@ -250,6 +250,15 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     const stage=page.locator('.archivePlaybackStage');
     await stage.waitFor({state:'visible'});
     assert.equal(await stage.locator('.dvrPreviewHint').isVisible(),true,'The recording player is visible before a file is opened');
+    assert.equal(await page.getByRole('heading',{name:'Odtwarzacz nagrań (DVR)'}).isVisible(),false,'Phone does not show the old DVR wall of controls');
+    assert.equal(await page.getByRole('button',{name:'5 min temu',exact:true}).isVisible(),false);
+    assert.equal(await page.locator('#mobilePageTitle').evaluate(el=>el.clientWidth>=el.scrollWidth-1),true,'Nagrania heading is not clipped');
+    const advanced=page.locator('.dvrCompactAdvanced');
+    await advanced.locator('summary').click();
+    assert.equal(await page.getByRole('button',{name:'5 min temu',exact:true}).isVisible(),true,'Day tools remain available on demand');
+    await advanced.locator('summary').click();
+    await shot('18-recordings-empty');
+
     assert.equal(await page.locator('#hsHomeLiveVideo').evaluate(el=>el.srcObject),null,'Archive does not open the live camera');
     await page.evaluate(async()=>{
      const blob=await (await fetch('assets/demo-monitoringu.mp4')).blob();
@@ -281,6 +290,7 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     const slider=page.getByRole('slider',{name:'Przewiń nagranie'});
     await slider.waitFor({state:'visible'});
     assert.equal(await stage.locator('video').isVisible(),true,'The archive displays the selected video');
+    await shot('19-recordings-with-file');
     const chosen=async second=>{
      await slider.evaluate((input,second)=>{input.value=String(second);input.dispatchEvent(new Event('input',{bubbles:true}));},second);
      await page.waitForFunction(second=>{const el=document.querySelector('.archivePlaybackStage video');return el.paused&&!el.seeking&&Math.abs(el.currentTime-second)<.1;},second);
@@ -290,19 +300,37 @@ const artifacts=process.env.HS_MOBILE_PROOF;
       return c.toDataURL();
      });
     };
-    const earlier=await chosen(1), later=await chosen(5);
+    const earlier=await chosen(1);
+    await slider.dispatchEvent('pointerdown');
+    const later=await chosen(5);
     assert.notEqual(earlier,later,'The visible decoded frame changes, not just the timestamp');
     const bubble=page.locator('.dvrScrubPreview[data-ready="true"]');
     await bubble.waitFor({state:'visible'});
     assert.equal((await bubble.locator('.dvrScrubStamp').textContent()).trim(),'00:00:15');
     assert.ok(await bubble.locator('canvas').evaluate(canvas=>!!canvas.getContext('2d').getImageData(80,45,1,1).data[3]),'Thumbnail contains decoded image');
+    if(artifacts)await page.locator('#toast').evaluate(el=>{el.hidden=true;}).catch(()=>{});
+    await shot('20-recordings-red-slider');
+    await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup')));
+
     await page.getByRole('button',{name:'Pełny ekran',exact:true}).click();
     const modal=page.getByRole('dialog',{name:'Nagranie na pełnym ekranie'});
     await modal.waitFor({state:'visible'});
     assert.equal(await modal.getByRole('slider',{name:'Przewiń nagranie'}).isVisible(),true);
     assert.equal(await modal.locator('video').isVisible(),true);
+    assert.equal(await modal.evaluate(dialog=>{
+     const image=dialog.querySelector('.archivePlaybackStage').getBoundingClientRect();
+     const transport=dialog.querySelector('.dvrClipControls').getBoundingClientRect();
+     return image.left<=1 && image.top<=1 && image.right>=innerWidth-1 && image.bottom>=innerHeight-1
+      && transport.bottom<=image.bottom+1 && transport.top>image.top;
+    }),true,'Full-screen transport overlays the whole camera viewport');
+    await modal.getByRole('slider',{name:'Przewiń nagranie'}).dispatchEvent('pointerdown');
     await chosen(3);
+    const fullPreview=modal.locator('.dvrScrubPreview[data-ready="true"]');
+    await fullPreview.waitFor({state:'visible'});
+    assert.equal((await fullPreview.locator('.dvrScrubStamp').textContent()).trim(),'00:00:13');
+    await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup')));
     await modal.getByRole('button',{name:'Zamknij pełny ekran'}).click();
+    assert.ok(Math.abs((await stage.locator('video').evaluate(video=>video.currentTime))-3)<.1,'Leaving fullscreen keeps the chosen second');
     assert.equal(await modal.isVisible(),false);
     assert.equal(await stage.locator('video').isVisible(),true);
     await chosen(5);
