@@ -91,7 +91,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "304"; // musi się zgadzać z version.json
+const VERSION = "305"; // musi się zgadzać z version.json
 const rewindRing = createRewindRing();
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
@@ -1228,7 +1228,7 @@ const sender = (() => {
     onSubscribed: ch => { if (stream) setStatus(""); send(ch, { type: "broadcaster-ready" }); },
   });
 
-  function renderViewers() { showLive(live && stream && prefs.mode !== "off" ? `NA ŻYWO · oglądający: ${peers.size}` : ""); }
+  function renderViewers() { showLive(live && stream && prefs.mode !== "off" ? "NA ŻYWO" : ""); }
   function closePeer(id) {
     const peer = peers.get(id);
     peer?.pc.close();
@@ -2604,7 +2604,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "304";
+  const SERVICE_WORKER_BUILD = "305";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{

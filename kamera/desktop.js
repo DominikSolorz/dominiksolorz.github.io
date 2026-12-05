@@ -377,6 +377,7 @@ if (desktopRequested) {
   clarifyConnectionText();
   // Projekt „Monitoring domu”: przyciski na obrazie, miniatura kamery, karty pod obrazem.
   mountLiveOverlay(liveStage, { video: $("video"), onMore: () => setActive("settings") });
+  if (liveStage && $("liveBadge")) liveStage.querySelector(".hsCamName")?.after($("liveBadge"));
   if (windowsPanel && liveStage) {
     const top = liveStage.querySelector(".hsLiveTop");
     const bar = liveStage.querySelector(".hsLiveBar");
@@ -384,7 +385,7 @@ if (desktopRequested) {
     const tools = document.createElement("div");
     tools.className = "desktopStageTools";
     liveStage.classList.add("desktopWindowsStage");
-    top.prepend($("liveBadge"), $("recBadge"));
+    top.querySelector(".hsLiveTopRight").before($("recBadge"));
     top.append(liveStage.querySelector(".monitorClock"));
     actions.querySelector(".hsRec")?.remove(); // Recording has one deliberate shortcut in the title bar.
     actions.before($("audioHud"), $("liveRewind"));

@@ -23,6 +23,27 @@ for (const width of [1440,820]) {
    const brand = await page.locator('.topbar .desktopCenteredBrand').boundingBox();
    assert.ok(brand && Math.abs(brand.x+brand.width/2-width/2)<2, JSON.stringify({brand,width,collapsed}));
    assert.equal(await update.locator('.desktopUpdateLabel').isVisible(),!collapsed);
+   assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),false);
+   const appearance = await update.evaluate(button => {
+     const card = button.closest('.desktopUpdateNotice');
+     const buttonStyle = getComputedStyle(button);
+     const icon = button.querySelector('.desktopUpdateIcon');
+     const control = button.getBoundingClientRect(), dot = icon.getBoundingClientRect();
+     return {buttonBackground:buttonStyle.backgroundColor,buttonBorder:buttonStyle.borderTopWidth,
+       cardBackground:getComputedStyle(card).backgroundImage,cardShadow:getComputedStyle(card).boxShadow,
+       dotWidth:dot.width,dotHeight:dot.height,controlWidth:control.width,controlHeight:control.height,
+       centerOffset:Math.abs((control.x+control.width/2)-(dot.x+dot.width/2))};
+   });
+   assert.equal(appearance.buttonBackground,'rgba(0, 0, 0, 0)');
+   assert.equal(appearance.buttonBorder,'0px');
+   assert.equal(appearance.cardBackground,'none');
+   assert.equal(appearance.cardShadow,'none');
+   assert.equal(appearance.dotWidth,32);
+   assert.equal(appearance.dotHeight,32);
+   if(collapsed) {
+     assert.ok(appearance.centerOffset<1,JSON.stringify(appearance));
+     assert.ok(appearance.controlWidth>=44 && appearance.controlHeight>=44);
+   }
  }
  await update.focus();
  await page.waitForFunction(()=>!document.querySelector('.desktopUpdateTip').hidden);
@@ -44,6 +65,31 @@ assert.equal(await update.innerText(),'Zainstaluj teraz');
 assert.equal(await update.getAttribute('aria-label'),'Zainstaluj teraz');
 await send({status:'current',hasUpdate:false});
 assert.equal(await page.locator('#desktopUpdateNotice').isVisible(),false);
+await page.evaluate(()=>{
+ document.querySelector('[data-desktop-view="live"]').click();
+ document.getElementById('liveBadge').hidden=false;
+ document.getElementById('liveText').textContent='NA ŻYWO';
+ document.body.style.minHeight='1800px';
+ window.scrollTo(0,0);
+});
+for (const width of [1440,820]) {
+ await page.setViewportSize({width,height:700});
+ const position = await page.evaluate(()=>{
+   const stage=document.getElementById('stage');
+   const name=stage.querySelector('.hsCamName').getBoundingClientRect();
+   const badge=stage.querySelector('#liveBadge').getBoundingClientRect();
+   return {pseudo:getComputedStyle(stage,'::after').content,nameW:name.width,badgeW:badge.width,
+     overlap:name.left<badge.right&&badge.left<name.right&&name.top<badge.bottom&&badge.top<name.bottom,
+     header:getComputedStyle(document.querySelector('.desktopBrandedTopbar')).position};
+ });
+ assert.doesNotMatch(position.pseudo,/NA ŻYWO/);
+ assert.ok(position.nameW&&position.badgeW&&!position.overlap,JSON.stringify(position));
+ assert.equal(position.header,'relative');
+}
+const beforeScroll=(await page.locator('.desktopBrandedTopbar').boundingBox()).y;
+await page.evaluate(()=>window.scrollTo(0,260));
+const scrolled=(await page.locator('.desktopBrandedTopbar').boundingBox()).y;
+assert.ok(scrolled<beforeScroll-80,JSON.stringify({beforeScroll,scrolled}));
 assert.deepEqual(errors,[]);
 console.log('PASS desktop sidebar removed; current/checking/offline/equal/older hidden; real offer, download, prepared install and cancellation verified');
 }finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});
