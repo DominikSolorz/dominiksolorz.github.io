@@ -55,7 +55,9 @@ if(main&&article&&hero){
  const enableSound=button('hsBookMode hsBookSoundUnlock','Włącz dźwięk');
  const skipSound=button('hsBookMode hsBookSoundUnlock','Pomiń dźwięk');
  enableSound.hidden=skipSound.hidden=true;
- guidedSheet.append(guideStatus,enableSound,skipSound,guideText);article.append(guidedSheet);
+ const downloadSound=make('a','hsBookMode hsBookSoundUnlock','Pobierz nagranie w tym języku');
+ downloadSound.hidden=true;downloadSound.download='';
+ guidedSheet.append(guideStatus,enableSound,skipSound,downloadSound,guideText);article.append(guidedSheet);
  if(imprint)article.prepend(imprint);
  spread.append(left,article);
  const reading=make('div','hsBookReading');
@@ -198,9 +200,11 @@ if(main&&article&&hero){
   const book=main.dataset.hsLegalBook;
   if(!recordedLocales.has(g.lang)||!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)$/.test(book))return;
   g.track=book+'-'+g.lang;
-  const media=new Audio(new URL(g.track+'.m4a',audioFolder));
-  g.media=media;media.preload='auto';media.hidden=true;media.dataset.hsHenryAudio='';
-  guidedSheet.append(media);g.manifest=getRecording(g.track);
+  g.mediaURL=new URL(g.track+'.m4a',audioFolder);
+  const media=new Audio();
+  g.media=media;media.preload='auto';media.setAttribute('aria-hidden','true');media.dataset.hsHenryAudio='';
+  guidedSheet.append(media);media.src=g.mediaURL.href;media.load();
+  downloadSound.href=g.mediaURL.href;downloadSound.hidden=true;g.manifest=getRecording(g.track);
   // Open the audio channel on the Start click; keep its gain at zero while the cover opens.
   const AudioContext=window.AudioContext||window.webkitAudioContext;
   if(AudioContext){
@@ -217,9 +221,11 @@ if(main&&article&&hero){
   const media=g.media;
   if(!media)return;
   media.pause();media.removeAttribute('src');media.load();media.remove();
+  if(g.mediaBlob)URL.revokeObjectURL(g.mediaBlob);
+  downloadSound.hidden=true;
   try{void g.context?.close().catch(()=>{});}catch{}
  }
- function seekable(media,signal){
+ function seekable(media,signal,timeout=3800){
   if(media.readyState>=1&&Number.isFinite(media.duration))return Promise.resolve(true);
   return new Promise(resolve=>{
    let timer;
@@ -232,7 +238,7 @@ if(main&&article&&hero){
    media.addEventListener('loadedmetadata',loaded,{once:true});
    media.addEventListener('error',failed,{once:true});
    signal.addEventListener('abort',failed,{once:true});
-   timer=setTimeout(failed,3800);
+   timer=setTimeout(failed,timeout);
    if(signal.aborted||media.error)failed();
   });
  }
@@ -263,18 +269,32 @@ if(main&&article&&hero){
    try{media.currentTime=t;}catch{finish();}
   });
  }
+ async function loadRecording(g){
+  const media=g.media,signal=g.controller.signal;
+  if(await seekable(media,signal))return true;
+  if(signal.aborted||g.mediaBlob)return false;
+  try{
+   const response=await fetch(g.mediaURL,{signal});
+   if(!response.ok||Number(response.headers.get('content-length'))>10000000)return false;
+   const file=await response.blob();
+   if(signal.aborted||!file.size||file.size>10000000)return false;
+   g.mediaBlob=URL.createObjectURL(file);
+   media.src=g.mediaBlob;media.load();
+   return seekable(media,signal,7500);
+  }catch{return false;}
+ }
  async function playRecording(g,i,lines){
   if(!g.media||!lines.length)return false;
   setText(guideStatus,'Ładuję nagranie Henry’ego…');
   const manifest=await g.manifest;
   if(guide!==g)return false;
   const packet=manifest?.[i],cues=packet?.cues,spoken=packet?.lines,media=g.media,signal=g.controller.signal;
-  const unavailable=reason=>{main.dataset.hsNarrationState=reason;g.recording=false;media.pause();return false;};
+  const unavailable=reason=>{main.dataset.hsNarrationState=reason;g.recording=false;media.pause();if(guide===g&&reason!=='timestamps')downloadSound.hidden=false;return false;};
   const textFingerprint=parts=>parts.join('').normalize('NFC').replace(/\s+/gu,'');
   if(!Array.isArray(cues)||!Array.isArray(spoken)||cues.length!==spoken.length||!cues.every((c,j)=>c[0]===phraseHash(spoken[j]))||textFingerprint(lines)!==textFingerprint(spoken))return unavailable('timestamps');
   // Regional versions of Intl may split sentences differently. Present the exact recorded phrases.
   lines=spoken;
-  if(!(await seekable(media,signal))||guide!==g)return unavailable('media');
+  if(!(await loadRecording(g))||guide!==g)return unavailable('media');
   const beginning=cues[0][1]/1000,end=cues.at(-1)[2]/1000;
   if(!(beginning<=end&&beginning>=0&&end<=media.duration+.5))return unavailable('range');
   g.recording=true;
@@ -288,7 +308,7 @@ if(main&&article&&hero){
   }
   if(guide!==g)return unavailable('stopped');
   if(g.gain)g.gain.gain.value=1;
-  main.dataset.hsNarrationState='playing';
+  main.dataset.hsNarrationState='playing';downloadSound.hidden=true;
   setText(guideStatus,'Lektor • Henry');
   return new Promise(resolve=>{
    let idx=0,node=null,timer;

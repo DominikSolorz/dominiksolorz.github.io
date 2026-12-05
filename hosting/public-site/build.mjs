@@ -68,10 +68,6 @@ for(const name of names){
   const cssPath=resolve(repo,'.'+new URL(m[1],base).pathname);
   if(!styles.has(cssPath)){
    let css=await readFile(cssPath,'utf8');
-   if(basename(cssPath)==='legal-premium.css'){
-    const inkFont=await asset(await readFile(join(repo,'kamera/assets/caveat-ink-v1.woff2')),'.woff2');
-    css=css.replace('assets/caveat-ink-v1.woff2',inkFont);
-   }
    if(basename(cssPath)==='tech-theme.css'){
     const flags=await asset(await readFile(join(repo,'kamera/assets/language-flags.png')),'.png');
     css=css.replace('assets/language-flags.png',flags);
@@ -130,7 +126,7 @@ const sitemapPaths=[...topicFiles,'','pobierz.html','galeria.html','blog/index.h
 await writeFile(join(output,'kamera/sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapPaths.map(p=>'<url><loc>'+origin+'/kamera/'+p+'</loc></url>').join('\n')+'\n</urlset>\n');
 await writeFile(join(output,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+origin+'/kamera/sitemap.xml\n');
 await writeFile(join(output,'404.html'),'<!doctype html><html lang="pl"><meta charset="utf-8"><title>Nie znaleziono strony</title><h1>Nie znaleziono strony</h1><a href="/kamera/">Wróć do HOME SECURITY</a></html>');
-const policy=["default-src 'none'","script-src "+[...hashes].join(' ')+" 'strict-dynamic' 'unsafe-inline' https: 'self'","style-src 'unsafe-inline'","img-src 'self' data: "+legacy,"font-src 'self'","media-src 'self'","connect-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'","frame-ancestors 'none'","require-trusted-types-for 'script'","trusted-types 'none'","upgrade-insecure-requests"].join('; ');
+const policy=["default-src 'none'","script-src "+[...hashes].join(' ')+" 'strict-dynamic' 'unsafe-inline' https: 'self'","style-src 'unsafe-inline'","img-src 'self' data: "+legacy,"font-src 'self'","media-src 'self' blob:","connect-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'","frame-ancestors 'none'","require-trusted-types-for 'script'","trusted-types 'none'","upgrade-insecure-requests"].join('; ');
 const config={framework:null,headers:[{source:'/(.*)',headers:[{key:'Content-Security-Policy',value:policy},{key:'Cross-Origin-Opener-Policy',value:'same-origin'},{key:'Strict-Transport-Security',value:'max-age=31536000; includeSubDomains; preload'},{key:'X-Frame-Options',value:'DENY'},{key:'X-Content-Type-Options',value:'nosniff'},{key:'Referrer-Policy',value:'no-referrer'},{key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'},{key:'Cache-Control',value:'public, max-age=0, must-revalidate'}]},{source:'/_assets/(.*)',headers:[{key:'Cache-Control',value:'public, max-age=31536000, immutable'}]},{source:'/kamera/:file((?:version|desktop-update)\\.json)',headers:[{key:'Cache-Control',value:'no-store'},{key:'Vercel-CDN-Cache-Control',value:'no-store'}]}],redirects:[],rewrites:[{source:'/kamera/',destination:'/kamera/index.html'},{source:'/kamera/desktop-update.json',destination:legacy+'/kamera/desktop-update.json'}]};
 await writeFile(join(output,'vercel.json'),JSON.stringify(config,null,2)+'\n');
 await writeFile(join(output,'public-build.json'),JSON.stringify({version,origin,legacy,documents:names,assets:[...assets.values()]},null,2)+'\n');

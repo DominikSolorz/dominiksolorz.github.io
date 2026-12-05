@@ -333,13 +333,12 @@
 @media print{.legalPage .hsBookLanguage{display:none!important}}
 
 /* Ink lettering and the inline feather travel with the spoken words. */
-@font-face{font-family:HSBookInk;src:url('assets/caveat-ink-v1.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
 .hsBookGuidedSheet{position:relative;overflow:clip;
  background:repeating-linear-gradient(180deg,transparent 0,transparent 2.92rem,#be9a6d18 2.94rem,#be9a6d18 2.99rem),radial-gradient(ellipse at 9% 0%,#f0dfc2,#fff8eb 65%);
  box-shadow:inset 4px 0 16px #ab7c4024;
 }
 .hsBookGuidedSheet::before{content:"";position:absolute;inset:0 auto 0 clamp(41px,6.1vw,76px);width:1px;background:#a45e522a;pointer-events:none}
-.hsBookGuideText{font:600 clamp(26px,3.2vw,38px)/1.35 HSBookInk,"Segoe Print","Bradley Hand",Georgia,serif;letter-spacing:.015em;color:#202b4a;text-shadow:0 .2px #4d506431}
+.hsBookGuideText{font:500 clamp(20px,2.4vw,27px)/1.65 Georgia,"Noto Serif","Cambria","Times New Roman",serif;letter-spacing:.01em;color:#211b23;text-shadow:none}
 .hsBookInkRow{display:grid;grid-template-columns:2.4rem minmax(0,1fr);align-items:baseline;gap:.45rem;margin-bottom:.8rem}
 .hsBookInkNumber{padding-top:.25em;color:#684a35;font:650 clamp(10px,1vw,13px)/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.10em}
 .hsBookGuideLine{position:relative;display:block;margin-bottom:0;min-height:1.35em}
@@ -355,7 +354,7 @@
  background:radial-gradient(ellipse at 50% 0%,#fffcf2,#f4e3c9 80%);
  color:#352645;border-bottom:1px solid #d5bd98;text-align:center;min-width:0}
 .hsBookImprint img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 4px #47314f40)}
-.legalPage .hsBookImprint strong{font:650 clamp(20px,2.4vw,27px)/1.1 HSBookInk,"Segoe Print",Georgia,serif;color:#273458!important}
+.legalPage .hsBookImprint strong{font:700 clamp(19px,2.4vw,24px)/1.25 Georgia,"Noto Serif",serif;color:#273458!important}
 .legalPage .hsBookImprint a{color:#4d3761!important;font-size:12px;overflow-wrap:anywhere;max-width:100%;text-underline-offset:2px}
 .legalPage .hsBookSpread .hsBookLeft .hsBookLeftTitle{color:#382746!important}
 .legalPage .hsBookSpread .hsBookLeft :is(.hsBookLeftKicker,.hsBookLeftSummary,.hsBookIndexTitle,.hsBookLeftHint){color:#695970!important}
