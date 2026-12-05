@@ -195,7 +195,7 @@ function loadLeaflet(doc) {
   return leafletPromise;
 }
 
-export function mountLocationMap({ geolocation = globalThis.navigator?.geolocation, doc = document } = {}) {
+export function mountLocationMap({ geolocation = globalThis.navigator?.geolocation, doc = document, monitoringStatus = null } = {}) {
   const section = doc.createElement('section');
   section.className = 'mobileMapCard';
   section.setAttribute('aria-label', 'Mapa');
@@ -234,6 +234,11 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
   const results = $('.mobileMapResults'), confirm = $('.mobileMapConfirm'), cancel = $('.mobileMapCancel');
   const recordBtn = $('.mobileMapRecord'), historyBtn = $('.mobileMapHistory'), recordOpt = $('.mobileMapRecordOpt');
   const followBtn = $('.mobileMapFollow'), placesBtn = $('.mobileMapPlaces'), searchForm = $('.mobileMapSearch');
+  if (monitoringStatus) {
+    section.querySelector('.mobileMapOpen small').textContent = 'Trasa, transmisja i nagrania';
+    $('#mobileMapTitle').textContent = 'Mapa monitoringu';
+    searchForm.hidden = placesBtn.hidden = true;
+  }
   let session = 0, query = 0, resizeWatch = null, watchId = null, map = null, me = null, accuracy = null, markers = null, here = null, follow = true, recording = false, routes = null;
 
   const syncFollow = () => {
@@ -304,10 +309,12 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
     cancel.textContent = 'Anuluj';
     follow = true;
     syncFollow();
-    recordOpt.hidden = !(geolocation && store);
+    recordOpt.hidden = !!monitoringStatus || !(geolocation && store);
     recordOpt.querySelector('input').checked = false;
     recordBtn.hidden = historyBtn.hidden = true;
-    text.textContent = geolocation
+    text.textContent = geolocation && monitoringStatus
+      ? 'Pobierz lokalizację komputera z kamerą, żeby zobaczyć trasę i miejsca aktywnej transmisji lub nagrywania. Mapa korzysta z kafelków OpenStreetMap. Punkty są widoczne do zamknięcia mapy.'
+      : geolocation
       ? 'Czy pobrać Twoją aktualną lokalizację i śledzić ją na mapie, dopóki jest otwarta? Zgoda dotyczy tylko tego otwarcia. Domyślnie lokalizacja nie jest zapisywana ani wysyłana na serwer HOME SECURITY. Do mapy, wyszukiwania i listy firm współrzędne trafią do OpenStreetMap, Nominatim i Overpass.'
       : 'Lokalizacja jest niedostępna w tej przeglądarce.';
   };
@@ -406,8 +413,35 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
     confirm.hidden = true;
     cancel.textContent = 'Zamknij';
     recordOpt.hidden = true;
-    recordBtn.hidden = historyBtn.hidden = !store;
+    recordBtn.hidden = historyBtn.hidden = !!monitoringStatus || !store;
     routes = L.featureGroup().addTo(map);
+    let activeSegment = null;
+    let monitoringMode = null;
+    const paintMonitoringPoint = (lat, lon) => {
+      if (!monitoringStatus) return;
+      const { recording: isRecording, live } = monitoringStatus();
+      const mode = isRecording ? (live ? 'Nagrywanie i transmisja' : 'Nagrywanie') : live ? 'Transmisja' : 'Brak aktywnego monitoringu na tym urządzeniu';
+      if (mode !== monitoringMode) {
+        monitoringMode = mode;
+        activeSegment = null;
+      }
+      text.textContent = mode;
+      if (!isRecording && !live) return;
+      const color = isRecording ? '#ef4455' : '#1de9e0';
+      if (!activeSegment) {
+        const layers = routes.getLayers();
+        if (layers.length >= 100) layers.slice(0, 2).forEach(layer => routes.removeLayer(layer));
+        L.circleMarker([lat, lon], { color, radius: 7, fillOpacity: 0.8 }).bindTooltip(mode).addTo(routes);
+        activeSegment = { line: L.polyline([[lat, lon]], { color, weight: 4 }).addTo(routes), points: [[lat, lon]] };
+        return;
+      }
+      const points = activeSegment.points;
+      const [prevLat, prevLon] = points.at(-1);
+      if (Math.abs(prevLat - lat) + Math.abs(prevLon - lon) < 0.00005) return;
+      points.push([lat, lon]);
+      if (points.length > 1000) points.shift();
+      activeSegment.line.setLatLngs(points);
+    };
 
     const unavailableNote = () => {
       recording = false;
@@ -432,6 +466,7 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
       ? 'Twoja pozycja jest śledzona na żywo, a trasa zapisuje się na Twoim koncie (tylko dla Ciebie, 30 dni). Wyłączysz to przyciskiem „Zapis trasy”.'
       : 'Twoja pozycja jest śledzona na żywo, dopóki mapa jest otwarta. Nic nie jest zachowane po jej zamknięciu.';
     if (recording && store) startRecording();
+    paintMonitoringPoint(latitude, longitude);
 
     watchId = geolocation.watchPosition(next => {
       if (current !== session || !map) return;
@@ -441,6 +476,7 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
       me.setLatLng([la, lo]);
       accuracy.setLatLng([la, lo]).setRadius(Math.min(ac || 30, 500));
       saveHere(la, lo, ac);
+      paintMonitoringPoint(la, lo);
       if (follow) map.setView([la, lo], map.getZoom(), { animate: true });
     }, error => {
       if (current === session) text.textContent = describeLocationError(error);
@@ -451,6 +487,8 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
       syncFollow();
       if (follow && here) map.setView([here.lat, here.lon], Math.max(map.getZoom(), 16));
     };
+
+    if (monitoringStatus) return;
 
     recordBtn.onclick = () => {
       recording = !recording;
@@ -558,7 +596,7 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
 
   confirm.addEventListener('click', () => {
     const current = ++session;
-    recording = !!store && recordOpt.querySelector('input').checked;
+    recording = !monitoringStatus && !!store && recordOpt.querySelector('input').checked;
     confirm.disabled = true;
     text.textContent = 'Pobieram lokalizację…';
     Promise.all([

@@ -132,7 +132,12 @@ if (desktopRequested) {
     nav.id = "desktopPrimaryNavigation";
     railToggle.setAttribute("aria-controls", nav.id);
     brand.before(railHeader);
-    railHeader.append(railToggle, brand);
+    railHeader.append(railToggle);
+    if (header) {
+      brand.className = "desktopCenteredBrand";
+      header.append(brand);
+      header.classList.add("desktopBrandedTopbar");
+    } else brand.remove();
     railScroll = document.createElement("div");
     railScroll.className = "desktopRailScroll";
     nav.before(railScroll);
@@ -190,14 +195,54 @@ if (desktopRequested) {
     button.querySelector('i').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${navPaths[button.dataset.desktopView]}</svg>`;
   });
   // Mapa (OSM, ta sama zgoda na lokalizację przy każdym otwarciu) także w programie Windows.
-  shell.append(mountLocationMap());
+  const mapCard = mountLocationMap({ monitoringStatus: windowsPanel ? () => {
+    const localCamera = $("layout")?.classList.contains("sender") === true;
+    const state = systemStore.read("recording", 45000);
+    return {
+      recording: localCamera && state.freshness === "fresh" && state.status === "recording",
+      live: localCamera && $("modeNow")?.dataset.mode !== "rec-only" && $("topStatus")?.classList.contains("live") === true
+    };
+  } : null });
+  const mapDialog = mapCard.querySelector(".mobileMapDialog");
+  // The sidebar hides the map card. Keep its modal outside that hidden subtree.
+  document.body.append(mapDialog);
+  shell.append(mapCard);
+  if (windowsPanel && $("app")) {
+    const app = $("app");
+    new MutationObserver(() => {
+      if (app.hidden && mapDialog.open) mapDialog.close();
+    }).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  }
   document.body.prepend(shell);
   const updateNotice = document.createElement("section");
   let manualUpdateCheck = false;
   updateNotice.id = "desktopUpdateNotice"; updateNotice.className = "desktopUpdateNotice"; updateNotice.hidden = true;
-  updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY" title="Aktualizacja programu"><span aria-hidden="true" class="desktopUpdateIcon">↻</span> <span class="desktopUpdateLabel">Zaktualizuj</span></button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
+  updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY" title="Aktualizacja programu"><span aria-hidden="true" class="desktopUpdateIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span> <span class="desktopUpdateLabel">Zaktualizuj</span></button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
   // Always show the available native update inside the LEFT navigation rail.
-  railScroll.insertBefore(updateNotice, shell.querySelector('.desktopNav'));
+  const updateDock = windowsPanel && shell.querySelector(".desktopRailFooter");
+  if (updateDock) updateDock.prepend(updateNotice);
+  else railScroll.insertBefore(updateNotice, shell.querySelector(".desktopNav"));
+  const updateTip = document.createElement("div");
+  updateTip.className = "desktopUpdateTip";
+  updateTip.setAttribute("aria-hidden", "true");
+  updateTip.hidden = true;
+  if (windowsPanel) document.body.append(updateTip);
+  const updateAction = $("desktopUpdateAction");
+  const hideUpdateTip = () => { updateTip.hidden = true; };
+  const showUpdateTip = () => {
+    if (!windowsPanel || !updatePanelVisible || updateAction.hidden || !updateAction.dataset.shortHint ||
+      !document.documentElement.classList.contains("desktopSidebarCollapsed")) return;
+    const rect = updateAction.getBoundingClientRect();
+    updateTip.textContent = updateAction.dataset.shortHint;
+    updateTip.style.left = `${rect.right + 8}px`;
+    updateTip.style.top = `${rect.top + rect.height / 2}px`;
+    updateTip.hidden = false;
+  };
+  updateAction.addEventListener("mouseenter", showUpdateTip);
+  updateAction.addEventListener("focus", showUpdateTip);
+  for (const event of ["mouseleave","blur","click"]) updateAction.addEventListener(event,hideUpdateTip);
+  window.addEventListener("resize",hideUpdateTip);
+  document.addEventListener("keydown",event => { if(event.key==="Escape") hideUpdateTip(); });
   $("desktopUpdateAction").addEventListener("click", () => { if (updatePanelVisible) window.chrome?.webview?.postMessage({ type: "desktop.update.request" }); });
   window.chrome?.webview?.addEventListener("message", event => {
     const state = event.data;
@@ -207,9 +252,13 @@ if (desktopRequested) {
     $("desktopUpdateAction").hidden = !presentation.visible;
     $("desktopUpdateAction").disabled = !presentation.enabled;
     const action = $("desktopUpdateAction");
-    action.querySelector(".desktopUpdateLabel").textContent=presentation.label;
-    action.setAttribute("aria-label",presentation.label);
-    action.title=state.message || presentation.label;
+    const label = presentation.label.replace(/^↻\s*/, "");
+    const shortHint = state.status === "available" ? "Dostępna aktualizacja" : label;
+    action.querySelector(".desktopUpdateLabel").textContent=label;
+    action.setAttribute("aria-label",label);
+    action.title=shortHint;
+    action.dataset.shortHint=shortHint;
+    hideUpdateTip();
     $("desktopUpdateStatus").textContent = state.message || "";
     const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
     if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
@@ -222,6 +271,7 @@ if (desktopRequested) {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
     const quickSearch = $("desktopQuickSearch");
+    if (!updatePanelVisible) hideUpdateTip();
     if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
@@ -783,7 +833,7 @@ if (desktopRequested) {
       $("desktopUpdateStatus").textContent = "Sprawdzam dostępność aktualizacji…";
       window.chrome.webview.postMessage({ type: "desktop.update.check" });
     }
-    else if (go === "map") document.querySelector(".mobileMapOpen")?.click();
+    else if (go === "map") mapCard.querySelector(".mobileMapOpen").click();
   }));
   document.addEventListener("hs-recordings-closed", () => { if (!windowsPanel || router.current==="archive") setActive("live"); });
   const mountWindowsAccount = (actions, profile, logout) => {

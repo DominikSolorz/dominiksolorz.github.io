@@ -3629,7 +3629,7 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body .topbar :is(.navLink,
   background:var(--pl-panel)!important;color:var(--pl-text)!important;font-size:13px!important;
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .topbar :is(.navLink,#sourceBtn):hover{border-color:var(--pl-blue)!important}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body #app{padding-top:88px!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body #app{padding-top:var(--desktop-content-offset,88px)!important}
 /* ================= Nagłówek strony ================= */
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopContext p :is(span,b,strong){color:var(--pl-muted)!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopContextActions :is(button,.desktopCameraCount){
@@ -5647,7 +5647,9 @@ html.desktopMode.desktopSidebarCollapsed body .desktopRailFooter .hsSideStatus{j
 
 /* Windows: jeden obraz w centrum, pozostałe informacje poniżej. */
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopOverview.desktopCameraFocus:not([hidden]){
-  width:100%;max-width:1120px;margin-inline:auto;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"live" "control" "timeline" "stats" "side" "bottom";
+  width:100%;max-width:var(--camera-focus-max,1120px);margin-inline:var(--camera-focus-margin,auto);
+  gap:var(--camera-focus-gap,normal);grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:var(--camera-focus-areas,"live" "control" "timeline" "stats" "side" "bottom");
 }
 .desktopCameraFocus .cameraWorkspaceGrid>.desktopCameraLive[hidden]{display:none!important}
 .desktopCameraFocus .cameraWorkspaceGrid>.desktopCameraLive>.stage{min-height:clamp(240px,45dvh,520px)!important}
@@ -6134,8 +6136,8 @@ body.desktopRefined .desktopWindowsSidebar .desktopNav button small,
 body.desktopRefined .desktopWindowsSidebar .desktopNav button kbd{display:none!important}
 body.desktopRefined .desktopWindowsSidebar .desktopNav button.active{background:linear-gradient(120deg,#bc2333,#ed273a)!important;border-color:transparent!important;color:#fff!important}
 body.desktopRefined .desktopWindowsSidebar .desktopProfileTrigger{min-height:44px}
-html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app .desktopOverview.desktopCameraFocus:not([hidden]){
-  max-width:none;margin-inline:0;gap:0!important;grid-template-areas:"live"
+html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app .desktopCameraFocus{
+  --camera-focus-max:none;--camera-focus-margin:0;--camera-focus-gap:0;--camera-focus-areas:"live"
 }
 body.desktopRefined #app .desktopCameraFocus>:is(.desktopTimelineDock,.desktopControlDock,.hsStats,.hsSideCol,.hsBottomRow){display:none!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app .desktopContext[data-view="live"]{
@@ -6287,4 +6289,35 @@ html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSide
  html.desktopMode.desktopSidebarCollapsed body.desktopRefined>.topbar .desktopTopStatus b{
   display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
  }
+}
+
+/* Center the brand in the window rather than clipping it inside the rail. */
+html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined>.desktopBrandedTopbar{
+  height:108px;min-height:108px;padding-top:49px;box-sizing:border-box
+}
+body.desktopRefined .desktopBrandedTopbar>.brand{display:none!important}
+body.desktopRefined .desktopCenteredBrand{
+  position:absolute;top:6px;left:calc((100% - var(--desktop-sidebar))/2);transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);width:max-content;
+  min-width:0;padding:4px 11px 4px 6px;border:1px solid #903646;border-radius:11px;
+  background:#1b181d;color:#fff;pointer-events:none;box-sizing:border-box
+}
+body.desktopRefined .desktopCenteredBrand img{width:32px;height:32px;object-fit:contain;flex:none;border-radius:6px}
+body.desktopRefined .desktopCenteredBrand span{display:grid;min-width:0;gap:1px;line-height:1.13}
+body.desktopRefined .desktopCenteredBrand em{color:#ff6675;font-style:normal}
+body.desktopRefined .desktopCenteredBrand small{font-size:10px;color:#c1bbc4}
+body.desktopRefined:has(>.desktopBrandedTopbar){--desktop-content-offset:120px}
+@media(max-width:1023px){
+ body.desktopRefined:has(>.desktopBrandedTopbar){--desktop-content-offset:16px}
+}
+body.desktopRefined .desktopRailFooter .desktopUpdateNotice{padding:0;border:0;background:transparent}
+body.desktopRefined .desktopWindowsSidebar .desktopUpdateIcon{
+  display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;
+  color:#fff;background:#693cbe
+}
+body.desktopRefined .desktopWindowsSidebar .desktopUpdateIcon svg{display:block;width:17px;height:17px}
+body.desktopRefined .desktopUpdateTip:not([hidden]){
+  position:fixed;z-index:100;transform:translateY(-50%);pointer-events:none;
+  padding:6px 10px;border:1px solid #674994;border-radius:14px;background:#302047;color:#efe2ff;
+  font:500 12px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 6px 18px #0005
 }
