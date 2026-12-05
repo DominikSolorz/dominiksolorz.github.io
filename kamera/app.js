@@ -42,8 +42,8 @@ import { createAgentTelemetry } from "./communication/agent-telemetry.mjs?v=2";
 import { createReconnectingChannel } from "./core/reconnecting-channel.mjs?v=2";
 import { createNeonSignalClient } from "./core/neon-signal-client.mjs";
 import { captureEventFrame } from "./workspace-panels.mjs?v=7";
-import { captureRewindFrame, createRewindRing, rewindProof, validRewindRequest } from "./core/live-rewind.mjs?v=2";
-import { mountLiveRewind } from "./live-rewind-ui.mjs?v=3";
+import { captureRewindFrame, createLocalRewindStore, createRewindSession, rewindProof, validRewindRequest } from "./core/live-rewind.mjs?v=3";
+import { mountLiveRewind } from "./live-rewind-ui.mjs?v=4";
 import { CommandClient, CommandDispatcher } from "./communication/commands.mjs";
 import { createPeerDiagnostics } from "./core/peer-diagnostics.mjs";
 import { sealFolder, openFolder } from "./communication/folder-channel.mjs";
@@ -92,7 +92,7 @@ function spoolRecording(data,name,state) {
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
 const VERSION = "306"; // musi się zgadzać z version.json
-const rewindRing = createRewindRing();
+const rewindRing = createRewindSession({store:createLocalRewindStore()});
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
 const localRecClient = {
@@ -936,7 +936,7 @@ const archive = (() => {
     await refreshLocal(); render(); return result;
   }
 
-  return { init, chooseDisk, disconnectDisk, selectRemoteFolder, regrantDisk, get diskNeedsGrant() { return disk.selected && !disk.ready; }, start, stop, restart, flush, saveCurrentFragment, sendCurrentFragment, prepareUpdate, abortUpdate, needsGrant: () => false, listDays, listDay, remove, markEvent, activity, status, local: local_, localHours, shareLocal };
+  return { init, chooseDisk, disconnectDisk, selectRemoteFolder, regrantDisk, get diskNeedsGrant() { return disk.selected && !disk.ready; }, start, stop, restart, flush, saveCurrentFragment, sendCurrentFragment, prepareUpdate, abortUpdate, needsGrant: () => false, listDays, listDay, remove, markEvent, activity, status, rewindSince:()=>running?recSince:0, local: local_, localHours, shareLocal };
 })();
 window.chrome?.webview?.addEventListener("message", async event => {
   const message = event.data;
@@ -1655,9 +1655,12 @@ const sender = (() => {
   const rewindCanvas=document.createElement("canvas");
   function collectRewindFrame(){
     const vt=stream?.getVideoTracks()[0];
-    if(!live||!archive.status().recording||!vt?.enabled||vt.readyState!=="live"){
-      rewindRing.clear();rewindMediaTime=-1;return;
-    }
+    const since=live?archive.rewindSince():0;
+    rewindRing.begin(since);
+    if(!since){rewindMediaTime=-1;return;}
+    // An automatic file rotation can briefly have no fresh frame. Keep the
+    // recording session alive; the archive's recording clock does not reset.
+    if(!archive.status().recording||!vt?.enabled||vt.readyState!=="live")return;
     if(video.currentTime===rewindMediaTime)return;
     rewindMediaTime=video.currentTime;
     const frame=captureRewindFrame(video,rewindCanvas);
@@ -1673,7 +1676,7 @@ const sender = (() => {
       return false;
     }
     live = true;
-    if(CAN_MANAGE_CAMERA){clearInterval(rewindCaptureTimer);rewindCaptureTimer=setInterval(collectRewindFrame,1000);}
+    if(CAN_MANAGE_CAMERA){void rewindRing.clearAbandoned();clearInterval(rewindCaptureTimer);rewindCaptureTimer=setInterval(collectRewindFrame,1000);}
     clearInterval(senderLockTimer); senderLockTimer = setInterval(renewSenderLock, 10000);
     $("startBtn").hidden = true; $("stopBtn").hidden = false;
     showLive("");

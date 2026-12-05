@@ -1,4 +1,4 @@
-import { validRewindFrame } from "./core/live-rewind.mjs?v=2";
+import { validRewindFrame } from "./core/live-rewind.mjs?v=3";
 const make=(tag,props={})=>Object.assign(document.createElement(tag),props);
 const stamp=at=>new Date(at*1000).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
 export function mountLiveRewind({ target, read, onReview = () => {}, onArchive = null }) {
@@ -45,16 +45,22 @@ export function mountLiveRewind({ target, read, onReview = () => {}, onArchive =
           lastRequest=Date.now();
           const answer=await read(at);
           if(!live||id!==serial)continue;
-          if(answer?.empty){usable=false;input.disabled=true;paint();picture.hidden=true;cover.hidden=true;status.textContent="Czekam na pierwsze sekundy aktywnego nagrania. Poniżej jest obraz na żywo.";continue;}
+          if(answer?.empty){usable=false;input.disabled=true;paint();picture.hidden=true;cover.hidden=true;status.textContent=answer.limited?"Nie można zapisać klatek podglądu na komputerze. Pokazuję obraz na żywo.":"Czekam na pierwsze sekundy aktywnego nagrania. Poniżej jest obraz na żywo.";continue;}
           if(!Number.isSafeInteger(answer?.from)||!Number.isSafeInteger(answer?.to)||answer.from>=answer.to){
             if(answer?.from===answer?.to&&Number.isSafeInteger(answer?.to)){usable=false;paint();continue;}
             throw Error("Nie potwierdzono klatek.");
           }
+          const keepSelection=review&&usable&&at===null&&Number(input.value)>=answer.from;
           usable=true;input.min=String(answer.from);input.max=String(answer.to);input.disabled=false;paint();
           if(at===null){
+            if(keepSelection){
+              input.style.setProperty("--hs-rewind-progress",`${100*(Number(input.value)-answer.from)/Math.max(1,answer.to-answer.from)}%`);
+              return;
+            }
+            if(review){picture.hidden=true;cover.hidden=true;picture.removeAttribute("src");}
             input.value=String(answer.to);input.style.setProperty("--hs-rewind-progress","100%");
             label.textContent=review?"Wybierz sekundę":"Na żywo";
-            status.textContent=review?"Klatki z ostatnich minut aktywnego nagrania":"";
+            status.textContent=answer.limited?"Nie udało się dodać części klatek.":review?"Klatki bieżącego nagrania":"";
             continue;
           }
           if(answer.at!==at||!validRewindFrame(answer.image)){
@@ -92,7 +98,7 @@ export function mountLiveRewind({ target, read, onReview = () => {}, onArchive =
     live=next;root.hidden=!live;
     clearInterval(interval);
     if(live){
-      request(null);interval=setInterval(()=>{if(!running&&(!review||!usable))request(null);},6500);
+      request(null);interval=setInterval(()=>{if(!running&&!pending)request(null);},6500);
     }else{
       close();serial++;pending=null;usable=false;input.disabled=true;paint();
     }
