@@ -89,6 +89,29 @@
 <link rel="stylesheet" href="tech-theme.css?v=10">
 <script type="module" src="marketing-navigation.mjs?v=2"></script>
 <script type="module" src="marketing-downloads.mjs?v=2"></script>
+<style>
+.hsJourneyHint,.hsJourneyDock{box-sizing:border-box;color:#fff4e5;background:#302022;border:1px solid #86634d;border-radius:12px;padding:10px 12px;font:400 .88rem/1.45 system-ui,sans-serif}
+.hsJourneyHint p,.hsJourneyIntro{margin:.22rem 0 .4rem;color:inherit}
+.hsJourneyHint a,.hsJourneyDock a{margin-inline-end:12px}
+.hsJourneyHint{margin:8px 0}
+#hsJourneyResume{max-width:38rem;margin:20px auto}
+.hsJourneyDock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px;width:100%;position:relative}
+.hsJourneyIntro{flex-basis:100%}
+.hsJourneyButton,.hsJourneyLink{box-sizing:border-box;min-height:40px;padding:6px 10px;border:1px solid #986d51;border-radius:8px;background:#523131;color:#fff2db;font:650 .83rem/1.35 system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.hsJourneyLink{background:transparent;text-decoration:underline;text-underline-offset:.18em}
+.hsJourneyButton:disabled{opacity:.52;cursor:default}
+.hsJourneyButton:focus-visible,.hsJourneyLink:focus-visible{outline:2px solid #fff0ba;outline-offset:3px}
+.hsJourneyDialog{box-sizing:border-box;width:min(34rem,calc(100% - 24px));max-height:calc(100% - 28px);overflow:auto;border:1px solid #a87b58;border-radius:18px;background:#271c1b;color:#fff4e5;padding:12px;box-shadow:0 16px 70px #000b}
+.hsJourneyDialog::backdrop{background:#0b0608c9}
+.hsJourneyDialog .hsJourneyHeader{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.hsJourneyDialog .hsJourneyCounter{margin:0 0 0 7px;font:730 .78rem/1.35 system-ui,sans-serif;color:#f5dba7}
+.hsJourneyBook{border-radius:8px;border:1px solid #bc946c;background:linear-gradient(90deg,#d9ba8a,#fff4d9 20px,#fff4d9);color:#32211c;padding:clamp(16px,5vw,36px);transform-origin:0 50%;box-shadow:3px 4px #794b3c}
+.hsJourneyBook h2{color:#32211c;font:700 clamp(20px,4.8vw,28px)/1.2 Georgia,serif;margin:0 0 .75rem;outline-offset:4px}
+.hsJourneyBook .hsJourneyProse{font:400 16px/1.52 Georgia,serif;color:#32211c;margin:0 0 1.1rem;overflow-wrap:anywhere}
+.hsJourneyActions{display:flex;gap:8px;flex-wrap:wrap}
+.hsJourneyBook .hsJourneyLink{color:#542d20;border-color:#906545}
+@media(max-width:420px){.hsJourneyDock{padding:7px;gap:5px}.hsJourneyBook{padding:14px}.hsJourneyButton,.hsJourneyLink{font-size:.77rem;min-height:41px}}
+</style>
 <template id="panelStyles">
 <!-- Jedyny arkusz prywatnego panelu. Zasady: docs/PANEL-CSS.md -->
 <link rel="stylesheet" href="panel.css?v=54">
@@ -116,13 +139,25 @@
       <figure class="hsHeroVisual"><img src="assets/site-hero-dom.webp" width="1540" height="610" alt="Dom nocą z kamerą monitoringu" fetchpriority="high"><figcaption>Zdjęcie poglądowe, nie transmisja z kamery.</figcaption></figure>
     </section>
     <section id="hs-start" class="mktContainer hsHomeStart" aria-labelledby="hsStartTitle">
-      <p class="hsHomeEyebrow">PIERWSZE URUCHOMIENIE</p>
-      <h2 id="hsStartTitle">Pierwszy obraz w trzy kroki</h2>
-      <ol class="hsStartSteps">
-        <li><span class="hsStepNo" aria-hidden="true">01</span><div><h3>Przygotuj kamerę</h3><p>Najpierw zainstaluj HOME SECURITY na komputerze z Windows i podłącz kamerę.</p><a href="pobierz.html#windows">Pobierz na Windows <span aria-hidden="true">→</span></a></div></li>
-        <li><span class="hsStepNo" aria-hidden="true">02</span><div><h3>Sprawdź zapis</h3><p>Zaloguj się, odblokuj panel PIN-em i wybierz miejsce zapisu. Sprawdź, czy licznik nagrania rośnie.</p><a href="instrukcja.html#instalacja-windows">Zobacz instrukcję <span aria-hidden="true">→</span></a></div></li>
-        <li><span class="hsStepNo" aria-hidden="true">03</span><div><h3>Otwórz Monitoring</h3><p>Na telefonie lub tablecie wejdź do panelu i dotknij podglądu. Komputer nadal jest nadajnikiem.</p><a href="panel.html?auth=login">Otwórz panel WWW <span aria-hidden="true">→</span></a></div></li>
-      </ol>
+      <p class="hsHomeEyebrow">KSIĘGA I · KROK 1 Z 3</p>
+      <h2 id="hsStartTitle">Zacznij tutaj</h2>
+      <p>Chcesz tylko oglądać obraz? Na telefonie lub tablecie wystarczy panel w przeglądarce. Nie musisz instalować aplikacji ani włączać kamery telefonu.</p>
+      <p>Konfigurujesz własny monitoring? Podłącz kamerę do komputera z Windows i uruchom na nim HOME SECURITY. To ten komputer wysyła obraz i zapisuje nagrania.</p>
+      <div class="mktActions"><a class="mktButton" href="#hs-konto">Dalej: konto i logowanie →</a><a class="hsSecondaryLink" href="pobierz.html#windows">Pobierz na Windows</a></div>
+    </section>
+    <section id="hs-konto" class="mktContainer hsHomeStart" aria-labelledby="hsKontoTitle">
+      <p class="hsHomeEyebrow">KSIĘGA I · KROK 2 Z 3</p>
+      <h2 id="hsKontoTitle">Zaloguj się albo załóż konto</h2>
+      <p>Masz konto? Wybierz tę samą metodę logowania, której używasz zwykle. Jeśli nie pamiętasz hasła, wybierz „Nie pamiętasz hasła?” na ekranie logowania.</p>
+      <p>Zakładasz konto? Przeczytaj regulamin i politykę prywatności. Jeśli dostaniesz wiadomość z potwierdzeniem, otwórz link, a następnie wróć do logowania.</p>
+      <div class="mktActions"><a class="mktButton" href="panel.html?auth=login&amp;prowadzenie=1">Przejdź do logowania →</a><a class="hsSecondaryLink" href="panel.html?auth=register&amp;prowadzenie=1">Załóż konto</a><a class="hsSecondaryLink" href="#hs-wejscie">Co zobaczę po logowaniu?</a></div>
+    </section>
+    <section id="hs-wejscie" class="mktContainer hsHomeStart" aria-labelledby="hsWejscieTitle">
+      <p class="hsHomeEyebrow">KSIĘGA I · KROK 3 Z 3</p>
+      <h2 id="hsWejscieTitle">Wybierz urządzenie i odblokuj panel</h2>
+      <p>Jeśli zobaczysz wybór urządzenia, wskaż ekran, którego teraz używasz. Potem wpisz swój PIN albo ustaw go, jeśli wchodzisz pierwszy raz. PIN nie jest hasłem do konta.</p>
+      <p>Po odblokowaniu w panelu czeka druga książka. Pokaże, gdzie jest Monitoring i Nagrania, oraz co zrobić, gdy nie ma obrazu. Zawsze możesz wrócić do niej przyciskiem „Otwórz przewodnik”.</p>
+      <div class="mktActions"><a class="mktButton" href="panel.html?auth=login&amp;prowadzenie=1">Przejdź do panelu →</a><a class="hsSecondaryLink" href="pomoc.html">Potrzebuję pomocy</a></div>
     </section>
     <section class="hsWhy mktContainer" aria-labelledby="hsWhyTitle">
       <h2 id="hsWhyTitle">Co możesz zrobić w HOME SECURITY?</h2>
@@ -660,6 +695,7 @@
 <script src="vendor/supabase.js?v=2.117.2"></script>
 <script type="module" src="auth.js?v=19"></script>
 <script type="module" src="auth-experience.mjs?v=3"></script>
+<script type="module" src="panel-guide.mjs?v=1"></script>
 <script type="module" src="app.js?v=306&pin=24&monitor=3"></script>
 <script type="module" src="desktop.js?v=85"></script>
 <script type="module" src="mobile.js?v=72"></script>

@@ -1,0 +1,159 @@
+// Display-only onboarding. Account/PIN gates and existing navigation own their actions.
+export const phaseFor = ({app,auth,pin,accessPending,viewer,closed}) =>
+ auth ? 'auth' : pin ? 'pin' : app && !accessPending ? (viewer ? 'viewer' : 'panel') : closed ? 'closed' : 'waiting';
+export const journeyStoreKey='hs-onboarding-handoff-v1';
+export const authSteps={
+ accounts:['Wybierz konto','Wybierz konto, którego używasz w HOME SECURITY. Jeśli nie ma go na liście, wybierz „Użyj innego konta”.'],
+ login:['Zaloguj się','Użyj swojej zwykłej metody logowania. Przy logowaniu hasłem pomoc znajdziesz pod „Nie pamiętasz hasła?”. Jeśli wracasz z Google, poczekaj na ten ekran.'],
+ register:['Utwórz konto','Wypełnij formularz i przeczytaj dokumenty przed akceptacją. W następnym kroku sprawdź, czy potrzebne jest potwierdzenie adresu.'],
+ confirm:['Sprawdź wiadomość e-mail','Otwórz wiadomość z potwierdzeniem. Jeśli jej nie widać, sprawdź Spam i czy adres został wpisany poprawnie.'],
+ 'forgot-password':['Odzyskaj hasło','Wpisz adres konta i otwórz otrzymany link. Zmiana hasła nie zmienia PIN-u.'],
+ 'reset-password':['Ustaw nowe hasło','Zapisz nowe hasło, a potem zaloguj się nim. Przy wejściu do panelu nadal użyjesz swojego PIN-u.'],
+ profile:['Uzupełnij profil','Wypełnij tylko pola wymagane przez formularz. Po zapisaniu przejdziesz do wyboru urządzenia lub PIN-u.'],
+ device:['Wybierz urządzenie','Wybierz komputer albo telefon, którego teraz używasz. To zmienia wygląd panelu, nie uprawnienia ani źródło obrazu.'],
+ pin:['Ustaw PIN','Wybierz PIN, który zapamiętasz. Nie podawaj go w zgłoszeniach ani w wiadomościach.']
+};
+export const bookPages=[
+ ['Witaj w panelu','To druga książka. Zacznij od Monitoringu albo przejdź prosto do zakładki Nagrania. Jeśli czegoś brakuje, zaglądaj do pomocy z każdej karty.'],
+ ['Monitoring','Tutaj sprawdzisz aktualny obraz. Nadaje komputer z Windows z uruchomionym HOME SECURITY. Telefon i przeglądarka tylko odbierają obraz.','live','Otwórz Monitoring'],
+ ['Nagrania','Wybierz dzień lub godzinę i otwórz plik. Jeśli lista jest pusta, sprawdź na komputerze, czy nagrywanie zostało włączone i czy plik zapisał się w wybranym folderze.','archive','Otwórz Nagrania'],
+ ['Zdarzenia','Jeśli opcja jest dostępna na tym urządzeniu, otwórz Zdarzenia, by sprawdzić wykrytą aktywność. Sama pozycja na liście nie potwierdza, że powstał plik.','events','Otwórz Zdarzenia'],
+ ['Nie ma obrazu?','Sprawdź najpierw, czy komputer z kamerą jest włączony, ma internet i pokazuje obraz w programie. Potem wróć do Monitoringu. Jeśli to nie pomoże, w zgłoszeniu podaj godzinę i komunikat błędu, ale nigdy PIN ani hasło.','live','Wróć do Monitoringu']
+];
+const viewerPages=[
+ ['Podgląd gościa','Oglądasz obraz udostępniony przez właściciela. Ten ekran nie daje dostępu do ustawień ani do prywatnego archiwum.','live','Wróć do podglądu'],
+ ['Nie ma obrazu?','Sprawdź swoje połączenie. Jeśli podgląd dalej nie działa, poproś właściciela o sprawdzenie kamery, transmisji i tego, czy dostęp jest nadal ważny.','live','Wróć do podglądu']
+];
+if(typeof document!=='undefined'){
+ const auth=document.getElementById('authDialog'), lock=document.getElementById('lock'), app=document.getElementById('app');
+ if(auth&&lock&&app){
+  const home=document.getElementById('publicHome'), origin=location.href;
+  const params=new URL(origin).searchParams;
+  const viewer=/^cam-[a-f0-9]{32}$/i.test(params.get('odbiorca')||'');
+  const pages=viewer?viewerPages:bookPages;
+  const make=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n};
+  const link=(text,url,newTab=false)=>{const a=make('a','hsJourneyLink',text);a.href=url;if(newTab){a.target='_blank';a.rel='noopener';}return a};
+  const action=(text,fn)=>{const b=make('button','hsJourneyButton',text);b.type='button';b.addEventListener('click',fn);return b};
+  const info=(title,text,help=true)=>{
+   const region=make('aside','hsJourneyHint'), h=make('strong','',title),p=make('p','',text);
+   region.append(h,p);if(help)region.append(link('Pomoc i instrukcja','pomoc.html',true));return {region,h,p};
+  };
+  const boot=document.getElementById('boot');
+  const early=info('Księga I · prowadzenie do panelu','Zaloguj się, wybierz urządzenie, a potem odblokuj panel PIN-em.');
+  early.region.id='hsJourneyAuth';auth.querySelector('.authBrand')?.after(early.region);
+  const pin=info('Księga I · ostatni krok','Wpisz swój PIN. Przy 4 cyfrach zatwierdź strzałką. Po odblokowaniu w panelu znajdziesz drugą książkę.');
+  pin.region.id='hsJourneyPin';lock.querySelector('.mobilePinHint')?.after(pin.region);
+  const resume=info('Wróć do swojego konta','Logowanie zostało zamknięte. Możesz do niego wrócić albo zacząć od strony głównej.');
+  resume.region.id='hsJourneyResume';resume.region.hidden=true;
+  const reopen=new URL('panel.html',origin);reopen.search='?auth=login&prowadzenie=1';
+  if(params.get('konto')==='neon')reopen.searchParams.set('konto','neon');
+  resume.region.append(link('Wróć do logowania',reopen.href),link('Strona główna','./'));
+  auth.after(resume.region);
+  let requested=params.get('prowadzenie')==='1';
+  try{
+   if(requested&&!viewer)sessionStorage.setItem(journeyStoreKey,'1');
+   else requested=!viewer&&sessionStorage.getItem(journeyStoreKey)==='1';
+  }catch{}
+  const dialog=make('dialog','hsJourneyDialog');dialog.setAttribute('aria-labelledby','hsJourneyTitle');
+  const book=make('div','hsJourneyBook'), header=make('div','hsJourneyHeader');
+  const title=make('h2','');title.id='hsJourneyTitle';
+  const para=make('p','hsJourneyProse'), page=make('p','hsJourneyCounter');page.setAttribute('aria-live','polite');
+  const navMessage=make('p','hsJourneyProse','Ta zakładka nie jest dostępna na tym ekranie. Wybierz pomoc lub wróć do przewodnika.');navMessage.hidden=true;navMessage.setAttribute('role','status');
+  const footer=make('div','hsJourneyActions');
+  let index=0, focusReturn=null, seenAuth=false, lastPhase='waiting', lastAuthKey='';
+  const unmark=()=>{
+   requested=false;intro.hidden=true;
+   try{sessionStorage.removeItem(journeyStoreKey)}catch{}
+   const url=new URL(location.href);if(url.searchParams.get('prowadzenie')==='1'){
+    url.searchParams.delete('prowadzenie');history.replaceState(history.state,'',url);
+   }
+  };
+  const close=(restore=true)=>{
+   if(!dialog.open)return;
+   if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');
+   if(restore&&focusReturn?.isConnected&&!focusReturn.closest('[hidden]'))focusReturn.focus({preventScroll:true});
+  };
+  const phase=()=>phaseFor({app:!app.hidden,auth:!auth.hidden,pin:!lock.hidden,accessPending:document.body.classList.contains('accessPending'),viewer,closed:seenAuth&&home?.hidden===true&&!(boot&&!boot.hidden)});
+  const route=to=>{
+   if(!['panel','viewer'].includes(phase()))return;
+   const mobile={live:'home',archive:'recordings',events:'alerts'}[to],desktop={live:'live',archive:'archive',events:'events'}[to];
+   let control=null;
+   const desktopControl=desktop&&document.querySelector(`button[data-desktop-view="${desktop}"]`);
+   const mobileMode=document.body.classList.contains('mobileOwnerMode');
+   const mobileControl=mobile&&document.querySelector(`[data-hs-tab="${mobile}"],[data-open-mobile-view="${mobile}"]`)|| (to==='events'?document.getElementById('hsPhoneBell'):null);
+   if(mobileMode&&mobile){
+    control=mobileControl;
+    if(window.hsMobileNavigate?.(mobile)!==true){
+     if(!control){navMessage.hidden=false;return;}
+     close(false);control.click();
+    }
+   }else if(desktopControl){control=desktopControl;close(false);control.click();}
+   else if(to==='archive'&&!viewer){close(false);document.dispatchEvent(new Event('hs-open-recordings'));}
+   else if(to==='live'){close(false);if(!viewer)document.dispatchEvent(new Event('hs-close-recordings'));}
+   else {navMessage.hidden=false;return;}
+   close(false);
+   const stage=document.getElementById(to==='live'?'stage':'dvrCard');
+   if(control?.getClientRects().length)control.focus({preventScroll:true});
+   else if(stage?.getClientRects().length){stage.setAttribute('tabindex','-1');stage.focus({preventScroll:true});stage.scrollIntoView({block:'nearest'});}
+   else trigger.focus({preventScroll:true});
+  };
+  const move=(to,animate=true)=>{
+   if(to<0||to>=pages.length)return;
+   const back=to<index;index=to;navMessage.hidden=true;
+   const [label,body,target,cta]=pages[index];
+   page.textContent=`Karta ${index+1} z ${pages.length}`;title.textContent=label;para.textContent=body;
+   go.hidden=!target;go.dataset.to=target||'';go.textContent=cta||'';
+   prev.disabled=index===0;next.disabled=index===pages.length-1;
+   if(animate&&book.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    book.getAnimations().forEach(a=>a.cancel());
+    book.animate([{transform:`perspective(850px) rotateY(${back?-12:12}deg)`,opacity:.38},{transform:'none',opacity:1}],{duration:480,easing:'ease-out'});
+   }
+  };
+  const go=action('Otwórz',()=>route(go.dataset.to));
+  const prev=action('← Poprzednia',()=>move(index-1)), next=action('Następna →',()=>move(index+1));
+  const open=(at,from)=>{
+   if(!['panel','viewer'].includes(phase())||dialog.open)return;
+   focusReturn=from;unmark();move(at,false);
+   if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+   title.setAttribute('tabindex','-1');title.focus();
+  };
+  const exit=action('Zamknij',()=>close());
+  header.append(page,exit);
+  footer.append(prev,next,go,link('Pomoc i instrukcja','pomoc.html',true));
+  book.append(title,para,navMessage,footer);dialog.append(header,book);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+  dialog.addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(index+(e.key==='ArrowRight'?1:-1));}
+   if(e.key==='Escape'){e.preventDefault();close();}
+  });
+  const entry=make('aside','hsJourneyDock');
+  const intro=make('p','hsJourneyIntro','Księga II czeka. Pokażę Ci, od czego zacząć w panelu.');intro.hidden=true;
+  const trigger=action('Otwórz przewodnik',e=>open(index,e.currentTarget));trigger.setAttribute('aria-haspopup','dialog');
+  const helpButton=action('Nie ma obrazu?',e=>open(pages.length-1,e.currentTarget));helpButton.setAttribute('aria-haspopup','dialog');
+  entry.append(intro,trigger,helpButton);
+  // A sibling of the camera area: never an overlay over video, REC or the PIN keypad.
+  app.prepend(entry);document.body.append(dialog);
+  const update=()=>{
+   const state=phase();
+   if(state==='auth'){
+    seenAuth=true;
+    const steps=[...auth.querySelectorAll('[data-auth-step]:not([hidden])')];
+    const key=steps.find(n=>n.matches('form,section'))?.dataset.authStep||steps[0]?.dataset.authStep||'login';
+    if(key!==lastAuthKey){
+     lastAuthKey=key;const [label,text]=authSteps[key]||authSteps.login;
+     early.h.textContent='Księga I · '+label;early.p.textContent=text;
+    }
+   }
+   entry.hidden=!(state==='panel'||state==='viewer');
+   intro.hidden=state!=='panel'||!requested;
+   resume.region.hidden=state!=='closed';
+   if(state!==lastPhase&&!['panel','viewer'].includes(state))close(false);
+   lastPhase=state;
+  };
+  const observer=new MutationObserver(update);
+  [app,lock,auth,document.body,home,boot].filter(Boolean).forEach(n=>observer.observe(n,{attributes:true,attributeFilter:['hidden','class'],subtree:n===auth}));
+  window.addEventListener('pagehide',()=>{observer.disconnect();close(false);},{once:true});
+  update();
+ }
+}

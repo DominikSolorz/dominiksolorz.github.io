@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { authSteps, bookPages, journeyStoreKey, phaseFor } from '../kamera/panel-guide.mjs';
+
+test('guidance follows the pre-existing login and PIN screens and waits for unlocked panel',()=>{
+ assert.equal(phaseFor({auth:true,app:true,pin:false}),'auth');
+ assert.equal(phaseFor({pin:true,app:true,accessPending:false}),'pin');
+ assert.equal(phaseFor({app:true,accessPending:true}),'waiting');
+ assert.equal(phaseFor({app:true,accessPending:false}),'panel');
+ assert.equal(phaseFor({app:true,viewer:true}),'viewer');
+ assert.equal(phaseFor({closed:true}),'closed');
+ for(const n of ['accounts','login','register','confirm','forgot-password','reset-password','profile','device','pin'])assert.equal(authSteps[n].length,2);
+ assert.equal(journeyStoreKey,'hs-onboarding-handoff-v1');
+ assert.deepEqual(bookPages.slice(1,4).map(page=>page[2]),['live','archive','events']);
+ assert.equal(bookPages.at(-1)[0],'Nie ma obrazu?');
+});
+
+test('public book chapters hand off to real account screens, not a bypass or private runtime', async()=>{
+ const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+ const [home, panel, alias, index, module, sw]=await Promise.all(['design/marketing/home.html','kamera/panel.html','kamera/o-systemie.html','kamera/index.html','kamera/panel-guide.mjs','kamera/sw.js'].map(read));
+ for(const page of [home,panel,alias,index]){
+  for(const anchor of ['hs-start','hs-konto','hs-wejscie'])assert.match(page,new RegExp('id="'+anchor+'"'));
+  assert.ok(page.includes('panel.html?auth=login&amp;prowadzenie=1'));
+  assert.ok(page.includes('panel.html?auth=register&amp;prowadzenie=1'));
+ }
+ for(const page of [alias,index])assert.doesNotMatch(page,/src="panel-guide/);
+ assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=1"[\s\S]*<\/template>/);
+ assert.ok(sw.includes('./panel-guide.mjs?v=1'));
+ assert.doesNotMatch(module,/__openSecurePanel|__ensureAccountReady|fetch\(|getUserMedia|\.submit\(|localStorage/);
+});
