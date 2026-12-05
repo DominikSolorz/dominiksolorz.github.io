@@ -11,6 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import java.util.Calendar;
 import android.view.View;
+import android.view.Gravity;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.Button;
 import android.widget.TextView;
@@ -67,12 +68,29 @@ final class NativeBook {
         host.findViewById(R.id.nativeBookWinterArt).setVisibility(winter ? View.VISIBLE : View.GONE);
         host.findViewById(R.id.nativeBookWinterRule).setVisibility(winter ? View.VISIBLE : View.GONE);
         if (!winter) return;
-        cover.setBackgroundResource(R.drawable.book_winter_cover);
+        cover.setBackground(WinterCoverArt.jacket(host));
+        host.findViewById(R.id.nativeBookCoverMark).setVisibility(View.GONE);
+        host.findViewById(R.id.nativeBookCoverDescription).setVisibility(View.GONE);
+        TextView winterLabel = host.findViewById(R.id.nativeBookCoverLabel);
+        TextView winterTitle = host.findViewById(R.id.homeTitle);
+        winterLabel.setGravity(Gravity.CENTER_HORIZONTAL);
+        winterLabel.setTextSize(10f);
+        winterTitle.setGravity(Gravity.CENTER_HORIZONTAL);
+        winterTitle.setTextSize(28f);
+        stage.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            int capped = Math.min(right - left, Math.round(420 * host.getResources().getDisplayMetrics().density));
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) cover.getLayoutParams();
+            if (capped > 0 && (params.width != capped || params.gravity != Gravity.CENTER_HORIZONTAL)) {
+                params.width = capped;
+                params.gravity = Gravity.CENTER_HORIZONTAL;
+                cover.setLayoutParams(params);
+            }
+        });
         reader.setBackgroundResource(R.drawable.book_winter_paper);
         open.setBackgroundResource(R.drawable.book_winter_action);
         action.setBackgroundResource(R.drawable.book_winter_action);
-        ((TextView) host.findViewById(R.id.nativeBookCoverLabel)).setText(R.string.book_winter_label);
-        ((TextView) host.findViewById(R.id.homeTitle)).setText(R.string.book_winter_title);
+        winterLabel.setText(R.string.book_winter_label);
+        winterTitle.setText(R.string.book_winter_title);
         open.setText(R.string.book_winter_open);
     }
 
