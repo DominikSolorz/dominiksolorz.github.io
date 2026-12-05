@@ -26,6 +26,10 @@ internal sealed class BundledPanel
         {
             var uri = new Uri(e.Request.Uri);
             var relative = Uri.UnescapeDataString(uri.AbsolutePath["/kamera/".Length..]);
+            // Public book narration is streamed from the website to keep the installer small.
+            if (e.Request.Method == "GET" &&
+                uri.AbsolutePath.StartsWith("/kamera/book-narration/", StringComparison.Ordinal) &&
+                uri.AbsolutePath.EndsWith(".m4a", StringComparison.OrdinalIgnoreCase)) return;
             // Only the explicitly separate distribution endpoints stay online.
             if (relative.StartsWith("updates/", StringComparison.Ordinal) ||
                 relative.StartsWith("downloads/", StringComparison.Ordinal) || relative == "desktop-update.json") return;
