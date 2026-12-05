@@ -22,7 +22,10 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    let signouts=0;
    if(!process.env.HS_REAL_MOBILE_LIVE)await page.route('https://dominiksolorz.github.io/kamera/**',route=>{
     const relative=decodeURIComponent(new URL(route.request().url()).pathname.slice('/kamera/'.length))||'index.html';
-    const file=path.join(root,'kamera',relative);return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:'Missing asset'});
+    const file=path.join(root,'kamera',relative);
+    // Browser regression only: feed the receiver an isolated, generated stream.
+    if(relative==='app.js' && fs.existsSync(file))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.__fixtureSetListening = setListeningAvailable;'});
+    return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:'Missing asset'});
    });
    // The public login link first opens Neon. Keep this brief logged-out
    // view isolated too; the subsequent sign-in uses the legacy fixture below.
@@ -149,7 +152,49 @@ const artifacts=process.env.HS_MOBILE_PROOF;
      Object.defineProperty(document,'fullscreenEnabled',{configurable:true,value:false});
      document.querySelector('#topStatus').classList.add('live');
     });
+    const speaker=page.locator('#hsHomeListen');
+    const microphone=page.locator('#hsHomeTalk');
+    await speaker.waitFor({state:'visible'});
+    assert.equal(await speaker.isEnabled(),false,'Without remote audio the speaker cannot be enabled');
+    assert.equal(await microphone.isVisible(),true,'Phone microphone is available from Monitoring');
+    if(!process.env.HS_REAL_MOBILE_LIVE){
+     await page.evaluate(()=>{
+      const canvas=document.createElement('canvas'), context=canvas.getContext('2d');
+      const audio=new AudioContext(), oscillator=audio.createOscillator(), silence=audio.createGain(), sink=audio.createMediaStreamDestination();
+      silence.gain.value=0;oscillator.connect(silence).connect(sink);oscillator.start();
+      const stream=canvas.captureStream(12);
+      stream.addTrack(sink.stream.getAudioTracks()[0]);
+      const video=document.querySelector('#video');
+      video.srcObject=stream;
+      context.fillRect(0,0,20,20);
+      window.__fixtureSetListening(true);
+     });
+     await speaker.click();
+     await page.waitForFunction(()=>!document.querySelector('#hsHomeLiveVideo').muted);
+     await page.waitForFunction(()=>document.querySelector('#hsHomeListen').getAttribute('aria-pressed')==='true');
+     assert.equal(await page.locator('#video').evaluate(video=>video.muted),true,'Only the visible preview plays the audio');
+     await page.waitForTimeout(1600);
+     assert.equal(await page.locator('#hsHomeLiveVideo').evaluate(video=>video.muted),false,'Mirror refresh does not mute an enabled speaker');
+     await speaker.click();
+     assert.equal(await page.locator('#hsHomeLiveVideo').evaluate(video=>video.muted),true);
+     await page.evaluate(()=>{
+      window.__fixtureMicRequests=0;
+      navigator.mediaDevices.getUserMedia=async function(constraints){
+       if(constraints.video!==false || !constraints.audio)throw Error('Receiver must request microphone only');
+       window.__fixtureMicRequests++;
+       const ctx=new AudioContext(), dest=ctx.createMediaStreamDestination();
+       window.__fixtureMicTrack=dest.stream.getAudioTracks()[0];
+       return dest.stream;
+      };
+     });
+     assert.equal(await page.evaluate(()=>window.__fixtureMicRequests),0);
+     await microphone.click();
+     await page.waitForFunction(()=>document.querySelector('#hsHomeTalk').getAttribute('aria-pressed')==='true');
+     assert.equal(await page.evaluate(()=>window.__fixtureMicRequests),1);
+    }
     await fullscreen.click();
+    assert.equal(await speaker.isVisible(),true,'Speaker stays accessible in fullscreen');
+    assert.equal(await microphone.isVisible(),true,'Microphone stays accessible in fullscreen');
     assert.equal(await page.locator('.hsOnlyLive').evaluate(el=>el.classList.contains('hsHomeInFullscreen')),true);
     assert.equal(await page.locator('.hsOnlyLive').evaluate(el=>Math.abs(el.getBoundingClientRect().height-innerHeight)<=2),true);
     const client=await page.context().newCDPSession(page);
@@ -194,6 +239,8 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    await stop.click();
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
    assert.equal(await stop.isVisible(),false);
+   assert.equal(await page.locator('#hsHomeSound').isVisible(),false,'Sound controls close with the viewer');
+   if(width===390&&!process.env.HS_REAL_MOBILE_LIVE)assert.equal(await page.evaluate(()=>window.__fixtureMicTrack.readyState),'ended','Stopping preview releases the microphone');
    assert.equal(await page.locator('.hsTabBar').isVisible(),true,'Tablet and phone both keep bottom navigation');
    assert.equal((await page.locator('.hsTabBar [data-hs-tab="home"]').textContent()).trim(),'Monitoring');
    assert.equal(await page.locator('.mobileBottomNav').count(),0);
