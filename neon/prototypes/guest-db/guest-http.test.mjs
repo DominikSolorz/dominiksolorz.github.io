@@ -85,4 +85,20 @@ test('two authenticated simulated devices through HTTP and local PostgreSQL',asy
   limited=false;
   verdict('Gość przyjmuje zaproszenie kodem ręcznym',(await post('accept','guest-session',second)).status,200);
   verdict('QR nie działa po przyjęciu kodem',(await post('accept','guest-session',{...terms,method:'qr',code:b.data.token})).status,404);
+
+  verdict('Nie można delegować ochrony konta',(await post('issue','owner-session',{...proposal,capabilities:['settings.pin']})).status,400);
+  const c=await post('issue','owner-session',{...proposal,startInMinutes:30,
+    capabilities:['audio','settings.preview_zoom']});
+  assert.equal(c.status,201);
+  const later=await post('accept','guest-session',{...terms,method:'qr',code:c.data.token});
+  verdict('Zaproszenie zaplanowane można przyjąć wcześniej',later.status,200);
+  assert.ok(Date.parse(c.data.access_from)>Date.now());
+  assert.deepEqual(later.data.capabilities,['audio','settings.preview_zoom']);
+  const cLease={serial:c.data.invitationId,camera:'demo-camera',recipient:'guest'};
+  verdict('Brak transmisji przed godziną startu',(await post('live-grant','owner-session',cLease)).status,404);
+  await db.query("update hs_guest_private.invitation set access_from=now()-interval '1 second' where serial=$1",[c.data.invitationId]);
+  const audio=await post('live-grant','owner-session',cLease);
+  verdict('O wybranej porze aktywuje się tylko dźwięk',audio.status,200);
+  assert.equal(audio.data.video,false);
+  assert.equal(audio.data.audio,true);
 });
