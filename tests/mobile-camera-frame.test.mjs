@@ -58,6 +58,6 @@ test('mobile navigation opens camera only from an explicit camera view and start
  assert.match(mobileJs,/let homePreview=false/);
  assert.match(mobileJs,/homeTile\.addEventListener\("click",/);
  assert.match(appJs,/hs-mobile-home-preview[\s\S]{0,170}viewer\.start\(\)/);
- assert.match(appJs,/if \(MOBILE_OWNER_APP\) \{\s*document\.addEventListener\("hs-mobile-view-change", event => \{\s*if \(event\.detail\?\.view === "camera"\) viewer\.start\(\);\s*else viewer\.stop\(\);/);
+ assert.match(appJs,/const syncMobileViewer = view => \{[\s\S]{0,180}if \(view === "camera"\) viewer\.start\(\);\s*else if \(view === "recordings"\) viewer\.start\(true\);\s*else viewer\.stop\(\);/);
  assert.match(appJs,/else \{\s*viewer\.start\(\);\s*\}\s*\}/);
 });

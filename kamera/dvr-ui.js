@@ -31,11 +31,15 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   stage.append(playback, frame);
   const progressBadge = el("div", { className: "badge dvrBadge", hidden: true });
   stage.append(progressBadge);
+  const previewHint = el("p", { className:"dvrPreviewHint", role:"status", hidden:true });
+  stage.append(previewHint);
   const latestButton=el('button',{className:'archivePlayLatest',type:'button',textContent:'Odtwórz ostatnie nagranie',hidden:true,onclick:()=>{const latest=files.filter(f=>!f.recording).at(-1);if(latest){latestButton.hidden=true;cursor=latest.start;play(latest,0,true);}}});
   stage.append(latestButton);
 
   let day = dayKey(new Date()), files = [], now = Date.now(), zoom = "day", cursor = null, playing = null, refreshTimer = null;
   const cache = new Map(); // nazwa → Blob (ostatnie 3 pliki)
+  const downloads = new Map();
+  let downloadQueue = Promise.resolve(), playRevision = 0, embedded = false;
   const thumbnails = new Map(); // bounded decoded frames; no background video downloads
   let archiveReadState={connected:false};
   let archiveModal = null, restoreStage = null, restoreDvr = null, restoreList = null, restoreStorage = null;
@@ -114,6 +118,24 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
 
   // ----- układ -----
   const dateInput = el("input", { type: "date", className: "dvrDate", value: day, onchange: () => setDay(dateInput.value) });
+  const savedDay = el("select",{className:"dvrSavedDays",ariaLabel:"Dni z zapisanymi nagraniami",
+    onchange:()=>{if(savedDay.value) void setDay(savedDay.value);}});
+  const savedDayRow = el("label",{className:"dvrSavedDayRow",hidden:true},"Dni z nagraniami",savedDay);
+  let lastDaysCheck = 0, daysPending = false;
+  function refreshSavedDays(){
+    if(!embedded || !client.connected || typeof client.days!=="function" || daysPending || Date.now()-lastDaysCheck<5*60000)return;
+    daysPending = true;
+    client.days().then(items=>{
+      if(!embedded || !Array.isArray(items))return;
+      lastDaysCheck=Date.now();
+      const available=items.filter(x=>typeof x?.day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(x.day) && x.count>0);
+      savedDay.replaceChildren(el("option",{value:"",textContent:"Wybierz zapisany dzień"}),...available.map(x=>
+        el("option",{value:x.day,textContent:`${x.day.split("-").reverse().join(".")} · ${x.count}`})
+      ));
+      savedDay.value=available.some(x=>x.day===day)?day:"";
+      savedDayRow.hidden=!available.length;
+    }).catch(()=>{}).finally(()=>{daysPending=false;});
+  }
   const liveBtn = el("button", { className: "dvrBtn dvrLive", textContent: "NA ŻYWO", onclick: () => goLive() });
   const zoomBtn = el("button", { className: "dvrBtn", textContent: "🔍 1 h", onclick: () => { zoom = zoom === "day" ? "hour" : "day"; zoomBtn.textContent = zoom === "day" ? "🔍 1 h" : "🔍 24 h"; draw(); } });
   const bar = el("div", { className: "dvrBar" });
@@ -127,6 +149,51 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   const timeLabel = el("span", { className: "dvrTime muted small" });
   const info = el("p", { className: "muted small dvrInfo" });
   const lib = el("div", { className: "libList" });
+  const clipSlider = el("input", { id:"dvrClipSlider", type:"range", min:"0", max:"0", step:"1", value:"0", disabled:true });
+  const scrubTime = el("output", { className:"dvrScrubTime" });
+  scrubTime.htmlFor = clipSlider.id;
+  const scrubCanvas = el("canvas",{width:160,height:90});
+  const scrubStamp = el("span",{className:"dvrScrubStamp"});
+  const scrubPreview = el("div",{className:"dvrScrubPreview",hidden:true,ariaHidden:"true"},scrubCanvas,scrubStamp);
+  const clipFull = el("button",{type:"button",className:"dvrBtn dvrClipFull",textContent:"Pełny ekran",onclick:openClipFullscreen});
+  const scrubBack = el("button",{type:"button",className:"dvrBtn",textContent:"−1 s",ariaLabel:"Cofnij o sekundę",onclick:()=>scrubTo(playback.currentTime-1)});
+  const scrubAhead = el("button",{type:"button",className:"dvrBtn",textContent:"+1 s",ariaLabel:"Przesuń o sekundę",onclick:()=>scrubTo(playback.currentTime+1)});
+  const scrubTrack = el("div",{className:"dvrScrubTrack"},clipSlider,scrubPreview);
+  const clipControls = el("div", { className:"dvrClipControls", hidden:true },
+    el("div", { className:"dvrClipHeading" }, el("label", { htmlFor:clipSlider.id, textContent:"Przewiń nagranie" }),scrubTime,clipFull),
+    el("div", { className:"dvrClipRow" }, scrubBack,scrubTrack,scrubAhead),
+    el("small", { textContent:"Przesuń suwak, aby zobaczyć klatkę. Naciśnij ▶, żeby wznowić odtwarzanie." }));
+  const fullClose = el("button",{type:"button",className:"dvrBtn",textContent:"Zamknij pełny ekran",onclick:closeClipFullscreen});
+  const fullDialog = el("dialog",{id:"dvrFullscreen",className:"dvrFullscreen",ariaLabel:"Nagranie na pełnym ekranie"},
+    el("header",{className:"dvrFullscreenHeader"},el("strong",{textContent:"Nagranie z kamery"}),fullClose));
+  let stageHome=null, clipHome=null;
+  function openClipFullscreen(){
+    if(clipControls.hidden || playback.hidden || fullDialog.open)return;
+    const wasPlaying=!playback.paused;
+    stageHome=document.createComment("dvr-stage-home");
+    clipHome=document.createComment("dvr-scrubber-home");
+    stage.before(stageHome); clipControls.before(clipHome);
+    fullDialog.append(stage,clipControls);
+    document.body.append(fullDialog);
+    try { fullDialog.showModal(); }
+    catch { closeClipFullscreen(false); return; }
+    clipFull.hidden=true;
+    fullClose.focus({preventScroll:true});
+    if(wasPlaying && playback.paused)playback.play().catch(()=>{});
+  }
+  function closeClipFullscreen(restoreFocus=true){
+    if(!stageHome)return;
+    const wasPlaying=!playback.paused;
+    if(fullDialog.open)fullDialog.close();
+    stageHome.replaceWith(stage); clipHome.replaceWith(clipControls);
+    stageHome=clipHome=null;
+    fullDialog.remove(); clipFull.hidden=false;
+    if(restoreFocus!==false) {
+      clipFull.focus({preventScroll:true});
+      if(wasPlaying && playback.paused)playback.play().catch(()=>{});
+    }
+  }
+  fullDialog.addEventListener("cancel",event=>{event.preventDefault();closeClipFullscreen();});
   const thumbnailStrip=el("div",{className:"dvrThumbnailStrip",ariaLabel:"Klatki zapisanych nagrań"});
   const jump = sec => el("button", { className: "dvrBtn", textContent: sec < 0 ? `− ${-sec / 60} min` : `+ ${sec / 60} min`, onclick: () => seekTo((cursor ?? now) + sec * 1000) });
   const todayBtn = el("button", { className: "dvrBtn", textContent: "Dziś", onclick: () => setDay(dayKey(new Date())) });
@@ -151,6 +218,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   const precisionNote=el("p",{className:"muted small dvrPrecisionNote",textContent:"Dokładne przewijanie dotyczy zapisanych plików lokalnych. Krok klatki to orientacyjnie 1/25 s, zależnie od kodowania i odtwarzacza. Plik Google Drive może wymagać ręcznego użycia suwaka; bieżący fragment jest dostępny po zamknięciu."});
 
   root.replaceChildren(
+    clipControls,savedDayRow,
     el("div", { className: "dvrTop" },
       el("div", { className: "panelHead" }, el("div", {}, el("h2", { textContent: "Odtwarzacz nagrań (DVR)" }), el("p", { textContent: "Przeglądaj zapisane nagrania z kamery" }))),
       el("div", { className: "dvrCtrls" },
@@ -223,15 +291,25 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
 
   // ----- przeciąganie po pasku -----
   let dragging = false, scrubTimer = null;
-  const timeAt = x => { const b = bar.getBoundingClientRect(), r = range(); return r[0] + ((x - b.left) / b.width) * (r[1] - r[0]); };
+  const timeAt = x => { const b = bar.getBoundingClientRect(), r = range(); return r[0] + Math.max(0, Math.min(1, (x - b.left) / Math.max(1,b.width))) * (r[1] - r[0]); };
   bar.addEventListener("pointerdown", e => { dragging = true; bar.setPointerCapture(e.pointerId); cursor = timeAt(e.clientX); draw(); });
-  bar.addEventListener("pointermove", e => { if (!dragging) return; cursor = timeAt(e.clientX); draw(); clearTimeout(scrubTimer); scrubTimer = setTimeout(() => { const f = fileAt(cursor); if (f?.local && !f.recording) play(f, cursor - f.start, true); }, 220); });
+  bar.addEventListener("pointermove", e => { if (!dragging) return; cursor = timeAt(e.clientX); draw(); clearTimeout(scrubTimer); scrubTimer = setTimeout(() => { const f = fileAt(cursor); if (f?.local && !f.recording && playing?.name === f.name && !playback.hidden) scrubTo((cursor - f.start)/1000,false); }, 220); });
   const release = () => { if (!dragging) return; clearTimeout(scrubTimer); dragging = false; seekTo(cursor); };
-  bar.addEventListener("pointerup", release); bar.addEventListener("pointercancel", release);
+  bar.addEventListener("pointerup", release);
+  bar.addEventListener("pointercancel", () => { clearTimeout(scrubTimer); dragging = false; });
 
   // ----- odtwarzanie -----
-  async function fetchFile(f) {
-    if (cache.has(f.name)) return cache.get(f.name);
+  function fetchFile(f) {
+    if (cache.has(f.name)) return Promise.resolve(cache.get(f.name));
+    if (downloads.has(f.name)) return downloads.get(f.name);
+    // Kanał nagrań przenosi jeden plik naraz; szybkie gesty nie dublują pobierania.
+    const queued = downloadQueue.then(() => downloadFile(f));
+    downloadQueue = queued.catch(() => {});
+    downloads.set(f.name, queued);
+    queued.finally(() => downloads.delete(f.name)).catch(() => {});
+    return queued;
+  }
+  async function downloadFile(f) {
     progressBadge.hidden = false; progressBadge.textContent = `Pobieram ${hm(f.start)}… 0%`;
     try {
       const { blob: raw } = await client.get(f.name, (got, size) => { progressBadge.textContent = `Pobieram ${hm(f.start)}… ${Math.round((100 * got) / size)}%`; });
@@ -245,14 +323,114 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
 
   function showPlayback(on, viaFrame = false) {
     playback.hidden = !on || viaFrame; frame.hidden = !on || !viaFrame;
-    stage.hidden = !on && !archiveModal;
+    stage.hidden = !on && !archiveModal && !embedded;
+    previewHint.hidden = on || !embedded;
+    if (!on && embedded) paintPreviewHint();
+    if (!on || viaFrame) clipControls.hidden = true;
     onState(on);
     if (!on || !viaFrame) frame.removeAttribute("src");
     liveBtn.classList.toggle("off", !on);
   }
 
+  function paintPreviewHint() {
+    if (!embedded || !playback.hidden || !frame.hidden) return;
+    previewHint.hidden = false;
+    previewHint.textContent = files.some(f=>!f.recording)
+      ? "Wybierz zapis z osi czasu lub z listy, aby zobaczyć obraz i suwak."
+      : client.connected ? "Brak gotowego nagrania z tego dnia. Wybierz inny dzień."
+        : "Czekam na archiwum z komputera z kamerą. Komputer i aplikacja muszą być włączone.";
+  }
+
+  let pendingSeek = null, seekFrame = 0, previewTimer=0, scrubbing=false, previewWanted=false;
+  function hideScrubPreview(){
+    clearTimeout(previewTimer);
+    previewWanted=false;
+    scrubPreview.hidden=true;
+  }
+  function showScrubPreview(seconds, ready){
+    if(!playing || playback.hidden)return;
+    clearTimeout(previewTimer);
+    previewWanted=true;
+    const at=Math.max(0,Math.min(1,seconds/(Number(clipSlider.max)||1)));
+    scrubPreview.style.setProperty("--dvr-thumb-x",`${at*100}%`);
+    scrubStamp.textContent=hms(playing.start+seconds*1000);
+    scrubPreview.hidden=false;
+    scrubPreview.dataset.ready=String(Boolean(ready));
+    if(ready && playback.videoWidth){
+      const ctx=scrubCanvas.getContext("2d");
+      const scale=Math.min(scrubCanvas.width/playback.videoWidth,scrubCanvas.height/playback.videoHeight);
+      const w=playback.videoWidth*scale, h=playback.videoHeight*scale;
+      ctx.fillStyle="#000";ctx.fillRect(0,0,scrubCanvas.width,scrubCanvas.height);
+      ctx.drawImage(playback,(scrubCanvas.width-w)/2,(scrubCanvas.height-h)/2,w,h);
+    }
+    if(!scrubbing)previewTimer=setTimeout(hideScrubPreview,1250);
+  }
+  function showClipTime(seconds) {
+    if (!playing) return;
+    const time = hms(playing.start + seconds * 1000);
+    scrubTime.textContent = time;
+    clipSlider.setAttribute("aria-valuetext", time);
+  }
+  function updateClip() {
+    const duration = playback.duration;
+    const available = !!playing?.local && !playback.hidden && Number.isFinite(duration) && duration > 0;
+    clipControls.hidden = !available;
+    clipSlider.disabled = !available;
+    scrubBack.disabled = scrubAhead.disabled = !available;
+    if (!available) return;
+    clipSlider.max = String(Math.ceil(duration));
+    if (pendingSeek === null) {
+      clipSlider.value = String(Math.min(Math.ceil(duration), Math.floor(playback.currentTime)));
+      showClipTime(playback.currentTime);
+    }
+  }
+  let decodingSeek = null;
+  function queueScrubSeek() {
+    if (seekFrame || playback.seeking || pendingSeek===null) return;
+    seekFrame=requestAnimationFrame(()=>{
+      seekFrame=0;
+      if(pendingSeek===null || playback.hidden || playback.seeking)return;
+      decodingSeek=pendingSeek;
+      playback.currentTime=decodingSeek;
+      if(!playback.seeking)finishDecodedSeek();
+    });
+  }
+  function finishDecodedSeek() {
+    const decoded=decodingSeek;
+    decodingSeek=null;
+    if(decoded!==null && previewWanted)showScrubPreview(playback.currentTime,true);
+    if(decoded!==null && pendingSeek===decoded)pendingSeek=null;
+    updateClip();
+    if(playing && !dragging){cursor=playing.start+playback.currentTime*1000;draw();}
+    queueScrubSeek();
+  }
+  function scrubTo(seconds,preview=true) {
+    if (!playing?.local || playback.hidden || !Number.isFinite(playback.duration)) return;
+    playback.pause();
+    pendingSeek = Math.max(0, Math.min(seconds, Math.max(0, playback.duration - .04)));
+    clipSlider.value = String(Math.round(pendingSeek));
+    showClipTime(pendingSeek);
+    if(preview && (!previewWanted || scrubPreview.hidden))showScrubPreview(pendingSeek,false);
+    queueScrubSeek();
+  }
+  clipSlider.addEventListener("input", () => scrubTo(Number(clipSlider.value)));
+  clipSlider.addEventListener("pointerdown",()=>{scrubbing=true;});
+  const finishScrub=()=>{
+    if(!scrubbing)return;
+    scrubbing=false;
+    if(previewWanted && !playback.seeking && !seekFrame)showScrubPreview(playback.currentTime,true);
+  };
+  window.addEventListener("pointerup",finishScrub);
+  window.addEventListener("pointercancel",finishScrub);
+  for (const event of ["loadedmetadata","durationchange"]) playback.addEventListener(event, updateClip);
+  playback.addEventListener("seeked", finishDecodedSeek);
+
   async function play(f, offsetMs = 0, paused = false) {
     if (!f) return;
+    const revision = ++playRevision;
+    pendingSeek = decodingSeek = null;
+    hideScrubPreview();
+    if (seekFrame) { cancelAnimationFrame(seekFrame); seekFrame = 0; }
     latestButton.hidden=true;
     if (f.recording) { toast("Ten fragment jeszcze się nagrywa — będzie do obejrzenia po zamknięciu pliku (co 10 min). Pokazuję obraz na żywo."); return goLive(); }
     if (!f.local) {
@@ -264,24 +442,38 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       return;
     }
     try {
-      if (playing?.name === f.name && playback.src) {
+      if (playing?.name === f.name && playback.getAttribute("src")) {
         showPlayback(true); playback.currentTime = Math.max(0, offsetMs / 1000);
+        updateClip();
         if (paused) playback.pause(); else playback.play().catch(() => {});
         return;
       }
+      stage.hidden = false;
       const blob = await fetchFile(f);
+      if (revision !== playRevision) return;
       playing = f; drawLib();
       if (playback.src) URL.revokeObjectURL(playback.src);
       playback.src = URL.createObjectURL(blob);
       showPlayback(true);
-      await new Promise(res => { playback.onloadedmetadata = res; setTimeout(res, 3000); });
+      await new Promise(resolve => {
+        if (playback.readyState >= 1) return resolve();
+        const done = () => { clearTimeout(timer); playback.removeEventListener("loadedmetadata", done); resolve(); };
+        const timer = setTimeout(done, 3500);
+        playback.addEventListener("loadedmetadata", done, {once:true});
+      });
+      if (revision !== playRevision) return;
       if (offsetMs > 0) {
         // Pliki z nagrywania bywają bez długości — „przewinięcie na koniec” każe przeglądarce ją ustalić.
         if (!Number.isFinite(playback.duration)) { playback.currentTime = 1e9; await new Promise(r => setTimeout(r, 300)); }
+        if (revision !== playRevision) return;
         playback.currentTime = offsetMs / 1000;
       }
+      updateClip();
       if (paused) playback.pause(); else playback.play().catch(() => {});
-    } catch (e) { toast(`Nie udało się pobrać nagrania: ${e.message || e}`); }
+      if (embedded) stage.scrollIntoView({block:"start",behavior:"instant"});
+    } catch (e) {
+      if (revision === playRevision) toast(`Nie udało się pobrać nagrania: ${e.message || e}`);
+    }
   }
 
   function fileAt(t) { return completedRecordingAt(files,t) || files.find(f=>f.recording&&t>=f.start&&t<f.end) || null; }
@@ -313,17 +505,30 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     cursor=playing.start+seconds*1000;draw();
   }
 
-  playback.addEventListener("timeupdate", () => { if (playing && !dragging) { cursor = playing.start + playback.currentTime * 1000; draw(); } });
+  playback.addEventListener("timeupdate", () => { if (playing && !dragging && pendingSeek === null && !playback.seeking) { updateClip(); cursor = playing.start + playback.currentTime * 1000; draw(); } });
   // Po końcu pliku od razu następny — ciągłe oglądanie.
   playback.addEventListener("ended", () => {
     // Lista odświeża się co minutę (nowe obiekty) — następny plik szukamy po czasie, nie po pozycji obiektu.
+    if (!playing) return;
     const next = files.find(f => f.start > playing.start && f.name !== playing.name);
-    if (next && !next.recording && next.start - playing.end < 60000) play(next); else goLive();
+    if (next && !next.recording && next.start - playing.end < 60000) play(next); else if (!embedded) goLive();
   });
 
-  function goLive() {
-    playback.pause(); showPlayback(false); playing = null; cursor = null; drawLib();
-    if (day !== dayKey(new Date())) setDay(dayKey(new Date())); else draw();
+  function goLive({keepDay=false}={}) {
+    playRevision++;
+    closeClipFullscreen(false);
+    scrubbing=false;
+    hideScrubPreview();
+    pendingSeek = decodingSeek = null;
+    if (seekFrame) { cancelAnimationFrame(seekFrame); seekFrame = 0; }
+    playback.pause();
+    if (playback.hasAttribute("src")) {
+      URL.revokeObjectURL(playback.src);
+      playback.removeAttribute("src");
+      playback.load();
+    }
+    showPlayback(false); playing = null; cursor = null; drawLib();
+    if (!keepDay && day !== dayKey(new Date())) setDay(dayKey(new Date())); else draw();
   }
 
   // ----- biblioteka dnia -----
@@ -428,13 +633,28 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       ? `${total.length} nagrań z tego dnia (od ${hm(total[0].start)}). Przeciągnij po pasku, aby przewinąć, albo dotknij 🏃/🔊.`
       : archiveEmptyText({connected:client.connected,localFailed,driveFailed:!!driveErr,hasOpenSegment:files.some(f=>f.recording)})) + (driveErr ? ` Błąd dostępu: ${driveErr.message || driveErr}. Sprawdź połączenie z archiwum w konfiguracji nadajnika.` : "");
     draw(); drawLib();drawThumbnails();
+    paintPreviewHint();
+    refreshSavedDays();
   }
 
-  async function setDay(d,preserveCursor=false) { day = d; dateInput.value = d; if(!preserveCursor)cursor = null; await refresh(); }
+  async function setDay(d,preserveCursor=false) {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
+    if(d!==day && !preserveCursor && playing)goLive({keepDay:true});
+    day=d; dateInput.value=d; if(!preserveCursor)cursor=null;
+    savedDay.value=Array.from(savedDay.options).some(option=>option.value===d)?d:"";
+    await refresh();
+  }
 
   // Odświeżanie listy co minutę (nowe pliki pojawiają się co 10 min).
   function start() { clearInterval(refreshTimer); refresh(); refreshTimer = setInterval(() => { now = Date.now(); refresh(); }, 60000); }
   function stop() { clearInterval(refreshTimer); goLive(); }
   draw();
-  return { start, stop, refresh, goLive, openArchive, closeArchive };
+  function setEmbedded(value) {
+    const next = Boolean(value);
+    if (next === embedded) return;
+    embedded = next;
+    if (embedded) { stage.hidden = false; paintPreviewHint(); refreshSavedDays(); }
+    else { previewHint.hidden = true; goLive(); }
+  }
+  return { start, stop, refresh, goLive, openArchive, closeArchive, setEmbedded };
 }

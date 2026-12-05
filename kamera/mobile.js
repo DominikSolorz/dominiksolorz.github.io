@@ -596,6 +596,8 @@ if (isMobileOwnerApp) {
   const goBack = () => {
     if (app.hidden || document.body.classList.contains('accessPending')) return null;
     if(inHomeFullscreen()) { leaveHomeFullscreen(); return "home"; }
+    const archiveFullscreen=byId("dvrFullscreen");
+    if(archiveFullscreen?.open) { archiveFullscreen.querySelector("header button")?.click(); return "recordings"; }
     if (menuDrawer.open) { menuDrawer.close(); return router.current || 'home'; }
     if (router.current === 'settings' && !['','root'].includes(document.body.dataset.mobileSettings || '')) {
       backSettings.click();

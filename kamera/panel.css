@@ -5915,3 +5915,49 @@ html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive .hsHomeSound:not([hid
 .hsHomeSoundButtons>button[aria-pressed=true]{border-color:#ff6574;background:#531d28}
 .hsHomeSoundButtons>button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #hsHomeSoundStatus:not(:empty){border-radius:8px;padding:5px 8px;background:#121014ef;color:#fff;font-size:12px;text-align:right;line-height:1.35}
+
+/* The archive is separate from the live camera: the selected video stays next to the file slider. */
+.dvrPreviewHint:not([hidden]){
+  position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;
+  background:#100e10;color:#e6dbe0;font-size:14px;text-align:center
+}
+.dvrClipControls:not([hidden]){
+  display:grid;gap:6px;margin:0 0 12px;padding:10px 12px;
+  border:1px solid #55434c;border-radius:12px;background:#1a1418;color:#f8eaf0
+}
+.dvrClipHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:650}
+.dvrScrubTime{color:#ff95aa;font-variant-numeric:tabular-nums}
+.dvrClipRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.dvrClipRow button{min-width:44px;min-height:44px;white-space:nowrap}
+#dvrCard #dvrClipSlider{margin:0;width:100%;height:44px;min-width:0;accent-color:#ff5077;touch-action:pan-y}
+.dvrClipControls small{color:#c6b7be}
+html.mobileOwnerMode body[data-mobile-view="recordings"] #app .archivePlaybackStage:not([hidden]){
+  width:100%;min-height:120px;max-height:min(46dvh,370px);aspect-ratio:16/9;scroll-margin-top:12px
+}
+.dvrSavedDayRow:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;color:#dfcfd7}
+.dvrSavedDays{min-height:44px;max-width:100%;padding:6px 10px}
+.dvrScrubTrack{position:relative;min-width:0}
+.dvrClipControls #dvrClipSlider{margin:0;width:100%;height:44px;min-width:0;accent-color:#ff5077;touch-action:pan-y}
+.dvrScrubPreview:not([hidden]) {
+  position:absolute;z-index:41;bottom:calc(100% + 6px);left:clamp(72px,var(--dvr-thumb-x,50%),calc(100% - 72px));
+  width:144px;transform:translateX(-50%);pointer-events:none;overflow:hidden;
+  border:1px solid #fff8;border-radius:8px;background:#0e0a0c;color:#fff;text-align:center
+}
+.dvrScrubPreview canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.dvrScrubPreview[data-ready=false] canvas{visibility:hidden}
+.dvrScrubStamp{display:block;font:650 13px/1.5 system-ui;font-variant-numeric:tabular-nums}
+.dvrClipHeading .dvrClipFull{min-height:44px;white-space:nowrap;margin-left:auto}
+dialog.dvrFullscreen{
+  position:fixed;inset:0;margin:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;border:0;background:#090709;color:#fff;
+}
+dialog.dvrFullscreen[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;overflow:hidden}
+.dvrFullscreen::backdrop{background:#090709}
+.dvrFullscreenHeader{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dvrFullscreenHeader button{min-height:44px}
+.dvrFullscreen .archivePlaybackStage:not([hidden]){
+  width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;background:#000
+}
+.dvrFullscreen .archivePlaybackStage video{object-fit:contain}
+.dvrFullscreen .dvrClipControls:not([hidden]){margin:0;max-width:100%}
+.dvrFullscreen .dvrClipControls small{display:none}

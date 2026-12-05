@@ -26,7 +26,7 @@ import * as diskstore from "./diskstore.js?v=12";
 import { closeRecordingFragment } from './close-recording-fragment.mjs?v=1';
 import { createPictureInPicture } from './picture-in-picture.mjs?v=1';
 import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=34";
-import { mountDvr } from "./dvr-ui.js?v=110";
+import { mountDvr } from "./dvr-ui.js?v=112";
 import { accountLoginUrl } from "./recent-accounts.mjs?v=1";
 import { accountClient, usesNeonAccounts } from "./auth.js?v=18";
 import { currentAccountUser, requestPasswordReset, changeCurrentPin, rememberSignedOutAccount } from "./auth.js?v=18";
@@ -89,7 +89,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "295"; // musi się zgadzać z version.json
+const VERSION = "296"; // musi się zgadzać z version.json
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
 const localRecClient = {
@@ -1814,7 +1814,7 @@ const viewer = (() => {
     const result = await commandClient.execute(name, args);
     return requireCommandSuccess(result);
   }
-  let pc = null, pending = [], lastSeen = 0, lastJoin = 0, brokenSince = 0, watchdog = null, active = false;
+  let pc = null, pending = [], lastSeen = 0, lastJoin = 0, brokenSince = 0, watchdog = null, active = false, archiveOnly = false;
   let talkStream = null, talkEnabled = false, talkConfirmTimer = 0, talkSender = null;
   // Odpowiedź komputera na rozmowę: czy głos z telefonu naprawdę gra na głośniku.
   function showTalkStatus(status) {
@@ -1883,7 +1883,7 @@ const viewer = (() => {
   let talkAttempt = 0;
   async function toggleTalkback() {
     const button = $("talkbackBtn"), state = $("talkbackState");
-    if (!active || !button || !TALKBACK_AVAILABLE) return;
+    if (!active || archiveOnly || !button || !TALKBACK_AVAILABLE) return;
     if (talkEnabled) {
       talkEnabled = false;
       clearTimeout(talkConfirmTimer);
@@ -1986,25 +1986,28 @@ const viewer = (() => {
       reset();
       const conn = new RTCPeerConnection({ iceServers: iceServers() });
       pc = conn;
+      const filesOnly = archiveOnly;
       webRtcDiagnostics.attach(conn, "odbiornik");
       conn.ontrack = e => {
         // Minimalne opóźnienie odtwarzania (obraz „na żywo”, bez zbędnego buforowania).
         try { e.receiver.jitterBufferTarget = 0; } catch { /* brak wsparcia */ }
         try { e.receiver.playoutDelayHint = 0; } catch { /* brak wsparcia */ }
-        if (pc !== conn) return;
+        if (pc !== conn || filesOnly) return;
         const s = e.streams[0];
         if (!s) return;
         if (video.srcObject !== s) { video.srcObject = s; video.play().catch(() => {}); }
         if (e.track.kind === "audio") e.track.addEventListener("ended", () => { if (pc === conn) syncListeningTrack(); });
         syncListeningTrack();
       };
-      conn.ondatachannel = e => { if (e.channel.label === "nagrania") recClient.attach(e.channel); };
+      conn.ondatachannel = e => { if (pc === conn && e.channel.label === "nagrania") recClient.attach(e.channel); };
       conn.onicecandidate = e => { if (e.candidate) send(chan.channel, { type: "ice", viewerId, from: "viewer", candidate: e.candidate.toJSON() }); };
       conn.onconnectionstatechange = () => {
         if (pc !== conn) return;
         const st = conn.connectionState;
         if (st === "connected") {
-          brokenSince = 0; showPlaceholder(""); showLive("NA ŻYWO"); setStatus("");
+          brokenSince = 0;
+          if (filesOnly) return;
+          showPlaceholder(""); showLive("NA ŻYWO"); setStatus("");
           send(chan.channel, { type: "zoom-get" });
           $("fullBtn").disabled = false;
           // Po odnowieniu połączenia komputer ma od razu znów grać rozmowę.
@@ -2013,11 +2016,15 @@ const viewer = (() => {
         else if (st === "disconnected") { showLive(""); setStatus("Połączenie przerwane — wznawiam…"); }
       };
       await conn.setRemoteDescription(sig.sdp);
+      if (!active || pc !== conn) return;
       // Zawsze odpowiadamy z dwukierunkową ścieżką głosu (bez mikrofonu = cisza).
       // Włączenie rozmowy podmienia tylko ścieżkę — bez ponownego łączenia.
       const talkTransceiver = conn.getTransceivers().find(t => t.receiver?.track?.kind === "audio");
       talkSender = null;
-      if (talkTransceiver) {
+      if (filesOnly) {
+        // Archiwum negocjuje tylko kanał danych. Nie odbiera obrazu ani dźwięku na żywo.
+        for (const transceiver of conn.getTransceivers()) transceiver.direction = "inactive";
+      } else if (talkTransceiver) {
         talkTransceiver.direction = "sendrecv";
         talkSender = talkTransceiver.sender;
         if (talkEnabled && talkStream) await talkSender.replaceTrack(talkStream.getAudioTracks()[0] || null);
@@ -2025,7 +2032,7 @@ const viewer = (() => {
       for (const c of pending.splice(0)) await conn.addIceCandidate(c);
       const answer = await conn.createAnswer();
       await conn.setLocalDescription(answer);
-      send(chan.channel, { type: "answer", viewerId, sdp: answer });
+      if (active && pc === conn) send(chan.channel, { type: "answer", viewerId, sdp: answer });
     } else if (sig.type === "ice" && sig.from === "broadcaster") {
       if (pc?.remoteDescription) await pc.addIceCandidate(sig.candidate); else pending.push(sig.candidate);
     }
@@ -2049,8 +2056,10 @@ const viewer = (() => {
   }
 
 
-  function start() {
-    if (active) return;
+  function start(filesOnly = false) {
+    if (active && archiveOnly === filesOnly) return;
+    if (active) stop();
+    archiveOnly = filesOnly;
     active = true;
     reset();
     chan.start();
@@ -2402,10 +2411,15 @@ function showViewer() {
   $("roleBtn").hidden = !IS_DESKTOP;
   applyControlVisibility();
   if (MOBILE_OWNER_APP) {
-    document.addEventListener("hs-mobile-view-change", event => {
-      if (event.detail?.view === "camera") viewer.start();
+    const syncMobileViewer = view => {
+      dvr.setEmbedded(view === "recordings");
+      if (view === "camera") viewer.start();
+      else if (view === "recordings") viewer.start(true);
       else viewer.stop();
-    });
+    };
+    document.addEventListener("hs-mobile-view-change", event => syncMobileViewer(event.detail?.view));
+    // Niektóre instalacje przywracają zakładkę przed ukończeniem logowania.
+    if (document.body.dataset.mobileView === "recordings") syncMobileViewer("recordings");
     document.addEventListener("hs-mobile-home-preview", event => {
       if (document.body.dataset.mobileView!=="home" || $("app").hidden) return;
       if (event.detail?.active === true) viewer.start();
@@ -2524,7 +2538,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "295";
+  const SERVICE_WORKER_BUILD = "296";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{

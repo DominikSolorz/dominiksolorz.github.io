@@ -24,7 +24,7 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     const relative=decodeURIComponent(new URL(route.request().url()).pathname.slice('/kamera/'.length))||'index.html';
     const file=path.join(root,'kamera',relative);
     // Browser regression only: feed the receiver an isolated, generated stream.
-    if(relative==='app.js' && fs.existsSync(file))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.__fixtureSetListening = setListeningAvailable;'});
+    if(relative==='app.js' && fs.existsSync(file))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.__fixtureSetListening = setListeningAvailable; window.__fixtureAttachArchive = channel => recClient.attach(channel);'});
     return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:'Missing asset'});
    });
    // The public login link first opens Neon. Keep this brief logged-out
@@ -244,6 +244,76 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.equal(await page.locator('#hsPhoneLiveTile').getAttribute('aria-pressed'),'false');
    assert.equal(await stop.isVisible(),false);
    assert.equal(await page.locator('#hsHomeSound').isVisible(),false,'Sound controls close with the viewer');
+   if((width===390||width===844)&&!process.env.HS_REAL_MOBILE_LIVE){
+    // Inject only an isolated recording channel. All DVR UI and seeking are production code.
+    await page.locator('.hsTabBar [data-hs-tab="recordings"]').click();
+    const stage=page.locator('.archivePlaybackStage');
+    await stage.waitFor({state:'visible'});
+    assert.equal(await stage.locator('.dvrPreviewHint').isVisible(),true,'The recording player is visible before a file is opened');
+    assert.equal(await page.locator('#hsHomeLiveVideo').evaluate(el=>el.srcObject),null,'Archive does not open the live camera');
+    await page.evaluate(async()=>{
+     const blob=await (await fetch('assets/demo-monitoringu.mp4')).blob();
+     const bytes=await blob.arrayBuffer();
+     const oldDay=new Date();oldDay.setDate(oldDay.getDate()-4);
+     const start=oldDay.setHours(0,0,10,0), savedKey=oldDay.toLocaleDateString('sv-SE');
+     window.__fixtureSavedDay=savedKey;
+     const f={name:'fixture.mp4',start,end:start+8000,size:blob.size,type:'video/mp4'};
+     window.__fixtureArchiveGets=0;
+     const channel={readyState:'open',send(request){
+      const {id,op,day}=JSON.parse(request);
+      queueMicrotask(()=>{
+       const emit=data=>this.onmessage({data:typeof data==='string'?data:JSON.stringify(data)});
+       if(op==='days')emit({id,data:[{day:savedKey,count:1}]});
+       else if(op==='list')emit({id,data:{now:Date.now(),files:day===savedKey?[f]:[]}});
+       else if(op==='get'){
+        window.__fixtureArchiveGets++;
+        emit({id,file:{size:bytes.byteLength,type:'video/mp4',meta:f}});
+        this.onmessage({data:bytes});
+       }
+      });
+     }};
+     window.__fixtureAttachArchive(channel);
+    });
+    const savedDays=page.getByRole('combobox',{name:'Dni z zapisanymi nagraniami'});
+    await savedDays.waitFor({state:'visible'});
+    await savedDays.selectOption(await page.evaluate(()=>window.__fixtureSavedDay));
+    await page.getByRole('button',{name:/Odtwórz nagranie 00:00:10/}).click();
+    const slider=page.getByRole('slider',{name:'Przewiń nagranie'});
+    await slider.waitFor({state:'visible'});
+    assert.equal(await stage.locator('video').isVisible(),true,'The archive displays the selected video');
+    const chosen=async second=>{
+     await slider.evaluate((input,second)=>{input.value=String(second);input.dispatchEvent(new Event('input',{bubbles:true}));},second);
+     await page.waitForFunction(second=>{const el=document.querySelector('.archivePlaybackStage video');return el.paused&&!el.seeking&&Math.abs(el.currentTime-second)<.1;},second);
+     return stage.locator('video').evaluate(video=>{
+      const c=document.createElement('canvas');c.width=32;c.height=18;
+      c.getContext('2d').drawImage(video,0,0,32,18);
+      return c.toDataURL();
+     });
+    };
+    const earlier=await chosen(1), later=await chosen(5);
+    assert.notEqual(earlier,later,'The visible decoded frame changes, not just the timestamp');
+    const bubble=page.locator('.dvrScrubPreview[data-ready="true"]');
+    await bubble.waitFor({state:'visible'});
+    assert.equal((await bubble.locator('.dvrScrubStamp').textContent()).trim(),'00:00:15');
+    assert.ok(await bubble.locator('canvas').evaluate(canvas=>!!canvas.getContext('2d').getImageData(80,45,1,1).data[3]),'Thumbnail contains decoded image');
+    await page.getByRole('button',{name:'Pełny ekran',exact:true}).click();
+    const modal=page.getByRole('dialog',{name:'Nagranie na pełnym ekranie'});
+    await modal.waitFor({state:'visible'});
+    assert.equal(await modal.getByRole('slider',{name:'Przewiń nagranie'}).isVisible(),true);
+    assert.equal(await modal.locator('video').isVisible(),true);
+    await chosen(3);
+    await modal.getByRole('button',{name:'Zamknij pełny ekran'}).click();
+    assert.equal(await modal.isVisible(),false);
+    assert.equal(await stage.locator('video').isVisible(),true);
+    await chosen(5);
+    assert.equal((await slider.getAttribute('aria-valuetext')),'00:00:15');
+    await page.getByRole('button',{name:'Cofnij o sekundę'}).click();
+    await page.waitForFunction(()=>Math.abs(document.querySelector('.archivePlaybackStage video').currentTime-4)<.1);
+    assert.equal(await page.evaluate(()=>window.__fixtureArchiveGets),1,'Scrubbing never downloads the same file again');
+    await page.locator('.hsTabBar [data-hs-tab="home"]').click();
+    assert.equal(await stage.isVisible(),false,'Leaving recordings closes the player');
+    assert.equal(await stage.locator('video').getAttribute('src'),null,'Leaving recordings releases the private clip');
+   }
    if(width===390&&!process.env.HS_REAL_MOBILE_LIVE)assert.equal(await page.evaluate(()=>window.__fixtureMicTrack.readyState),'ended','Stopping preview releases the microphone');
    assert.equal(await page.locator('.hsTabBar').isVisible(),true,'Tablet and phone both keep bottom navigation');
    assert.equal((await page.locator('.hsTabBar [data-hs-tab="home"]').textContent()).trim(),'Monitoring');
