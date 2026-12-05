@@ -166,7 +166,9 @@ if (desktopRequested) {
     secondary.append(summary);
     const tools = document.createElement("div");
     tools.className = "desktopMoreTools";
-    for (const selector of ['[data-hs-go="map"]', '[data-hs-go="schedule"]', '[data-desktop-view="diagnostics"]', '[data-hs-go="ctrl"]']) {
+    nav.querySelector('[data-hs-go="schedule"]')?.remove();
+    nav.querySelector('[data-hs-go="ctrl"]')?.remove();
+    for (const selector of ['[data-hs-go="map"]', '[data-desktop-view="diagnostics"]']) {
       const shortcut = nav.querySelector(selector);
       shortcut.title = shortcut.querySelector("b").textContent;
       tools.append(shortcut);
@@ -667,9 +669,9 @@ if (desktopRequested) {
   settingsControls.append(deviceManager);
   // Stały właściciel kontrolek. Zmiana ekranu nie zatrzymuje strumienia.
   const controlsScreen = document.createElement("section");
-  controlsScreen.className = "desktopControlsScreen";
+  controlsScreen.className = windowsPanel ? "desktopControlsScreen desktopCameraRoom" : "desktopControlsScreen";
   controlsScreen.hidden = true;
-  controlsScreen.innerHTML = '<header><p class="desktopEyebrow">CENTRUM STEROWANIA</p><h2>Transmisja i nagrywanie</h2><p>Stop kończy zapis, ale pozostawia kamerę na żywo. Pełne wyłączenie jest osobnym trybem.</p></header>';
+  controlsScreen.innerHTML = '<header><p class="desktopEyebrow">KAMERY</p><h2>Transmisja i nagrywanie</h2><p>Stop kończy zapis, ale pozostawia kamerę na żywo. Pełne wyłączenie jest osobnym trybem.</p></header>';
   context.insertAdjacentElement("afterend", controlsScreen);
   if (ctrlBar) controlsScreen.append(ctrlBar);
   if (lockedControls) controlsScreen.append(lockedControls);
@@ -687,7 +689,13 @@ if (desktopRequested) {
   previewCaption.append(previewTitle,previewFormat);
   controlPreview.append(previewVideo,previewEmpty,previewCaption);
   const controlDeviceDock=document.createElement("aside");controlDeviceDock.className="controlDeviceDock";
-  if ($("modeCard")) controlDeviceDock.append($("modeCard"));
+  if ($("modeCard")) {
+    if (windowsPanel) {
+      $("modeCard").setAttribute("aria-label", "Tryb pracy kamery");
+      $("modeCard").querySelector("h2").textContent = "Tryb pracy";
+    }
+    controlDeviceDock.append($("modeCard"));
+  }
   controlWorkspace.append(controlPreview,controlDeviceDock);controlsScreen.querySelector("header").after(controlWorkspace);
   mirrorLivePreview($("video"),previewVideo,previewEmpty);
   controlDock.hidden = true;
@@ -852,13 +860,13 @@ if (desktopRequested) {
     context.querySelector(".desktopContextActions").hidden = view !== "live";
     // Pulpit ma być roboczy: kamera, zdarzenia i oś czasu — bez dodatkowych
     // kart diagnostycznych pod spodem. Ich dane są w module Diagnostyka.
-    summary.hidden = view !== "controls";
+    summary.hidden = windowsPanel || view !== "controls";
     if (view === "live" && $("dvrCard")?.parentElement !== timelineDock) timelineDock.append($("dvrCard"));
     if (view === "live") $("dvrCard").hidden = false;
     if (view === "archive" && $("dvrCard")?.parentElement !== main) main?.prepend($("dvrCard"));
     const labels = {
       live: ["Pulpit", "Monitoring domu", "Twój inteligentny system monitoringu i ochrony domu."],
-      controls: ["Kamery", "Kamery i sterowanie", "Wybór kamery, tryb pracy, start i zatrzymanie zapisu."],
+      controls: ["Kamery", "Kamery", "Podgląd, zapis i urządzenia w jednym miejscu."],
       events: ["Zdarzenia", "Zdarzenia", "Wykrycia ruchu i dźwięku. Transmisja i zapis działają dalej."],
       archive: ["Archiwum", "Nagrania DVR", "Odtwarzanie zapisanych nagrań i miejsce zapisu."],
       settings: ["Ustawienia", "Ustawienia", "Konfiguracja kamery, nagrań, wykrywania i dostępu."],

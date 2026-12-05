@@ -3944,6 +3944,36 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopSettings
   html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopControlsScreen .controlDeviceDock{grid-column:2!important;grid-row:2 / span 2!important}
   html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .desktopControlsScreen #ctrlBar{grid-column:1!important;grid-row:3!important}
 }
+/* Windows / Kamery: akcje nagrywania nad podglądem, urządzenia obok. */
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom:not([hidden]){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(218px,280px)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
+  gap:12px!important;
+  align-items:start;
+}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .controlWorkspace{display:contents!important}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .controlPreview{
+  grid-column:1!important;grid-row:2!important;align-self:start;
+  width:100%;aspect-ratio:16/9;min-height:0!important;height:auto!important;max-height:max(220px,calc(100dvh - 260px));
+}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .controlDeviceDock{
+  grid-column:2!important;grid-row:2!important;align-self:start;gap:12px;
+}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom #ctrlBar{
+  grid-column:1/-1!important;grid-row:1!important;margin:0;
+}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .desktopControlLocked{grid-column:1/-1;grid-row:1}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .modeList{align-items:stretch}
+html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom #modeCard .modeBtn{min-height:50px}
+@media (max-width:980px){
+  html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom:not([hidden]){
+    grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;
+  }
+  html.desktopMode[data-client-runtime="windows"]:not(.policeCommand):not(.usMilitary) body #app .desktopCameraRoom .controlDeviceDock{
+    grid-column:1!important;grid-row:3!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));
+  }
+}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .eventWorkspaceDetail{background:var(--pl-panel)!important;border:1px solid var(--pl-line2)!important;border-radius:var(--pl-radius-sm)!important;color:var(--pl-text)!important}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body #app .eventWorkspaceDetail p{color:var(--pl-muted)!important}
 /* =====================================================================
@@ -5649,7 +5679,7 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 
 /* Profil w stopce bocznego paska Windows. Popover pozostaje dostępny po zwinięciu paska. */
 .desktopMode .desktopAccountMoved,.desktopMode .desktopNav [data-hs-go="account"][hidden]{display:none!important}
-html[data-client-runtime="windows"].desktopMode body .desktopSidebar.desktopWindowsSidebar{position:fixed;inset:0 auto 0 0;height:auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0 10px!important;gap:4px}
+html.desktopMode[data-client-runtime="windows"] body .desktopSidebar.desktopWindowsSidebar{position:fixed;inset:0 auto 0 0;height:auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0 10px!important;gap:4px}
 .desktopRailScroll{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding-block:2px}
 .desktopRailFooter{flex:none;display:grid;min-width:0;gap:4px;padding-block:6px;border-top:1px solid var(--hs-line,#39363b)}
 .desktopProfileDock{min-width:0;color:var(--hs-text,#fafafa)}
@@ -5713,8 +5743,8 @@ html.desktopMode body #stage.desktopWindowsStage .desktopStageTools .face-local-
 html.desktopMode body #stage.desktopWindowsStage .desktopStageTools #audioHud{flex-wrap:wrap;padding:4px}
 html.desktopMode body #stage.desktopWindowsStage #audioHud #soundBtn::after{content:none!important}
 @media(prefers-reduced-motion:no-preference){
-  html[data-client-runtime="windows"].desktopMode body .desktopSidebar{transition:width 160ms ease-out}
-  html[data-client-runtime="windows"].desktopMode body :is(.desktopQuickSearch,.desktopProfileMenu):popover-open{animation:desktopPanelReveal 140ms ease-out}
+  html.desktopMode[data-client-runtime="windows"] body .desktopSidebar{transition:width 160ms ease-out}
+  html.desktopMode[data-client-runtime="windows"] body :is(.desktopQuickSearch,.desktopProfileMenu):popover-open{animation:desktopPanelReveal 140ms ease-out}
   @keyframes desktopPanelReveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }
 

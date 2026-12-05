@@ -37,6 +37,23 @@ assert.equal((await wheel('video',-100,{ctrlKey:true})).handled,false);
 assert.equal((await wheel('video',-100,{archive:true})).handled,false);
 await page.locator('[data-desktop-view="controls"]').click();
 
+const cameraNav=page.locator('.desktopSidebar [data-desktop-view="controls"]');
+assert.equal(await cameraNav.count(),1);
+assert.equal(await cameraNav.getAttribute('aria-label'),'Kamery');
+assert.equal(await page.locator('.desktopSidebar [data-hs-go="schedule"],.desktopSidebar [data-hs-go="ctrl"]').count(),0);
+assert.equal(await page.locator('.desktopContext h1').innerText(),'Kamery');
+for(const [width,height] of [[1440,900],[1024,700],[820,650]]){
+  await page.setViewportSize({width,height});
+  const rects=await page.evaluate(()=>{
+    const box=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width};};
+    return {bar:box('#ctrlBar'),preview:box('.controlPreview'),device:box('.controlDeviceDock'),same:document.querySelector('.controlPreview video').srcObject===document.getElementById('video').srcObject};
+  });
+  assert.ok(rects.bar.width>0 && rects.bar.bottom <= rects.preview.top+1,JSON.stringify(rects));
+  assert.ok(width>980 ? rects.preview.right <= rects.device.left+1 : rects.preview.bottom <= rects.device.top+1,JSON.stringify(rects));
+  assert.equal(rects.same,true);
+}
+await page.setViewportSize({width:1440,height:1000});
+
 const send=state=>page.evaluate(state=>window.replyUpdate({type:'desktop.update.state',installedVersion:'1.4.75',...state}),state);
 for(const state of [{status:'none'},{status:'checking',hasUpdate:false},{status:'current',hasUpdate:false},{status:'error',hasUpdate:false},{status:'available',version:'1.4.75'},{status:'available',version:'1.4.74'}]){
  await send(state);assert.equal(await page.locator('#desktopUpdateNotice').isVisible(),false,JSON.stringify(state));
@@ -172,6 +189,8 @@ const scrolled=(await page.locator('.desktopBrandedTopbar').boundingBox()).y;
 assert.ok(scrolled<beforeScroll-80,JSON.stringify({beforeScroll,scrolled}));
 await page.evaluate(()=>document.dispatchEvent(new CustomEvent("hs-open-program-settings",{cancelable:true})));
 await page.locator('.desktopSettingsScreen').waitFor({state:'visible'});
+await page.locator('[data-settings-group="recording"]').click();
+assert.equal(await page.locator('#recordPlan').isVisible(),true,'Harmonogram is still available from profile settings');
 const groups = {
   picture: ['#ownerLight','#desktopPreviewContrast','#pictureStyle','#gridToggle'],
   sound: ['#ownerMedia','#audioProfilePick'],
