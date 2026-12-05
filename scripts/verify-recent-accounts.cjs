@@ -22,7 +22,6 @@ const assert = require('node:assert/strict');
           })),
         }));
       });
-      let payload = null;
       await page.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.hostname === 'esm.sh' && url.pathname.includes('@neon/neon-js')) {
@@ -38,21 +37,6 @@ const assert = require('node:assert/strict');
               }};
             }` });
         }
-        if (url.hostname.includes('.neonauth.')) {
-          const headers = {
-            'access-control-allow-origin': 'https://example.test',
-            'access-control-allow-credentials': 'true',
-            'access-control-allow-headers': 'content-type',
-            'access-control-allow-methods': 'POST, OPTIONS',
-          };
-          if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-          if (url.pathname.endsWith('/sign-in/social') && route.request().method() === 'POST') {
-            payload = route.request().postDataJSON();
-            // Cancel before navigation to keep this synthetic login screen open.
-            return route.fulfill({ status: 400, headers, body: '{}' });
-          }
-          return route.abort();
-        }
         if (url.hostname !== 'example.test' || !url.pathname.startsWith('/kamera/')) return route.abort();
         const file = join(__dirname, '..', url.pathname);
         return existsSync(file) ? route.fulfill({ path: file }) : route.abort();
@@ -62,10 +46,9 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#publicHome').isVisible(), false);
       assert.equal(await page.locator('#app').isVisible(), false);
       await click(page, 'first@example.test');
-      await page.locator('#authMessage').filter({ hasText: 'Nie udało się' }).waitFor();
-      assert.equal(payload.loginHint, 'first@example.test');
-      assert.equal(payload.provider, 'google');
-      assert.equal(payload.callbackURL, 'https://dominiksolorz.github.io/kamera/panel.html?auth=login&konto=neon');
+      await page.waitForFunction(() => window.fixtureOAuth?.provider === 'google');
+      const selected = await page.evaluate(() => JSON.parse(sessionStorage.getItem('hs-google-choice-v1')));
+      assert.equal(selected.email, 'first@example.test');
       assert.equal(await page.locator('#lock').isVisible(), false, 'Picking a hint is not signing in');
       await click(page, 'Wróć do zapisanych kont');
       await click(page, 'Usuń konto first@example.test z listy');

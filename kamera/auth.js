@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
-import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization } from './desktop-oauth.mjs?v=4';
+import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization } from './desktop-oauth.mjs?v=3';
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
 import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
 
@@ -29,6 +29,20 @@ const section = name => {
 };
 const savedAccounts = recentAccounts(() => window.localStorage, usesNeonAccounts ? "neon" : "supabase");
 let accountChoice = "";
+const GOOGLE_CHOICE = "hs-google-choice-v1";
+function saveGoogleChoice(email = "") {
+  try {
+    if (email) sessionStorage.setItem(GOOGLE_CHOICE, JSON.stringify({ email, at: Date.now() }));
+    else sessionStorage.removeItem(GOOGLE_CHOICE);
+  } catch { /* Google still verifies the account without local storage. */ }
+}
+function requestedGoogleEmail() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(GOOGLE_CHOICE) || "null");
+    const age = Date.now() - saved?.at;
+    return age >= 0 && age < 600000 && typeof saved.email === "string" ? saved.email : "";
+  } catch { return ""; }
+}
 export function rememberSignedOutAccount(user) {
   const google = usesNeonAccounts || user?.app_metadata?.provider === "google" ||
     (user?.identities?.some(identity => identity.provider === "google") &&
@@ -81,6 +95,7 @@ function showLogin() {
 }
 $("recentAccountOther")?.addEventListener("click", () => {
   accountChoice = "other";
+  saveGoogleChoice();
   const form = $("loginForm");
   if (form) form.reset();
   section("login");
@@ -117,6 +132,7 @@ async function signInWithGoogle(email = "") {
     message("Zaktualizuj HOME SECURITY Desktop, aby zalogować się przez Google.", true);
     return;
   }
+  saveGoogleChoice(email);
   googleLoginPending = true;
   googleLoginController = new AbortController();
   const button = $("googleLoginBtn"), cancel = $("cancelGoogleLogin");
@@ -126,7 +142,7 @@ async function signInWithGoogle(email = "") {
   try {
     if (native && usesNeonAccounts) {
       const signal = googleLoginController.signal;
-      const authorizeUrl = await beginDesktopNeonAuthorization({ signal, email });
+      const authorizeUrl = await beginDesktopNeonAuthorization({ signal });
       const verifier = await desktopNeonVerifier(authorizeUrl, { signal });
       const url = new URL(location.href);
       url.searchParams.set("neon_auth_session_verifier", verifier);
@@ -142,15 +158,6 @@ async function signInWithGoogle(email = "") {
       await continueWithSession();
       return;
     }
-    if (email && usesNeonAccounts) {
-      // The Supabase-compatible Neon SDK drops queryParams. Use the same
-      // validated Neon handoff as Windows to send Better Auth's Google hint.
-      const authorizeUrl = await beginDesktopNeonAuthorization({
-        signal: googleLoginController.signal, email, browser: true,
-      });
-      location.assign(authorizeUrl);
-      return;
-    }
     const { data, error } = await accountClient.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callbackUrl(), scopes: "openid email profile", queryParams: email && !native ? { login_hint: email } : { prompt: "select_account" }, skipBrowserRedirect: native },
@@ -163,7 +170,7 @@ async function signInWithGoogle(email = "") {
       if (!result.data?.user || !result.data?.session) throw new Error('Nie potwierdzono sesji konta Google.');
       await continueWithSession(result.data.user);
     }
-  } catch (error) { message(explainAuthError(error), true); }
+  } catch (error) { saveGoogleChoice(); message(explainAuthError(error), true); }
   finally {
     googleLoginPending = false;
     googleLoginController = null;
@@ -294,6 +301,16 @@ async function continueWithSession(signedInUser = null) {
     message("");
     return;
   }
+  const expectedEmail = requestedGoogleEmail();
+  if (expectedEmail && expectedEmail.toLowerCase() !== (user.email || "").toLowerCase()) {
+    const { error } = await accountClient.auth.signOut({ scope: "local" });
+    if (error) throw error;
+    saveGoogleChoice();
+    showLogin();
+    message("Google potwierdził inne konto. Wybierz właściwe konto w Google lub użyj opcji „Użyj innego konta”.", true);
+    return;
+  }
+  saveGoogleChoice();
   const profile = await profileFor(user);
   const missingProfile = !profile || !profile.first_name || !profile.last_name || !profile.address_line || !profile.postal_code;
   const missingConsent = !profile?.privacy_accepted_at || !profile?.terms_accepted_at;
@@ -346,6 +363,7 @@ $("loginForm")?.addEventListener("submit", async event => {
   const submit = form.querySelector('[type="submit"]');
   if (submit?.disabled) return;
   if (submit) submit.disabled = true;
+  saveGoogleChoice();
   message("Sprawdzam dane logowania…");
   try {
     const { data, error } = await accountClient.auth.signInWithPassword({ email: clean(form.email.value), password: form.password.value });

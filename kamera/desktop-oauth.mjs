@@ -44,7 +44,7 @@ export function validNeonAuthorizeUrl(value) {
   } catch { return false; }
 }
 
-export async function beginDesktopNeonAuthorization({ signal, fetchRequest = fetch, email = "", browser = false } = {}) {
+export async function beginDesktopNeonAuthorization({ signal, fetchRequest = fetch } = {}) {
   // Neon stores the session challenge in the initiating browser context.
   // Request the authorization URL before opening the external browser so the
   // WebView that redeems the callback already holds that challenge.
@@ -53,12 +53,7 @@ export async function beginDesktopNeonAuthorization({ signal, fetchRequest = fet
     credentials: 'include',
     redirect: 'error',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      provider: 'google',
-      callbackURL: browser ? ACCOUNT_RETURN + 'panel.html?auth=login&konto=neon' : neonDesktopReturn,
-      disableRedirect: true,
-      ...(email ? { loginHint: email } : {}),
-    }),
+    body: JSON.stringify({ provider: 'google', callbackURL: neonDesktopReturn, disableRedirect: true }),
     signal,
   });
   if (!response.ok) throw new Error('Nie udało się rozpocząć logowania Google w Neon.');
