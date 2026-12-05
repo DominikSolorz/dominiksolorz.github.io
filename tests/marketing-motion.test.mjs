@@ -64,12 +64,15 @@ test('scroll progress, active nav and back-to-top work in reduced-motion mode',a
 });
 
 test('all marketing pages load the motion styles and script, including the panel public entry',async()=>{
- const paths=['kamera/panel.html','kamera/o-systemie.html','kamera/galeria.html','kamera/pomoc.html',
+ const paths=['kamera/panel.html','kamera/index.html','kamera/o-systemie.html','kamera/galeria.html','kamera/pomoc.html',
    'kamera/blog/index.html','kamera/blog/pierwsze-uruchomienie.html',
    'kamera/blog/zapis-lokalny-i-drive.html','kamera/blog/diagnostyka-monitoringu.html'];
  for(const path of paths){
    const html=await read(path),prefix=path.includes('/blog/')?'../':'';
-   assert.ok(html.includes('href="'+prefix+'marketing-motion.css?v=3"'),path);
+   const isPublicHome=path==='kamera/index.html'||path==='kamera/o-systemie.html';
+   const cssVersion=isPublicHome?4:3;
+   assert.ok(html.includes('href="'+prefix+'marketing-motion.css?v='+cssVersion+'"'),path);
+   assert.equal(html.includes('marketing-book.mjs?v=1'),isPublicHome,path);
    assert.ok(html.includes('src="'+prefix+'marketing-motion.mjs?v=3"'),path);
    assert.equal((html.match(/marketing-motion\.mjs\?v=3/g)||[]).length,1,path);
  }
