@@ -37,8 +37,8 @@ const AMENITY = {
 
 export function describeLocationError(error) {
   switch (error?.code) {
-    case 1: return 'Brak zgody przeglądarki na lokalizację. Zezwól na nią w ustawieniach witryny i spróbuj ponownie.';
-    case 2: return 'Nie udało się ustalić lokalizacji. Sprawdź GPS lub połączenie i spróbuj ponownie.';
+    case 1: return 'Brak zgody na lokalizację. Sprawdź uprawnienia witryny lub aplikacji oraz dostęp do lokalizacji w ustawieniach urządzenia.';
+    case 2: return 'Nie udało się ustalić lokalizacji. Sprawdź usługi lokalizacji urządzenia i połączenie, potem spróbuj ponownie.';
     case 3: return 'Ustalanie lokalizacji trwało zbyt długo. Spróbuj ponownie.';
     default: return 'Lokalizacja jest niedostępna na tym urządzeniu.';
   }
@@ -47,6 +47,22 @@ export function describeLocationError(error) {
 export function validCoordinates(lat, lon) {
   return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
 }
+
+// System/network location often works on a PC without GPS. Keep the consent boundary.
+export async function getInitialLocation(requestFix, isCurrent = () => true) {
+  const request = async (enableHighAccuracy, timeout) => {
+    const position = await requestFix({ enableHighAccuracy, timeout, maximumAge:0 });
+    if (!validCoordinates(position?.coords?.latitude, position?.coords?.longitude))
+      throw Object.assign(new Error("Niepoprawna pozycja"),{code:2});
+    return position;
+  };
+  try { return await request(false, 7000); }
+  catch (error) {
+    if (!isCurrent() || ![2,3].includes(error?.code)) throw error;
+    return request(true, 15000);
+  }
+}
+const accuracyRadius = value => Number.isFinite(value) && value >= 0 ? value : 0;
 
 export function distanceMeters(lat1, lon1, lat2, lon2) {
   const rad = d => d * Math.PI / 180;
@@ -401,12 +417,12 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
     here = { lat: latitude, lon: longitude };
     L.Icon.Default.imagePath = LEAFLET_IMAGES;
     canvas.hidden = tools.hidden = attribution.hidden = false;
-    map = L.map(canvas, { attributionControl: false }).setView([latitude, longitude], 17);
+    map = L.map(canvas, { attributionControl: false }).setView([latitude, longitude], acc > 3000 ? 11 : acc > 800 ? 13 : acc > 100 ? 15 : 17);
     // Lista wyników zmienia wysokość mapy — Leaflet musi przeliczyć rozmiar.
     if (typeof ResizeObserver === 'function') { resizeWatch = new ResizeObserver(() => map?.invalidateSize()); resizeWatch.observe(canvas); }
     L.tileLayer(TILE_URL, { maxZoom: 19, referrerPolicy: 'origin' }).addTo(map);
     markers = L.featureGroup().addTo(map);
-    accuracy = L.circle([latitude, longitude], { radius: Math.min(acc || 30, 500), color: '#1de9e0', weight: 1, fillOpacity: 0.1 }).addTo(map);
+    accuracy = L.circle([latitude, longitude], { radius: accuracyRadius(acc), color: '#1de9e0', weight: 1, fillOpacity: 0.1 }).addTo(map);
     me = L.circleMarker([latitude, longitude], { radius: 8, color: '#fff', weight: 2, fillColor: '#1de9e0', fillOpacity: 1 }).addTo(map);
     map.on('dragstart', () => { follow = false; syncFollow(); });
     setTimeout(() => map?.invalidateSize(), 50);
@@ -474,13 +490,13 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
       if (!validCoordinates(la, lo)) return;
       here = { lat: la, lon: lo };
       me.setLatLng([la, lo]);
-      accuracy.setLatLng([la, lo]).setRadius(Math.min(ac || 30, 500));
+      accuracy.setLatLng([la, lo]).setRadius(accuracyRadius(ac));
       saveHere(la, lo, ac);
       paintMonitoringPoint(la, lo);
       if (follow) map.setView([la, lo], map.getZoom(), { animate: true });
     }, error => {
-      if (current === session) text.textContent = describeLocationError(error);
-    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 });
+      if (current === session) text.textContent = `Pokazuję ostatnią pozycję. ${describeLocationError(error)}`;
+    }, { enableHighAccuracy: !monitoringStatus, timeout: 20000, maximumAge: 5000 });
 
     followBtn.onclick = () => {
       follow = !follow;
@@ -601,7 +617,7 @@ export function mountLocationMap({ geolocation = globalThis.navigator?.geolocati
     text.textContent = 'Pobieram lokalizację…';
     Promise.all([
       loadLeaflet(doc),
-      new Promise((resolve, reject) => geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }))
+      getInitialLocation(options => new Promise((resolve, reject) => geolocation.getCurrentPosition(resolve, reject, options)), () => current === session && dialog.open)
     ]).then(([L, position]) => {
       if (current === session) startMap(L, position, current);
     }).catch(error => {

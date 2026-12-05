@@ -544,7 +544,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   function finishDecodedSeek() {
     const decoded=decodingSeek;
     decodingSeek=null;
-    if(decoded!==null && previewWanted)showScrubPreview(playback.currentTime,true);
+    if(decoded!==null && previewWanted && pendingSeek===decoded)showScrubPreview(playback.currentTime,true);
     if(decoded!==null && pendingSeek===decoded)pendingSeek=null;
     updateClip();
     if(playing && !dragging){cursor=playing.start+playback.currentTime*1000;draw();}
@@ -556,7 +556,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     pendingSeek = Math.max(0, Math.min(seconds, Math.max(0, playback.duration - .04)));
     clipSlider.value = String(Math.round(pendingSeek));
     showClipTime(pendingSeek);
-    if(preview && (!previewWanted || scrubPreview.hidden))showScrubPreview(pendingSeek,false);
+    if(preview)showScrubPreview(pendingSeek,false);
     queueScrubSeek();
   }
   clipSlider.addEventListener("input", () => scrubTo(Number(clipSlider.value)));
@@ -605,11 +605,19 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       if (playback.src) URL.revokeObjectURL(playback.src);
       playback.src = URL.createObjectURL(blob);
       showPlayback(true);
-      await new Promise(resolve => {
+      await new Promise((resolve,reject) => {
+        if (playback.error) return reject(new Error("Przeglądarka nie może otworzyć tego pliku."));
         if (playback.readyState >= 1) return resolve();
-        const done = () => { clearTimeout(timer); playback.removeEventListener("loadedmetadata", done); resolve(); };
-        const timer = setTimeout(done, 3500);
-        playback.addEventListener("loadedmetadata", done, {once:true});
+        function clean() {
+          clearTimeout(timer);
+          playback.removeEventListener("loadedmetadata",ready);
+          playback.removeEventListener("error",failed);
+        }
+        function ready() { clean(); resolve(); }
+        function failed() { clean(); reject(new Error("Przeglądarka nie może otworzyć tego pliku.")); }
+        const timer=setTimeout(()=>{clean();reject(new Error("Plik pobrano, ale nie można odczytać długości nagrania."));},12000);
+        playback.addEventListener("loadedmetadata",ready,{once:true});
+        playback.addEventListener("error",failed,{once:true});
       });
       if (revision !== playRevision) return;
       if(playback.error)throw Error("Przeglądarka nie może otworzyć tego pliku.");

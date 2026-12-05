@@ -1,4 +1,4 @@
-import { validRewindFrame } from "./core/live-rewind.mjs?v=1";
+import { validRewindFrame } from "./core/live-rewind.mjs?v=2";
 const make=(tag,props={})=>Object.assign(document.createElement(tag),props);
 const stamp=at=>new Date(at*1000).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
 export function mountLiveRewind({ target, read, onReview = () => {}, onArchive = null }) {
@@ -23,7 +23,7 @@ export function mountLiveRewind({ target, read, onReview = () => {}, onArchive =
   }
   function reviewStart(){
     if(review)return;
-    review=true;target.classList.add("hsReviewing");cover.hidden=false;paint();onReview(true);
+    review=true;target.classList.add("hsReviewing");paint();onReview(true);
   }
   function close(){
     if(!review)return;
@@ -45,7 +45,7 @@ export function mountLiveRewind({ target, read, onReview = () => {}, onArchive =
           lastRequest=Date.now();
           const answer=await read(at);
           if(!live||id!==serial)continue;
-          if(answer?.empty){usable=false;input.disabled=true;paint();status.textContent="Czekam na pierwsze sekundy aktywnego nagrania.";continue;}
+          if(answer?.empty){usable=false;input.disabled=true;paint();picture.hidden=true;cover.hidden=true;status.textContent="Czekam na pierwsze sekundy aktywnego nagrania. Poniżej jest obraz na żywo.";continue;}
           if(!Number.isSafeInteger(answer?.from)||!Number.isSafeInteger(answer?.to)||answer.from>=answer.to){
             if(answer?.from===answer?.to&&Number.isSafeInteger(answer?.to)){usable=false;paint();continue;}
             throw Error("Nie potwierdzono klatek.");
@@ -58,14 +58,14 @@ export function mountLiveRewind({ target, read, onReview = () => {}, onArchive =
             continue;
           }
           if(answer.at!==at||!validRewindFrame(answer.image)){
-            picture.hidden=true;picture.removeAttribute("src");
-            status.textContent="Nie ma klatki z tej sekundy.";continue;
+            picture.hidden=true;cover.hidden=true;picture.removeAttribute("src");
+            status.textContent="Brak klatki z tej sekundy. Pokazuję obraz na żywo.";continue;
           }
-          picture.src=answer.image;picture.hidden=false;label.textContent=stamp(at);status.textContent="";
+          picture.src=answer.image;picture.hidden=false;cover.hidden=false;label.textContent=stamp(at);status.textContent="";
         }catch(error){
           if(!live||id!==serial)continue;
           if(at===null){usable=false;input.disabled=true;paint();}
-          if(review)status.textContent=error?.message||"Nie udało się połączyć z buforem kamery.";
+          if(review){picture.hidden=true;cover.hidden=true;status.textContent=(error?.message||"Nie udało się połączyć z buforem kamery.")+" Pokazuję obraz na żywo.";}
           else toggle.title=error?.message||"Bufor nie jest gotowy";
         }
       }
@@ -83,7 +83,7 @@ export function mountLiveRewind({ target, read, onReview = () => {}, onArchive =
     label.textContent=stamp(at);
     input.setAttribute("aria-valuetext",stamp(at));
     input.style.setProperty("--hs-rewind-progress",`${100*(at-Number(input.min))/Math.max(1,Number(input.max)-Number(input.min))}%`);
-    picture.hidden=true;picture.removeAttribute("src");status.textContent="Wczytuję klatkę…";request(at);
+    status.textContent="Wczytuję klatkę…";request(at);
   });
   goLive.addEventListener("click",close);
   goArchive.addEventListener("click",()=>{close();onArchive?.();});
