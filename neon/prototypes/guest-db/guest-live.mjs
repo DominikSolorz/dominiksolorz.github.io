@@ -1,6 +1,6 @@
 // Run on the trusted transmitter. Only give this guard a dedicated guest peer,
 // never the recorder, the camera stream, or the owner's peer.
-export function guardGuestPeer({peer,grant,readAccess,pollMs=1000,timeoutMs=2000,now=Date.now,onClosed=()=>{}}){
+export function guardGuestPeer({peer,grant,readAccess,pollMs=1000,timeoutMs=2000,now=Date.now,onClosed=()=>{},onInitialAccess=()=>{}}){
   if(typeof peer?.close!=='function' || typeof readAccess!=='function' ||
      !Number.isInteger(pollMs)||pollMs<10||pollMs>5000 ||
      !Number.isInteger(timeoutMs)||timeoutMs<10||timeoutMs>5000 ||
@@ -9,7 +9,7 @@ export function guardGuestPeer({peer,grant,readAccess,pollMs=1000,timeoutMs=2000
   }
   const exact=Object.freeze({id:grant.id,recipient:grant.recipient,camera:grant.camera});
   let closed=false;
-  let polling, expiry, pending, cutoff;
+  let polling, expiry, pending, cutoff, media;
   function stop(reason='closed'){
     if(closed)return;
     closed=true;
@@ -42,6 +42,12 @@ export function guardGuestPeer({peer,grant,readAccess,pollMs=1000,timeoutMs=2000
         return false;
       }
       // Never let an existing peer outlive the deadline first approved for it.
+      const selected={video:current.video===true,audio:current.audio===true};
+      if(media&&(media.video!==selected.video||media.audio!==selected.audio)){
+        stop('permissions_changed');
+        return false;
+      }
+      if(!media){media=selected;onInitialAccess(Object.freeze({...media}));}
       cutoff=Math.min(cutoff??until,until);
       clearTimeout(expiry);
       const scheduleExpiry=()=>{
