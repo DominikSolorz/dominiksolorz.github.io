@@ -43,6 +43,7 @@ const get=async(path,{method='GET'}={})=>{
 };
 const checks=[
   ['o-systemie.html',['id="publicHome"','Wydanie rozwojowe','href="jak-dziala.html"']],
+  ['spis-podstron.html',['id="spis-podstron"','href="polityka-prywatnosci.html"','href="regulamin.html"','data-directory-language']],
   ['przygotowanie.html',['id="przygotowanie"','data-mkt-setup','marketing-start.mjs?v=2']],
   ['jak-dziala.html',['data-hs-legal-book="jak-dziala"','data-hs-book-art','id="w-praktyce"',"media-src 'self' blob:"]],
   ['wymagania.html',['id="specyfikacja"']],
@@ -57,8 +58,8 @@ const checks=[
   ['regulamin.html',['o-systemie.html','Regulamin']],
   ['rodo.html',['o-systemie.html','Informacja RODO']],
   ['panel.html',['name="home-security-build" content="'+expectedBuild+'"','id="authDialog"','id="publicHome"',currentPanelCSS]],
-  ['index.html',['http-equiv="Content-Security-Policy"','require-trusted-types-for','data-source="'+currentMarketingCSS+'"','marketing-navigation.mjs?v=2','name="robots" content="index,follow"','rel="canonical" href="https://dominiksolorz.github.io/kamera/"','data-public-entry','data-desktop-auth-return','data-hs-hero-loader',currentPublicSpeed,currentPublicPicker,'assets/hs-logo.webp']],
-  ['sitemap.xml',['/kamera/galeria.html','/kamera/</loc>']],
+  ['index.html',['href="spis-podstron.html"','http-equiv="Content-Security-Policy"','require-trusted-types-for','data-source="'+currentMarketingCSS+'"','marketing-navigation.mjs?v=2','name="robots" content="index,follow"','rel="canonical" href="https://dominiksolorz.github.io/kamera/"','data-public-entry','data-desktop-auth-return','data-hs-hero-loader',currentPublicSpeed,currentPublicPicker,'assets/hs-logo.webp']],
+  ['sitemap.xml',['/kamera/spis-podstron.html','/kamera/galeria.html','/kamera/</loc>']],
   ['../index.html',['./kamera/','location.replace']]
 ];
 const assets=[
@@ -93,7 +94,7 @@ while(true){
 for(const [path,tokens] of checks){
   const html=await get(path);
   for(const token of tokens)assert.ok(html.includes(token),'Missing '+JSON.stringify(token)+' in '+path);
-  if(path.endsWith('.html')&&!['panel.html','../index.html','polityka-prywatnosci.html','regulamin.html','rodo.html','jak-dziala.html'].includes(path)){
+  if(path.endsWith('.html')&&!['panel.html','../index.html','polityka-prywatnosci.html','regulamin.html','rodo.html','jak-dziala.html','spis-podstron.html'].includes(path)){
     assert.ok(html.includes('home-security-build" content="'+expectedBuild+'"'),'Outdated marketing build on '+path);
     assert.ok(html.includes(currentUpdateModule),'New public update notice is missing from '+path);
   }

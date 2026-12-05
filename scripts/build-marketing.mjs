@@ -1,5 +1,6 @@
 // Compile public, static marketing pages. The private application stays in panel.html.
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {buildSiteDirectory} from './build-site-directory.mjs';
 const root=new URL('../',import.meta.url),camera=new URL('kamera/',root),source=new URL('design/marketing/',root);
 const check=process.argv.includes('--check');
 const normalize=text=>text.replace(/\r\n/g,'\n');
@@ -82,10 +83,10 @@ const heroSection=/<section class="hsHero mktContainer"[^>]*>[\s\S]*?<\/section>
 if(!heroSection.test(publicHero))throw Error('Homepage hero section not found');
 publicHero=publicHero.replace(heroSection,section=>{
  const open=section.replace('mktButton hsStartBtn','hsHomeBookOpen hsStartBtn').replace('Otwórz księgę powitalną <span aria-hidden="true">↓</span>','Otwórz książkę');
- return '<div class="hsHomeBook" data-hs-static-book role="region" aria-label="Książka HOME SECURITY"><nav class="hsHomeBookQuick" aria-label="Szybkie odnośniki"><a class="hsHomeBookQuickLink" href="panel.html?auth=login">Logowanie</a><a class="hsHomeBookQuickLink" href="panel.html?auth=login">Monitoring</a><a class="hsHomeBookQuickLink" href="#hs-pobierz">Pobierz</a></nav><div class="hsHomeBookCover"><img class="hsHomeBookSeal" src="assets/hs-logo.webp" width="60" height="60" alt=""><div class="hsHomeBookCoverRibbon" aria-hidden="true">HOME SECURITY · PRZEWODNIK</div>'+open+'</div></div>';
+ return '<div class="hsHomeBook" data-hs-static-book role="region" aria-label="Książka HOME SECURITY"><nav class="hsHomeBookQuick" aria-label="Szybkie odnośniki"><a class="hsHomeBookQuickLink" href="panel.html?auth=login">Logowanie</a><a class="hsHomeBookQuickLink" href="panel.html?auth=login">Monitoring</a><a class="hsHomeBookQuickLink" href="#hs-pobierz">Pobierz</a><a class="hsHomeBookQuickLink" href="spis-podstron.html">Spis podstron</a><a class="hsHomeBookQuickLink" href="dokumenty.html">Prawo</a></nav><div class="hsHomeBookCover"><img class="hsHomeBookSeal" src="assets/hs-logo.webp" width="60" height="60" alt=""><div class="hsHomeBookCoverRibbon" aria-hidden="true">HOME SECURITY · PRZEWODNIK</div>'+open+'</div></div>';
 });
 const publicHome=head('Monitoring domu na komputerze i telefonie','HOME SECURITY zamienia komputer z Windows i kamerą w monitoring domu. Zobacz, jak otworzyć podgląd na telefonie, odtworzyć nagrania i pobrać aplikację.','')
- .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=10"></script><script type="module" src="marketing-book.mjs?v=8"></script><script type="module" src="language-picker.mjs?v=8"></script><link rel="manifest" href="manifest.webmanifest?v=4"><meta name="home-security-public-speed" content="3"></head>')
+ .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=10"></script><script type="module" src="marketing-book.mjs?v=9"></script><script type="module" src="language-picker.mjs?v=8"></script><link rel="manifest" href="manifest.webmanifest?v=4"><meta name="home-security-public-speed" content="3"><style>@media(max-width:700px){.hsHomeBookQuickLink{display:inline-flex;align-items:center;min-height:44px;padding-inline:12px}}</style></head>')
  +publicHero+'\n</body></html>\n';
 await emit('index.html',publicHome);
 // Keep old inbound product links working; canonical points at the single homepage.
@@ -128,7 +129,8 @@ const downloadSource=(await read(source,'pobierz.html')).replaceAll('__DESKTOP_R
 const downloadStyles=downloadSource.match(/<style>[\s\S]*?<\/style>/)?.[0]||'';
 const downloads=downloadSource.replace(downloadStyles,'');
 await emit('pobierz.html',head('Pobierz aplikację na Windows, Android i iPhone','Pobierz HOME SECURITY na Windows i sprawdź, jak dodać panel na Androidzie i iPhonie. Instalator, wymagania i instrukcje w jednym miejscu.','pobierz.html').replace('</head>',downloadStyles+'<link rel="manifest" href="manifest.webmanifest?v=4"><script type="module" src="android-install.mjs?v=2"></script></head>')+nav('','pobierz.html')+downloads+footer('','pobierz.html')+'\n</body></html>\n');
-const paths=['','jak-dziala.html','kontakt.html','pomoc.html',...topicPages.map(page=>page.slug+'.html'),'pobierz.html','galeria.html','blog/index.html',...posts.map(post=>'blog/'+post.slug+'.html')];
+await emit('spis-podstron.html',await buildSiteDirectory({origin:publicOrigin,build:publicBuild,desktop:currentDesktopRelease}));
+const paths=['','spis-podstron.html','jak-dziala.html','kontakt.html','pomoc.html',...topicPages.map(page=>page.slug+'.html'),'pobierz.html','galeria.html','blog/index.html',...posts.map(post=>'blog/'+post.slug+'.html')];
 await emit('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(path=>`<url><loc>${publicOrigin+path}</loc></url>`).join('\n')+'\n</urlset>\n');
 console.log((check?'Verified':'Generated')+' marketing home, UI gallery, contact, blog index, 3 articles and sitemap.');
 await import('./build-documents.mjs');

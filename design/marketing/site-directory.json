@@ -1,0 +1,41 @@
+{
+  "links": {
+    "home": "./",
+    "system": "jak-dziala.html",
+    "setup": "przygotowanie.html",
+    "guide": "instrukcja.html",
+    "download": "pobierz.html",
+    "spec": "wymagania.html",
+    "privacy": "polityka-prywatnosci.html",
+    "gdpr": "rodo.html",
+    "terms": "regulamin.html",
+    "rules": "zasady-korzystania.html",
+    "docs": "dokumenty.html",
+    "status": "stan-projektu.html",
+    "presentation": "prezentacja.html",
+    "gallery": "galeria.html",
+    "articles": "blog/index.html",
+    "business": "dla-firm.html",
+    "plans": "plany.html",
+    "faq": "pytania.html",
+    "contact": "pomoc.html",
+    "login": "panel.html?auth=login&konto=neon",
+    "register": "panel.html?auth=register&konto=neon&prowadzenie=1",
+    "delete": "usun-konto.html"
+  },
+  "groups": {
+    "first": ["system","setup","guide","download","spec"],
+    "law": ["privacy","gdpr","terms","rules","docs"],
+    "more": ["status","presentation","gallery","articles","business","plans","faq","contact"],
+    "account": ["login","register","delete"]
+  },
+  "keys": "title intro home first law more account system setup guide download spec privacy gdpr terms rules docs status presentation gallery articles business plans faq contact login register delete",
+  "languages": {
+    "pl": "Spis podstron|Wybierz temat. Każdy odnośnik otwiera osobną stronę. Nie musisz uruchamiać księgi ani się logować, żeby czytać dokumenty.|Strona główna|Pierwsze uruchomienie|Prawo i dokumenty|Informacje i pomoc|Konto|Jak działa HOME SECURITY|Przygotowanie do uruchomienia|Instrukcja obsługi|Pobierz aplikację|Wymagania|Polityka prywatności|Informacja RODO|Regulamin|Zasady korzystania|Wszystkie dokumenty|Stan projektu|Prezentacja aplikacji|Galeria projektów|Blog i poradniki|Dla firm|Plany Dom i Firma|Pytania i odpowiedzi|Pomoc i kontakt|Zaloguj się|Załóż konto|Usunięcie konta i danych",
+    "en": "Site directory|Choose a topic. Each link opens a separate page. You can read the documents without opening the book or signing in.|Home|Getting started|Legal and privacy|Information and help|Account|How HOME SECURITY works|Prepare for setup|User guide|Download the app|Requirements|Privacy policy|GDPR notice|Terms of service|Rules of use|All documents|Project status|App walkthrough|Design gallery|Blog and guides|For businesses|Home and Business plans|Frequently asked questions|Help and contact|Sign in|Create an account|Account and data deletion",
+    "de": "Seitenübersicht|Wählen Sie ein Thema. Jeder Link öffnet eine eigene Seite. Sie können die Dokumente ohne Anmeldung oder Start des Buches lesen.|Startseite|Erste Schritte|Recht und Datenschutz|Informationen und Hilfe|Konto|So funktioniert HOME SECURITY|Einrichtung vorbereiten|Bedienungsanleitung|App herunterladen|Voraussetzungen|Datenschutzerklärung|DSGVO-Information|Nutzungsbedingungen|Nutzungsregeln|Alle Dokumente|Projektstand|App-Übersicht|Designgalerie|Blog und Anleitungen|Für Unternehmen|Tarife für Privat und Unternehmen|Häufige Fragen|Hilfe und Kontakt|Anmelden|Konto erstellen|Konto und Daten löschen",
+    "fr": "Plan du site|Choisissez un sujet. Chaque lien ouvre une page distincte. Vous pouvez lire les documents sans ouvrir le livre ni vous connecter.|Accueil|Premiers pas|Droit et confidentialité|Informations et aide|Compte|Comment fonctionne HOME SECURITY|Préparer l’installation|Guide d’utilisation|Télécharger l’application|Configuration requise|Politique de confidentialité|Information RGPD|Conditions d’utilisation|Règles d’utilisation|Tous les documents|État du projet|Présentation de l’application|Galerie de maquettes|Blog et guides|Pour les entreprises|Offres Maison et Entreprise|Questions fréquentes|Aide et contact|Se connecter|Créer un compte|Suppression du compte et des données",
+    "es": "Mapa del sitio|Elige un tema. Cada enlace abre una página distinta. Puedes leer los documentos sin abrir el libro ni iniciar sesión.|Inicio|Primeros pasos|Información legal y privacidad|Información y ayuda|Cuenta|Cómo funciona HOME SECURITY|Preparar la instalación|Manual de usuario|Descargar la aplicación|Requisitos|Política de privacidad|Información sobre el RGPD|Condiciones del servicio|Normas de uso|Todos los documentos|Estado del proyecto|Presentación de la aplicación|Galería de diseños|Blog y guías|Para empresas|Planes Hogar y Empresa|Preguntas frecuentes|Ayuda y contacto|Iniciar sesión|Crear una cuenta|Eliminación de la cuenta y los datos",
+    "uk": "Мапа сайту|Виберіть тему. Кожне посилання відкриває окрему сторінку. Документи можна читати без відкриття книги чи входу в обліковий запис.|Головна|Початок роботи|Право й конфіденційність|Інформація та допомога|Обліковий запис|Як працює HOME SECURITY|Підготовка до запуску|Посібник користувача|Завантажити застосунок|Вимоги|Політика конфіденційності|Інформація про GDPR|Умови користування|Правила користування|Усі документи|Стан проєкту|Огляд застосунку|Галерея макетів|Блог і посібники|Для бізнесу|Тарифи Дім і Бізнес|Поширені запитання|Допомога й контакти|Увійти|Створити обліковий запис|Видалення облікового запису й даних"
+  }
+}

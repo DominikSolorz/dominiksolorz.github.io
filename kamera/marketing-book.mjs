@@ -7,12 +7,12 @@ if(home&&main&&coverSection&&chapters.length){
  const make=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e};
  const button=(cls,label)=>{const b=make('button',cls,label);b.type='button';return b};
  const ui={
-  pl:['Otwórz książkę','Od początku','Spis rozdziałów','Poprzednia karta','Następna karta','Karta','Książka HOME SECURITY','Logowanie','Monitoring','Pobierz'],
-  en:['Open the book','Back to cover','Contents','Previous page','Next page','Page','HOME SECURITY book','Sign in','Monitoring','Download'],
-  de:['Buch öffnen','Zurück zum Umschlag','Inhaltsverzeichnis','Vorherige Seite','Nächste Seite','Seite','HOME SECURITY Buch','Anmelden','Überwachung','Downloads'],
-  fr:['Ouvrir le livre','Retour à la couverture','Sommaire','Page précédente','Page suivante','Page','Livre HOME SECURITY','Connexion','Surveillance','Télécharger'],
-  es:['Abrir el libro','Volver a la portada','Índice','Página anterior','Página siguiente','Página','Libro HOME SECURITY','Iniciar sesión','Monitorización','Descargar'],
-  uk:['Відкрити книгу','До обкладинки','Зміст','Попередня сторінка','Наступна сторінка','Сторінка','Книга HOME SECURITY','Увійти','Моніторинг','Завантажити']
+  pl:['Otwórz książkę','Od początku','Spis rozdziałów','Poprzednia karta','Następna karta','Karta','Książka HOME SECURITY','Logowanie','Monitoring','Pobierz','Spis podstron','Prawo'],
+  en:['Open the book','Back to cover','Contents','Previous page','Next page','Page','HOME SECURITY book','Sign in','Monitoring','Download','Site directory','Legal'],
+  de:['Buch öffnen','Zurück zum Umschlag','Inhaltsverzeichnis','Vorherige Seite','Nächste Seite','Seite','HOME SECURITY Buch','Anmelden','Überwachung','Downloads','Seitenübersicht','Recht'],
+  fr:['Ouvrir le livre','Retour à la couverture','Sommaire','Page précédente','Page suivante','Page','Livre HOME SECURITY','Connexion','Surveillance','Télécharger','Plan du site','Droit'],
+  es:['Abrir el libro','Volver a la portada','Índice','Página anterior','Página siguiente','Página','Libro HOME SECURITY','Iniciar sesión','Monitorización','Descargar','Mapa del sitio','Información legal'],
+  uk:['Відкрити книгу','До обкладинки','Зміст','Попередня сторінка','Наступна сторінка','Сторінка','Книга HOME SECURITY','Увійти','Моніторинг','Завантажити','Мапа сайту','Право']
  };
  const getUi=()=>ui[(document.documentElement.lang||'pl').split('-')[0]]||ui.pl;
  const headerLogo=home.querySelector('.mktHeader .mktBrand img');
