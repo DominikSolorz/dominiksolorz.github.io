@@ -38,7 +38,7 @@ let current='pl',pending=null,packPromise=null;
 const bundled=new Set(['en','de','fr','es','uk']);
 function stopAudio(){globalThis.speechSynthesis?.cancel();}
 function pack(){
- if(!packPromise)packPromise=fetch(new URL('language-pack.json?v=1',import.meta.url)).then(r=>{
+ if(!packPromise)packPromise=fetch(new URL('language-pack.json?v=2',import.meta.url)).then(r=>{
   if(!r.ok)throw Error('Missing language pack');
   return r.json();
  }).catch(err=>{packPromise=null;throw err;});

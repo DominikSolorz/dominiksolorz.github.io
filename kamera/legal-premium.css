@@ -395,3 +395,10 @@
 .hsBookHistory summary{cursor:pointer;color:#ffe5b7}
 .legalPage .hsBookHistory a{color:#ffe8b5;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.hsBookDust[data-cleared]{animation:none;opacity:0}.hsBookDust[data-cleared] .hsBookDustSpeck{animation:none}}
+.hsBookInkRow{display:block;margin:0 0 .72em}
+.hsBookInkHeading{font-weight:750;color:#352641;margin:0 0 .5em}
+.hsBookGuideLine{display:block;white-space:normal;overflow-wrap:break-word}
+.hsBookGuidedSheet::before{display:none}
+@media(max-width:550px){.hsBookInkRow{margin-bottom:.58em}}
+.hsBookEditorialHeading[hidden]{display:none!important}
+.legalPage .hsBookGuidedSheet .hsBookEditorialHeading{font:700 clamp(19px,2.1vw,25px)/1.25 Georgia,serif;color:#342736!important;margin:.2em 0 .58em}

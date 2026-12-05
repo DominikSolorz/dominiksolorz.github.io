@@ -126,7 +126,7 @@ const editorialDir=join(narrationDir,'editorial');
 const editorialManifest=JSON.parse(await readFile(join(editorialDir,'manifest-v1.json'),'utf8'));
 await mkdir(join(output,'kamera/book-narration/editorial'),{recursive:true});
 for(const track of Object.keys(editorialManifest.tracks)){
- if(!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)-pl$/.test(track))throw Error('Unexpected public Polish guide '+track);
+ if(!/^(?:(?:polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)-pl|rodo-es)$/.test(track))throw Error('Unexpected public voice guide '+track);
  for(const ext of ['.m4a','.json'])await writeFile(join(output,'kamera/book-narration/editorial',track+ext),await readFile(join(editorialDir,track+ext)));
 }
 await writeFile(join(output,'kamera/book-narration/editorial/manifest-v1.json'),JSON.stringify(editorialManifest)+'\n');

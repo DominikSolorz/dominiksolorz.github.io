@@ -68,13 +68,14 @@ if(main&&article&&hero){
  left.append(make('p','hsBookLeftHint','Kliknij strzałkę, użyj klawiszy ← → lub przeciągnij kartkę przy brzegu.'));
  const guidedSheet=make('div','hsBookGuidedSheet');guidedSheet.hidden=true;guidedSheet.setAttribute('translate','no');
  const guideStatus=make('p','hsBookGuideStatus');guideStatus.setAttribute('role','status');
+ const guideHeading=make('h2','hsBookEditorialHeading');guideHeading.hidden=true;
  const guideText=make('div','hsBookGuideText');guideText.dir='auto';
  const enableSound=button('hsBookMode hsBookSoundUnlock','Włącz dźwięk');
  const skipSound=button('hsBookMode hsBookSoundUnlock','Pomiń dźwięk');
  enableSound.hidden=skipSound.hidden=true;
  const downloadSound=make('a','hsBookMode hsBookSoundUnlock','Pobierz nagranie w tym języku');
  downloadSound.hidden=true;downloadSound.download='';
- guidedSheet.append(guideStatus,enableSound,skipSound,downloadSound,guideText);article.append(guidedSheet);
+ guidedSheet.append(guideStatus,enableSound,skipSound,downloadSound,guideHeading,guideText);article.append(guidedSheet);
  if(imprint)article.prepend(imprint);
  spread.append(left,article);
  const reading=make('div','hsBookReading');
@@ -261,23 +262,30 @@ if(main&&article&&hero){
   }
   return recordings.get(url);
  }
- function guidedLine(length){
+ function guidedLine(layout){
   guideText.querySelector('.hsBookQuill')?.remove();
+  const group=String(layout.group);
   let block=guideText.lastElementChild;
-  const chars=Number(block?.dataset.inkLength||0);
   let line=block?.querySelector('.hsBookGuideLine');
-  if(!line||chars+length>185){
-   block=make('div','hsBookInkRow');
-   const number=make('span','hsBookInkNumber',String(guideText.children.length+1).padStart(2,'0'));
-   number.setAttribute('aria-hidden','true');
-   line=make('span','hsBookGuideLine');
-   block.append(number,line);guideText.append(block);block.dataset.inkLength=String(length);
-  }else{
-   line.append(document.createTextNode(' '));block.dataset.inkLength=String(chars+length+1);
-  }
+  if(!line||block.dataset.inkGroup!==group){
+   block=make('div',layout.heading?'hsBookInkRow hsBookInkHeading':'hsBookInkRow');
+   block.dataset.inkGroup=group;line=make('div','hsBookGuideLine');block.append(line);guideText.append(block);
+  }else if(line.textContent)line.append(document.createTextNode(' '));
   const written=make('span','hsBookInkText');
   const quill=make('i','hsBookQuill');quill.setAttribute('aria-hidden','true');
   line.append(written,quill);return {written,quill};
+ }
+ function presentationLayout(g,pageIndex,lines){
+  if(g.editorial)return lines.map((_,i)=>({group:i,heading:false}));
+  let offset=0,blockCursor=0;
+  const blocks=narratableBlocks(pages[pageIndex].sec).map(b=>({heading:b.heading,end:offset+=b.text.normalize('NFC').replace(/\s+/gu,'').length}));
+  offset=0;
+  return lines.map(line=>{
+   while(blockCursor+1<blocks.length&&offset>=blocks[blockCursor].end)blockCursor++;
+   const layout={group:blockCursor,heading:blocks[blockCursor]?.heading||false};
+   offset+=line.normalize('NFC').replace(/\s+/gu,'').length;
+   return layout;
+  });
  }
  function writeInk(surface,text,complete=false){
   setText(surface.written,text);
@@ -292,7 +300,7 @@ if(main&&article&&hero){
   const book=main.dataset.hsLegalBook;
   if(!recordedLocales.has(g.lang)||!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)$/.test(book))return;
   g.track=book+'-'+g.lang;
-  g.editorial=g.lang==='pl';
+  g.editorial=g.lang==='pl'||book==='rodo'&&g.lang==='es';
   const folder=g.editorial?new URL('editorial/',audioFolder):audioFolder;
   g.mediaURL=new URL(g.track+'.m4a',folder);
   const media=new Audio();
@@ -387,7 +395,7 @@ if(main&&article&&hero){
   const textFingerprint=parts=>parts.join('').normalize('NFC').replace(/\s+/gu,'');
   if(!Array.isArray(cues)||!Array.isArray(spoken)||cues.length!==spoken.length||!cues.every((c,j)=>c[0]===phraseHash(spoken[j]))||textFingerprint(lines)!==textFingerprint(spoken))return unavailable('timestamps');
   // Regional versions of Intl may split sentences differently. Present the exact recorded phrases.
-  lines=spoken;
+  lines=spoken;const layout=presentationLayout(g,i,lines);
   if(!(await loadRecording(g))||guide!==g)return unavailable('media');
   const beginning=cues[0][1]/1000,end=cues.at(-1)[2]/1000;
   if(!(beginning<=end&&beginning>=0&&end<=media.duration+.5))return unavailable('range');
@@ -403,7 +411,7 @@ if(main&&article&&hero){
   if(guide!==g)return unavailable('stopped');
   if(g.gain)g.gain.gain.value=1;
   main.dataset.hsNarrationState='playing';downloadSound.hidden=true;
-  setText(guideStatus,g.editorial?'Henry • przewodnik po dokumencie. „Zatrzymaj” pokazuje pełny tekst.':'Lektor • Henry');
+  setText(guideStatus,g.editorial?(g.lang==='es'?'Henry · Guía del documento. «Detener» muestra el texto íntegro.':'Henry • przewodnik po dokumencie. „Zatrzymaj” pokazuje pełny tekst.'):'Lektor • Henry');
   return new Promise(resolve=>{
    let idx=0,node=null,timer;
    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -417,7 +425,7 @@ if(main&&article&&hero){
     if(guide!==g){finish(false);return;}
     const now=force===true?end*1000+10:media.currentTime*1000;
     while(idx<lines.length&&now+15>=cues[idx][1]){
-     if(!node)node=guidedLine(lines[idx].length);
+     if(!node)node=guidedLine(layout[idx]);
      const [,,stop,words]=cues[idx];
      if(now+15>=stop){
       writeInk(node,lines[idx],true);idx++;node=null;continue;
@@ -498,26 +506,29 @@ if(main&&article&&hero){
    signal.addEventListener('abort',finish,{once:true});
   });
  }
- function chunksFor(sec,lang){
+ function narratableBlocks(sec){
   const blocks='h2,h3,h4,p,li,dt,dd,blockquote,figcaption,th,td';
   const parts=[...sec.querySelectorAll(blocks)].filter(n=>!n.closest('[data-hs-read]')&&!n.parentElement.closest(blocks))
-    .map(n=>n.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+    .map(n=>({text:n.textContent.replace(/\s+/g,' ').trim(),heading:n.matches('h2,h3,h4')})).filter(x=>x.text);
   if(!parts.length){
    const copy=sec.cloneNode(true);
    copy.querySelectorAll('[data-hs-read],button,svg,script,style').forEach(n=>n.remove());
    const text=copy.textContent.replace(/\s+/g,' ').trim();
-   if(text)parts.push(text);
+   if(text)parts.push({text,heading:false});
   }
-  return parts.flatMap(part=>{
+  return parts;
+ }
+ function chunksFor(sec,lang){
+  return narratableBlocks(sec).flatMap(({text:part})=>{
    const sentences=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(lang,{granularity:'sentence'}).segment(part)].map(x=>x.segment.trim()):[part];
    return sentences.flatMap(line=>line.match(/.{1,190}(?:\s|$)|.{1,190}/gu)||[]).map(x=>x.trim()).filter(Boolean);
   });
  }
- function revealLine(line,g){
+ function revealLine(line,g,layout){
   return new Promise(done=>{
    if(guide!==g){done();return;}
    const signal=g.controller.signal;
-   const node=guidedLine(line.length);
+   const node=guidedLine(layout);
    const started=performance.now();
    const instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const estimated=Math.max(2100,line.length*72);
@@ -563,14 +574,17 @@ if(main&&article&&hero){
   if(guide!==g)return;
   const formal=chunksFor(pages[i].sec,g.lang);
   const editorial=g.editorial?(await g.manifest)?.[i]?.lines:null;
+  const headingText=editorial?pages[i].heading?.textContent?.trim()||'':'';
+  guideHeading.hidden=!headingText;setText(guideHeading,headingText);
   if(guide!==g)return;
   const lines=Array.isArray(editorial)&&editorial.length?editorial:formal;
   const recorded=await playRecording(g,i,lines);
   if(guide!==g)return;
   if(!recorded)setGuideStatus(g);
-  if(!recorded)for(const sentence of lines){
+  const layout=presentationLayout(g,i,lines);
+  if(!recorded)for(const [j,sentence] of lines.entries()){
    if(guide!==g)return;
-   await revealLine(sentence,g);
+   await revealLine(sentence,g,layout[j]);
    if(guide!==g)return;
    const line=guideText.lastElementChild;
    if(line&&line.getBoundingClientRect().bottom>innerHeight-115)line.scrollIntoView({block:'end',behavior:'instant'});
