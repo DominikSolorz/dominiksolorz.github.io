@@ -2363,9 +2363,9 @@ function offerLiveFaceOverlay() {
   faceOverlayStarted = true;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = './face-local/face-overlay.css';
+  css.href = './face-local/face-overlay.css?v=2';
   document.head.append(css);
-  void import('./face-local/face-overlay.mjs').then(({ mountFaceOverlay }) => {
+  void import('./face-local/face-overlay.mjs?v=2').then(({ mountFaceOverlay }) => {
     mountFaceOverlay({ root: $('stage'), video, profile: $('faceProfileSettings'),
       isLive: () => CAN_MANAGE_CAMERA && sender.live && !viewingArchive && prefs.mode !== 'off' && prefs.mode !== 'rec-only',
     });
