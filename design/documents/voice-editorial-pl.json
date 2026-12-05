@@ -1,0 +1,58 @@
+{
+"polityka-prywatnosci":{"pl":[
+["Zacznijmy od prostej rzeczy: kamera, konto i strona internetowa to trzy różne miejsca. W tej książce dowiesz się, jakie dane trafiają do każdego z nich i jak możesz je kontrolować."],
+["Najpierw ustalmy, kto za co odpowiada. Czym innym jest obsługa strony i konta, a czym innym decyzja o tym, gdzie ustawić kamerę i kogo nagrywać."],
+["Przejdźmy do danych. Na koncie są informacje potrzebne do obsługi dostępu. Obraz i dźwięk to osobna sprawa. Ich przetwarzanie zależy od sposobu używania kamery."],
+["Zobacz teraz, gdzie zostaje nagranie. Program może zapisywać pliki na komputerze. Jeżeli skonfigurujesz Dysk Google, sprawdź, jaki tryb zapisu faktycznie wybrano."],
+["Nie wszystkie funkcje obsługuje jedna usługa. W tym rozdziale znajdziesz dostawców i informacje o tym, do czego mogą być potrzebni."],
+["Gdy udostępniasz nagranie, pomyśl, kto będzie miał do niego dostęp i w jakim celu. Nie traktuj linku do pliku jak publicznego odnośnika."],
+["Po nagraniu zostaje pytanie: jak długo przechowywać plik? Sprawdź ustawienia zapisu i usuń materiały, których nie potrzebujesz."],
+["Jeśli prosisz o pomoc, zwykle wystarczy opis błędu i wersja programu. Nie wysyłaj w formularzu haseł, kodów, numeru PIN ani prywatnych nagrań."],
+["Ustawienia urządzenia i dane sesji mogą być zapamiętywane w przeglądarce. To inny rodzaj danych niż nagrania z kamery. Szczegóły znajdziesz w pełnej treści tej karty."],
+["Jeśli masz pytanie o swoje dane, zacznij od ustalenia administratora tej konkretnej czynności. Na pierwszej kartce znajdziesz kontakt do administratora serwisu."],
+["Na koniec warto rozróżnić zgodę od samego korzystania ze strony. Otworzenie strony nie oznacza zgody na reklamy ani śledzenie. Przy rozbieżności z tłumaczeniem wróć do polskiego oryginału."]
+]},
+"rodo":{"pl":[
+["W tej książce wyjaśnię, kto odpowiada za dane i gdzie szukać odpowiedzi na pytania o monitoring. To przewodnik. Dokładne informacje znajdziesz w treści dokumentu."],
+["Zacznijmy od administratora. To, kto odpowiada za konto w serwisie, nie musi być tym samym, kto decyduje o ustawieniu konkretnej kamery i celu nagrywania."],
+["Dane przetwarza się w konkretnym celu. Na tej kartce znajdziesz rozróżnienie między celami związanymi z obsługą serwisu a decyzjami osoby prowadzącej monitoring."],
+["Pomyśl o osobach, które przypadkiem znajdą się w kadrze. Ustaw kamerę tak, by nie obejmowała więcej przestrzeni, niż potrzebujesz. Osobną sprawą jest udostępnienie materiału uprawnionemu organowi."],
+["Przy korzystaniu z zewnętrznych usług dane mogą trafić do innych odbiorców. Ten rozdział opisuje także, kiedy pojawia się kwestia przekazywania danych między państwami."],
+["Nagrania i dane konta nie muszą być przechowywane tak samo długo. W przypadku monitoringu sprawdź cel zapisu oraz ustawiony okres przechowywania."],
+["Masz pytanie albo chcesz złożyć wniosek? Najpierw ustal, kto odpowiada za dane, których dotyczy sprawa. Dane kontaktowe administratora serwisu znajdziesz pod logo."],
+["Informacja o ruchu lub dźwięku oznacza wykryte zdarzenie techniczne. Nie potwierdza, że doszło do włamania, ani nie zastępuje oceny sytuacji."],
+["Na końcu zebrano źródła i wskazówki dla osób prowadzących monitoring. Jeśli potrzebujesz dokładnej podstawy prawnej, skorzystaj z odnośników w pełnym dokumencie."]
+]},
+"regulamin":{"pl":[
+["Omówmy zasady korzystania z HOME SECURITY. Pokażę Ci, co zależy od programu, a co od połączenia, urządzeń i ustawień."],
+["HOME SECURITY pomaga korzystać z własnej kamery i nagrań. Ten regulamin opisuje dostęp do usługi oraz zasady bezpiecznego korzystania."],
+["Zacznij od urządzeń i internetu. To, co zobaczysz w panelu, zależy między innymi od połączenia z komputerem, na którym działa kamera."],
+["Po zalogowaniu dbaj o hasło, numer PIN i kody dostępu. Przed udzieleniem komuś dostępu sprawdź, co ta osoba będzie mogła zobaczyć."],
+["Po wybraniu miejsca zapisu sprawdź, czy powstał plik. Sam obraz na żywo nie jest dowodem, że nagranie zostało zapisane."],
+["Korzystaj z kamery w sposób, który nie narusza prywatności innych osób. Nie otwieraj cudzych nagrań ani kont bez uprawnienia."],
+["Jeśli pojawi się aktualizacja, zaplanuj moment jej instalacji. Jeżeli coś nie działa po zmianie wersji, zanotuj wersję urządzenia i komunikat błędu."],
+["Przy zgłoszeniu opisz, co zamierzałeś zrobić, co się stało i o jakiej porze. Jeżeli składasz reklamację, szczegóły procedury znajdziesz w pełnym regulaminie."],
+["Jeśli przestajesz korzystać z usługi, sprawdź, gdzie zostały pliki i które urządzenia mają dostęp. Konto i nagrania zapisane na własnym komputerze to odrębne rzeczy."]
+]},
+"zasady-korzystania":{"pl":[
+["Zanim włączysz kamerę, sprawdź jej kadr i zastanów się, czy potrzebujesz mikrofonu. Ustawienia dobierz do tego, co chcesz chronić, a nie do tego, ile da się zarejestrować."],
+["Po uruchomieniu sprawdź, czy widzisz obraz i czy licznik nagrania rośnie. Jeżeli nagranie jest ważne, sprawdź też, czy zapisany plik da się otworzyć."],
+["Udostępniaj obraz tylko tym osobom, którym rzeczywiście chcesz dać dostęp. Nie przekazuj nikomu swojego hasła, numeru PIN ani prywatnego linku."],
+["Przeglądaj nagrania i porządkuj pliki według dat. Jeśli nie potrzebujesz danego materiału, sprawdź wszystkie miejsca, w których mógł zostać zapisany."],
+["Podgląd, zapis i pełny ekran służą do różnych rzeczy. Przed zatrzymaniem programu upewnij się, co stanie się z bieżącym nagraniem."],
+["Gdy pojawi się powiadomienie o ruchu albo dźwięku, najpierw sprawdź obraz i okoliczności. Sam alert nie wystarcza do wyciągnięcia wniosków."]
+]},
+"instrukcja":{"pl":[
+["Przejdziemy razem od podłączenia kamery do pierwszego nagrania. Jeśli konfigurujesz system po raz pierwszy, najłatwiej będzie zacząć od komputera z Windows."],
+["Najpierw ustal role urządzeń. Komputer z kamerą wysyła obraz. Telefon lub tablet odbiera go i pokazuje w Monitoringu."],
+["Po wejściu do programu zwróć uwagę na dolne menu. Monitoring pokazuje obraz na żywo, Nagrania prowadzą do archiwum, a ustawienia znajdziesz w części konta."],
+["Jeśli potrzebujesz zmienić sposób nagrywania, wróć do komputera z kamerą. Z telefonu możesz sprawdzić obraz, ale nie zastąpisz nim działającego nadajnika."],
+["Przed użyciem przycisku Stop lub ponownym uruchomieniem sprawdź, czy kończysz podgląd, czy nagranie. To dwie odrębne czynności."],
+["Jeśli chcesz używać Dysku Google, otwórz ustawienia zapisu na komputerze i wybierz Dysk Google. Po konfiguracji sprawdź, czy plik rzeczywiście pojawia się w wybranym miejscu."],
+["Do zapisu lokalnego wybierz folder na komputerze i upewnij się, że jest w nim wolne miejsce. Zrób krótkie nagranie i odtwórz plik, zanim zostawisz system włączony."],
+["Do oglądania wybierz widok całego kadru albo przybliż szczegół. Zmiana widoku nie musi oznaczać zmiany tego, co zapisuje komputer."],
+["Pełny ekran służy do oglądania obrazu bez zasłaniających go elementów. Zacznij od sprawdzenia, które przyciski są dostępne w Twojej wersji programu."],
+["Aby wrócić do wcześniejszej sytuacji, otwórz Nagrania i wybierz dzień oraz godzinę. Zdarzenie może pomóc odszukać fragment, ale nie zastępuje obejrzenia nagrania."],
+["Jeśli obraz się nie pojawia, sprawdź kolejno: kamerę, aplikację na komputerze, internet i stan logowania na telefonie. Przy zgłoszeniu wystarczy opis błędu. Nie podawaj hasła ani numeru PIN."]
+]}
+}

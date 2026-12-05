@@ -122,6 +122,14 @@ for(const track of Object.keys(narrationManifest.tracks)){
  await writeFile(join(output,'kamera/book-narration',track+'.json'),await readFile(join(narrationDir,track+'.json')));
 }
 await writeFile(join(output,'kamera/book-narration/manifest-v1.json'),JSON.stringify(narrationManifest)+'\n');
+const editorialDir=join(narrationDir,'editorial');
+const editorialManifest=JSON.parse(await readFile(join(editorialDir,'manifest-v1.json'),'utf8'));
+await mkdir(join(output,'kamera/book-narration/editorial'),{recursive:true});
+for(const track of Object.keys(editorialManifest.tracks)){
+ if(!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)-pl$/.test(track))throw Error('Unexpected public Polish guide '+track);
+ for(const ext of ['.m4a','.json'])await writeFile(join(output,'kamera/book-narration/editorial',track+ext),await readFile(join(editorialDir,track+ext)));
+}
+await writeFile(join(output,'kamera/book-narration/editorial/manifest-v1.json'),JSON.stringify(editorialManifest)+'\n');
 const sitemapPaths=[...topicFiles,'','pobierz.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html'];
 await writeFile(join(output,'kamera/sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapPaths.map(p=>'<url><loc>'+origin+'/kamera/'+p+'</loc></url>').join('\n')+'\n</urlset>\n');
 await writeFile(join(output,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+origin+'/kamera/sitemap.xml\n');

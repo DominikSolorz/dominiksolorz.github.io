@@ -166,15 +166,16 @@ if(main&&article&&hero){
  const audio=globalThis.speechSynthesis;
  const recordedLocales=new Set(['pl','en','de','fr','es','uk']);
  const audioFolder=new URL('book-narration/',import.meta.url);
- function getRecording(track){
+ function getRecording(track,folder){
   if(!recordings)recordings=new Map();
-  if(!recordings.has(track)){
-   recordings.set(track,fetch(new URL(track+'.json?v=2',audioFolder)).then(response=>{
+  const url=new URL(track+'.json?v=2',folder).href;
+  if(!recordings.has(url)){
+   recordings.set(url,fetch(url).then(response=>{
     if(!response.ok)throw Error('Missing narration timestamps');
     return response.json();
-   }).catch(()=>{recordings.delete(track);return null;}));
+   }).catch(()=>{recordings.delete(url);return null;}));
   }
-  return recordings.get(track);
+  return recordings.get(url);
  }
  function guidedLine(length){
   guideText.querySelector('.hsBookQuill')?.remove();
@@ -207,11 +208,13 @@ if(main&&article&&hero){
   const book=main.dataset.hsLegalBook;
   if(!recordedLocales.has(g.lang)||!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)$/.test(book))return;
   g.track=book+'-'+g.lang;
-  g.mediaURL=new URL(g.track+'.m4a',audioFolder);
+  g.editorial=g.lang==='pl';
+  const folder=g.editorial?new URL('editorial/',audioFolder):audioFolder;
+  g.mediaURL=new URL(g.track+'.m4a',folder);
   const media=new Audio();
   g.media=media;media.preload='auto';media.setAttribute('aria-hidden','true');media.dataset.hsHenryAudio='';
   guidedSheet.append(media);media.src=g.mediaURL.href;media.load();
-  downloadSound.href=g.mediaURL.href;downloadSound.hidden=true;g.manifest=getRecording(g.track);
+  downloadSound.href=g.mediaURL.href;downloadSound.hidden=true;g.manifest=getRecording(g.track,folder);
   // Open the audio channel on the Start click; keep its gain at zero while the cover opens.
   const AudioContext=window.AudioContext||window.webkitAudioContext;
   if(AudioContext){
@@ -316,7 +319,7 @@ if(main&&article&&hero){
   if(guide!==g)return unavailable('stopped');
   if(g.gain)g.gain.gain.value=1;
   main.dataset.hsNarrationState='playing';downloadSound.hidden=true;
-  setText(guideStatus,'Lektor • Henry');
+  setText(guideStatus,g.editorial?'Henry • przewodnik po dokumencie. „Zatrzymaj” pokazuje pełny tekst.':'Lektor • Henry');
   return new Promise(resolve=>{
    let idx=0,node=null,timer;
    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -474,7 +477,10 @@ if(main&&article&&hero){
   strip.scrollIntoView({block:'start',behavior:'instant'});
   await waitForLeaf(leaf,g);
   if(guide!==g)return;
-  const lines=chunksFor(pages[i].sec,g.lang);
+  const formal=chunksFor(pages[i].sec,g.lang);
+  const editorial=g.editorial?(await g.manifest)?.[i]?.lines:null;
+  if(guide!==g)return;
+  const lines=Array.isArray(editorial)&&editorial.length?editorial:formal;
   const recorded=await playRecording(g,i,lines);
   if(guide!==g)return;
   if(!recorded)setGuideStatus(g);

@@ -28,3 +28,18 @@ test('each public book has Henry recordings and ordered timestamps in all six la
   }
  }
 });
+
+test('the Polish narrative is separate from the legal document and uses verified cue sheets',async()=>{
+ const manifest=JSON.parse(await read('editorial/manifest-v1.json'));
+ assert.equal(manifest.language,'pl');
+ assert.equal(Object.keys(manifest.tracks).length,5);
+ for(const track of Object.keys(manifest.tracks)){
+  assert.match(track,/^[a-z-]+-pl$/);
+  const editorial=JSON.parse(await read('editorial/'+track+'.json'));
+  const original=JSON.parse(await read(track+'.json'));
+  assert.equal(editorial.length,original.length,track);
+  assert.notDeepEqual(editorial[0].lines,original[0].lines,track);
+  assert.ok(editorial.every(({lines,cues})=>lines.length>=1&&cues.length===lines.length),track);
+  assert.ok((await stat(new URL('editorial/'+track+'.m4a',dir))).size>10000,track);
+ }
+});
