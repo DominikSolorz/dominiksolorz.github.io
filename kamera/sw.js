@@ -17,8 +17,45 @@ const FRESH_ASSET = /\.(?:css|m?js|webmanifest)$/;
 const NETWORK_WAIT_MS = 4000;
 // The public welcome page is safe to show from its own cache during a slow request.
 const WELCOME_WAIT_MS = 1600;
+const SHELL_STATE = "./__hs-shell-parts-v1";
+const SHELL_INSTALL_TIMEOUT_MS = 14000;
+
+// A bad document or image must not make the entire static application fail.
+// Keep a bounded number of independent writes, each from the network.
+async function installShell() {
+  const cache = await caches.open(CACHE);
+  await cache.delete(SHELL_STATE);
+  const files = [...new Set(["./index.html","./panel.html","./spis-podstron.html",...SHELL])];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SHELL_INSTALL_TIMEOUT_MS);
+  const panelFiles = files.filter(path => /^\.\/(?:panel(?:\.html|\.css|-(?:entry|guide)\.)|vendor\/supabase\.js|auth(?:-experience)?\.m?js|app\.js|access\.js|lock\.js|core\/client-layout\.js)/.test(path));
+  const independentFiles = files.filter(path => !panelFiles.includes(path));
+  const request = path => new Request(path,{cache:"reload",signal:controller.signal});
+  let cursor = 0, saved = 0;
+  try {
+    // The panel entry and its first authentication modules must stay in
+    // sync. Refresh them as one cohort, but never block public documents.
+    const savePanel = cache.addAll(panelFiles.map(request)).then(() => { saved += panelFiles.length; }, () => {});
+    const saveIndependent = Array.from({length: 8}, async () => {
+      while (!controller.signal.aborted && cursor < independentFiles.length) {
+        const path = independentFiles[cursor++];
+        try {
+          const key = request(path);
+          const response = await fetch(key);
+          if (!response.ok || response.status === 206) continue;
+          await cache.put(key,response);
+          saved++;
+        } catch { /* Continue with the remaining independent assets. */ }
+      }
+    });
+    await Promise.all([savePanel,...saveIndependent]);
+  } finally { clearTimeout(timer); }
+  if (!saved) throw Error("No usable HOME SECURITY shell asset");
+  // A partial install must not purge an earlier usable release or its files.
+  await cache.put(SHELL_STATE,new Response(saved === files.length ? "complete" : "partial")).catch(() => {});
+}
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL.map(path => new Request(path, {cache: "reload"})))).then(() => self.skipWaiting()));
+  event.waitUntil(installShell().then(() => self.skipWaiting()));
 });
 // Usuwa z bieżącej pamięci arkusze i skrypty, których nie ma już na liście SHELL
 // (stare wersje ?v= lub arkusze zastąpione przez panel.css). Obrazy i strony zostają.
@@ -30,9 +67,15 @@ async function pruneObsoleteAssets() {
     if (FRESH_ASSET.test(url.pathname) && !wanted.has(url.href)) await cache.delete(request);
   }
 }
+async function cleanAfterInstall() {
+  const cache = await caches.open(CACHE);
+  if (await (await cache.match(SHELL_STATE))?.text() !== "complete") return;
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(key => key.startsWith("kamera-domowa-shell-") && key !== CACHE).map(key => caches.delete(key)));
+  await pruneObsoleteAssets();
+}
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("kamera-domowa-shell-") && key !== CACHE).map(key => caches.delete(key))))
-    .then(() => pruneObsoleteAssets()).catch(() => {}).then(() => self.clients.claim()));
+  event.waitUntil(cleanAfterInstall().catch(() => {}).then(() => self.clients.claim()));
 });
 // CSS/JS: najpierw sieć (zapytanie warunkowe, zwykle 304); bez sieci albo przy odpowiedzi
 // dłuższej niż NETWORK_WAIT_MS — kopia offline. Nowa treść pliku jest widoczna po publikacji.
@@ -89,13 +132,26 @@ self.addEventListener("fetch", event => {
         } catch { /* No usable cache: keep waiting for the actual network response. */ }
       }, WELCOME_WAIT_MS);
     }) : null;
-    const online = received.then(({response}) => response).catch(async () => {
+    const staticPublicDoc = !panelNavigation && !upgradeNavigation &&
+      url.pathname.startsWith(panelPath) && (homeNavigation || url.pathname.endsWith(".html")) &&
+      [...url.searchParams.keys()].every(key => ["lang","ui","wydanie"].includes(key));
+    const online = received.then(async ({response}) => {
+      // A genuine removal (404/410), account callback, panel or explicit
+      // update must not be presented as a fresh cached navigation.
+      if (staticPublicDoc && [502,503,504].includes(response.status)) {
+        try {
+          const lastPage = await caches.match(pageKey);
+          if (lastPage) return lastPage;
+        } catch { /* The original error response remains available. */ }
+      }
+      return response;
+    }).catch(async () => {
       // Explicit update and account flows keep their existing network and permission rules.
       if (upgradeNavigation) return new Response('Aktualizacja wymaga połączenia z internetem. Spróbuj ponownie.', {status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
       let cached;
       try { cached = await caches.match(pageKey); } catch { /* Fall back to an honest offline page. */ }
       if (cached) return cached;
-      return new Response('<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brak połączenia — HOME SECURITY</title><h1>Ta strona nie jest dostępna offline</h1><p>Sprawdź połączenie z internetem i odśwież stronę.</p></html>',{status:503,headers:{"Content-Type":"text/html; charset=utf-8"}});
+      return new Response('<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brak połączenia — HOME SECURITY</title><h1>Ta strona nie jest dostępna offline</h1><p>Sprawdź połączenie i spróbuj ponownie. Możesz też otworzyć inną podstronę.</p><p><a href="/kamera/">Strona główna</a> · <a href="/kamera/spis-podstron.html">Spis podstron</a></p></html>',{status:503,headers:{"Content-Type":"text/html; charset=utf-8"}});
     });
     event.respondWith(fallback ? Promise.race([online,fallback]).finally(() => clearTimeout(timer)) : online);
     return;

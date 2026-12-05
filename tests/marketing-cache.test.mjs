@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 const source=await readFile(new URL('../kamera/sw.js',import.meta.url),'utf8');
-function startNavigation(path,{offline=false,cacheFailure=false,cached,networkGate,writeGate,fastWait=false}={}){
+function startNavigation(path,{offline=false,cacheFailure=false,cached,networkGate,writeGate,fastWait=false,httpStatus=200}={}){
  const events={},writes=[],matches=[],requestModes=[];
  const scope={self:{location:new URL('https://dominiksolorz.github.io/kamera/sw.js'),addEventListener:(name,fn)=>events[name]=fn},URL,Response,
   setTimeout:fastWait?(fn)=>setTimeout(fn,4):setTimeout,clearTimeout,
-  fetch:async(_request,options)=>{requestModes.push(options?.cache||'default');await networkGate;if(offline)throw Error('offline');return new Response('<h1>real page</h1>',{headers:{'content-type':'text/html'}});},
+  fetch:async(_request,options)=>{requestModes.push(options?.cache||'default');await networkGate;if(offline)throw Error('offline');return new Response('<h1>real page</h1>',{status:httpStatus,headers:{'content-type':'text/html'}});},
   caches:{open:async()=>({put:async(key)=>{await writeGate;if(cacheFailure)throw Error('quota');writes.push(key);}}),match:async(key)=>{matches.push(key);return cached?new Response(cached):undefined;}}};
  vm.runInNewContext(source,scope);let response,done;
  events.fetch({request:{url:'https://dominiksolorz.github.io'+path,method:'GET',mode:'navigate'},respondWith:promise=>response=promise,waitUntil:promise=>done=promise});
@@ -92,5 +92,21 @@ test('cold, sign-in, and requested update navigations never use the early cache 
   finishNetwork();
   assert.equal(await (await request.response).text(),'<h1>real page</h1>');
   await request.done;
+ }
+});
+
+
+test('temporary errors use only the last copy of that public document',async()=>{
+ const doc='/kamera/rodo.html';
+ const value=await navigate(doc,{httpStatus:503,cached:'previous RODO'});
+ assert.equal(await value.response.text(),'previous RODO');
+ assert.deepEqual(value.matches,['https://dominiksolorz.github.io'+doc]);
+ assert.deepEqual(value.writes,[]);
+});
+test('missing, login, and explicit-update pages are not masked by the temporary-error fallback',async()=>{
+ for(const [path,httpStatus] of [['/kamera/rodo.html',404],['/kamera/panel.html?auth=login',503],['/kamera/?code=signed',503],['/kamera/?hs_release=306',503]]){
+  const value=await navigate(path,{httpStatus,cached:'old content'});
+  assert.equal(value.response.status,httpStatus,path);
+  assert.deepEqual(value.matches,[],path);
  }
 });
