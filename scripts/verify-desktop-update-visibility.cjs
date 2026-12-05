@@ -83,7 +83,18 @@ for (const width of [1440,820]) {
  await update.blur();
 }
 await page.setViewportSize({width:1440,height:1000});
-await page.evaluate(()=>document.documentElement.classList.remove('desktopSidebarCollapsed'));
+await page.emulateMedia({reducedMotion:'no-preference'});
+const reveal=await page.evaluate(()=>{
+ const root=document.documentElement;
+ const label=document.querySelector('.desktopUpdateLabel');
+ root.classList.add('desktopSidebarCollapsed');
+ const collapsed=getComputedStyle(label).display;
+ root.classList.remove('desktopSidebarCollapsed');
+ return {collapsed,opening:getComputedStyle(label).visibility};
+});
+assert.deepEqual(reveal,{collapsed:'none',opening:'hidden'});
+await update.locator('.desktopUpdateLabel').waitFor({state:'visible'});
+await page.emulateMedia({reducedMotion:'reduce'});
 await update.click();
 assert.equal(await page.evaluate(()=>window.nativeMessages.at(-1).type),'desktop.update.request');
 const overlay=page.locator('.desktopUpdateOverlay');
