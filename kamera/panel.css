@@ -6219,3 +6219,30 @@ body.desktopRefined #app:has(.desktopContext[data-view="live"])>.footer{margin-t
 }
 /* The Windows owner uses one rewind control; legacy preset chips stay in the code for other layouts. */
 body.desktopRefined #stage.desktopWindowsStage #liveRewind{display:none!important}
+
+/* Motion is decorative: never animate or remount the running camera or recorder. */
+body.desktopRefined :is(.desktopNav button,.desktopRecordingAction,.desktopEventOpen,.desktopEventFrame,.dvrBtn):focus-visible{
+  outline:2px solid #ff8190;outline-offset:3px
+}
+body.desktopRefined .desktopEventOpen:hover{border-color:#ed5263;background:#64263570}
+body.desktopRefined .desktopRecordingAction:hover:not(:disabled){background:#522630}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes windows-panel-enter{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+ body.desktopRefined :is(.desktopEventsScreen,.desktopSettingsScreen,.desktopControlsScreen):not([hidden])>.workspaceToolbar,
+ body.desktopRefined .desktopEventDay h3,
+ body.desktopRefined .archiveDesktopDvr .dvrDayCards:not([hidden]){
+  animation:windows-panel-enter 160ms ease-out both
+ }
+ body.desktopRefined :is(.desktopNav button,.desktopRecordingAction,.desktopEventOpen,.desktopEventFrame,.dvrBtn){
+  transition:background-color 120ms ease-out,border-color 120ms ease-out,box-shadow 120ms ease-out,transform 100ms ease-out
+ }
+ body.desktopRefined :is(.desktopNav button,.desktopRecordingAction,.desktopEventOpen,.desktopEventFrame,.dvrBtn):active:not(:disabled){
+  transform:translateY(1px)
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body.desktopRefined :is(.desktopNav button,.desktopRecordingAction,.desktopEventOpen,.desktopEventFrame,.dvrBtn){
+  transition:none
+ }
+ body.desktopRefined :is(.desktopEventDay h3,.dvrDayCards,.workspaceToolbar){animation:none}
+}
