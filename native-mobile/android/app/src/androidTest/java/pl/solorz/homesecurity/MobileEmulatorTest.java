@@ -217,33 +217,63 @@ public class MobileEmulatorTest {
             device.executeShellCommand("settings put system font_scale 1.0");
         }
     }
+    private void waitForBookLeaf(ActivityScenario<MainActivity> scenario, boolean moving) throws Exception {
+        waitFor(() -> {
+            AtomicBoolean matches = new AtomicBoolean();
+            scenario.onActivity(a -> matches.set(("book-turn".equals(
+                    a.findViewById(R.id.nativeBookStage).getTag())) == moving));
+            return matches.get();
+        }, 8000);
+    }
+
     @Test public void g_nativeBookTurnsAndKeepsDirectMonitoring() throws Exception {
-        try(ActivityScenario<MainActivity> scenario=launch(true)) {
+        final String oldScale = device.executeShellCommand("settings get global animator_duration_scale").trim();
+        device.executeShellCommand("settings put global animator_duration_scale 1");
+        try (ActivityScenario<MainActivity> scenario = launch(true)) {
+            java.util.GregorianCalendar january = new java.util.GregorianCalendar(2026, 0, 10);
+            java.util.GregorianCalendar december = new java.util.GregorianCalendar(2026, 11, 10);
+            assertFalse(NativeBook.isWinter(january));
+            assertTrue(NativeBook.isWinter(december));
+            assertEquals(NativeBook.isWinter(java.util.Calendar.getInstance()),
+                    visible(scenario,R.id.nativeBookWinterArt));
             assertTrue(visible(scenario,R.id.nativeBookCover));
             assertFalse(visible(scenario,R.id.nativeBookReader));
             assertTrue(visible(scenario,R.id.navHome));
             capture(scenario,"09-native-book-cover");
-            control("nativeBookOpen").click();
-            waitFor(()->visible(scenario,R.id.nativeBookReader),8000);
+            waitFor(android.animation.ValueAnimator::areAnimatorsEnabled,8000);
+            scenario.onActivity(a->a.findViewById(R.id.nativeBookOpen).performClick());
+            waitForBookLeaf(scenario,true);
+            SystemClock.sleep(480);
+            capture(scenario,"09b-native-book-opening-frame");
+            waitForBookLeaf(scenario,false);
+            assertTrue(visible(scenario,R.id.nativeBookReader));
             scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,1,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
             assertFalse("No duplicate monitoring card below the open book",visible(scenario,R.id.liveCard));
             assertTrue("Bottom monitoring route stays visible",visible(scenario,R.id.navHome));
             capture(scenario,"10-native-book-paper");
-            control("nativeBookNext").click();
-            waitFor(()->{
-                AtomicBoolean second=new AtomicBoolean();
-                scenario.onActivity(a->second.set(a.getString(R.string.book_counter,2,4).contentEquals(((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText())));
-                return second.get();
-            },8000);
+            scenario.onActivity(a->a.findViewById(R.id.nativeBookNext).performClick());
+            waitForBookLeaf(scenario,true);
+            SystemClock.sleep(480);
+            capture(scenario,"10b-native-book-turn-frame");
+            waitForBookLeaf(scenario,false);
+            scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,2,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
             capture(scenario,"11-native-book-monitoring-chapter");
             control("nativeBookPrev").click();
+            waitForBookLeaf(scenario,false);
             waitFor(()->!visible(scenario,R.id.nativeBookAction),8000);
             control("nativeBookClose").click();
+            waitForBookLeaf(scenario,false);
             waitFor(()->visible(scenario,R.id.nativeBookCover),8000);
             control("navHome").click();
             if(supportedEngine())waitFor(()->visible(scenario,R.id.ownerWeb),8000);
             else assertUpdateScreen(scenario);
             assertFalse("Direct navigation must not require opening the book",visible(scenario,R.id.homeScreen));
+        } finally {
+            if (oldScale.matches("[0-9]+([.][0-9]+)?")) {
+                device.executeShellCommand("settings put global animator_duration_scale " + oldScale);
+            } else {
+                device.executeShellCommand("settings delete global animator_duration_scale");
+            }
         }
     }
 

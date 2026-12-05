@@ -4,6 +4,12 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import java.util.Calendar;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.Button;
@@ -11,7 +17,7 @@ import android.widget.TextView;
 
 /** Public onboarding book only. It never routes or renders the protected camera surface. */
 final class NativeBook {
-    static final int TURN_MILLIS = 2000;
+    static final int TURN_MILLIS = 1800;
     private static final int[] TITLES = {
         R.string.book_first_title, R.string.book_second_title, R.string.book_third_title, R.string.book_fourth_title
     };
@@ -24,7 +30,8 @@ final class NativeBook {
     interface OnAction { void open(int page); }
 
     private final Activity host;
-    private final View stage, cover, reader, shortcuts;
+    private final FrameLayout stage;
+    private final View cover, reader, shortcuts, close;
     private final Button open, previous, next, action;
     private final TextView counter, heading, body;
     private final OnAction actions;
@@ -45,16 +52,32 @@ final class NativeBook {
         counter = host.findViewById(R.id.nativeBookCounter);
         heading = host.findViewById(R.id.nativeBookHeading);
         body = host.findViewById(R.id.nativeBookText);
-        stage.setCameraDistance(4200 * host.getResources().getDisplayMetrics().density);
+        close = host.findViewById(R.id.nativeBookClose);
+        applySeason(isWinter(Calendar.getInstance()));
         open.setOnClickListener(v -> turnTo(0));
         next.setOnClickListener(v -> turnTo(page + 1));
         previous.setOnClickListener(v -> { if (page > 0) turnTo(page - 1); });
-        host.findViewById(R.id.nativeBookClose).setOnClickListener(v -> turnTo(-1));
+        close.setOnClickListener(v -> turnTo(-1));
         action.setOnClickListener(v -> { if (running == null && page >= 0) actions.open(page); });
         render(-1);
     }
+    static boolean isWinter(Calendar date) { return date.get(Calendar.MONTH) == Calendar.DECEMBER; }
+
+    private void applySeason(boolean winter) {
+        host.findViewById(R.id.nativeBookWinterArt).setVisibility(winter ? View.VISIBLE : View.GONE);
+        host.findViewById(R.id.nativeBookWinterRule).setVisibility(winter ? View.VISIBLE : View.GONE);
+        if (!winter) return;
+        cover.setBackgroundResource(R.drawable.book_winter_cover);
+        reader.setBackgroundResource(R.drawable.book_winter_paper);
+        open.setBackgroundResource(R.drawable.book_winter_action);
+        action.setBackgroundResource(R.drawable.book_winter_action);
+        ((TextView) host.findViewById(R.id.nativeBookCoverLabel)).setText(R.string.book_winter_label);
+        ((TextView) host.findViewById(R.id.homeTitle)).setText(R.string.book_winter_title);
+        open.setText(R.string.book_winter_open);
+    }
+
     int page() { return page; }
-    void restore(int index) { render(index >= -1 && index < TITLES.length ? index : -1); }
+    void restore(int index) { if (running != null) running.cancel(); render(index >= -1 && index < TITLES.length ? index : -1); }
     boolean back() {
         if (page < 0 && running == null) return false;
         if (running != null) running.cancel();
@@ -69,7 +92,7 @@ final class NativeBook {
         shortcuts.setVisibility(index < 0 ? View.VISIBLE : View.GONE);
         cover.setVisibility(index < 0 ? View.VISIBLE : View.GONE);
         reader.setVisibility(index < 0 ? View.GONE : View.VISIBLE);
-        if (index < 0) return;
+        if (index < 0) { open.setEnabled(true); return; }
         if(wasCover)((android.widget.ScrollView)host.findViewById(R.id.homeScreen)).scrollTo(0,0);
         counter.setText(host.getString(R.string.book_counter, index + 1, TITLES.length));
         heading.setText(TITLES[index]);
@@ -84,29 +107,69 @@ final class NativeBook {
     }
     private void turnTo(int target) {
         if (running != null || target < -1 || target >= TITLES.length || target == page) return;
-        if (!ValueAnimator.areAnimatorsEnabled() || stage.getWidth() == 0) {
+        final View source = page < 0 ? cover : reader;
+        final int width = source.getWidth(), height = source.getHeight();
+        if (!ValueAnimator.areAnimatorsEnabled() || width < 1 || height < 1) {
             render(target); announce(); return;
         }
+        // Only the old leaf turns; the destination page remains flat and fully laid out.
+        final boolean wasCover = page < 0;
         final boolean forward = target > page;
-        final boolean receivesFromLeft = stage.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? !forward : forward;
-        final float sign = receivesFromLeft ? -1f : 1f;
-        stage.setPivotX(receivesFromLeft ? 0f : stage.getWidth());
-        stage.setPivotY(stage.getHeight() * .5f);
+        final boolean leftHinge = (stage.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) != forward;
+        final int oldMinHeight = stage.getMinimumHeight();
+        float downsample = Math.min(1f, 1040f / Math.max(width, height));
+        final Bitmap face = Bitmap.createBitmap(Math.max(1, Math.round(width * downsample)),
+                Math.max(1, Math.round(height * downsample)), Bitmap.Config.ARGB_8888);
+        Canvas snapshot = new Canvas(face);
+        snapshot.scale(downsample, downsample);
+        source.draw(snapshot);
+
+        final ImageView leaf = new ImageView(host);
+        leaf.setScaleType(ImageView.ScaleType.FIT_XY);
+        leaf.setImageBitmap(face);
+        leaf.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        leaf.layout(source.getLeft(), source.getTop(), source.getLeft() + width, source.getTop() + height);
+        leaf.setCameraDistance(6400f * host.getResources().getDisplayMetrics().density);
+        leaf.setPivotX(leftHinge ? 0f : width);
+        leaf.setPivotY(height * .53f);
+        final GradientDrawable shadow = new GradientDrawable(
+                leftHinge ? GradientDrawable.Orientation.LEFT_RIGHT : GradientDrawable.Orientation.RIGHT_LEFT,
+                new int[]{0xad2f1e20, 0x104e3624, 0x004e3624});
+        shadow.setAlpha(0);
+        leaf.setForeground(shadow);
+        stage.setMinimumHeight(Math.max(oldMinHeight, height));
+        render(target);
+        open.setEnabled(false); previous.setEnabled(false); next.setEnabled(false);
+        close.setEnabled(false); action.setEnabled(false);
+        stage.getOverlay().add(leaf);
+        stage.setTag("book-turn");
+
         ValueAnimator turn = ValueAnimator.ofFloat(0f, 1f);
         running = turn;
         turn.setDuration(TURN_MILLIS);
         turn.setInterpolator(new AccelerateDecelerateInterpolator());
         turn.addUpdateListener(a -> {
             float t = (float) a.getAnimatedValue();
-            if (t >= .5f && page != target) render(target);
-            stage.setRotationY(sign * (t < .5f ? 180f * t : 180f * (t - 1f)));
-            stage.setAlpha(1f - .21f * (1f - Math.abs(t * 2f - 1f)));
+            float swing = Math.min(1f, t / .84f);
+            float reveal = Math.max(0f, (t - .78f) / .22f);
+            leaf.setRotationY((leftHinge ? -1f : 1f) * 89.2f * swing);
+            leaf.setScaleY(1f - .035f * (float) Math.sin(Math.PI * swing));
+            leaf.setAlpha(1f - reveal);
+            if (wasCover) leaf.setTranslationY(-height * .035f * (float) Math.sin(Math.PI * swing));
+            shadow.setAlpha((int) (208 * swing));
         });
         turn.addListener(new AnimatorListenerAdapter() {
-            @Override public void onAnimationCancel(Animator animation) { stage.setRotationY(0); stage.setAlpha(1); }
             @Override public void onAnimationEnd(Animator animation) {
-                stage.setRotationY(0); stage.setAlpha(1);
-                if (running == turn) running = null;
+                if (running != turn) return;
+                stage.getOverlay().remove(leaf);
+                leaf.setImageDrawable(null);
+                stage.setTag(null);
+                stage.setMinimumHeight(oldMinHeight);
+                running = null;
+                close.setEnabled(true); action.setEnabled(true);
+                open.setEnabled(true);
+                previous.setEnabled(page > 0);
+                next.setEnabled(page >= 0 && page + 1 < TITLES.length);
                 announce();
             }
         });

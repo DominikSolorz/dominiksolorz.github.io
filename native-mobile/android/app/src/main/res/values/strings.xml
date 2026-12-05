@@ -37,6 +37,9 @@ składnik systemowy</string>
     <string name="engine_update_action">Otwórz aktualizację</string>
     <string name="check_app_update">Sprawdź aktualizacje aplikacji</string>
     <string name="book_label">PRZEWODNIK HOME SECURITY</string>
+    <string name="book_winter_label">ZIMOWY PRZEWODNIK  ·  HOME SECURITY</string>
+    <string name="book_winter_title">Dom w blasku świąt</string>
+    <string name="book_winter_open">Otwórz świąteczną księgę</string>
     <string name="book_open">Otwórz przewodnik</string>
     <string name="book_close">Do okładki</string>
     <string name="book_prev">Poprzednia kartka</string>
