@@ -397,13 +397,13 @@ if (isMobileOwnerApp) {
   const homeSound=byId("hsHomeSound"), homeListen=byId("hsHomeListen"), homeTalk=byId("hsHomeTalk");
   const sourceListen=byId("soundBtn"), sourceTalk=byId("talkbackBtn"), talkStatus=byId("talkbackState");
   function syncHomeSound(live) {
-    homeSound.hidden=!live;
     const listening=sourceListen.getAttribute("aria-pressed")==="true";
     const talking=sourceTalk?.getAttribute("aria-pressed")==="true";
+    homeSound.hidden=!live&&!talking;
     const listenName=sourceListen.disabled ? "Brak dźwięku z kamery" : listening ? "Wycisz odsłuch" : "Włącz odsłuch";
     const talkName=talking ? "Zakończ rozmowę" : "Rozmawiaj z komputerem";
     homeListen.disabled=!live||sourceListen.disabled;
-    homeTalk.disabled=!live||!sourceTalk||sourceTalk.hidden||sourceTalk.disabled;
+    homeTalk.disabled=(!live&&!talking)||!sourceTalk||sourceTalk.hidden||sourceTalk.disabled;
     for(const [button,name,on,icon] of [[homeListen,listenName,listening,listening?"🔊":"🔈"],[homeTalk,talkName,talking,talking?"🔴":"🎙"]]){
       button.setAttribute("aria-label",name);
       button.title=name;

@@ -191,6 +191,10 @@ const artifacts=process.env.HS_MOBILE_PROOF;
      await microphone.click();
      await page.waitForFunction(()=>document.querySelector('#hsHomeTalk').getAttribute('aria-pressed')==='true');
      assert.equal(await page.evaluate(()=>window.__fixtureMicRequests),1);
+     await page.evaluate(()=>document.querySelector('#topStatus').classList.remove('live'));
+     await microphone.waitFor({state:'visible'});
+     assert.equal(await microphone.isEnabled(),true,'An active microphone can be stopped if the picture drops');
+     await page.evaluate(()=>document.querySelector('#topStatus').classList.add('live'));
     }
     await fullscreen.click();
     assert.equal(await speaker.isVisible(),true,'Speaker stays accessible in fullscreen');
