@@ -68,7 +68,7 @@ for(const name of names){
   const cssPath=resolve(repo,'.'+new URL(m[1],base).pathname);
   if(!styles.has(cssPath)){
    let css=await readFile(cssPath,'utf8');
-   if(basename(cssPath)==='language-picker.css'){
+   if(basename(cssPath)==='tech-theme.css'){
     const flags=await asset(await readFile(join(repo,'kamera/assets/language-flags.png')),'.png');
     css=css.replace('assets/language-flags.png',flags);
    }

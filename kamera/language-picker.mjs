@@ -182,5 +182,5 @@ document.querySelectorAll('.hsLangReset').forEach(button=>button.addEventListene
 }));
 document.addEventListener('hs-book-page-change',stopAudio);
 window.addEventListener('pagehide',stopAudio);
-const page=location.pathname.split('/').pop()||'o-systemie.html';
+const path=location.pathname.split('/').pop();const page=!path||path==='index.html'?'o-systemie.html':path;
 if(originals.has(page))document.querySelectorAll('[data-hs-language]').forEach((host,id)=>mount(host,page,id));
