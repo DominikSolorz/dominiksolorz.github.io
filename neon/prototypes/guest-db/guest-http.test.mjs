@@ -56,8 +56,15 @@ test('two authenticated simulated devices through HTTP and local PostgreSQL',asy
   assert.deepEqual(scope.data.capabilities,['live']);
   verdict('Inna kamera nie jest udostępniona',(await post('permissions','guest-session',{camera:'other-camera'})).status,404);
   verdict('Ktoś inny nie może cofnąć dostępu',(await post('revoke','other-session',{serial:a.data.invitationId})).status,404);
+  const lease={serial:a.data.invitationId,camera:'demo-camera',recipient:'guest'};
+  const l=await post('live-grant','owner-session',lease);
+  verdict('Nadajnik właściciela ma ważne pozwolenie',l.status,200);
+  assert.equal(l.data.id,a.data.invitationId);
+  assert.equal(l.data.live,true);
+  verdict('Inne konto nie może sprawdzić pozwolenia',(await post('live-grant','other-session',lease)).status,404);
   verdict('Właściciel cofa dostęp',(await post('revoke','owner-session',{serial:a.data.invitationId})).status,200);
   verdict('Po cofnięciu brak dostępu',(await post('permissions','guest-session',{camera:'demo-camera'})).status,404);
+  verdict('Nadajnik traci pozwolenie po cofnięciu',(await post('live-grant','owner-session',lease)).status,404);
   const b=await post('issue','owner-session',proposal);
   verdict('Właściciel wydaje osobne zaproszenie',b.status,201);
   assert.notEqual(a.data.manualCode,b.data.manualCode);
