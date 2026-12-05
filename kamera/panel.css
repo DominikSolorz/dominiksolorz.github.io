@@ -5915,3 +5915,22 @@ html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive .hsHomeSound:not([hid
 .hsHomeSoundButtons>button[aria-pressed=true]{border-color:#ff6574;background:#531d28}
 .hsHomeSoundButtons>button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #hsHomeSoundStatus:not(:empty){border-radius:8px;padding:5px 8px;background:#121014ef;color:#fff;font-size:12px;text-align:right;line-height:1.35}
+
+/* The archive is separate from the live camera: the selected video stays next to the file slider. */
+.dvrPreviewHint:not([hidden]){
+  position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;
+  background:#100e10;color:#e6dbe0;font-size:14px;text-align:center
+}
+.dvrClipControls:not([hidden]){
+  display:grid;gap:6px;margin:0 0 12px;padding:10px 12px;
+  border:1px solid #55434c;border-radius:12px;background:#1a1418;color:#f8eaf0
+}
+.dvrClipHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:650}
+.dvrScrubTime{color:#ff95aa;font-variant-numeric:tabular-nums}
+.dvrClipRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.dvrClipRow button{min-width:44px;min-height:44px;white-space:nowrap}
+#dvrCard #dvrClipSlider{margin:0;width:100%;height:44px;min-width:0;accent-color:#ff5077;touch-action:pan-y}
+.dvrClipControls small{color:#c6b7be}
+html.mobileOwnerMode body[data-mobile-view="recordings"] #app .archivePlaybackStage:not([hidden]){
+  width:100%;min-height:120px;max-height:min(46dvh,370px);aspect-ratio:16/9;scroll-margin-top:12px
+}
