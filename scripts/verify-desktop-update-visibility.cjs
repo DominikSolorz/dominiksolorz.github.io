@@ -22,7 +22,7 @@ for (const width of [1440,820]) {
    await page.evaluate(value=>document.documentElement.classList.toggle('desktopSidebarCollapsed',value),collapsed);
    const brand = await page.locator('.topbar .desktopCenteredBrand').boundingBox();
    assert.ok(brand && Math.abs(brand.x+brand.width/2-width/2)<2, JSON.stringify({brand,width,collapsed}));
-   assert.equal(await update.locator('.desktopUpdateLabel').isVisible(),!collapsed);
+   assert.equal(await update.locator('.desktopUpdateLabel').isVisible(),false);
    assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),false);
    const appearance = await update.evaluate(button => {
      const card = button.closest('.desktopUpdateNotice');
@@ -56,15 +56,42 @@ await page.setViewportSize({width:1440,height:1000});
 await page.evaluate(()=>document.documentElement.classList.remove('desktopSidebarCollapsed'));
 await update.click();
 assert.equal(await page.evaluate(()=>window.nativeMessages.at(-1).type),'desktop.update.request');
-await send({status:'downloading',version:'1.4.76',hasUpdate:true,percent:42});
+const overlay=page.locator('.desktopUpdateOverlay');
+assert.equal(await overlay.isVisible(),false,'click only requests the Windows confirmation');
+const target='2.34.56';
+await send({status:'downloading',version:target,hasUpdate:true,percent:42});
+assert.equal(await overlay.locator('strong').innerText(),'Aktualizujemy do wersji '+target);
+assert.equal(await overlay.locator('.desktopUpdateMetrics span').innerText(),'42%');
+const centered = await overlay.evaluate(node=>{
+ const stage=document.getElementById('stage').getBoundingClientRect();
+ const box=node.getBoundingClientRect();
+ const left=Math.max(0,stage.left),right=Math.min(innerWidth,stage.right);
+ const top=Math.max(0,stage.top),bottom=Math.min(innerHeight,stage.bottom);
+ const inView=right-left>=280&&bottom-top>=210;
+ return Math.abs(box.x+box.width/2-(inView?(left+right)/2:innerWidth/2))<2
+   && Math.abs(box.y+box.height/2-(inView?(top+bottom)/2:innerHeight/2))<2;
+});
+assert.equal(centered,true);
+
+await page.waitForFunction(()=>document.querySelector('.desktopUpdateOverlay time').textContent!=='Czas: 00:00');
+await send({status:'verifying',hasUpdate:true});
+assert.equal(await overlay.locator('strong').innerText(),'Aktualizujemy do wersji '+target);
+assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),false);
+await send({status:'downloading',version:target,hasUpdate:true,percent:42});
 assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),true);
 assert.equal(await page.locator('#desktopUpdateAction').isEnabled(),false);
 await send({status:'staged',hasUpdate:true});
 assert.equal(await page.locator('#desktopUpdateAction').isEnabled(),true);
-assert.equal(await update.innerText(),'Zainstaluj teraz');
+assert.equal(await update.innerText(),'');
+await send({status:'error',version:target,hasUpdate:true,message:'Instalacja zatrzymana'});
+assert.equal(await overlay.locator('p').innerText(),'Instalacja zatrzymana');
+await overlay.getByRole('button',{name:'Zamknij'}).click();
+assert.equal(await overlay.isVisible(),false);
+await send({status:'staged',hasUpdate:true});
 assert.equal(await update.getAttribute('aria-label'),'Zainstaluj teraz');
 await send({status:'current',hasUpdate:false});
 assert.equal(await page.locator('#desktopUpdateNotice').isVisible(),false);
+assert.equal(await overlay.isVisible(),false);
 await page.evaluate(()=>{
  document.querySelector('[data-desktop-view="live"]').click();
  document.getElementById('liveBadge').hidden=false;

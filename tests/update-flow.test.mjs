@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {updateClock,updateTargetVersion} from '../kamera/desktop-update-overlay.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
@@ -46,11 +47,19 @@ test('update visibility follows login, PIN unlock and logout',async()=>{
  const desktop=await readFile(new URL('../kamera/desktop.js',import.meta.url),'utf8');
  const source=desktop.slice(desktop.indexOf('  let updatePanelVisible = false;'),desktop.indexOf('  const updateAccessObserver'));
  const messages=[];const panel={hidden:true};const flags=new Set(['accessPending']);
- const ctx=vm.createContext({Boolean,hideUpdateTip:()=>{},$:id=>id==='app'?panel:null,document:{body:{classList:{contains:name=>flags.has(name)}}},window:{chrome:{webview:{postMessage:m=>messages.push(m)}}}});
+ const ctx=vm.createContext({Boolean,hideUpdateTip:()=>{},hideUpdateFeedback:()=>{},$:id=>id==='app'?panel:null,document:{body:{classList:{contains:name=>flags.has(name)}}},window:{chrome:{webview:{postMessage:m=>messages.push(m)}}}});
  vm.runInContext(source+'\nglobalThis.sync=syncUpdateAccess;',ctx);
  ctx.sync(); // Public home, no account panel.
  panel.hidden=false;ctx.sync(); // Account selected, PIN still required.
  flags.delete('accessPending');ctx.sync(); // Successful unlock.
  panel.hidden=true;ctx.sync(); // Logout.
  assert.deepEqual(messages.map(m=>m.visible),[false,false,true,false]);
+});
+
+test("the progress overlay formats elapsed time and uses only a valid offered version",()=>{
+ assert.equal(updateClock(65900),'01:05');
+ assert.equal(updateClock(-100),'00:00');
+ assert.equal(updateTargetVersion('2.34.56'),'2.34.56');
+ assert.equal(updateTargetVersion(null),'');
+ assert.equal(updateTargetVersion('<b>2.34.56</b>'),'');
 });

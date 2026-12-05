@@ -1,3 +1,4 @@
+import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=1";
 import {desktopUpdatePresentation} from "./desktop-update-presentation.mjs?v=1";
 import {iconMarkup} from "./ui-icons.mjs?v=1";
 // HOME SECURITY Desktop: nakładka robocza dla dużego ekranu.
@@ -222,6 +223,7 @@ if (desktopRequested) {
   const updateDock = windowsPanel && shell.querySelector(".desktopRailFooter");
   if (updateDock) updateDock.prepend(updateNotice);
   else railScroll.insertBefore(updateNotice, shell.querySelector(".desktopNav"));
+  const updateOverlay = windowsPanel ? mountDesktopUpdateOverlay({stage: $("stage"),progress:$("desktopUpdateProgress")}) : null;
   const updateTip = document.createElement("div");
   updateTip.className = "desktopUpdateTip";
   updateTip.setAttribute("aria-hidden", "true");
@@ -230,8 +232,7 @@ if (desktopRequested) {
   const updateAction = $("desktopUpdateAction");
   const hideUpdateTip = () => { updateTip.hidden = true; };
   const showUpdateTip = () => {
-    if (!windowsPanel || !updatePanelVisible || updateAction.hidden || !updateAction.dataset.shortHint ||
-      !document.documentElement.classList.contains("desktopSidebarCollapsed")) return;
+    if (!windowsPanel || !updatePanelVisible || updateAction.hidden || !updateAction.dataset.shortHint) return;
     const rect = updateAction.getBoundingClientRect();
     updateTip.textContent = updateAction.dataset.shortHint;
     updateTip.style.left = `${rect.right + 8}px`;
@@ -248,7 +249,7 @@ if (desktopRequested) {
     const state = event.data;
     if (state?.type !== "desktop.update.state") return;
     const presentation=desktopUpdatePresentation(state);
-    updateNotice.hidden = !presentation.visible && !manualUpdateCheck;
+    updateNotice.hidden = !presentation.visible && (windowsPanel || !manualUpdateCheck);
     $("desktopUpdateAction").hidden = !presentation.visible;
     $("desktopUpdateAction").disabled = !presentation.enabled;
     const action = $("desktopUpdateAction");
@@ -260,18 +261,24 @@ if (desktopRequested) {
     action.dataset.shortHint=shortHint;
     hideUpdateTip();
     $("desktopUpdateStatus").textContent = state.message || "";
-    const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
-    if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
-    else progress.removeAttribute("value");
+    if (updateOverlay) {
+      if (updatePanelVisible) updateOverlay.receive(state,{manual:manualUpdateCheck});
+      if (state.status !== "checking") manualUpdateCheck = false;
+    } else {
+      const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
+      if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
+      else progress.removeAttribute("value");
+    }
   });
   // The updater is available only after account login and PIN unlock. Keep
   // background version checks independent from this presentation boundary.
+  function hideUpdateFeedback() { updateOverlay?.hide(); }
   let updatePanelVisible = false;
   const syncUpdateAccess = () => {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
     const quickSearch = $("desktopQuickSearch");
-    if (!updatePanelVisible) hideUpdateTip();
+    if (!updatePanelVisible) { hideUpdateTip(); hideUpdateFeedback(); }
     if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
@@ -830,8 +837,11 @@ if (desktopRequested) {
       if (!window.chrome?.webview) { setActive("diagnostics"); return; }
       if (!updatePanelVisible) return;
       manualUpdateCheck = true;
-      updateNotice.hidden = false;
-      $("desktopUpdateStatus").textContent = "Sprawdzam dostępność aktualizacji…";
+      if (updateOverlay) updateOverlay.receive({status:"checking"},{manual:true});
+      else {
+        updateNotice.hidden = false;
+        $("desktopUpdateStatus").textContent = "Sprawdzam dostępność aktualizacji…";
+      }
       window.chrome.webview.postMessage({ type: "desktop.update.check" });
     }
     else if (go === "map") mapCard.querySelector(".mobileMapOpen").click();
