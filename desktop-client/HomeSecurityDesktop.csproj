@@ -8,9 +8,9 @@
     <AssemblyName>HomeSecurityDesktop</AssemblyName>
     <RootNamespace>HomeSecurityDesktop</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.4.161</Version>
-    <AssemblyVersion>1.4.161.0</AssemblyVersion>
-    <FileVersion>1.4.161.0</FileVersion>
+    <Version>1.4.162</Version>
+    <AssemblyVersion>1.4.162.0</AssemblyVersion>
+    <FileVersion>1.4.162.0</FileVersion>
     <ApplicationIcon>installer/brand/home-security.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
