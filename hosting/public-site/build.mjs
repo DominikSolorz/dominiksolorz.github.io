@@ -14,7 +14,7 @@ if(new URL(origin).origin!==origin||!origin.startsWith('https://'))throw Error('
 const version=JSON.parse(await readFile(join(repo,'hosting/public-site/release.json'),'utf8')).version;
 if(!Number.isSafeInteger(version)||version<1)throw Error('Invalid public website release');
 const topicFiles=JSON.parse(await readFile(join(repo,'design/marketing/pages.json'),'utf8')).map(p=>p.slug+'.html');
-const names=[...topicFiles,'pobierz.html','index.html','o-systemie.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html','polityka-prywatnosci.html','regulamin.html','rodo.html'];
+const names=[...topicFiles,'pobierz.html','index.html','o-systemie.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html','polityka-prywatnosci.html','regulamin.html','rodo.html','zasady-korzystania.html','instrukcja.html','dokumenty.html'];
 const publicPaths=new Set(names.map(name=>'/kamera/'+name));publicPaths.add('/kamera/');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const sri=bytes=>'sha256-'+createHash('sha256').update(bytes).digest('base64');
@@ -35,7 +35,7 @@ async function image(ref,base){
 async function moduleAsset(names){
  const name=names.join('+');
  if(modules.has(name))return modules.get(name);
- if(names.some(entry=>!['marketing-motion.mjs','marketing-navigation.mjs','marketing-gallery.mjs','marketing-start.mjs','marketing-auto-update.mjs','android-install.mjs','odsluch-rodo.mjs','demo-podgladu.mjs'].includes(entry)))throw Error('Unexpected public entry '+name);
+ if(names.some(entry=>!['marketing-motion.mjs','marketing-navigation.mjs','marketing-gallery.mjs','marketing-start.mjs','marketing-auto-update.mjs','android-install.mjs','odsluch-rodo.mjs','demo-podgladu.mjs','language-picker.mjs'].includes(entry)))throw Error('Unexpected public entry '+name);
  const result=await build({stdin:{contents:names.map(entry=>'import '+JSON.stringify(join(repo,'kamera',entry))+';').join('\n'),resolveDir:repo,sourcefile:'public-enhancements.mjs'},outfile:join(output,'build','public-enhancements.mjs'),write:false,bundle:true,format:'esm',platform:'browser',minify:true,keepNames:true,sourcemap:'external',legalComments:'inline',plugins:[{name:'public-module-urls',setup(b){
   b.onResolve({filter:/\?v=\d+$/},args=>({path:resolve(args.resolveDir,args.path.split('?')[0])}));
   b.onLoad({filter:/\.(?:mjs|js)$/},async args=>{
@@ -66,7 +66,14 @@ for(const name of names){
  html=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<meta[^>]+http-equiv="Content-Security-Policy"[^>]*>/g,'').replace(/<link[^>]+rel="manifest"[^>]*>/g,'');
  for(const m of [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)]){
   const cssPath=resolve(repo,'.'+new URL(m[1],base).pathname);
-  if(!styles.has(cssPath))styles.set(cssPath,(await transform(await readFile(cssPath,'utf8'),{loader:'css',minify:true})).code);
+  if(!styles.has(cssPath)){
+   let css=await readFile(cssPath,'utf8');
+   if(basename(cssPath)==='language-picker.css'){
+    const flags=await asset(await readFile(join(repo,'kamera/assets/language-flags.png')),'.png');
+    css=css.replace('assets/language-flags.png',flags);
+   }
+   styles.set(cssPath,(await transform(css,{loader:'css',minify:true})).code);
+  }
   html=html.replace(m[0],'<style>'+styles.get(cssPath)+'</style>');
  }
  const inlineStyles=[...html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/g)].map(m=>m[0]).join('');
