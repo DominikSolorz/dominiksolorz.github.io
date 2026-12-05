@@ -140,6 +140,12 @@ if (desktopRequested) {
       live: localCamera && $("modeNow")?.dataset.mode !== "rec-only" && $("topStatus")?.classList.contains("live") === true
     };
   } : null }));
+  if (windowsPanel && $("app")) {
+    const app = $("app");
+    new MutationObserver(() => {
+      if (app.hidden) shell.querySelector(".mobileMapDialog[open]")?.close();
+    }).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  }
   document.body.prepend(shell);
   const updateNotice = document.createElement("section");
   let manualUpdateCheck = false;
@@ -169,7 +175,6 @@ if (desktopRequested) {
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
     const quickSearch = $("desktopQuickSearch");
     if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
-    if (windowsPanel && !updatePanelVisible) shell.querySelector(".mobileMapDialog[open]")?.close();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
   const updateAccessObserver = new MutationObserver(syncUpdateAccess);
