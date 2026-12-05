@@ -82,6 +82,21 @@ if (isMobileOwnerApp) {
   menuDrawer.setAttribute('aria-labelledby', 'mobileSideMenuTitle');
   menuDrawer.innerHTML = '<header class="mobileDrawerHead"><h2 id="mobileSideMenuTitle">Menu</h2><button type="button" class="mobileDrawerClose" aria-label="Zamknij menu" autofocus>×</button></header>';
   menuDrawer.append(menuPage.querySelector('.mobileFunctionLinks').cloneNode(true));
+  const drawerLinks = menuDrawer.querySelector('.mobileFunctionLinks');
+  const drawerLogout = document.createElement('button');
+  drawerLogout.type = 'button';
+  drawerLogout.id = 'mobileDrawerLogout';
+  drawerLogout.hidden = true;
+  drawerLogout.textContent = 'Wyloguj się';
+  drawerLinks.prepend(drawerLogout);
+  const originalLogout = byId('lockBtn');
+  // The drawer runs the same confirmed, local sign-out as the account controls.
+  // Never run it in a public receiver link or before the owner has unlocked.
+  drawerLogout.addEventListener('click', () => {
+    if (drawerLogout.hidden || drawerLogout.disabled || app.hidden) return;
+    if (menuDrawer.open) menuDrawer.close();
+    originalLogout.click();
+  });
   const cardIcons={home:ICONS.home,camera:ICONS.camera,recordings:ICONS.play,alerts:ICONS.bell,cloud:ICONS.storage,appearance:ICONS.gear,updates:ICONS.calendar,playback:ICONS.full};
   for (const card of menuPage.querySelectorAll('.mobileFunctionLinks > button')) {
     const icon=document.createElement('span');
@@ -110,8 +125,18 @@ if (isMobileOwnerApp) {
   makePage('mobilePlaybackPage','Mini-okno kamery','Ustaw zachowanie podglądu po przełączeniu aplikacji.','<div class="mobileOptionsBody"></div>');
   // Retain the original profile/logout controls and their security handlers.
   const accountOptions=menuPage.querySelector('.mobileAccountOptions');
-  const moveAccountActions=()=>{const actions=mobileHeader.querySelector('.accountActions');if(actions)accountOptions.append(actions);};
-  const accountObserver=new MutationObserver(moveAccountActions);accountObserver.observe(mobileHeader,{childList:true});moveAccountActions();
+  const accountNav = document.querySelector('.topbar .nav');
+  const moveAccountActions = () => {
+    const actions = (mobileHeader.querySelector('.accountActions') || accountNav?.querySelector('.accountActions'));
+    if (actions) accountOptions.append(actions);
+    drawerLogout.hidden = !originalLogout?.closest('.accountActions') || originalLogout.hidden;
+    drawerLogout.disabled = Boolean(originalLogout?.disabled);
+  };
+  const accountObserver = new MutationObserver(moveAccountActions);
+  accountObserver.observe(mobileHeader, { childList: true });
+  if (accountNav) accountObserver.observe(accountNav, { childList: true });
+  if (originalLogout) accountObserver.observe(originalLogout, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
+  moveAccountActions();
   window.addEventListener('pagehide',event=>{if(!event.persisted)accountObserver.disconnect();});
   const platformName=({android:'Android',ios:'iPhone / iPad'})[document.documentElement.dataset.phonePlatform]||'Telefon';
   byId('mobileBuild').textContent=`Panel ${document.querySelector('meta[name="home-security-build"]')?.content||'—'} · ${platformName}`;
@@ -557,6 +582,7 @@ if (isMobileOwnerApp) {
     if (menuDrawer.open) { menuDrawer.close(); return; }
     if (app.hidden) return;
     menuDrawer.showModal();
+    menuDrawer.scrollTop = 0;
     menuTrigger.setAttribute('aria-expanded', 'true');
   });
   backHome.addEventListener('click',goBack);

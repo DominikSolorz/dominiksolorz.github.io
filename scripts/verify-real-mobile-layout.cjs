@@ -19,14 +19,22 @@ const artifacts=process.env.HS_MOBILE_PROOF;
   for(const [width,height] of [[390,844],[320,568],[844,390],[820,1180],[1280,900]]){
    const page=await browser.newPage({viewport:{width,height},isMobile:width<1000,hasTouch:width<1000,serviceWorkers:'block',userAgent:width>=1000?'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/130.0.6723.37 Mobile/15E148 Safari/604.1'});
    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+   let signouts=0;
    if(!process.env.HS_REAL_MOBILE_LIVE)await page.route('https://dominiksolorz.github.io/kamera/**',route=>{
     const relative=decodeURIComponent(new URL(route.request().url()).pathname.slice('/kamera/'.length))||'index.html';
     const file=path.join(root,'kamera',relative);return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:'Missing asset'});
    });
+   // The public login link first opens Neon. Keep this brief logged-out
+   // view isolated too; the subsequent sign-in uses the legacy fixture below.
+   await page.route(url=>url.hostname==='esm.sh'&&url.pathname.startsWith('/@neon/neon-js@'), route=>route.fulfill({
+    contentType:'text/javascript',
+    body:`export const createClient=()=>({schema:()=>({from(){},rpc(){}}),auth:{getUser:async()=>({data:{user:null},error:null}),onAuthStateChange(){}}});`,
+   }));
    await page.route('https://*.supabase.co/**',route=>{
     const pathname=new URL(route.request().url()).pathname;
     const reply=body=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
     if(pathname.endsWith('/token'))return reply({access_token:token,refresh_token:'fixture-refresh',expires_in:3600,token_type:'bearer',user});
+    if(pathname.endsWith('/logout')){signouts++;return reply({});}
     if(pathname.endsWith('/user'))return reply(user);
     if(pathname.includes('user_profiles'))return reply({user_id:user.id,first_name:'Test',last_name:'Mobile',address_line:'Test',postal_code:'00-001',privacy_accepted_at:'yes',terms_accepted_at:'yes'});
     if(pathname.includes('user_security'))return reply(security);
@@ -257,6 +265,22 @@ const artifacts=process.env.HS_MOBILE_PROOF;
    assert.equal(await page.locator('body').getAttribute('data-mobile-settings'),'sound');
    await page.locator('.mobileSettingsBack').click();
    await shot('08-program-settings-from-profile');
+   await hamburger.click();
+   const logout=drawer.getByRole('button',{name:'Wyloguj się',exact:true});
+   await logout.waitFor({state:'visible'});
+   const logoutBox=await logout.boundingBox();
+   assert.ok(logoutBox && logoutBox.y >= 0 && logoutBox.y+logoutBox.height <= height, 'Logout is visible without scrolling the drawer '+JSON.stringify({width,height,logoutBox}));
+   page.once('dialog',dialog=>dialog.dismiss());
+   await logout.click();
+   assert.equal(signouts,0,'Cancelling logout keeps the current session');
+   await hamburger.click();
+   page.once('dialog',dialog=>dialog.accept());
+   await logout.click();
+   await page.waitForURL(url=>url.pathname.endsWith('/panel.html')&&url.searchParams.get('auth')==='login');
+   await page.getByRole('heading',{name:'Wybierz konto'}).waitFor();
+   assert.equal(signouts,1,'One confirmed logout ends this session only');
+   assert.equal(await page.locator('#publicHome').isVisible(),false,'Logout returns to account selection rather than the public homepage');
+   assert.equal(await page.locator('#app').isVisible(),false,'Signed-out visitor cannot see the panel');
    assert.deepEqual(errors,[]);
    console.log(`PASS ${width}x${height}: real home/login, wrong and correct PIN, single live window and three tabs, separate menu/cloud/settings, one bottom navigation, profile and preserved video node`);
    await page.close();
