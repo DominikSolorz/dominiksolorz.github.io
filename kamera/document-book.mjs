@@ -26,10 +26,27 @@ if(main&&article&&hero){
  }
  if(!pages.length)start().append(...gap);
  const coverAct=make('div','hsBookCoverActions');
- const open=button('hsBookOpen','Start');
+ const open=button('hsBookOpen','Start');open.hidden=true;
  const skip=button('hsBookMode hsBookSkip','Pomiń animację');skip.hidden=true;
  const coverStatus=make('p','hsBookCoverStatus');coverStatus.setAttribute('role','status');
- coverAct.append(open,skip,coverStatus);
+ const dustActions=make('div','hsBookDustActions');dustActions.setAttribute('translate','no');
+ const dustButton=button('hsBookOpen hsBookDustButton','Zdmuchnij kurz');
+ const micButton=button('hsBookMode hsBookDustMic','Użyj mikrofonu');
+ const dustHint=make('p','hsBookDustHint','Przesuń palcem po okładce albo użyj przycisku.');
+ dustHint.setAttribute('role','status');
+ dustActions.append(dustButton,micButton,dustHint);
+ coverAct.append(dustActions,open,skip,coverStatus);
+ const coverLanguage=main.querySelector(':scope > .hsBookLanguage');
+ const dust=make('div','hsBookDust');dust.setAttribute('aria-hidden','true');
+ for(let i=0;i<32;i++){
+  const speck=make('span','hsBookDustSpeck');
+  speck.style.setProperty('--dust-x',String((i*37+9)%97)+'%');
+  speck.style.setProperty('--dust-y',String((i*71+7)%96)+'%');
+  speck.style.setProperty('--dust-step',String((i*11)%23));
+  speck.style.setProperty('--dust-sway',String((i*15)%39-18)+'px');
+  dust.append(speck);
+ }
+ hero.prepend(dust);
  const mark=make('div','hsBookEmblem');mark.setAttribute('aria-hidden','true');
  for(let i=0;i<12;i++){
   const star=make('span',null,'★');star.style.setProperty('--star-rotation',(i*30)+'deg');mark.append(star);
@@ -87,7 +104,73 @@ if(main&&article&&hero){
  const bottomNext=button('hsBookArrow hsBookBottomArrow','Następna karta →');
  foot.append(bottomPrev,bottomNext);
  main.append(shell);reading.append(strip,spread,foot,tools);shell.append(reading);
- let mode='cover',index=0,gest=null,lastWheel=0,introTimer=0;
+ let mode='cover',index=0,gest=null,lastWheel=0,introTimer=0,dustCleared=false,coverGesture=null,micSession=null;
+ const dustCopy={
+  pl:['Zdmuchnij kurz','Użyj mikrofonu','Przesuń palcem po okładce albo użyj przycisku.','Teraz wybierz język i naciśnij Start.','Zdmuchnij kurz w stronę mikrofonu. Dźwięk nie jest nagrywany ani wysyłany.','Możesz usunąć kurz gestem lub przyciskiem.'],
+  en:['Blow away the dust','Use microphone','Swipe over the cover or use the button.','Choose a language, then press Start.','Blow gently toward the microphone. Audio is not recorded or sent.','You can remove the dust with a swipe or the button.'],
+  de:['Staub wegpusten','Mikrofon verwenden','Wische über den Umschlag oder tippe auf die Taste.','Wähle die Sprache und drücke Start.','Puste sanft ins Mikrofon. Der Ton wird nicht aufgenommen oder gesendet.','Wische über den Umschlag oder tippe auf die Taste.'],
+  fr:['Souffler la poussière','Utiliser le micro','Balayez la couverture ou utilisez le bouton.','Choisissez la langue, puis appuyez sur Démarrer.','Soufflez doucement vers le micro. Aucun son n’est enregistré ni envoyé.','Balayez la couverture ou utilisez le bouton.'],
+  es:['Soplar el polvo','Usar el micrófono','Desliza el dedo sobre la portada o pulsa el botón.','Elige el idioma y pulsa Iniciar.','Sopla suavemente hacia el micrófono. No se graba ni envía audio.','Desliza el dedo o pulsa el botón para quitar el polvo.'],
+  uk:['Здути пил','Увімкнути мікрофон','Проведіть пальцем по обкладинці або натисніть кнопку.','Оберіть мову та натисніть «Почати».','Легко подуйте в мікрофон. Звук не записується і не надсилається.','Змахніть пил пальцем або натисніть кнопку.']
+ };
+ const dustLabels=()=>dustCopy[(document.documentElement.lang||'pl').split('-')[0]]||dustCopy.pl;
+ function paintDustControls(){
+  const labels=dustLabels();dustButton.textContent=labels[0];micButton.textContent=labels[1];
+  if(!micSession)dustHint.textContent=labels[2];
+  open.hidden=!dustCleared;dustActions.hidden=dustCleared;
+  if(coverLanguage)coverLanguage.hidden=!dustCleared||mode==='pages';
+ }
+ function stopMic(){
+  if(!micSession)return;
+  const session=micSession;micSession=null;clearTimeout(session.timeout);
+  if(session.frame)cancelAnimationFrame(session.frame);
+  session.stream?.getTracks().forEach(track=>track.stop());
+  try{void session.context?.close().catch(()=>{});}catch{}
+  micButton.disabled=false;
+ }
+ function clearDust(){
+  if(dustCleared)return;
+  stopMic();dustCleared=true;dust.dataset.cleared='true';
+  paintDustControls();setText(coverStatus,dustLabels()[3]);
+  if(coverLanguage)coverLanguage.querySelector('summary')?.focus({preventScroll:true});
+ }
+ function micFallback(){
+  if(dustCleared)return;
+  stopMic();dustHint.textContent=dustLabels()[5];
+ }
+ async function listenForPuff(){
+  if(dustCleared||micSession)return;
+  const AudioContext=window.AudioContext||window.webkitAudioContext;
+  if(!navigator.mediaDevices?.getUserMedia||!AudioContext){micFallback();return;}
+  const session={};micSession=session;micButton.disabled=true;
+  try{
+   session.context=new AudioContext();void session.context.resume().catch(()=>{});
+   session.timeout=setTimeout(()=>{if(micSession===session)micFallback();},8000);
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,autoGainControl:false,noiseSuppression:false},video:false});
+   if(micSession!==session){stream.getTracks().forEach(track=>track.stop());return;}
+   session.stream=stream;dustHint.textContent=dustLabels()[4];
+   const analyser=session.context.createAnalyser();analyser.fftSize=1024;
+   session.context.createMediaStreamSource(stream).connect(analyser);
+   const data=new Uint8Array(analyser.fftSize);
+   let baseline=0,frames=0,hit=0;
+   const listen=()=>{
+    if(micSession!==session)return;
+    analyser.getByteTimeDomainData(data);
+    let sum=0;for(const value of data)sum+=((value-128)/128)**2;
+    const level=Math.sqrt(sum/data.length);
+    if(frames++<14){baseline=Math.max(baseline,level);}
+    else if(level>Math.max(.038,baseline*2.15+.018))hit++;else hit=Math.max(0,hit-1);
+    if(hit>=4){clearDust();return;}
+    session.frame=requestAnimationFrame(listen);
+   };listen();
+  }catch{if(micSession===session)micFallback();}
+ }
+ dustButton.addEventListener('click',clearDust);
+ micButton.addEventListener('click',()=>{void listenForPuff();});
+ hero.addEventListener('pointerdown',e=>{if(!dustCleared&&e.isPrimary&&!e.target.closest?.('button,a,input,summary'))coverGesture=[e.pointerId,e.clientX,e.clientY];});
+ hero.addEventListener('pointercancel',()=>coverGesture=null);
+ hero.addEventListener('pointerup',e=>{const g=coverGesture;coverGesture=null;if(g?.[0]===e.pointerId&&Math.hypot(e.clientX-g[1],e.clientY-g[2])>40)clearDust();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&micSession)micFallback();});
  function stopIntro(){
   if(introTimer)window.clearTimeout(introTimer);
   introTimer=0;main.classList.remove('hsBookArrival');skip.hidden=true;
@@ -101,6 +184,7 @@ if(main&&article&&hero){
  const setText=(n,t)=>{if(n.textContent!==t)n.textContent=t;};
  function render(){
   main.dataset.hsBookMode=mode;shell.hidden=mode==='cover';
+  paintDustControls();
   coverAct.hidden=mode!=='cover';foot.hidden=strip.hidden=mode!=='pages';
   if(imprint)imprint.hidden=mode!=='pages'||index!==0;
   pages.forEach(({sec},i)=>{sec.hidden=mode==='pages'&&i!==index;});
@@ -375,7 +459,7 @@ if(main&&article&&hero){
   delete main.dataset.hsGuideActive;delete main.dataset.hsNarrationState;stopIntro();
  }
  function startGuide(onCover){
-  if(guide)return;
+  if(guide||onCover&&!dustCleared)return;
   const lang=document.documentElement.lang||'pl';
   if(document.documentElement.dataset.hsLanguageRequested&&document.documentElement.dataset.hsLanguageRequested!==lang){
    setText(mode==='cover'?coverStatus:chapter,'Najpierw wybierz dostępny język albo poczekaj na tłumaczenie.');
@@ -537,7 +621,7 @@ if(main&&article&&hero){
  },{passive:false});
  const translated=new MutationObserver(()=>{stopGuide();setText(coverStatus,'');render();});
  translated.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- window.addEventListener('pagehide',()=>{stopGuide();stopIntro();translated.disconnect();},{once:true});
+ window.addEventListener('pagehide',()=>{stopMic();stopGuide();stopIntro();translated.disconnect();},{once:true});
  const deep=byHash(location.hash);
  if(deep>=0){turn(deep,false);requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start',behavior:'instant'}));}else render();
 }

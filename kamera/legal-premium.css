@@ -371,3 +371,27 @@
  .hsBookImprint{padding:10px 8px;gap:3px}
  .hsBookImprint img{width:48px;height:48px}
 }
+
+/* Antique paper is a visual theme. Dust clears by touch or optional local microphone input. */
+.legalPage [data-hs-book-mode="cover"] .legalHero{
+ background:radial-gradient(ellipse at 18% 0%,#9f775642,transparent 58%),linear-gradient(110deg,#3b211c,#65442f 56%,#2c1a17)!important;
+ border-color:#a47b52!important;box-shadow:inset 16px 0 16px #281711a0,4px 8px 0 -3px #d5b584,8px 13px 0 -8px #926448,0 27px 60px #150b08b0!important
+}
+.legalPage .hsBookSpread .hsBookLeft,.legalPage main[data-hs-book-mode] .hsBookSpread .legalContent,.hsBookGuidedSheet{
+ background-image:radial-gradient(ellipse at 7% 98%,#aa6a3340,transparent 42%),radial-gradient(ellipse at 97% 0%,#a6693040,transparent 37%),linear-gradient(96deg,#ead1a2,#fff2d6 23%,#f7e6bf 92%,#e0c591)!important;
+}
+.legalPage main[data-hs-book-mode] .hsBookPage{background:transparent!important}
+.hsBookDust{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;
+ background-image:radial-gradient(circle at 22% 12%,#f5dab642,transparent 25%),radial-gradient(circle at 68% 60%,#c9a37138,transparent 44%);transition:opacity .55s}
+.hsBookDustSpeck{position:absolute;left:var(--dust-x);top:var(--dust-y);width:calc(2px + var(--dust-step)*.21px);height:calc(2px + var(--dust-step)*.21px);border-radius:50%;background:#dfc4a0;box-shadow:0 0 4px #f4d0a1;opacity:.5}
+.hsBookDust[data-cleared]{animation:hsBookDustLift .7s ease-out both}
+.hsBookDust[data-cleared] .hsBookDustSpeck{animation:hsBookDustSpeck .72s ease-out both;animation-delay:calc(var(--dust-step)*8ms)}
+@keyframes hsBookDustLift{from{opacity:1}to{opacity:0}}
+@keyframes hsBookDustSpeck{from{transform:translate(0,0);opacity:.5}to{transform:translate(calc(65px + var(--dust-sway)),-70px) scale(.5);opacity:0}}
+.hsBookDustActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hsBookDustActions[hidden],.hsBookCoverActions button[hidden],.legalPage .hsBookLanguage[hidden]{display:none!important}
+.legalPage .hsBookDustHint{flex-basis:100%;margin:1px 0;color:#ffe9bb!important;font-size:12px}
+.hsBookHistory{position:relative;max-width:54ch;color:#fff4d6;margin-block:12px 0;font-size:13px}
+.hsBookHistory summary{cursor:pointer;color:#ffe5b7}
+.legalPage .hsBookHistory a{color:#ffe8b5;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.hsBookDust[data-cleared]{animation:none;opacity:0}.hsBookDust[data-cleared] .hsBookDustSpeck{animation:none}}
