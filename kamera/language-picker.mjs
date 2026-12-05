@@ -11,7 +11,7 @@ const languages=[
  ['id','id','Bahasa Indonesia'],['th','th','ไทย'],['fa','ir','فارسی']
 ];
 const originals=new Set(['polityka-prywatnosci.html','o-systemie.html','rodo.html','regulamin.html','zasady-korzystania.html','instrukcja.html','dokumenty.html','jak-dziala.html']);
-const labels={local:'Tłumaczenie automatyczne',external:'Otwórz tłumaczenie w Google Translate'};
+const labels={local:'Tłumaczenie automatyczne'};
 const fold=s=>String(s??'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/ł/g,'l').replace(/æ/g,'ae').replace(/ß/g,'ss').trim();
 const names=(locale,type)=>{try{return new Intl.DisplayNames(locale,{type,fallback:'none'});}catch{return null;}};
 const polish=names('pl','language'),english=names('en','language'),countries=names('pl','region');
@@ -23,14 +23,6 @@ function symbol(code) {
  flag.setAttribute('aria-hidden','true');
  if(n>=0)flag.style.backgroundPosition=`${-(n%7)*24}px ${-Math.floor(n/7)*18}px`;
  return flag;
-}
-function externalUrl(lang,page) {
- const url=new URL('https://translate.google.com/translate');
- url.search=new URLSearchParams({sl:'pl',tl:lang,hl:lang,u:'https://dominiksolorz.github.io/kamera/'+page}).toString();
- return url.href;
-}
-function externalLink(lang,page,caption){
- const a=el('a','hsLangExternal',caption);a.href=externalUrl(lang,page);a.target='_blank';a.rel='noopener noreferrer';return a;
 }
 const keep='[data-hs-language], [data-no-translate], input, textarea, select, script, style, svg, code, pre, time, [translate="no"],[contenteditable], [data-hs-version],[data-hs-load-time],[data-hs-online], a[href^="mailto:"], a[href^="tel:"]';
 const rtl=new Set(['ar','he','fa']);
@@ -72,10 +64,12 @@ function active(lang){
  if(lang==='pl')delete document.documentElement.dataset.hsLanguageActive;
  else document.documentElement.dataset.hsLanguageActive=lang;
  try{
-  if(bundled.has(lang))sessionStorage.setItem('hs-public-language',lang);
-  else sessionStorage.removeItem('hs-public-language');
+  if(lang==='pl'||bundled.has(lang))localStorage.setItem('hs-public-language',lang);
+  else localStorage.removeItem('hs-public-language');
+  sessionStorage.removeItem('hs-public-language');
  }catch{}
  for(const f of updates)f();
+ document.dispatchEvent(new CustomEvent('hs-language-active',{detail:{lang}}));
 }
 function applyTranslations(converted,lang){
  for(const [n,t] of saved)if(n.isConnected){const [lead,core,tail]=textParts(t); n.data=lead+(converted.get(core)||core)+tail;}
@@ -86,17 +80,17 @@ async function setLanguage(option,status,page){
  pending?.abort();
  document.documentElement.dataset.hsLanguageRequested=option.lang;
  if(option.lang==='pl'){restore();active('pl');status.replaceChildren();return;}
- const button=externalLink(option.lang,page,labels.external);
  const controller=new AbortController();pending=controller;
  const {signal}=controller;
+ const unavailable=message=>{if(!signal.aborted){delete document.documentElement.dataset.hsLanguageRequested;status.replaceChildren(el('span',null,message));}};
  if(bundled.has(option.lang)){
   status.replaceChildren(el('span',null,'Wczytuję tłumaczenie strony…'));
   try{
-   const data=await pack();
+   const data=await pack().catch(err=>{if(page!=='o-systemie.html')throw err;return null;});
    if(signal.aborted)return;
-   const values=data.languages[option.lang];
-   if(!Array.isArray(values)||values.length!==data.source.length)throw Error('Invalid language pack');
-   const dict=new Map(data.source.map((key,i)=>[key,values[i]]));
+   const values=data?.languages?.[option.lang];
+   if(data&&(!Array.isArray(values)||values.length!==data.source.length))throw Error('Invalid language pack');
+   const dict=new Map(data?data.source.map((key,i)=>[key,values[i]]):[]);
    if(page==='jak-dziala.html'){
     const {howBookTranslations}=await import('./how-book-translations.mjs');
     if(signal.aborted)return;
@@ -104,15 +98,20 @@ async function setLanguage(option,status,page){
     guide.pl.forEach((key,i)=>dict.set(key,guide[option.lang][i]));
     dict.set(guide.pl[0]+' — HOME SECURITY',guide[option.lang][0]+' — HOME SECURITY');
    }
+   if(page==='o-systemie.html'){
+    const {welcomeTranslations}=await import('./welcome-translations.mjs?v=1');
+    if(signal.aborted)return;
+    for(const [key,translated] of Object.entries(welcomeTranslations[option.lang]||{}))dict.set(key,translated);
+   }
    snapshot();applyTranslations(dict,option.lang);
-   status.replaceChildren(el('span',null,'Język strony został zmieniony.'));
+   status.replaceChildren(el('span',null,data?'Język strony został zmieniony.':'Przetłumaczono księgę powitalną. Reszta strony nie jest jeszcze dostępna w tym języku.'));
    return;
   }catch{if(signal.aborted)return;}
  }
  if(!globalThis.Translator?.availability){
-  status.replaceChildren(el('span',null,'Ten język nie jest dostępny bezpośrednio w tej przeglądarce. '),button);return;
+  unavailable('Ten język nie jest dostępny w tej przeglądarce. Pozostawiono dotychczasowy język.');return;
  }
- status.replaceChildren(el('span',null,'Przygotowuję tłumaczenie w przeglądarce… '),button);
+ status.replaceChildren(el('span',null,'Przygotowuję tłumaczenie w przeglądarce… '));
  try{
   const args={sourceLanguage:'pl',targetLanguage:option.lang==='no'?'nb':option.lang};
   if(await Translator.availability(args)==='unavailable'||signal.aborted)throw new Error('unavailable');
@@ -130,7 +129,7 @@ async function setLanguage(option,status,page){
    applyTranslations(converted,option.lang);
    status.replaceChildren(el('span',null,labels.local+'.'));
   }finally{translator.destroy?.();}
- }catch{if(!signal.aborted)status.replaceChildren(el('span',null,'Tłumaczenie w tym języku nie jest dostępne w przeglądarce. '),button);}
+ }catch{unavailable('Tłumaczenie niedostępne. Pozostawiono dotychczasowy język.');}
 }
 function mount(host,page,id){
  host.lang='pl';
@@ -141,7 +140,7 @@ function mount(host,page,id){
  input.type='search';input.id='hs-lang-search-'+id;input.placeholder='Np. English, Polski, DE…';input.autocomplete='off';input.spellcheck=false;label.htmlFor=input.id;
  const results=el('ul','hsLangResults'),empty=el('p','hsLangEmpty','Brak wyników / No languages found');
  const feedback=el('p','hsLangFeedback');feedback.setAttribute('role','status');
- const info=el('p','hsLangHelp',page!=='o-systemie.html'?'Przekład automatyczny i pomocniczy. Przy rozbieżności sprawdź polski oryginał. Do logowania wróć na oryginalną stronę.':'Tłumaczenie automatyczne. Jeśli otworzysz tłumaczenie w Google, zaloguj się dopiero po powrocie na oryginalną stronę.');
+ const info=el('p','hsLangHelp',page!=='o-systemie.html'?'Przekład automatyczny i pomocniczy. Przy rozbieżności sprawdź polski oryginał. Do logowania wróć na oryginalną stronę.':'Wybierasz język bez opuszczania tej strony. Dostępność zależy od języka i przeglądarki.');
  dropdown.append(titleEl,label,input,results,empty,feedback,info);details.append(trigger,dropdown);host.append(details);
  let nodes=[];
  function paint(){
@@ -199,8 +198,12 @@ if(originals.has(page)){
  }
  document.querySelectorAll('[data-hs-language]').forEach((host,id)=>mount(host,page,id));
  try{
-  const savedLanguage=sessionStorage.getItem('hs-public-language');
-  const chosen=normalised.find(item=>item.lang===savedLanguage&&bundled.has(item.lang));
+  const query=new URLSearchParams(location.search).get('lang');
+  const valid=lang=>lang==='pl'||bundled.has(lang);
+  let savedLanguage;
+  try{savedLanguage=localStorage.getItem('hs-public-language')||sessionStorage.getItem('hs-public-language');}catch{}
+  const effective=valid(query)?query:valid(savedLanguage)?savedLanguage:page==='o-systemie.html'?'en':'pl';
+  const chosen=normalised.find(item=>item.lang===effective);
   if(chosen){
    const feedback=document.querySelector('.hsLangFeedback');
    if(feedback)void setLanguage(chosen,feedback,page);

@@ -134,9 +134,12 @@ if(main&&article&&hero){
  motion.addEventListener('click',()=>{animated=!animated;motion.setAttribute('aria-pressed',String(animated));if(!animated){spread.querySelector('.hsPhysicalLeaf')?.remove();skipTurn.hidden=true;}});
  tools.append(cover,tocToggle,motion);
  const foot=make('div','hsBookBottom');
+ const backToGuide=main.dataset.hsLegalBook==='instrukcja'?make('a','hsBookArrow hsBookBottomArrow','Wróć do przewodnika'):null;
+ if(backToGuide){backToGuide.href='./#hs-prawo';backToGuide.hidden=true;}
+ const guideLabels={pl:'Wróć do przewodnika',en:'Back to the guide',de:'Zurück zum Wegweiser',fr:'Revenir au guide',es:'Volver a la guía',uk:'Повернутися до посібника'};
  const bottomPrev=button('hsBookArrow hsBookBottomArrow','← Poprzednia karta');
  const bottomNext=button('hsBookArrow hsBookBottomArrow','Następna karta →');
- foot.append(bottomPrev,bottomNext);
+ foot.append(bottomPrev,bottomNext);if(backToGuide)foot.append(backToGuide);
  main.append(shell);reading.append(strip,spread,foot,tools);shell.append(reading);
  let mode='cover',index=0,gest=null,lastWheel=0,introTimer=0,dustCleared=false,coverGesture=null,micSession=null;
  const dustCopy={
@@ -225,6 +228,11 @@ if(main&&article&&hero){
   pages.forEach(({sec},i)=>{sec.hidden=mode==='pages'&&i!==index;});
   prev.disabled=bottomPrev.disabled=index===0;
   next.disabled=bottomNext.disabled=index===pages.length-1;
+  if(backToGuide){
+   const last=index===pages.length-1;
+   bottomNext.hidden=last;backToGuide.hidden=!last;
+   setText(backToGuide,guideLabels[(document.documentElement.lang||'pl').split('-')[0]]||guideLabels.pl);
+  }
   setText(counter,label()+(index+1)+' / '+pages.length);
   setText(chapter,pages[index].heading?.textContent?.trim()||pages[index].sec.getAttribute('aria-label')||'');
   setText(leftSummary,chapter.textContent);

@@ -37,7 +37,10 @@ if(home&&main&&coverSection&&chapters.length){
  ribbon.setAttribute('aria-hidden','true');
  const seal=emblem('hsHomeBookSeal'),entry=button('hsHomeBookOpen','Otwórz książkę');
  cover.append(seal,ribbon,coverSection);
- coverSection.querySelector('.hsHeroActions')?.prepend(entry);
+ const heroActions=coverSection.querySelector('.hsHeroActions');
+ heroActions?.prepend(entry);
+ const startFallback=heroActions?.querySelector('a.hsStartBtn');
+ if(startFallback)startFallback.hidden=true;
  const shortcuts=make('nav','hsHomeBookQuick');
  shortcuts.setAttribute('aria-label','Szybkie odnośniki');
  const account=home.querySelector('.mktHeader .mktLoginLink')?.href;
@@ -47,6 +50,41 @@ if(home&&main&&coverSection&&chapters.length){
  links[1].href=account||'panel.html?auth=login';
  links[2].href=download||'pobierz.html';
  shortcuts.append(...links);
+ const speech=globalThis.speechSynthesis;
+ let narration=false,currentSpeech=null,voiceRetries=0;
+ const voiceStatus=make('p','hsHomeVoiceStatus');voiceStatus.hidden=true;voiceStatus.setAttribute('role','status');voiceStatus.dataset.noTranslate='';
+ const voiceMissing={pl:'Brak głosu systemowego dla tego języka.',en:'No system voice is available for this language.',de:'Für diese Sprache ist keine Systemstimme verfügbar.',fr:'Aucune voix système pour cette langue.',es:'No hay una voz del sistema para este idioma.',uk:'Для цієї мови немає системного голосу.'};
+ const talkLang=()=>({'pl':'pl-PL','en':'en-GB','de':'de-DE','fr':'fr-FR','es':'es-ES','uk':'uk-UA','ca':'ca-ES'})[document.documentElement.lang]||document.documentElement.lang||'pl-PL';
+ function stopVoice(){if(currentSpeech){currentSpeech=null;speech?.cancel();}}
+ function speakPage(){
+  stopVoice();
+  if(!narration||index<0||index>=4||document.documentElement.dataset.hsLanguageRequested)return;
+  const lang=talkLang(),language=lang.toLowerCase().split('-')[0];
+  const showError=()=>{voiceStatus.textContent=voiceMissing[language]||voiceMissing.en;voiceStatus.hidden=false;};
+  if(!speech||!globalThis.SpeechSynthesisUtterance){showError();return;}
+  const voices=speech.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').split('-')[0]===language);
+  const voice=voices.find(v=>v.localService&&v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.localService)||voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices[0];
+  if(!voice){showError();return;}
+  const section=chapters[index];
+  const text=[...section.querySelectorAll('h2, p:not(.hsHomeEyebrow), li')].map(n=>n.textContent.trim()).join(' ');
+  const utterance=new SpeechSynthesisUtterance(text);
+  currentSpeech=utterance;utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=.94;
+  utterance.onstart=()=>{if(currentSpeech===utterance){voiceStatus.textContent='';voiceStatus.hidden=true;}};
+  utterance.onerror=()=>{if(currentSpeech===utterance)showError();};
+  try{speech.speak(utterance);}catch{showError();}
+ }
+ function writePage(section){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const blocks=section.querySelectorAll('h2, p:not(.hsHomeEyebrow), li');
+  for(const [i,block] of [...blocks].entries()){
+   block.getAnimations?.().filter(a=>a.id==='hs-home-writing').forEach(a=>a.cancel());
+   const duration=Math.min(930,350+block.textContent.trim().length*4);
+   const reveal=block.animate?.([{clipPath:'inset(0 100% 0 0)',opacity:.78},{clipPath:'inset(0 0% 0 0)',opacity:1}],{duration,delay:Math.min(700,i*130),easing:'steps(24, end)',fill:'backwards'});
+   if(reveal)reveal.id='hs-home-writing';
+  }
+ }
+ speech?.addEventListener?.('voiceschanged',()=>{if(narration&&!currentSpeech&&voiceRetries++<2)speakPage();});
+ document.addEventListener('hs-language-active',()=>{voiceRetries=0;if(narration)speakPage();});
  const shell=make('div','hsHomeBookShell');shell.hidden=true;
  const bar=make('div','hsHomeBookBar');
  const back=button('hsHomeBookArrow','‹'),forward=button('hsHomeBookArrow','›'),closed=button('hsHomeBookClose','Od początku');
@@ -60,7 +98,7 @@ if(home&&main&&coverSection&&chapters.length){
  chapters.forEach((section,i)=>{
   if(december){
    const image=make('img','hsHomeWinterChapterArt');image.alt='';image.draggable=false;image.loading='lazy';image.decoding='async';image.width=360;image.height=360;
-   const picture=section.id==='hs-konto'||section.id==='hs-wejscie'?'key':section.querySelector('.hsHomeFaq')||section.classList.contains('hsHomeFaq')?'help':i===3?'archive':'home';
+   const picture=section.id==='hs-konto'||section.id==='hs-prawo'?'key':section.querySelector('.hsHomeFaq')||section.classList.contains('hsHomeFaq')?'help':section.id==='hs-wejscie'?'archive':'home';
    image.src=new URL('assets/december-'+picture+'.webp',import.meta.url).href;
    section.querySelector('h2')?.after(image);
   }
@@ -71,6 +109,7 @@ if(home&&main&&coverSection&&chapters.length){
  });
  left.append(emblem('hsHomeBookSmallSeal'),tocTitle,toc);
  spread.append(left,right);shell.append(bar,spread);
+ bar.after(voiceStatus);
  root.append(shortcuts,cover,shell);main.insertBefore(root,main.querySelector(':scope > .hsHonest'));
  const title=i=>chapters[i]?.querySelector('h2')?.textContent?.trim()||'';
  function label(){
@@ -106,7 +145,8 @@ if(home&&main&&coverSection&&chapters.length){
   tocButtons.forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   back.disabled=i<=0;forward.disabled=i===chapters.length-1;
   label();
-  if(i>=0&&moving)flip(previous,i);else{lastLeaf?.remove();lastLeaf=null;}
+  if(i>=0&&moving){flip(previous,i);if(narration)writePage(chapters[i]);}else{lastLeaf?.remove();lastLeaf=null;}
+  if(i>=0&&narration)speakPage();else if(i<0){narration=false;stopVoice();}
   if(scroll){
    const target=i<0?entry:bar;
    target.scrollIntoView({block:'start',behavior:'instant'});
@@ -116,7 +156,8 @@ if(home&&main&&coverSection&&chapters.length){
  const byHash=hash=>{
   try{const id=decodeURIComponent(hash.slice(1));return id?chapters.findIndex(c=>c.id===id||c.contains(document.getElementById(id))):-1;}catch{return -1;}
  };
- entry.addEventListener('click',()=>show(0,true,true));
+ entry.addEventListener('click',()=>{narration=true;voiceRetries=0;show(0,true,true);});
+ startFallback?.addEventListener('click',()=>{narration=true;voiceRetries=0;});
  back.addEventListener('click',()=>show(index-1,true,true));forward.addEventListener('click',()=>show(index+1,true,true));closed.addEventListener('click',()=>show(-1,false,true));
  root.addEventListener('keydown',e=>{
   if(index<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,textarea,select,video,[contenteditable]'))return;
@@ -143,6 +184,6 @@ if(home&&main&&coverSection&&chapters.length){
   if(Math.abs(x)>75&&Math.abs(x)>Math.abs(y)*1.5){const n=index+(x<0?1:-1);if(n>=0)show(n,true,true);}
  });
  const observer=new MutationObserver(label);observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- window.addEventListener('pagehide',e=>{if(!e.persisted)observer.disconnect();});
+ window.addEventListener('pagehide',e=>{narration=false;stopVoice();if(!e.persisted)observer.disconnect();});
  label();goToHash();
 }
