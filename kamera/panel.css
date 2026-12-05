@@ -6025,3 +6025,30 @@ html.mobileOwnerMode:not(.policeCommand):not(.usMilitary) body[data-mobile-view=
 html.mobileOwnerMode body[data-mobile-view="recordings"] #app #dvrCard.dvrCompact:not(.mobileHidden){
   position:relative;z-index:12;overflow:visible!important
 }
+
+/* Full-screen DVR keeps the full camera frame; the transport floats over it. */
+dialog.dvrFullscreen[open]{display:block;padding:0}
+.dvrFullscreen>.archivePlaybackStage:not([hidden]){
+  position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;
+  margin:0;border:0;border-radius:0;box-shadow:none
+}
+.dvrFullscreen>.archivePlaybackStage::before{display:none!important}
+.dvrFullscreen>.dvrFullscreenHeader{
+  position:absolute;z-index:5;top:max(8px,env(safe-area-inset-top));
+  left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+  color:#fff;pointer-events:none
+}
+.dvrFullscreenHeader>strong,.dvrFullscreenHeader>button{
+  padding:7px 10px;border-radius:8px;background:#100b10d9
+}
+.dvrFullscreenHeader>button{pointer-events:auto}
+.dvrFullscreen>.dvrClipControls:not([hidden]){
+  position:absolute;z-index:6;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+  bottom:max(8px,env(safe-area-inset-bottom));background:#130d13df;padding:6px 8px
+}
+@media(orientation:landscape){
+  .dvrFullscreen>.dvrClipControls:not([hidden]){
+    grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px
+  }
+  .dvrFullscreen .dvrScrubPreview:not([hidden]){bottom:calc(100% + 8px)}
+}

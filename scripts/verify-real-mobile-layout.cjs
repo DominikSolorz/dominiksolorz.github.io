@@ -317,6 +317,12 @@ const artifacts=process.env.HS_MOBILE_PROOF;
     await modal.waitFor({state:'visible'});
     assert.equal(await modal.getByRole('slider',{name:'Przewiń nagranie'}).isVisible(),true);
     assert.equal(await modal.locator('video').isVisible(),true);
+    assert.equal(await modal.evaluate(dialog=>{
+     const image=dialog.querySelector('.archivePlaybackStage').getBoundingClientRect();
+     const transport=dialog.querySelector('.dvrClipControls').getBoundingClientRect();
+     return image.left<=1 && image.top<=1 && image.right>=innerWidth-1 && image.bottom>=innerHeight-1
+      && transport.bottom<=image.bottom+1 && transport.top>image.top;
+    }),true,'Full-screen transport overlays the whole camera viewport');
     await modal.getByRole('slider',{name:'Przewiń nagranie'}).dispatchEvent('pointerdown');
     await chosen(3);
     const fullPreview=modal.locator('.dvrScrubPreview[data-ready="true"]');
