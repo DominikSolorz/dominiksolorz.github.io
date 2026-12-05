@@ -10,10 +10,10 @@ test('Tech Ops public theme loads last on generated marketing and document pages
     read('kamera/index.html'), read('kamera/mozliwosci.html'), read('kamera/instrukcja.html'), read('kamera/panel.html'), read('kamera/sw.js')
   ]);
   for (const [name, html] of [['index', home], ['mozliwosci', mozliwosci]]) {
-    assert.ok(html.includes('href="tech-theme.css?v=10"'), name);
+    assert.ok(html.includes('href="tech-theme.css?v=11"'), name);
     assert.ok(html.indexOf('tech-theme.css') > html.indexOf('marketing.css'), name + ': theme must follow marketing.css');
   }
-  assert.ok(instrukcja.indexOf('tech-theme.css?v=10') > instrukcja.indexOf('legal-premium.css'));
+  assert.ok(instrukcja.indexOf('tech-theme.css?v=11') > instrukcja.indexOf('legal-premium.css'));
   assert.ok(panel.includes('href="tech-theme.css?v=10"'));
   assert.ok(sw.includes('./tech-theme.css?v=10'));
 });
@@ -23,7 +23,16 @@ test('Tech Ops public theme is presentation-only and scoped to public pages', as
   assert.match(css, /--t-cyan:#ee2236/);
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.doesNotMatch(css, /#app\b/);
-  assert.doesNotMatch(css, /display:\s*none|visibility:\s*hidden/i);
+  // The language control may hide only its own chrome and the Polish-only audio player while translated.
+  const allowedHidden = new Set([
+    '.hsLangHost:empty','.hsLangHost.hsLangMobile','.hsLangTrigger::-webkit-details-marker',
+    '.hsLangEmpty[hidden]','.hsLangFeedback:empty','.hsLangAudioStatus:empty',
+    '.hsLangLegalNotice','html[data-hs-language-active] [data-hs-read]'
+  ]);
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, selectors] of rules.matchAll(/([^{}]+)\{[^{}]*(?:display:\s*none|visibility:\s*hidden)[^{}]*\}/gi)) {
+    for (const selector of selectors.split(',')) assert.ok(allowedHidden.has(selector.trim()), selector.trim());
+  }
   assert.doesNotMatch(css, /\n\s*\*\s*\{/);
   // Reveal animation must survive the card transition override.
   assert.match(css, /transition:opacity \.72s/);

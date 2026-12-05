@@ -39,7 +39,6 @@ const index=await read(camera,'panel.html');
 const slot=/<(?:section|div)(?: role="group")? id="publicHome"[\s\S]*?<\/(?:section|div)>(?=\s*<section id="authDialog")/;
 if(!slot.test(index))throw new Error('Public marketing slot not found; private panel not modified.');
 await emit('panel.html',index.replace(slot,embeddedHome.trimEnd()));
-const publicContent=home.replace('<a class="mktRegister"', '<div class="hsLangHost" data-hs-language></div><a class="mktRegister"').replace('<details class="mktMobileMenu">', '<div class="hsLangHost hsLangMobile" data-hs-language></div><details class="mktMobileMenu">');
 // Callback OAuth i potwierdzeń kont musi dotrzeć do panelu nawet w sytuacji,
 // gdy stary plik public-entry.js pozostał w pamięci PWA.
 const accountReturnBridge = `<script src="desktop-auth-return.js?v=1"></script><script>(function(){
@@ -55,8 +54,8 @@ const accountReturnBridge = `<script src="desktop-auth-return.js?v=1"></script><
   location.replace(target.href);
 })();</script>`;
 const publicHome=head('Monitoring domu i podgląd','HOME SECURITY: monitoring domowy przez komputer Windows i telefon. Zobacz podgląd, archiwum nagrań, wymagania i instrukcje konfiguracji.','')
- .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=9"></script><script type="module" src="demo-podgladu.mjs?v=1"></script><script type="module" src="language-picker.mjs?v=2"></script><link rel="manifest" href="manifest.webmanifest?v=4"></head>')
- +publicContent+'\n</body></html>\n';
+ .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=9"></script><script type="module" src="demo-podgladu.mjs?v=1"></script><script type="module" src="language-picker.mjs?v=3"></script><link rel="manifest" href="manifest.webmanifest?v=4"></head>')
+ +home+'\n</body></html>\n';
 await emit('index.html',publicHome);
 // Keep old inbound product links working; canonical points at the single homepage.
 await emit('o-systemie.html',publicHome);
