@@ -1,0 +1,63 @@
+{
+  "defaultLocale": "en",
+  "target": 32,
+  "eu": [
+    "bg",
+    "hr",
+    "cs",
+    "da",
+    "nl",
+    "en",
+    "et",
+    "fi",
+    "fr",
+    "de",
+    "el",
+    "hu",
+    "ga",
+    "it",
+    "lv",
+    "lt",
+    "mt",
+    "pl",
+    "pt",
+    "ro",
+    "sk",
+    "sl",
+    "es",
+    "sv"
+  ],
+  "additional": [
+    "uk",
+    "ca",
+    "ru",
+    "tr",
+    "ar",
+    "zh-CN",
+    "ja",
+    "ko"
+  ],
+  "coverage": {
+    "welcomeWeb": [
+      "en",
+      "pl",
+      "de",
+      "fr",
+      "es",
+      "uk"
+    ],
+    "androidNativePreview": [
+      "en",
+      "pl",
+      "de",
+      "fr",
+      "es",
+      "uk"
+    ],
+    "windowsWebViewDraft": [
+      "en",
+      "pl"
+    ],
+    "hostedPrivatePanelFull": []
+  }
+}
