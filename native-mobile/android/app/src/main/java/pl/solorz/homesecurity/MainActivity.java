@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -28,6 +27,7 @@ public final class MainActivity extends ComponentActivity {
     private WebView web;
     private int fittedHomeWidth=-1;
     private AppUpdater updater;
+    private NativeBook book;
     private final MicrophoneAccess microphone = new MicrophoneAccess(this);
     private TextView status;
     private View home, error, loading, bottom;
@@ -44,6 +44,12 @@ public final class MainActivity extends ComponentActivity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_main);
+        book = new NativeBook(this, page -> {
+            if (page == 1) openPanel("home", false);
+            else if (page == 2) openBookDocument("dokumenty.html");
+            else if (page == 3) openBookDocument("instrukcja.html");
+        });
+        if (state != null) book.restore(state.getInt("native.book.page",-1));
         ((TextView)findViewById(R.id.versionNote)).setText(getString(R.string.preview_note,BuildConfig.VERSION_NAME));
         findViewById(R.id.nativeRoot).addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->fitHomeContent());
         updater=new AppUpdater(this);
@@ -70,7 +76,7 @@ public final class MainActivity extends ComponentActivity {
         // Opening the camera panel is explicit; allow its video track to start when connected.
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUserAgentString(settings.getUserAgentString()+" HomeSecurityNative/"+BuildConfig.VERSION_NAME+" Android");
-        web.setBackgroundColor(Color.rgb(9,13,22));
+        web.setBackgroundColor(getColor(R.color.hs_graphite));
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -93,7 +99,7 @@ public final class MainActivity extends ComponentActivity {
                 if(NavigationPolicy.isPanel(url)) {
                     applyPhoneRoute();
                     // Remove duplicate web navigation; account and PIN gates are untouched.
-                    web.evaluateJavascript("(()=>{if(document.getElementById('hs-native-chrome'))return;const s=document.createElement('style');s.id='hs-native-chrome';s.textContent='.mobileBottomNav{display:none!important}body.mobileOwnerMode{padding-bottom:0!important}';document.head.append(s)})()",null);
+                    web.evaluateJavascript("(()=>{if(document.getElementById('hs-native-chrome'))return;const s=document.createElement('style');s.id='hs-native-chrome';document.documentElement.classList.add('hsAndroidBook');s.textContent='.mobileBottomNav{display:none!important}body.mobileOwnerMode{padding-bottom:0!important}html.hsAndroidBook:not(.policeCommand):not(.usMilitary) #authDialog .authField{border-color:#76514d!important}html.hsAndroidBook:not(.policeCommand):not(.usMilitary) #authDialog .authCard{border-color:#76514d!important}';document.head.append(s)})()",null);
                 }
             }
             @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError failure) { if(request.isForMainFrame()) showError(); }
@@ -114,7 +120,7 @@ public final class MainActivity extends ComponentActivity {
         findViewById(R.id.errorGoHome).setOnClickListener(v->showHome());
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if(showingHome) { finish(); return; }
+                if(showingHome) { if(!book.back())finish(); return; }
                 if(pageFailed) { showHome(); return; }
                 // Validate the active document; WebView.getUrl() may report about:blank for a loaded base URL.
                 web.evaluateJavascript("(()=>location.origin==='https://dominiksolorz.github.io' && location.pathname.startsWith('/kamera/') && typeof window.hsMobileBack==='function' ? window.hsMobileBack() : null)()", result -> {
@@ -208,6 +214,11 @@ public final class MainActivity extends ComponentActivity {
         ((TextView)findViewById(R.id.retryPanel)).setText(R.string.engine_update_action);
         status.setText(R.string.engine_update_title);
     }
+    private void openBookDocument(String document) {
+        if(!document.equals("dokumenty.html") && !document.equals("instrukcja.html"))return;
+        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://dominiksolorz.github.io/kamera/"+document))); }
+        catch(android.content.ActivityNotFoundException ignored) { status.setText(R.string.no_browser); }
+    }
     private void openEngineUpdate() {
         android.content.pm.PackageInfo provider=WebView.getCurrentWebViewPackage();
         String pkg=provider!=null?provider.packageName:"com.google.android.webview";
@@ -226,11 +237,11 @@ public final class MainActivity extends ComponentActivity {
         for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount}) {
             TextView tab=findViewById(id); boolean active=id==selected;
             tab.setSelected(active); tab.setBackgroundResource(active?R.drawable.nav_active:0);
-            int tint=Color.parseColor(active?"#51EAE2":"#B6CDD8");
+            int tint=getColor(active?R.color.hs_gilt:R.color.hs_text_muted);
             tab.setTextColor(tint); tab.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(tint));
         }
     }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("native.home",showingHome); state.putString("native.route",currentRoute); web.saveState(state); super.onSaveInstanceState(state); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("native.home",showingHome); state.putString("native.route",currentRoute); state.putInt("native.book.page",book.page()); web.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onPause() { if(updater!=null)updater.pause(); if(!showingHome) web.setVisibility(View.INVISIBLE); web.onPause(); background=true; super.onPause(); }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -246,5 +257,5 @@ public final class MainActivity extends ComponentActivity {
             background = false;
         }
     }
-    @Override protected void onDestroy() { if(updater!=null)updater.close(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if(updater!=null)updater.close(); if(book!=null)book.dispose(); web.destroy(); super.onDestroy(); }
 }

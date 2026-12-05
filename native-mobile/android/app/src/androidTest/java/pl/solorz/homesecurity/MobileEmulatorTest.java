@@ -205,7 +205,7 @@ public class MobileEmulatorTest {
                         assertTrue("Navigation stays on screen",root.contains(rect));
                     }
                 });
-                capture(scenario,"08-tablet-cyan-interface");
+                capture(scenario,"08-tablet-graphite-interface");
                 control("refreshPanel").click();
                 if(supportedEngine())waitFor(()->visible(scenario,R.id.ownerWeb),10000);
                 else assertUpdateScreen(scenario);
@@ -217,4 +217,32 @@ public class MobileEmulatorTest {
             device.executeShellCommand("settings put system font_scale 1.0");
         }
     }
+    @Test public void g_nativeBookTurnsAndKeepsDirectMonitoring() throws Exception {
+        try(ActivityScenario<MainActivity> scenario=launch(true)) {
+            assertTrue(visible(scenario,R.id.nativeBookCover));
+            assertFalse(visible(scenario,R.id.nativeBookReader));
+            assertTrue(visible(scenario,R.id.navHome));
+            capture(scenario,"09-native-book-cover");
+            control("nativeBookOpen").click();
+            waitFor(()->visible(scenario,R.id.nativeBookReader),8000);
+            scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,1,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
+            capture(scenario,"10-native-book-paper");
+            control("nativeBookNext").click();
+            waitFor(()->{
+                AtomicBoolean second=new AtomicBoolean();
+                scenario.onActivity(a->second.set(a.getString(R.string.book_counter,2,4).contentEquals(((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText())));
+                return second.get();
+            },8000);
+            capture(scenario,"11-native-book-monitoring-chapter");
+            control("nativeBookPrev").click();
+            waitFor(()->!visible(scenario,R.id.nativeBookAction),8000);
+            control("nativeBookClose").click();
+            waitFor(()->visible(scenario,R.id.nativeBookCover),8000);
+            control("navHome").click();
+            if(supportedEngine())waitFor(()->visible(scenario,R.id.ownerWeb),8000);
+            else assertUpdateScreen(scenario);
+            assertFalse("Direct navigation must not require opening the book",visible(scenario,R.id.homeScreen));
+        }
+    }
+
 }

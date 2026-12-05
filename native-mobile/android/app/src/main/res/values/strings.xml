@@ -36,4 +36,23 @@ składnik systemowy</string>
     <string name="engine_update_description">Twój telefon ma starszą wersję składnika wyświetlającego panel. Zaktualizuj Android System WebView lub Chrome w sklepie, a następnie uruchom aplikację ponownie.</string>
     <string name="engine_update_action">Otwórz aktualizację</string>
     <string name="check_app_update">Sprawdź aktualizacje aplikacji</string>
+    <string name="book_label">PRZEWODNIK HOME SECURITY</string>
+    <string name="book_open">Otwórz przewodnik</string>
+    <string name="book_close">Do okładki</string>
+    <string name="book_prev">Poprzednia kartka</string>
+    <string name="book_next">Następna kartka</string>
+    <string name="book_counter">Karta %1$d z %2$d</string>
+    <string name="book_first_title">Komputer nadaje</string>
+    <string name="book_first_text">Na komputerze z Windows uruchom aplikację i podłącz kamerę. Komputer przekazuje obraz, a telefon lub tablet go odbiera.</string>
+    <string name="book_second_title">Monitoring i nagrania</string>
+    <string name="book_second_text">Po zalogowaniu i wpisaniu PIN-u wejdź do Monitoringu. Aby znaleźć wcześniejszy materiał, wybierz Nagrania. Telefon nie zastępuje działającego komputera z kamerą.</string>
+    <string name="book_second_action">Otwórz Monitoring</string>
+    <string name="book_third_title">Prywatność i zasady</string>
+    <string name="book_third_text">W Centrum dokumentów każda polityka ma swoją okładkę i osobny adres. Jak na zwykłej książce, kartki można przewracać w obie strony.</string>
+    <string name="book_third_action">Otwórz Centrum dokumentów</string>
+    <string name="book_fourth_title">Instrukcja krok po kroku</string>
+    <string name="book_fourth_text">Sprawdź wymagania dla komputera i telefonu, kolejność instalacji oraz informacje o zapisie lokalnym i na Dysku Google.</string>
+    <string name="book_fourth_action">Otwórz instrukcję</string>
+    <string name="book_arrow_left">‹</string>
+    <string name="book_arrow_right">›</string>
 </resources>
