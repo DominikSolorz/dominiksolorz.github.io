@@ -242,3 +242,6 @@ body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroAct
   min-height:0!important;max-width:100%!important;object-fit:contain!important
  }
 }
+body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHero::before{background:none!important}
+body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHero h1 em{-webkit-text-fill-color:#f3dc9c!important;text-shadow:none}
+body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroVisual.hsDecemberArtReady figcaption{color:#d3e2d6!important}
