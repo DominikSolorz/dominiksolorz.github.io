@@ -1,4 +1,4 @@
-param([string]$Version = '1.4.152')
+param([string]$Version = '1.4.153')
 $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version.' }
 $desktopRoot = $PSScriptRoot
