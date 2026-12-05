@@ -6,7 +6,7 @@ const relay={iceServers:[{urls:['turns:turn.cloudflare.com:443?transport=tcp'],u
 function fixture(overrides={}){
   const events=[];
   const track={kind:'video',readyState:'live',stop:()=>events.push('track-stopped')};
-  const stream={getVideoTracks:()=>[track],getAudioTracks:()=>[{kind:'audio'}]};
+  const stream={getVideoTracks:()=>[track],getAudioTracks:()=>[{kind:'audio',readyState:'live'}]};
   const peer={config:null,close:()=>events.push('peer-close'),
      addTransceiver:(t,opt)=>events.push({t,opt}),
      getConfiguration(){return this.config;},setConfiguration(x){this.config=x;events.push('new-config');},
@@ -18,7 +18,7 @@ function fixture(overrides={}){
       assert.equal(init.credentials,'same-origin');
       events.push([path,JSON.parse(init.body)]);
       if(overrides.response)return overrides.response(path,init);
-      return Response.json(path==='/guest/turn'?relay:{id:'1',recipient:'guest',camera:'cam',live:true,expiresAtMs:Date.now()+60000});
+      return Response.json(path==='/guest/turn'?relay:{id:'1',recipient:'guest',camera:'cam',live:true,video:true,audio:false,expiresAtMs:Date.now()+60000});
     },...args});
   return {events,track,stream,run,peer};
 }
@@ -65,4 +65,16 @@ test('revocation between requesting TURN and attaching video fails closed',async
   await assert.rejects(f.run({role:'owner',sender:{isWindowsSender:true,stream:f.stream}}),/not authorized/);
   assert.equal(f.events.some(x=>x?.t?.kind==='video'),false);
   assert.equal(f.events.filter(x=>x==='peer-close').length,1);
+});
+
+test('audio-only guest receives the Windows audio track, never video or an outgoing microphone',async()=>{
+  const f=fixture({response:path=>Response.json(path==='/guest/turn'?relay:{
+    id:'1',recipient:'guest',camera:'cam',live:true,video:false,audio:true,expiresAtMs:Date.now()+60000
+  })});
+  const c=await f.run({role:'owner',sender:{isWindowsSender:true,stream:f.stream}});
+  const tracks=f.events.filter(x=>x?.t);
+  assert.equal(tracks.length,1);
+  assert.equal(tracks[0].t.kind,'audio');
+  assert.equal(tracks[0].opt.direction,'sendonly');
+  c.close();
 });
