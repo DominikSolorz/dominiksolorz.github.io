@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
-import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization } from './desktop-oauth.mjs?v=3';
+import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization } from './desktop-oauth.mjs?v=4';
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
 import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
 
@@ -126,7 +126,7 @@ async function signInWithGoogle(email = "") {
   try {
     if (native && usesNeonAccounts) {
       const signal = googleLoginController.signal;
-      const authorizeUrl = await beginDesktopNeonAuthorization({ signal });
+      const authorizeUrl = await beginDesktopNeonAuthorization({ signal, email });
       const verifier = await desktopNeonVerifier(authorizeUrl, { signal });
       const url = new URL(location.href);
       url.searchParams.set("neon_auth_session_verifier", verifier);
@@ -142,9 +142,18 @@ async function signInWithGoogle(email = "") {
       await continueWithSession();
       return;
     }
+    if (email && usesNeonAccounts) {
+      // The Supabase-compatible Neon SDK drops queryParams. Use the same
+      // validated Neon handoff as Windows to send Better Auth's Google hint.
+      const authorizeUrl = await beginDesktopNeonAuthorization({
+        signal: googleLoginController.signal, email, browser: true,
+      });
+      location.assign(authorizeUrl);
+      return;
+    }
     const { data, error } = await accountClient.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: callbackUrl(), scopes: "openid email profile", queryParams: email ? { login_hint: email } : { prompt: "select_account" }, skipBrowserRedirect: native },
+      options: { redirectTo: callbackUrl(), scopes: "openid email profile", queryParams: email && !native ? { login_hint: email } : { prompt: "select_account" }, skipBrowserRedirect: native },
     });
     if (error) throw error;
     if (native) {
