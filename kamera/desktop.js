@@ -8,11 +8,61 @@ import { createViewMemory } from './core/view-memory.mjs?v=1';
 import { systemStore } from "./core/store.mjs";
 import { operatorStatus } from "./core/operator-status.mjs?v=1";
 import { mountCameraWorkspace } from './camera-workspace.mjs?v=4';
-import { mountEventWorkspace, mountDiagnosticWorkspace, mirrorLivePreview, diagnosticCards } from "./workspace-panels.mjs?v=5";
+import { mountEventWorkspace, mountDiagnosticWorkspace, mirrorLivePreview, diagnosticCards } from "./workspace-panels.mjs?v=7";
 import { mountLocationMap } from "./mobile-map.mjs?v=8";
 import { ICONS, mountRecentEvents, mountLiveOverlay, systemStatus } from "./home-dashboard.mjs?v=3";
 // „Łączenie…” mówi więcej: z czym się łączymy (pomysł z rundy Replit).
 const clarifyConnectionText=()=>{const node=document.getElementById("placeholder");if(!node)return;const fix=()=>{if(node.textContent.trim()==="Łączenie…")node.textContent="Łączenie z komputerem z kamerą…";};const watch=new MutationObserver(fix);watch.observe(node,{childList:true,characterData:true,subtree:true});fix();window.addEventListener("pagehide",()=>watch.disconnect(),{once:true});};
+
+function mountWindowsRecordingStrip({header, status, app, controls, badge, timer, start, stop}) {
+  if (![header, status, app, controls, badge, timer, start, stop].every(Boolean)) return;
+  const strip = document.createElement("div");
+  strip.className = "desktopRecordingStrip";
+  strip.innerHTML = '<span class="desktopRecordingClock" aria-label="Stan i czas nagrywania"><i aria-hidden="true"></i><span>REC</span><time>—</time></span><button type="button" class="desktopRecordingAction"></button>';
+  const indicator = strip.querySelector(".desktopRecordingClock");
+  const elapsed = strip.querySelector("time");
+  const action = strip.querySelector("button");
+  const allowed = () => !app.hidden && !controls.hidden && !document.body.classList.contains("accessPending");
+  const running = () => !badge.hidden;
+  function paint() {
+    const active = running();
+    strip.hidden = !allowed();
+    strip.dataset.recording = String(active);
+    const pending = start.disabled || stop.disabled;
+    const value = active ? timer.textContent.trim() || "00:00:00" : "wył.";
+    if(elapsed.textContent!==value)elapsed.textContent=value;
+    action.setAttribute("aria-busy", String(pending));
+    indicator.setAttribute("aria-label", active ? "Nagrywanie aktywne" : "Nagrywanie nieaktywne");
+    const label = pending ? "Czekaj…" : active ? "Zatrzymaj zapis" : "Nagrywaj";
+    if(action.textContent!==label)action.textContent=label;
+    action.disabled = pending;
+  }
+  function place() {
+    // The archive/fullscreen header is outside the normal Windows toolbar.
+    const host = document.querySelector(".dvrFullscreen[open] .dvrFullscreenHeader")
+      || document.querySelector(".archiveModal .archiveModalHead") || header;
+    if (strip.parentElement === host) return;
+    if (host === header) status.after(strip);
+    else host.insertBefore(strip, host.querySelector("button"));
+  }
+  action.addEventListener("click", () => {
+    if (!allowed() || start.disabled || stop.disabled) return;
+    if (running()) {
+      if (window.confirm("Zatrzymać nagrywanie? Podgląd na żywo pozostanie włączony.")) stop.click();
+    } else start.click();
+    paint();
+  });
+  const stateObserver = new MutationObserver(paint);
+  for (const node of [app, controls, badge, start, stop])
+    stateObserver.observe(node, {attributes:true, attributeFilter:["hidden", "disabled"]});
+  stateObserver.observe(timer, {childList:true, characterData:true, subtree:true});
+  stateObserver.observe(document.body, {attributes:true, attributeFilter:["class"]});
+  const routeObserver = new MutationObserver(place);
+  routeObserver.observe(document.body, {childList:true});
+  window.addEventListener("pagehide", () => { stateObserver.disconnect(); routeObserver.disconnect(); }, {once:true});
+  paint();
+  place();
+}
 
 const isTransmitter = location.hash === "#nadaj";
 // Tryb urządzenia jest rozstrzygany raz, przed załadowaniem CSS w index.html.
@@ -26,6 +76,7 @@ if (desktopRequested) {
   let cameraWorkspace = null;
   document.documentElement.classList.add("desktopMode");
   document.body.classList.add("desktopMode");
+  if (windowsPanel) document.body.classList.add("desktopRefined");
   // Panel operatora jest elementem po zalogowaniu. Desktop tworzy strukturę
   // wcześniej, ale do pomyślnego PIN-u lewy pasek pozostaje niewidoczny.
   if ($('app')?.hidden !== false) document.body.classList.add("accessPending");
@@ -35,6 +86,8 @@ if (desktopRequested) {
   desktopTopStatus.className = "desktopTopStatus";
   desktopTopStatus.innerHTML = '<i></i><span><b id="desktopTopStatusText">Sprawdzam system…</b><small id="desktopTopStatusDetail">—</small></span>';
   header?.prepend(desktopTopStatus);
+  if (windowsPanel) mountWindowsRecordingStrip({header, status:desktopTopStatus, app:$("app"),
+    controls:$("ctrlBar"), badge:$("recBadge"), timer:$("recTime"), start:$("ctrlStart"), stop:$("ctrlStop")});
   const search = document.createElement("label");
   search.className = "desktopSearch";
   search.innerHTML = '<span aria-hidden="true">⌕</span><input id="desktopSearchInput" type="search" placeholder="Szukaj zdarzeń i nagrań…" aria-label="Szukaj zdarzeń i nagrań">';
@@ -79,7 +132,12 @@ if (desktopRequested) {
     nav.id = "desktopPrimaryNavigation";
     railToggle.setAttribute("aria-controls", nav.id);
     brand.before(railHeader);
-    railHeader.append(railToggle, brand);
+    railHeader.append(railToggle);
+    if (header) {
+      brand.className = "desktopCenteredBrand";
+      header.append(brand);
+      header.classList.add("desktopBrandedTopbar");
+    } else brand.remove();
     railScroll = document.createElement("div");
     railScroll.className = "desktopRailScroll";
     nav.before(railScroll);
@@ -103,6 +161,7 @@ if (desktopRequested) {
     secondary.className = "desktopMore";
     const summary = document.createElement("summary");
     summary.title = "Więcej narzędzi";
+    summary.setAttribute("aria-label","Więcej narzędzi");
     summary.innerHTML = '<i aria-hidden="true">···</i><span>Więcej narzędzi</span>';
     secondary.append(summary);
     const tools = document.createElement("div");
@@ -118,7 +177,7 @@ if (desktopRequested) {
     profile.querySelector("b").textContent = "Mój profil";
     profile.title = "Mój profil";
     nav.append(profile);
-    nav.querySelector('[data-desktop-view="live"] b').textContent = "Podgląd";
+    nav.querySelector('[data-desktop-view="live"] b').textContent = "Dom";
   }
   const navPaths = {
     live: '<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',
@@ -128,6 +187,10 @@ if (desktopRequested) {
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
     diagnostics: '<path d="M2 12h5l3-8 4 16 3-8h5"/>'
   };
+  if(windowsPanel) shell.querySelectorAll('.desktopNav button').forEach(button=>{
+    const label=button.querySelector('b')?.textContent?.trim();
+    if(label){button.setAttribute('aria-label',label);button.title=label;}
+  });
   shell.querySelectorAll('[data-desktop-view]').forEach(button => {
     button.querySelector('i').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${navPaths[button.dataset.desktopView]}</svg>`;
   });
@@ -154,9 +217,32 @@ if (desktopRequested) {
   const updateNotice = document.createElement("section");
   let manualUpdateCheck = false;
   updateNotice.id = "desktopUpdateNotice"; updateNotice.className = "desktopUpdateNotice"; updateNotice.hidden = true;
-  updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY">↻ Zaktualizuj</button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
+  updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY" title="Aktualizacja programu"><span aria-hidden="true" class="desktopUpdateIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span> <span class="desktopUpdateLabel">Zaktualizuj</span></button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
   // Always show the available native update inside the LEFT navigation rail.
-  railScroll.insertBefore(updateNotice, shell.querySelector('.desktopNav'));
+  const updateDock = windowsPanel && shell.querySelector(".desktopRailFooter");
+  if (updateDock) updateDock.prepend(updateNotice);
+  else railScroll.insertBefore(updateNotice, shell.querySelector(".desktopNav"));
+  const updateTip = document.createElement("div");
+  updateTip.className = "desktopUpdateTip";
+  updateTip.setAttribute("aria-hidden", "true");
+  updateTip.hidden = true;
+  if (windowsPanel) document.body.append(updateTip);
+  const updateAction = $("desktopUpdateAction");
+  const hideUpdateTip = () => { updateTip.hidden = true; };
+  const showUpdateTip = () => {
+    if (!windowsPanel || !updatePanelVisible || updateAction.hidden || !updateAction.dataset.shortHint ||
+      !document.documentElement.classList.contains("desktopSidebarCollapsed")) return;
+    const rect = updateAction.getBoundingClientRect();
+    updateTip.textContent = updateAction.dataset.shortHint;
+    updateTip.style.left = `${rect.right + 8}px`;
+    updateTip.style.top = `${rect.top + rect.height / 2}px`;
+    updateTip.hidden = false;
+  };
+  updateAction.addEventListener("mouseenter", showUpdateTip);
+  updateAction.addEventListener("focus", showUpdateTip);
+  for (const event of ["mouseleave","blur","click"]) updateAction.addEventListener(event,hideUpdateTip);
+  window.addEventListener("resize",hideUpdateTip);
+  document.addEventListener("keydown",event => { if(event.key==="Escape") hideUpdateTip(); });
   $("desktopUpdateAction").addEventListener("click", () => { if (updatePanelVisible) window.chrome?.webview?.postMessage({ type: "desktop.update.request" }); });
   window.chrome?.webview?.addEventListener("message", event => {
     const state = event.data;
@@ -165,7 +251,14 @@ if (desktopRequested) {
     updateNotice.hidden = !presentation.visible && !manualUpdateCheck;
     $("desktopUpdateAction").hidden = !presentation.visible;
     $("desktopUpdateAction").disabled = !presentation.enabled;
-    $("desktopUpdateAction").textContent = presentation.label;
+    const action = $("desktopUpdateAction");
+    const label = presentation.label.replace(/^↻\s*/, "");
+    const shortHint = state.status === "available" ? "Dostępna aktualizacja" : label;
+    action.querySelector(".desktopUpdateLabel").textContent=label;
+    action.setAttribute("aria-label",label);
+    action.title=shortHint;
+    action.dataset.shortHint=shortHint;
+    hideUpdateTip();
     $("desktopUpdateStatus").textContent = state.message || "";
     const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
     if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
@@ -178,6 +271,7 @@ if (desktopRequested) {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
     const quickSearch = $("desktopQuickSearch");
+    if (!updatePanelVisible) hideUpdateTip();
     if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
@@ -292,11 +386,21 @@ if (desktopRequested) {
     liveStage.classList.add("desktopWindowsStage");
     top.prepend($("liveBadge"), $("recBadge"));
     top.append(liveStage.querySelector(".monitorClock"));
+    actions.querySelector(".hsRec")?.remove(); // Recording has one deliberate shortcut in the title bar.
     actions.before($("audioHud"), $("liveRewind"));
     const facePanel = liveStage.querySelector(".face-local-overlay");
     if (facePanel) tools.append(facePanel);
     tools.append(bar);
     liveStage.append(tools);
+    // The rewind range and listening buttons share the same row, never the same pixels.
+    const dockRewind = () => {
+      const strip = liveStage.querySelector(":scope > .hsLiveRewind");
+      if (strip) bar.prepend(strip);
+    };
+    const rewindObserver = new MutationObserver(dockRewind);
+    rewindObserver.observe(liveStage, {childList:true});
+    window.addEventListener("pagehide",()=>rewindObserver.disconnect(),{once:true});
+    dockRewind();
   }
   mountRecentEvents(overview.querySelector(".hsEventsCard"), { limit: 4, onAll: () => setActive("events") });
   $("hsRecCard").addEventListener("click", () => $("hsQuickRecord").click());
@@ -413,7 +517,9 @@ if (desktopRequested) {
   eventsScreen.setAttribute("aria-label", "Zdarzenia");
   eventsScreen.innerHTML = '';
   context.insertAdjacentElement("afterend", eventsScreen);
-  mountEventWorkspace(eventsScreen);
+  mountEventWorkspace(eventsScreen, { grouped:windowsPanel, openRecording:windowsPanel ? at => {
+    if (!$("app").hidden) document.dispatchEvent(new CustomEvent("hs-open-recordings-at",{detail:{at}}));
+  } : null });
   const diagnosticsScreen = document.createElement("section");
   diagnosticsScreen.className = "desktopDiagnosticsScreen"; diagnosticsScreen.hidden = true;
   diagnosticsScreen.setAttribute("aria-label", "Diagnostyka systemu");
@@ -647,7 +753,13 @@ if (desktopRequested) {
     eventsScreen.hidden = view !== "events";
     diagnosticsScreen.hidden = view !== "diagnostics";
     if(view==="controls"){controlDeviceDock.prepend(deviceManager);deviceManager.hidden=false;}
-    const audioHud=$("audioHud");if(audioHud)(view==="controls"?controlPreview:liveStage)?.append(audioHud);
+    const audioHud=$("audioHud");
+    const soundDock=windowsPanel ? liveStage?.querySelector(".desktopStageTools .hsLiveBar") : null;
+    if(audioHud){
+      if(view==="controls")controlPreview?.append(audioHud);
+      else if(soundDock)soundDock.insertBefore(audioHud,soundDock.querySelector(".hsLiveActions"));
+      else liveStage?.append(audioHud);
+    }
     if (eventCard) { eventsDrawer.append(eventCard); eventCard.open = true; }
     if (layout) layout.hidden = true;
     context.querySelector(".desktopContextActions").hidden = view !== "live";
@@ -669,7 +781,7 @@ if (desktopRequested) {
     const crumb = context.querySelector("p");
     const heading = context.querySelector("h1");
     if (crumb) crumb.innerHTML = `${label[0]} <span>/</span> HOME SECURITY`;
-    if (heading) { if (view === "live") heading.innerHTML = "Witaj w <em>HOME SECURITY</em>"; else heading.textContent = label[1]; }
+    if (heading) { if (view === "live" && !windowsPanel) heading.innerHTML = "Witaj w <em>HOME SECURITY</em>"; else heading.textContent = windowsPanel && view === "live" ? "Monitoring" : label[1]; }
     context.dataset.view = view;
     const pageIcon = context.querySelector(".hsPageIcon"); if (pageIcon) pageIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${navPaths[view] || navPaths.live}</svg>`;
     scenes.hidden = windowsPanel || view !== "live";
@@ -723,13 +835,13 @@ if (desktopRequested) {
     }
     else if (go === "map") mapCard.querySelector(".mobileMapOpen").click();
   }));
-  document.addEventListener("hs-recordings-closed", () => setActive("live"));
+  document.addEventListener("hs-recordings-closed", () => { if (!windowsPanel || router.current==="archive") setActive("live"); });
   const mountWindowsAccount = (actions, profile, logout) => {
     const footer = document.createElement("div");
     footer.className = "desktopProfileDock";
     footer.innerHTML = `<button type="button" class="desktopProfileTrigger" popovertarget="desktopProfileMenu" aria-label="Menu konta" title="Menu konta">
       <span class="desktopProfileAvatar" aria-hidden="true">${navIcon('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>')}</span>
-      <span class="desktopProfileName">Moje konto</span>
+      <span class="desktopProfileName">Profil</span>
     </button>
     <div id="desktopProfileMenu" class="desktopProfileMenu" popover aria-label="Konto HOME SECURITY">
       <button type="button" data-profile-action="theme">Zmień motyw</button>
@@ -824,7 +936,7 @@ if (desktopRequested) {
 
   const collapse = $("desktopCollapse");
   const savedSidebar = localStorage.getItem("home-security-desktop-sidebar");
-  const collapsed = savedSidebar === "collapsed" || (windowsPanel && savedSidebar === null);
+  const collapsed = savedSidebar === "collapsed" || (windowsPanel && savedSidebar === null && innerWidth < 1050);
   document.documentElement.classList.toggle("desktopSidebarCollapsed", collapsed);
   const paintCollapse = () => {
     const isCollapsed = document.documentElement.classList.contains("desktopSidebarCollapsed");

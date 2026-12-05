@@ -42,3 +42,68 @@
   color: #fff;
   background: #222630;
 }
+
+/* The analyser remains local and unchanged; only the controls collapse. */
+.face-local-overlay.face-local-disclosure {
+  display:block;
+  width:max-content;
+  max-width:calc(100% - 12px);
+  padding:0;
+  background:transparent;
+}
+html.desktopMode body #stage.desktopWindowsStage .desktopStageTools .face-local-disclosure{
+  position:relative!important;
+  justify-self:end;
+}
+.face-local-disclosure>summary{
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+  min-height:32px;
+  padding:0 .53rem;
+  border:1px solid #ffffff50;
+  border-radius:8px;
+  background:#151419e8;
+  color:#fff;
+  font:650 12px/1.1 system-ui,sans-serif;
+  cursor:pointer;
+  list-style:none
+}
+.face-local-disclosure>summary::-webkit-details-marker{display:none}
+.face-local-disclosure>summary::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#b4aab0
+}
+.face-local-disclosure[data-running="true"]>summary::before{background:#ff5371}
+.face-local-disclosure>summary:focus-visible{outline:2px solid #ff8190;outline-offset:2px}
+.face-local-disclosure:not([open]) .face-local-controls{display:none}
+.face-local-controls{
+  position:absolute;
+  z-index:12;
+  bottom:calc(100% + 6px);
+  inset-inline-end:0;
+  box-sizing:border-box;
+  width:min(248px,calc(100vw - 32px));
+  max-height:min(190px,42vh);
+  overflow:auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+  padding:9px;
+  border:1px solid #ffffff48;
+  border-radius:8px;
+  background:#1b181ef7;
+  box-shadow:0 12px 26px #0006;
+  pointer-events:auto
+}
+.face-local-disclosure:only-child .face-local-controls{max-width:calc(100vw - 32px)}
+.face-local-controls :is(strong,output){flex-basis:100%}
+.face-local-controls output{color:#e5dee6;font-size:12px;line-height:1.35}
+#stage:not(.desktopWindowsStage)>.face-local-disclosure .face-local-controls{
+  inset-inline-start:0;
+  inset-inline-end:auto
+}

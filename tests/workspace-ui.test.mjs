@@ -12,7 +12,11 @@ test('workspace stylesheet loads after legacy styles and is cached',async()=>{
 test('events navigation reuses actual card rather than copying event data',async()=>{
  const desktop=await read('desktop.js');
  assert.ok(desktop.includes('data-desktop-view="events"'));
- assert.ok(desktop.includes('mountEventWorkspace(eventsScreen)'));
+ assert.match(desktop,/mountEventWorkspace\(eventsScreen, \{ grouped:windowsPanel/);
+ assert.match(desktop,/if \(!\$\("app"\)\.hidden\) document\.dispatchEvent\(new CustomEvent\("hs-open-recordings-at",\{detail:\{at\}\}\)\)/);
+ const workspace=await read('workspace-panels.mjs');
+ assert.match(workspace,/store=systemStore,grouped=false,openRecording=null/);
+ assert.match(workspace,/items=s\.components\.cameraEvents\?\.items/);
  assert.ok(desktop.includes('eventsDrawer.append(eventCard)'));
  assert.ok(!desktop.includes('eventCard.cloneNode'));
  const render=desktop.slice(desktop.indexOf('const openExistingView'),desktop.indexOf('const sync ='));

@@ -2,10 +2,15 @@ import { createFaceCounter } from './face-counter.mjs';
 import { createLocalFaceHistory, faceEventsBetween } from './face-history.mjs';
 
 export function mountFaceOverlay({ root, video, isLive, profile = null }) {
-  const panel = document.createElement('section');
-  panel.className = 'face-local-overlay';
-  panel.setAttribute('aria-label', 'Lokalna analiza twarzy');
-  const label = document.createElement('span');
+  const panel = document.createElement('details');
+  panel.className = 'face-local-overlay face-local-disclosure';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Twarz';
+  summary.title = 'Analiza jednej twarzy';
+  summary.setAttribute('aria-label','Analiza jednej twarzy: wyłączona');
+  const menu = document.createElement('div');
+  menu.className = 'face-local-controls';
+  const label = document.createElement('strong');
   label.textContent = 'Analiza jednej twarzy';
   const display = document.createElement('output');
   const toggle = document.createElement('button');
@@ -30,7 +35,15 @@ export function mountFaceOverlay({ root, video, isLive, profile = null }) {
   meshCanvas.className = 'face-local-mesh';
   meshCanvas.setAttribute('aria-hidden', 'true');
   meshCanvas.hidden = true;
-  panel.append(label, toggle, mode, display, reset);
+  menu.append(label, toggle, mode, display, reset);
+  panel.append(summary,menu);
+  panel.addEventListener('keydown',event=>{
+    if(event.key!=='Escape' || !panel.open)return;
+    event.preventDefault();event.stopPropagation();panel.open=false;summary.focus({preventScroll:true});
+  });
+  const clickAway = (event)=>{if(panel.open && !panel.contains(event.target))panel.open=false;};
+  document.addEventListener('click',clickAway);
+  for(const name of ['dblclick','pointerup'])panel.addEventListener(name,event=>event.stopPropagation());
   root.append(meshCanvas);
   (root.querySelector(".desktopStageTools") || root).prepend(panel);
 
@@ -44,6 +57,9 @@ export function mountFaceOverlay({ root, video, isLive, profile = null }) {
   const eventHistory = createLocalFaceHistory();
   let profileStatus, profileToggle, profileMode;
   function syncProfile() {
+    const active=Boolean(worker);
+    panel.dataset.running=String(active);
+    summary.setAttribute('aria-label', 'Analiza jednej twarzy: '+(active?'włączona':'wyłączona'));
     if (!profileToggle || !profileMode) return;
     profileToggle.setAttribute('aria-pressed', String(Boolean(worker)));
     profileToggle.textContent = worker ? 'Wyłącz analizę' : 'Włącz analizę';
@@ -246,6 +262,6 @@ export function mountFaceOverlay({ root, video, isLive, profile = null }) {
   toggle.addEventListener('click', () => worker ? stop() : start());
   mode.addEventListener('change', () => { syncProfile(); drawMesh(null); });
   reset.addEventListener('click', () => { counter.reset(); paint(); });
-  window.addEventListener('pagehide', () => stop(), { once: true });
+  window.addEventListener('pagehide', () => { document.removeEventListener('click',clickAway); stop(); }, { once: true });
   return { stop };
 }

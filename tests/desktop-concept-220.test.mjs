@@ -107,7 +107,7 @@ test('native Windows navigation groups secondary tools and preserves matching ca
  assert.match(compact,/createElement\("summary"\)/);
  for(const tool of ['map','schedule','diagnostics','ctrl','updates']) assert.ok(compact.includes('"'+tool+'"'),tool+' is still reachable');
  assert.match(compact,/profile\.title = "Mój profil"/);
- assert.match(compact,/textContent = "Podgląd"/);
+ assert.match(compact,/textContent = "Dom"/);
  assert.match(css,/\.desktopMore:not\(\[open\]\)>\.desktopMoreTools\{display:none\}/);
  for(const asset of ['panel.css','desktop.js']) {
   const source=html.split('"').find(value=>value.startsWith(asset+'?v='));
