@@ -26,10 +26,9 @@ if(main&&article&&hero){
  if(!pages.length)start().append(...gap);
  const coverAct=make('div','hsBookCoverActions');
  const open=button('hsBookOpen','Start');
- const manual=button('hsBookMode','Czytaj samodzielnie');
  const skip=button('hsBookMode hsBookSkip','Pomiń animację');skip.hidden=true;
  const coverStatus=make('p','hsBookCoverStatus');coverStatus.setAttribute('role','status');
- coverAct.append(open,manual,skip,coverStatus);
+ coverAct.append(open,skip,coverStatus);
  const mark=make('div','hsBookEmblem');mark.setAttribute('aria-hidden','true');
  for(let i=0;i<12;i++){
   const star=make('span',null,'★');star.style.setProperty('--star-rotation',(i*30)+'deg');mark.append(star);
@@ -281,10 +280,8 @@ if(main&&article&&hero){
   }
   if(i+1<pages.length){void guidePage(g,i+1,true);return;}
   stopGuide();
-  setText(guideHere,'Przeczytaj tę kartę ponownie');
  }
  open.addEventListener('click',()=>startGuide(true));
- manual.addEventListener('click',()=>turn(0,true,false));
  skip.addEventListener('click',()=>{if(guide)enterGuide(guide,false);else turn(0,true,false);});
  guideHere.addEventListener('click',()=>startGuide(false));
  guideStop.addEventListener('click',()=>stopGuide());

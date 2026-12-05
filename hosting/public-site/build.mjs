@@ -112,6 +112,7 @@ for(const [path,destination] of [['kamera/panel.html',legacy+'/kamera/panel.html
  await writeFile(join(output,path),text);
 }
 await writeFile(join(output,'kamera/version.json'),JSON.stringify({version})+'\n');
+await writeFile(join(output,'kamera/language-pack.json'),await readFile(join(repo,'kamera/language-pack.json')));
 const sitemapPaths=[...topicFiles,'','pobierz.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html'];
 await writeFile(join(output,'kamera/sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapPaths.map(p=>'<url><loc>'+origin+'/kamera/'+p+'</loc></url>').join('\n')+'\n</urlset>\n');
 await writeFile(join(output,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+origin+'/kamera/sitemap.xml\n');

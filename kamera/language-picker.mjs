@@ -34,8 +34,16 @@ function externalLink(lang,page,caption){
 }
 const keep='[data-hs-language], [data-no-translate], input, textarea, select, script, style, svg, code, pre, time, [translate="no"],[contenteditable], [data-hs-version],[data-hs-load-time],[data-hs-online], a[href^="mailto:"], a[href^="tel:"]';
 const rtl=new Set(['ar','he','fa']);
-let current='pl', pending=null, readingId=0;
-function stopAudio(){readingId++;globalThis.speechSynthesis?.cancel();}
+let current='pl',pending=null,packPromise=null;
+const bundled=new Set(['en','de','fr','es','uk']);
+function stopAudio(){globalThis.speechSynthesis?.cancel();}
+function pack(){
+ if(!packPromise)packPromise=fetch(new URL('language-pack.json?v=1',import.meta.url)).then(r=>{
+  if(!r.ok)throw Error('Missing language pack');
+  return r.json();
+ }).catch(err=>{packPromise=null;throw err;});
+ return packPromise;
+}
 const saved=new Map();
 const savedAttrs=new Map();
 const title=document.title;
@@ -63,16 +71,39 @@ function active(lang){
  stopAudio();current=lang;document.documentElement.lang=lang;delete document.documentElement.dataset.hsLanguageRequested;
  if(lang==='pl')delete document.documentElement.dataset.hsLanguageActive;
  else document.documentElement.dataset.hsLanguageActive=lang;
+ try{
+  if(bundled.has(lang))sessionStorage.setItem('hs-public-language',lang);
+  else sessionStorage.removeItem('hs-public-language');
+ }catch{}
  for(const f of updates)f();
+}
+function applyTranslations(converted,lang){
+ for(const [n,t] of saved)if(n.isConnected){const [lead,core,tail]=textParts(t); n.data=lead+(converted.get(core)||core)+tail;}
+ for(const [n,attrs] of savedAttrs)if(n.isConnected)for(const [a,t] of attrs)n.setAttribute(a,converted.get(t)||t);
+ document.title=converted.get(title)||title;active(lang);
 }
 async function setLanguage(option,status,page){
  pending?.abort();
  document.documentElement.dataset.hsLanguageRequested=option.lang;
  if(option.lang==='pl'){restore();active('pl');status.replaceChildren();return;}
  const button=externalLink(option.lang,page,labels.external);
- if(!globalThis.Translator?.availability){status.replaceChildren(button);return;}
  const controller=new AbortController();pending=controller;
  const {signal}=controller;
+ if(bundled.has(option.lang)){
+  status.replaceChildren(el('span',null,'Wczytuję tłumaczenie strony…'));
+  try{
+   const data=await pack();
+   if(signal.aborted)return;
+   const values=data.languages[option.lang];
+   if(!Array.isArray(values)||values.length!==data.source.length)throw Error('Invalid language pack');
+   snapshot();applyTranslations(new Map(data.source.map((key,i)=>[key,values[i]])),option.lang);
+   status.replaceChildren(el('span',null,'Język strony został zmieniony.'));
+   return;
+  }catch{if(signal.aborted)return;}
+ }
+ if(!globalThis.Translator?.availability){
+  status.replaceChildren(el('span',null,'Ten język nie jest dostępny bezpośrednio w tej przeglądarce. '),button);return;
+ }
  status.replaceChildren(el('span',null,'Przygotowuję tłumaczenie w przeglądarce… '),button);
  try{
   const args={sourceLanguage:'pl',targetLanguage:option.lang==='no'?'nb':option.lang};
@@ -88,36 +119,10 @@ async function setLanguage(option,status,page){
     for(let j=0;j<batch.length;j++)converted.set(batch[j],values[j]||batch[j]);
    }
    if(signal.aborted)return;
-   for(const [n,t] of saved)if(n.isConnected){const [lead,core,tail]=textParts(t); n.data=lead+(converted.get(core)||core)+tail;}
-   for(const [n,attrs] of savedAttrs)if(n.isConnected)for(const [a,t] of attrs)n.setAttribute(a,converted.get(t)||t);
-   document.title=converted.get(title)||title;active(option.lang);
+   applyTranslations(converted,option.lang);
    status.replaceChildren(el('span',null,labels.local+'.'));
   }finally{translator.destroy?.();}
  }catch{if(!signal.aborted)status.replaceChildren(el('span',null,'Tłumaczenie w tym języku nie jest dostępne w przeglądarce. '),button);}
-}
-function readAudio(status){
- const synth=globalThis.speechSynthesis;
- if(!synth||!globalThis.SpeechSynthesisUtterance){status.textContent='Ta przeglądarka nie obsługuje czytania na głos.';return;}
- const prefix=(current==='no'?'nb':current).toLowerCase().split('-')[0];
- const voices=synth.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().split(/[-_]/)[0]===prefix);
- const voice=voices.find(v=>v.lang.toLowerCase()===current.toLowerCase())||voices[0];
- if(!voice){status.textContent='Brak lokalnego głosu dla tego języka. Zainstaluj go w ustawieniach urządzenia.';return;}
- const main=document.querySelector('main')||document.body;
- const currentSheet=main.querySelector('[data-hs-book-page]:not([hidden])');
- const book=main.querySelector('.legalContent');
- const readingTarget=main.dataset.hsBookMode==='pages'&&currentSheet?currentSheet:book||main;
- const raw=(main.dataset.hsBookMode==='cover'?readingTarget.textContent:readingTarget.innerText).trim();if(!raw)return;
- const chunks=raw.match(/[\s\S]{1,220}(?:\s|$)|[\s\S]{1,220}/g)||[];
- if(!chunks.length)return;
- stopAudio();const reading=readingId;
- const speak=i=>{
-  if(reading!==readingId)return;
-  if(i>=chunks.length){status.textContent='Zakończono czytanie.';return;}
-  const u=new SpeechSynthesisUtterance(chunks[i]);u.voice=voice;u.lang=voice.lang;
-  u.onend=()=>speak(i+1);u.onerror=()=>{if(reading===readingId)status.textContent='Nie udało się odtworzyć głosu na tym urządzeniu.';};
-  synth.speak(u);
- };
- status.textContent='Czytam treść w wybranym języku.';speak(0);
 }
 function mount(host,page,id){
  host.lang='pl';
@@ -129,34 +134,25 @@ function mount(host,page,id){
  const results=el('ul','hsLangResults'),empty=el('p','hsLangEmpty','Brak wyników / No languages found');
  const feedback=el('p','hsLangFeedback');feedback.setAttribute('role','status');
  const info=el('p','hsLangHelp',page!=='o-systemie.html'?'Przekład automatyczny i pomocniczy. Przy rozbieżności sprawdź polski oryginał. Do logowania wróć na oryginalną stronę.':'Tłumaczenie automatyczne. Jeśli otworzysz tłumaczenie w Google, zaloguj się dopiero po powrocie na oryginalną stronę.');
- const controls=el('div','hsLangAudio'), play=el('button','hsLangSound','▶ Czytaj na głos'), stop=el('button','hsLangSound','■ Zatrzymaj'), audioNote=el('p','hsLangAudioStatus');
- audioNote.setAttribute('role','status');
- play.type=stop.type='button';
- play.addEventListener('click',()=>readAudio(audioNote));
- stop.addEventListener('click',()=>{stopAudio();audioNote.textContent='Zatrzymano czytanie.';});
- controls.append(play,stop);
- dropdown.append(titleEl,label,input,results,empty,feedback,controls,audioNote,info);details.append(trigger,dropdown);host.append(details);
+ dropdown.append(titleEl,label,input,results,empty,feedback,info);details.append(trigger,dropdown);host.append(details);
  let nodes=[];
  function paint(){
   const terms=fold(input.value).split(/\s+/).filter(Boolean);
   const hits=normalised.filter(o=>terms.every(t=>o.keys.includes(t)));
+  if(terms.length===1)hits.sort((a,b)=>Number(b.lang===terms[0])-Number(a.lang===terms[0]));
   nodes=hits.map(o=>{
    const li=el('li','hsLangOption'),name=el('span','hsLangName',o.native),sub=el('small','hsLangSub',o.pl+' · '+o.lang.toUpperCase());
    name.lang=o.lang;name.dir=rtl.has(o.lang)?'rtl':'auto';
-   const row=o.lang==='pl'?el('button','hsLangPick'):externalLink(o.lang,page);row.className='hsLangPick';
-   if(o.lang==='pl')row.type='button';
+   const row=el('button','hsLangPick');row.type='button';
    if(o.lang===current)row.setAttribute('aria-current','true');
    row.append(symbol(o.flag),name,sub);li.append(row);
-   row.addEventListener('click',e=>{
-    if(o.lang==='pl'||globalThis.Translator?.availability){e.preventDefault();play.disabled=true;void setLanguage(o,feedback,page).finally(()=>{play.disabled=false;if(current===o.lang)details.open=false;});}
-    else document.documentElement.dataset.hsLanguageRequested=o.lang;
-   });return {li,row};
+   row.addEventListener('click',()=>{void setLanguage(o,feedback,page).finally(()=>{if(current===o.lang)details.open=false;});});return {li,row};
   });
   results.replaceChildren(...nodes.map(n=>n.li));empty.hidden=hits.length!==0;
  }
  updates.push(()=>{
   const lang=normalised.find(n=>n.lang===current);
-  trigger.replaceChildren(symbol(lang.flag),abbreviation);abbreviation.textContent=lang.lang.toUpperCase();audioNote.textContent='';paint();
+  trigger.replaceChildren(symbol(lang.flag),abbreviation);abbreviation.textContent=lang.lang.toUpperCase();paint();
  });
  paint(); input.addEventListener('input',paint);
  function fitPanel(){
@@ -194,4 +190,12 @@ if(originals.has(page)){
   anchor.before(host);
  }
  document.querySelectorAll('[data-hs-language]').forEach((host,id)=>mount(host,page,id));
+ try{
+  const savedLanguage=sessionStorage.getItem('hs-public-language');
+  const chosen=normalised.find(item=>item.lang===savedLanguage&&bundled.has(item.lang));
+  if(chosen){
+   const feedback=document.querySelector('.hsLangFeedback');
+   if(feedback)void setLanguage(chosen,feedback,page);
+  }
+ }catch{}
 }
