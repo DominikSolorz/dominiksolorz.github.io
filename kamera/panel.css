@@ -1912,15 +1912,15 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopCapabilities{
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopSidebarFoot a{color:var(--concept-gold)}
 html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopUpdateNotice{
-  flex:none;margin:11px 5px 14px;padding:13px;
-  background:linear-gradient(140deg,var(--hl429,#392634),var(--hl31,#1e1d1d));
-  border:1px solid #ba8391;border-radius:8px;
-  box-shadow:0 10px 30px var(--hl418,#0005);
+  flex:none;margin:var(--desktop-update-margin,11px 5px 14px);padding:var(--desktop-update-padding,13px);
+  background:var(--desktop-update-surface,linear-gradient(140deg,var(--hl429,#392634),var(--hl31,#1e1d1d)));
+  border:var(--desktop-update-border,1px solid #ba8391);border-radius:8px;
+  box-shadow:var(--desktop-update-shadow,0 10px 30px var(--hl418,#0005));
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopUpdateNotice button{
-  width:100%;min-height:49px;padding:10px 12px;
-  background:#f2c992;border:1px solid #ffe0a5;
-  color:#241a22;border-radius:8px;
+  width:100%;min-height:var(--desktop-update-hit,49px);padding:var(--desktop-update-button-pad,10px 12px);
+  background:var(--desktop-update-button-bg,#f2c992);border:var(--desktop-update-button-border,1px solid #ffe0a5);
+  color:var(--desktop-update-button-fg,#241a22);border-radius:8px;
   font-size:13px;font-weight:800;line-height:1.35;
   cursor:pointer;
 }
@@ -1931,7 +1931,7 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopUpdateNotice small
   display:block;color:var(--hl430,#f3e4ec);font-size:11px;line-height:1.5;
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopUpdateNotice progress{
-  width:100%;height:8px;accent-color:var(--hl431,#f4ce8b);
+  width:100%;height:var(--desktop-update-progress-height,8px);accent-color:var(--desktop-update-progress-color,var(--hl431,#f4ce8b));
 }
 /* Header: calm hierarchy and authentic telemetry above the real frame. */
 html.desktopMode:not(.policeCommand):not(.usMilitary) .desktopSearch:focus-within{
@@ -3035,7 +3035,6 @@ html.desktopMode .desktopSidebar .navLink { display: flex; align-items: center; 
 html.desktopMode .desktopSidebar .navLink[aria-current="page"], html.desktopMode .desktopSidebar .navLink:hover { color: var(--hs-v-text); background: linear-gradient(90deg, rgba(238,79,89,0.3), rgba(238,79,89,0.08)); }
 html.desktopMode .sideCol { gap: 16px; }
 html.desktopMode .sideCol > .card { padding: 20px; }
-html.desktopMode #stage::after { content: "NA ŻYWO"; position: absolute; top: 16px; left: 16px; z-index: 2; padding: 7px 12px; border-radius: 999px; background: rgba(19,17,17,0.88); color: var(--hs-v-green); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
 html.desktopMode .eventsCard summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
 html.desktopMode .eventsCard .events > li { border-color: var(--hs-v-line); background: var(--hl577,rgba(22,21,21,0.55)); border-radius: 8px; margin: 8px 0; }
 html.desktopMode #ctrlBar { padding: 16px; border-radius: 12px; }
@@ -3607,7 +3606,8 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopSidebarFoot :
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopSidebarFoot :is(button,.btn):hover{border-color:var(--pl-blue)!important}
 /* ================= Pasek górny (Windows) ================= */
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .topbar{
-  left:var(--desktop-sidebar)!important;height:64px!important;padding:0 24px!important;gap:14px!important;-webkit-backdrop-filter:blur(14px);
+  left:var(--desktop-topbar-left,var(--desktop-sidebar))!important;height:var(--desktop-topbar-size,64px)!important;
+  padding:var(--desktop-topbar-padding,0 24px)!important;gap:14px!important;-webkit-backdrop-filter:blur(14px);
 }
 html.desktopMode:not(.policeCommand):not(.usMilitary) body .desktopTopStatus{
   order:3;margin:0 14px 0 18px!important;height:56px;padding:0 16px 0 4px!important;border:0!important;border-radius:0!important;
@@ -4450,7 +4450,8 @@ html.desktopMode body #stage .hsLiveBar>*{pointer-events:auto}
 html.desktopMode body #stage .hsLiveActions{margin-left:auto;display:flex;gap:8px}
 /* NA ŻYWO jako zielona pigułka obok nazwy kamery */
 html.desktopMode body #stage #liveBadge:not([hidden]){top:14px!important;left:14px!important;z-index:8;min-height:36px;border-radius:8px!important;background:rgba(12,11,11,0.78)!important;border:1px solid rgba(52,211,153,.4)!important;font:700 13.5px var(--hs-font)!important;color:#fff!important}
-html.desktopMode body #stage:has(#liveBadge:not([hidden])) .hsCamName{margin-left:118px}
+html.desktopMode body #stage .hsLiveTop #liveBadge:not([hidden]){position:static;inset:auto;margin:0}
+html.desktopMode body #stage:has(#liveBadge:not([hidden]):not(.hsLiveTop #liveBadge)) .hsCamName{margin-left:118px}
 html.desktopMode body #stage #audioHud{z-index:8;left:14px!important;bottom:14px!important;top:auto!important}
 html.desktopMode body #stage:has(#audioHud:not([hidden])) .hsLiveBar .hsSound{display:none}
 html.desktopMode body #stage #liveRewind:not([hidden]){left:50%!important;bottom:16px!important;transform:translateX(-50%);z-index:8}
@@ -5670,7 +5671,7 @@ html.desktopMode.desktopSidebarCollapsed body .desktopWindowsSidebar .desktopNav
 /* Rzędy nakładki Windows: status u góry, akcje i analiza osobno na dole. */
 html.desktopMode body #stage.desktopWindowsStage .hsLiveTop{flex-wrap:wrap;align-items:center}
 html.desktopMode body #stage.desktopWindowsStage .hsCamName{margin-left:0;max-width:100%;overflow-wrap:anywhere}
-html.desktopMode body #stage.desktopWindowsStage .hsLiveTop :is(#liveBadge,#recBadge,.monitorClock){position:static!important;inset:auto!important;margin:0}
+html.desktopMode body #stage.desktopWindowsStage .hsLiveTop :is(#recBadge,.monitorClock){position:static!important;inset:auto!important;margin:0}
 html.desktopMode body #stage.desktopWindowsStage .hsLiveTop .monitorClock{flex:1 0 100%;min-width:0}
 .desktopStageTools{position:absolute;inset:auto 0 0;z-index:9;display:grid;gap:4px;padding:6px 12px 10px;pointer-events:none;background:linear-gradient(180deg,transparent,#080808d6)}
 html.desktopMode body #stage.desktopWindowsStage .desktopStageTools .hsLiveBar{position:static;flex-wrap:wrap;gap:8px;padding:0;background:none}
@@ -6293,7 +6294,9 @@ html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSide
 
 /* Center the brand in the window rather than clipping it inside the rail. */
 html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined>.desktopBrandedTopbar{
-  height:108px;min-height:108px;padding-top:49px;box-sizing:border-box
+  --desktop-topbar-left:auto;--desktop-topbar-size:108px;--desktop-topbar-padding:49px 24px 0;
+  position:relative;inset:auto;margin-left:var(--desktop-sidebar);width:calc(100% - var(--desktop-sidebar));
+  min-height:108px;box-sizing:border-box
 }
 body.desktopRefined .desktopBrandedTopbar>.brand{display:none!important}
 body.desktopRefined .desktopCenteredBrand{
@@ -6306,11 +6309,24 @@ body.desktopRefined .desktopCenteredBrand img{width:32px;height:32px;object-fit:
 body.desktopRefined .desktopCenteredBrand span{display:grid;min-width:0;gap:1px;line-height:1.13}
 body.desktopRefined .desktopCenteredBrand em{color:#ff6675;font-style:normal}
 body.desktopRefined .desktopCenteredBrand small{font-size:10px;color:#c1bbc4}
-body.desktopRefined:has(>.desktopBrandedTopbar){--desktop-content-offset:120px}
-@media(max-width:1023px){
- body.desktopRefined:has(>.desktopBrandedTopbar){--desktop-content-offset:16px}
+body.desktopRefined:has(>.desktopBrandedTopbar){--desktop-content-offset:16px}
+/* The native footer owns one update control, not a second badge or a legacy card. */
+body.desktopRefined .desktopRailFooter .desktopUpdateNotice{
+  --desktop-update-margin:0;--desktop-update-padding:0;--desktop-update-surface:transparent;
+  --desktop-update-border:0;--desktop-update-shadow:none;--desktop-update-hit:44px;
+  --desktop-update-button-pad:0 6px;--desktop-update-button-bg:transparent;
+  --desktop-update-button-border:0;--desktop-update-button-fg:#f1e8ff;
+  --desktop-update-progress-height:4px;--desktop-update-progress-color:#a780f7;
+  gap:2px;min-width:0
 }
-body.desktopRefined .desktopRailFooter .desktopUpdateNotice{padding:0;border:0;background:transparent}
+body.desktopRefined .desktopRailFooter .desktopUpdateNotice button{display:flex;align-items:center;gap:8px;text-align:left}
+body.desktopRefined .desktopRailFooter .desktopUpdateNotice button:hover:not(:disabled) .desktopUpdateIcon{background:#7b51d0}
+body.desktopRefined .desktopRailFooter .desktopUpdateNotice button:focus-visible{outline:2px solid #c1a8ff;outline-offset:-2px}
+html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopRailFooter .desktopUpdateNotice button{
+  display:grid;place-items:center;justify-self:center;max-width:44px;padding-block:0
+}
+body.desktopRefined .desktopRailFooter .desktopUpdateNotice :is(button,progress)[hidden],
+body.desktopRefined .desktopRailFooter .desktopUpdateNotice small:empty{display:none!important}
 body.desktopRefined .desktopWindowsSidebar .desktopUpdateIcon{
   display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;
   color:#fff;background:#693cbe
