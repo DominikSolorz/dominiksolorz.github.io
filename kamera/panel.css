@@ -5616,7 +5616,7 @@ html.mobileOwnerMode .accountWorkspace .profileHero .profileAvatar{grid-row:1}
 
 /* Profil w stopce bocznego paska Windows. Popover pozostaje dostępny po zwinięciu paska. */
 .desktopMode .desktopAccountMoved,.desktopMode .desktopNav [data-hs-go="account"][hidden]{display:none!important}
-html[data-client-runtime="windows"].desktopMode body .desktopSidebar.desktopWindowsSidebar{position:fixed;inset:0 auto 0 0;height:auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0 10px!important;gap:4px}
+html[data-client-runtime="windows"].desktopMode body .desktopSidebar.desktopWindowsSidebar{position:fixed;inset:0 auto 0 0;height:auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;padding:0 10px!important;gap:4px;container-type:inline-size}
 .desktopRailScroll{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding-block:2px}
 .desktopRailFooter{flex:none;display:grid;min-width:0;gap:4px;padding-block:6px;border-top:1px solid var(--hs-line,#39363b)}
 .desktopProfileDock{min-width:0;color:var(--hs-text,#fafafa)}
@@ -6327,8 +6327,11 @@ html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopRailFooter 
 }
 body.desktopRefined .desktopRailFooter .desktopUpdateNotice :is(button,progress)[hidden],
 body.desktopRefined .desktopRailFooter .desktopUpdateNotice small:empty{display:none!important}
-body.desktopRefined .desktopWindowsSidebar .desktopUpdateLabel{min-width:0;overflow-wrap:anywhere;line-height:1.28}
+body.desktopRefined .desktopWindowsSidebar .desktopUpdateLabel{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.28}
 html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar .desktopUpdateLabel{display:none}
+@container(max-width:155px){
+ body.desktopRefined .desktopWindowsSidebar .desktopUpdateLabel{visibility:hidden}
+}
 body.desktopRefined .desktopWindowsSidebar .desktopUpdateIcon{
   display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;
   color:#fff;background:#693cbe
