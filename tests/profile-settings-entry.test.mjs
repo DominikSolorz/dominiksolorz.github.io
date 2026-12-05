@@ -8,7 +8,7 @@ test('Profile links to the existing full settings routes without duplicate setti
  assert.match(profile,/settings\.textContent = 'Ustawienia'/);
  assert.match(profile,/dialog\.close\(\);\s*openSettings\(\);/);
  assert.match(app,/dispatchEvent\(route\)\) setWorkspace\("settings"\)/);
- assert.match(desktop,/hs-open-program-settings[^\n]+setActive\("settings"\)/);
+ assert.match(desktop,/addEventListener\("hs-open-program-settings", event => \{[\s\S]{1,950}?setActive\("settings"\)/);
  assert.match(mobile,/hs-open-program-settings[^\n]+setView\("settings"\)/);
  assert.doesNotMatch(desktop,/data-desktop-view="settings"/);
  assert.doesNotMatch(mobile,/data-hs-side="settings"|data-open-mobile-view="settings"/);

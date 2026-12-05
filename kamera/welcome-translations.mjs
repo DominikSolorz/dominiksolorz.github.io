@@ -35,7 +35,11 @@ export const welcomeTranslations={
   "Zaloguj się": "Sign in",
   "Załóż konto": "Create an account",
   "Prawo": "Legal",
-  "Otwórz księgę powitalną": "Open the welcome book"
+  "Otwórz księgę powitalną": "Open the welcome book",
+  "Pobierz HOME SECURITY": "Download HOME SECURITY",
+  "Pobierz APK na Androida": "Download APK for Android",
+  "Wymagania i instalacja": "Requirements and installation",
+  "Pobierz aplikację": "Download the app"
  },
  "de": {
   "KSIĘGA I · KARTA 1 Z 4": "BUCH I · SEITE 1 VON 4",
@@ -72,7 +76,11 @@ export const welcomeTranslations={
   "Zaloguj się": "Anmelden",
   "Załóż konto": "Konto erstellen",
   "Prawo": "Rechtliches",
-  "Otwórz księgę powitalną": "Willkommensbuch öffnen"
+  "Otwórz księgę powitalną": "Willkommensbuch öffnen",
+  "Pobierz HOME SECURITY": "HOME SECURITY herunterladen",
+  "Pobierz APK na Androida": "APK für Android herunterladen",
+  "Wymagania i instalacja": "Voraussetzungen und Installation",
+  "Pobierz aplikację": "App herunterladen"
  },
  "fr": {
   "KSIĘGA I · KARTA 1 Z 4": "LIVRE I · PAGE 1 SUR 4",
@@ -109,7 +117,11 @@ export const welcomeTranslations={
   "Zaloguj się": "Se connecter",
   "Załóż konto": "Créer un compte",
   "Prawo": "Mentions légales",
-  "Otwórz księgę powitalną": "Ouvrir le livre de bienvenue"
+  "Otwórz księgę powitalną": "Ouvrir le livre de bienvenue",
+  "Pobierz HOME SECURITY": "Télécharger HOME SECURITY",
+  "Pobierz APK na Androida": "Télécharger l’APK pour Android",
+  "Wymagania i instalacja": "Configuration requise et installation",
+  "Pobierz aplikację": "Télécharger l’application"
  },
  "es": {
   "KSIĘGA I · KARTA 1 Z 4": "LIBRO I · PÁGINA 1 DE 4",
@@ -146,7 +158,11 @@ export const welcomeTranslations={
   "Zaloguj się": "Iniciar sesión",
   "Załóż konto": "Crear una cuenta",
   "Prawo": "Información legal",
-  "Otwórz księgę powitalną": "Abrir el libro de bienvenida"
+  "Otwórz księgę powitalną": "Abrir el libro de bienvenida",
+  "Pobierz HOME SECURITY": "Descargar HOME SECURITY",
+  "Pobierz APK na Androida": "Descargar el APK para Android",
+  "Wymagania i instalacja": "Requisitos e instalación",
+  "Pobierz aplikację": "Descargar la aplicación"
  },
  "uk": {
   "KSIĘGA I · KARTA 1 Z 4": "КНИГА I · СТОРІНКА 1 З 4",
@@ -183,6 +199,10 @@ export const welcomeTranslations={
   "Zaloguj się": "Увійти",
   "Załóż konto": "Створити обліковий запис",
   "Prawo": "Правова інформація",
-  "Otwórz księgę powitalną": "Відкрити книгу привітання"
+  "Otwórz księgę powitalną": "Відкрити книгу привітання",
+  "Pobierz HOME SECURITY": "Завантажити HOME SECURITY",
+  "Pobierz APK na Androida": "Завантажити APK для Android",
+  "Wymagania i instalacja": "Вимоги та встановлення",
+  "Pobierz aplikację": "Завантажити застосунок"
  }
 };

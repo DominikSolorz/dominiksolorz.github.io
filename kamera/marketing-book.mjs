@@ -48,7 +48,7 @@ if(home&&main&&coverSection&&chapters.length){
  const links=[make('a','hsHomeBookQuickLink'),make('a','hsHomeBookQuickLink'),make('a','hsHomeBookQuickLink')];
  links[0].href=account||'panel.html?auth=login';
  links[1].href=account||'panel.html?auth=login';
- links[2].href=download||'pobierz.html';
+ links[2].href=document.getElementById('hs-pobierz')?'#hs-pobierz':download||'pobierz.html';
  shortcuts.append(...links);
  const speech=globalThis.speechSynthesis;
  let narration=false,currentSpeech=null,voiceRetries=0;
