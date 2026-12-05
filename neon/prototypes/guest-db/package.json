@@ -1,0 +1,11 @@
+{
+  "name": "home-security-guest-db-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test guest-invites.test.mjs guest-http.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1"
+  }
+}
