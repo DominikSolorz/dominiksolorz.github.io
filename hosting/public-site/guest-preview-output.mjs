@@ -1,9 +1,10 @@
 import {mkdir,copyFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {build} from 'esbuild';
+import {guestDeploymentMode} from '../../neon/prototypes/guest-db/guest-deployment-config.mjs';
 export const guestPreviewRoutes=['issue','accept','revoke','permissions','live-grant','turn'];
 export async function buildGuestPreviewFunctions(root,env=process.env){
-  if(env.VERCEL_ENV!=='preview'||env.VERCEL_GIT_COMMIT_REF!=='guest-invite-redemption')return [];
+  if(!guestDeploymentMode(env))return [];
   const output=resolve(root,'.vercel/output/functions/guest');
   await mkdir(output,{recursive:true});
   const source=resolve(root,'neon/prototypes/guest-db/guest-vercel.mjs');

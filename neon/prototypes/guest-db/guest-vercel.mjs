@@ -1,27 +1,18 @@
-// Node handler for the opt-in Vercel preview. Never enabled in production.
+// Node handler; each environment requires a separately scoped configuration.
 import {Readable} from 'node:stream';
 import {neon} from '@neondatabase/serverless';
 import {createGuestGateway} from './guest-gateway.mjs';
+import {guestRuntimeConfig} from './guest-deployment-config.mjs';
 let gateway;
 const table='hs_guest_private';
 const limits=Object.freeze({issue:6,accept:12,turn:12});
-function gatewayFromEnv(env){
-  if(env.VERCEL_ENV!=='preview'||env.HOME_SECURITY_GUEST_PREVIEW!=='1')return null;
-  if(!env.VERCEL_URL||!env.HOME_SECURITY_GUEST_STAGING_DB||!env.HOME_SECURITY_GUEST_STAGING_DATA_API||
-     !env.HOME_SECURITY_GUEST_PANEL_ORIGINS||!env.HOME_SECURITY_GUEST_CODE_KEY_HEX||!env.TURNIX_API_TOKEN||
-     !/^[0-9a-f]{64}$/i.test(env.HOME_SECURITY_GUEST_CODE_KEY_HEX))return null;
-  const db=new URL(env.HOME_SECURITY_GUEST_STAGING_DB);
-  const api=new URL(env.HOME_SECURITY_GUEST_STAGING_DATA_API);
-  // No fallback to DATABASE_URL. Require the scoped runtime role and same
-  // staging database name; connection strings are never logged or returned.
-  if(!['postgresql:','postgres:'].includes(db.protocol)||db.username!=='hs_guest_runtime'||
-     !/^\/hs_guest_preview$/.test(db.pathname)||!/^\/hs_guest_preview\/rest\/v1\/?$/.test(api.pathname))return null;
-  const sql=neon(env.HOME_SECURITY_GUEST_STAGING_DB,{fullResults:true});
+function gatewayFromConfig(config){
+  const sql=neon(config.dbUrl,{fullResults:true});
   const query=(statement,params=[])=>sql.query(statement,params,{fullResults:true,fetchOptions:{signal:AbortSignal.timeout(6000)}});
   return createGuestGateway({
-    serviceOrigin:'https://'+env.VERCEL_URL,
-    panelOrigins:env.HOME_SECURITY_GUEST_PANEL_ORIGINS.split(',').map(x=>x.trim()).filter(Boolean),
-    neonDataApiUrl:env.HOME_SECURITY_GUEST_STAGING_DATA_API,
+    serviceOrigin:config.origin,
+    panelOrigins:config.origins,
+    neonDataApiUrl:config.identityUrl,
     query,
     ownsCamera:async(owner,camera)=>(await query(`select exists(select 1 from ${table}.camera_owner
       where owner_id=$1 and camera_id=$2 and enabled) as allowed`,[owner,camera])).rows[0]?.allowed===true,
@@ -33,8 +24,8 @@ function gatewayFromEnv(env){
         where ${table}.request_limit.used<$3 returning used`,[action,actor,limits[action]]);
       return r.rows.length===1;
     },
-    manualKey:Buffer.from(env.HOME_SECURITY_GUEST_CODE_KEY_HEX,'hex'),
-    turnixApiToken:env.TURNIX_API_TOKEN,
+    manualKey:Buffer.from(config.codeKey,'hex'),
+    turnixApiToken:config.token,
   });
 }
 function unavailable(res,status=503){
@@ -43,9 +34,11 @@ function unavailable(res,status=503){
 }
 export default async function handle(req,res){
   try{
-    gateway??=gatewayFromEnv(process.env);
-    if(!gateway)return unavailable(res);
-    const origin='https://'+process.env.VERCEL_URL;
+    const config=guestRuntimeConfig(process.env);
+    if(!config)return unavailable(res);
+    gateway??=gatewayFromConfig(config);
+    const origin=config.origin;
+    if(req.headers.host!==new URL(origin).host)return unavailable(res,404);
     const url=new URL(req.url,origin);
     if(url.origin!==origin)return unavailable(res,404);
     const method=req.method||'GET';
