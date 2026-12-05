@@ -6282,3 +6282,9 @@ html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSide
 html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar .desktopUpdateNotice>small{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
 }
+@media(max-width:850px){
+ html.desktopMode.desktopSidebarCollapsed body.desktopRefined>.topbar :is(.brand,.quickMenuBtn){display:none!important}
+ html.desktopMode.desktopSidebarCollapsed body.desktopRefined>.topbar .desktopTopStatus b{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+ }
+}
