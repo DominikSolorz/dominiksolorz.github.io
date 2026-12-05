@@ -6261,3 +6261,24 @@ body.desktopRefined .archiveDesktopDvr .dvrBadge:not([hidden]){
  body.desktopRefined .topbar .desktopRecordingStrip:not([hidden]){gap:5px;margin-inline:4px}
  body.desktopRefined .archiveDesktopDvr .archiveModalHead{align-items:flex-start}
 }
+
+/* Collapsed Windows rail always uses icon-only hit targets, including in narrow windows. */
+html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar :is(
+ .desktopNav button>span,.desktopNav button>kbd,.desktopMore>summary>span,
+ .desktopSearchTrigger>span,.desktopSearchTrigger>kbd,.desktopProfileName,
+ .desktopDevice>span:not(.desktopDot),.desktopRailFooter .hsSideStatus>span:last-child,
+ .desktopUpdateLabel,.desktopCapabilities
+){display:none!important}
+html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar :is(
+ .desktopNav button,.desktopMore>summary,.desktopSearchTrigger,.desktopProfileTrigger,.desktopUpdateNotice button
+){
+  position:relative;display:grid;grid-template-columns:1fr!important;place-items:center;min-height:44px;
+  min-width:0;width:100%;padding-inline:0!important;gap:0;box-sizing:border-box
+}
+html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar .desktopNav button .hsNavBadge:not([hidden]){
+  position:absolute;top:7px;right:9px;min-width:7px;width:7px;height:7px;
+  margin:0;padding:0;border-radius:50%;font-size:0;pointer-events:none
+}
+html.desktopMode.desktopSidebarCollapsed body.desktopRefined .desktopWindowsSidebar .desktopUpdateNotice>small{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}

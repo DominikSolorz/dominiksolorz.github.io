@@ -156,6 +156,7 @@ if (desktopRequested) {
     secondary.className = "desktopMore";
     const summary = document.createElement("summary");
     summary.title = "Więcej narzędzi";
+    summary.setAttribute("aria-label","Więcej narzędzi");
     summary.innerHTML = '<i aria-hidden="true">···</i><span>Więcej narzędzi</span>';
     secondary.append(summary);
     const tools = document.createElement("div");
@@ -181,6 +182,10 @@ if (desktopRequested) {
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
     diagnostics: '<path d="M2 12h5l3-8 4 16 3-8h5"/>'
   };
+  if(windowsPanel) shell.querySelectorAll('.desktopNav button').forEach(button=>{
+    const label=button.querySelector('b')?.textContent?.trim();
+    if(label){button.setAttribute('aria-label',label);button.title=label;}
+  });
   shell.querySelectorAll('[data-desktop-view]').forEach(button => {
     button.querySelector('i').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${navPaths[button.dataset.desktopView]}</svg>`;
   });
@@ -190,7 +195,7 @@ if (desktopRequested) {
   const updateNotice = document.createElement("section");
   let manualUpdateCheck = false;
   updateNotice.id = "desktopUpdateNotice"; updateNotice.className = "desktopUpdateNotice"; updateNotice.hidden = true;
-  updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY">↻ Zaktualizuj</button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
+  updateNotice.innerHTML = '<button type="button" id="desktopUpdateAction" aria-label="Zaktualizuj program HOME SECURITY" title="Aktualizacja programu"><span aria-hidden="true" class="desktopUpdateIcon">↻</span> <span class="desktopUpdateLabel">Zaktualizuj</span></button><progress id="desktopUpdateProgress" max="100" hidden></progress><small id="desktopUpdateStatus" role="status" aria-live="polite"></small>';
   // Always show the available native update inside the LEFT navigation rail.
   railScroll.insertBefore(updateNotice, shell.querySelector('.desktopNav'));
   $("desktopUpdateAction").addEventListener("click", () => { if (updatePanelVisible) window.chrome?.webview?.postMessage({ type: "desktop.update.request" }); });
@@ -201,7 +206,10 @@ if (desktopRequested) {
     updateNotice.hidden = !presentation.visible && !manualUpdateCheck;
     $("desktopUpdateAction").hidden = !presentation.visible;
     $("desktopUpdateAction").disabled = !presentation.enabled;
-    $("desktopUpdateAction").textContent = presentation.label;
+    const action = $("desktopUpdateAction");
+    action.querySelector(".desktopUpdateLabel").textContent=presentation.label;
+    action.setAttribute("aria-label",presentation.label);
+    action.title=state.message || presentation.label;
     $("desktopUpdateStatus").textContent = state.message || "";
     const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
     if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
