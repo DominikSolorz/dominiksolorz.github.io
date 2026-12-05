@@ -17,7 +17,7 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="../kamera/**/*" Exclude="../kamera/downloads/**/*;../kamera/updates/**/*;../kamera/**/*.gs;../kamera/**/*.bat;../kamera/**/*.vbs;../kamera/desktop-update.json">
+    <Content Include="../kamera/**/*" Exclude="../kamera/book-narration/**/*;../kamera/downloads/**/*;../kamera/updates/**/*;../kamera/**/*.gs;../kamera/**/*.bat;../kamera/**/*.vbs;../kamera/desktop-update.json">
       <Link>Panel/%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
