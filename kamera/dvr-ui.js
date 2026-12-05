@@ -4,7 +4,7 @@
 // i biblioteka z przyciskami Udostępnij / Pobierz / ☁️ Wyślij na Google Drive.
 // Pliki pobierane są z komputera przez kanał danych WebRTC (recproto.js) — działa też na internecie komórkowym.
 import { fixMp4Duration } from "./mp4fix.js?v=3";
-import {validThumbnail,captureEventFrame} from "./workspace-panels.mjs?v=5";
+import {validThumbnail,captureEventFrame} from "./workspace-panels.mjs?v=7";
 import {localDayRange,previousLocalDay} from './recording-time.mjs?v=1';
 import {confirmRecordingDeletion} from './recording-actions.mjs?v=2';
 import {archiveEmptyText} from './recording-view-state.mjs?v=1';
@@ -108,7 +108,11 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     if (e.target.closest("#zoomBar, #startHere")) return;
     e.preventDefault(); openArchive();
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && archiveModal) closeArchive(); });
+  document.addEventListener("keydown", e => {
+    if(e.key!=="Escape")return;
+    if(fullDialog.open){e.preventDefault();e.stopPropagation();closeClipFullscreen();}
+    else if(archiveModal){e.preventDefault();e.stopPropagation();closeArchive();}
+  });
   document.addEventListener("hs-open-recordings", openArchive);
   document.addEventListener("hs-close-recordings",closeArchive);
   // „Co było przed chwilą”: otwiera archiwum od wskazanej chwili. Tylko zapisane,
@@ -232,14 +236,14 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     clipMute.setAttribute("aria-pressed",String(muted));
   }
   for(const event of ["play","pause","ended","volumechange"])playback.addEventListener(event,paintClipButtons);
-  const scrubBack = el("button",{type:"button",className:"dvrBtn",textContent:"−1 s",ariaLabel:"Cofnij o sekundę",onclick:()=>scrubTo(playback.currentTime-1)});
-  const scrubAhead = el("button",{type:"button",className:"dvrBtn",textContent:"+1 s",ariaLabel:"Przesuń o sekundę",onclick:()=>scrubTo(playback.currentTime+1)});
+  const scrubBack = el("button",{type:"button",className:"dvrBtn dvrStepBack",textContent:"−1 s",ariaLabel:"Cofnij o sekundę",onclick:()=>scrubTo(playback.currentTime-1)});
+  const scrubAhead = el("button",{type:"button",className:"dvrBtn dvrStepAhead",textContent:"+1 s",ariaLabel:"Przesuń o sekundę",onclick:()=>scrubTo(playback.currentTime+1)});
   const scrubTrack = el("div",{className:"dvrScrubTrack"},clipSlider,scrubPreview);
   const clipControls = el("div", { className:"dvrClipControls", hidden:true },
     el("div", { className:"dvrClipHeading" }, el("label", { htmlFor:clipSlider.id, className:"dvrSliderLabel", textContent:"Przewiń nagranie" }),clipToggle,clipMute,scrubTime,clipFull),
     el("div", { className:"dvrClipRow" }, scrubBack,scrubTrack,scrubAhead),
     el("small", { textContent:"Przesuń suwak, aby zobaczyć klatkę." }));
-  const fullClose = el("button",{type:"button",className:"dvrBtn",textContent:"Zamknij pełny ekran",onclick:closeClipFullscreen});
+  const fullClose = el("button",{type:"button",className:"dvrBtn dvrCloseFull",textContent:"Zamknij pełny ekran",onclick:closeClipFullscreen});
   const fullDialog = el("dialog",{id:"dvrFullscreen",className:"dvrFullscreen",ariaLabel:"Nagranie na pełnym ekranie"},
     el("header",{className:"dvrFullscreenHeader"},el("strong",{textContent:"Nagranie z kamery"}),fullClose));
   let stageHome=null, clipHome=null;

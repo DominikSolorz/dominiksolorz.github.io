@@ -6116,3 +6116,106 @@ html:is(.desktopMode,.mobileOwnerMode) #app .hsLiveRewindBar input[type="range"]
 .archiveDesktopDvr .archiveStorageSidebar{position:static;width:auto}
 .archiveDesktopDvr .archiveStorageSidebar>summary{cursor:pointer;padding:10px;font-weight:650}
 .archiveDesktopDvr .dvrBadge:not([hidden]){max-width:calc(100% - 32px);line-height:1.45}
+/* Windows recording controls, mirrored from the existing authorized controls. */
+.desktopRecordingStrip:not([hidden]){display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:36px;margin-inline:8px;color:#f5eef1;white-space:nowrap}
+.desktopRecordingClock{display:inline-flex;align-items:center;gap:5px;font:650 12px/1.2 system-ui,sans-serif}
+.desktopRecordingClock i{width:7px;height:7px;border-radius:50%;background:#95898f}
+.desktopRecordingStrip[data-recording=true] .desktopRecordingClock i{background:#ff4d61}
+.desktopRecordingClock time{font-variant-numeric:tabular-nums}
+.desktopRecordingAction{min-height:32px;padding:4px 10px;border:1px solid #d94554;border-radius:7px;background:#24191d;color:#fff;font:650 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.desktopRecordingAction:focus-visible{outline:2px solid #ff8190;outline-offset:2px}
+.desktopRecordingAction:disabled{opacity:.55;cursor:wait}
+
+/* Windows desktop: approved graphite/red monitoring, event cards and transport. */
+html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined:not(.hsLight) #app{
+  --win-dvr-back:#141418;--win-dvr-card:#1c1c22;--win-dvr-edge:#33343a;--win-dvr-hot:#ed273a
+}
+body.desktopRefined .desktopWindowsSidebar .desktopNav button small,
+body.desktopRefined .desktopWindowsSidebar .desktopNav button kbd{display:none!important}
+body.desktopRefined .desktopWindowsSidebar .desktopNav button.active{background:linear-gradient(120deg,#bc2333,#ed273a)!important;border-color:transparent!important;color:#fff!important}
+body.desktopRefined .desktopWindowsSidebar .desktopProfileTrigger{min-height:44px}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app .desktopOverview.desktopCameraFocus:not([hidden]){
+  max-width:none;margin-inline:0;gap:0!important;grid-template-areas:"live"
+}
+body.desktopRefined #app .desktopCameraFocus>:is(.desktopTimelineDock,.desktopControlDock,.hsStats,.hsSideCol,.hsBottomRow){display:none!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app .desktopContext[data-view="live"]{
+  margin-bottom:12px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important
+}
+body.desktopRefined .desktopContext[data-view="live"] :is(.hsSubtitle,.hsHeadCards,.hsPageIcon){display:none!important}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app .desktopLiveScene{
+  min-height:0;height:auto
+}
+body.desktopRefined .desktopCameraFocus .cameraWorkspaceToolbar{margin:0;padding:4px 0 8px;min-height:0}
+body.desktopRefined .desktopCameraFocus .cameraWorkspaceGrid{padding:0}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app .desktopCameraLive #stage{
+  position:relative!important;inset:auto!important;min-height:clamp(300px,calc(100dvh - 200px),850px)!important;
+  border-radius:8px!important;background:#080809!important
+}
+body.desktopRefined #stage.desktopWindowsStage .hsLiveTop #recBadge{margin-left:auto!important}
+body.desktopRefined #stage.desktopWindowsStage .hsLiveTop .monitorClock{display:none}
+body.desktopRefined #stage.desktopWindowsStage .hsLiveRewind:not([hidden]){
+  left:14px;right:min(205px,27%);bottom:9px;min-height:44px;align-items:center
+}
+body.desktopRefined #stage.desktopWindowsStage .hsLiveRewindBar:not([hidden]){
+  background:transparent;border:0;border-radius:0;padding-inline:0
+}
+body.desktopRefined #stage.desktopWindowsStage .hsLiveRewindBar input[type="range"]{accent-color:#ed273a}
+body.desktopRefined #stage.desktopWindowsStage .desktopStageTools .hsLiveBar{justify-content:flex-end}
+body.desktopRefined #stage.desktopWindowsStage .desktopStageTools #audioHud,
+body.desktopRefined #stage.desktopWindowsStage .desktopStageTools .face-local-overlay{justify-self:end}
+html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined .eventWorkspaceGrouped{grid-template-columns:minmax(0,1fr);gap:10px}
+body.desktopRefined .eventWorkspaceGrouped .eventWorkspaceDetail:not(.eventDetailSelected){display:none}
+body.desktopRefined .eventWorkspaceGrouped .eventWorkspaceList{display:grid;gap:12px;max-height:none;min-width:0;padding:0}
+body.desktopRefined .desktopEventDay{display:grid;gap:5px;padding:12px;border:1px solid var(--win-dvr-edge,#55545a);border-radius:8px;background:var(--win-dvr-card,var(--hs-panel2,#202026))}
+body.desktopRefined .desktopEventDay h3{margin:0 0 5px;padding:1px 3px;font-size:16px}
+body.desktopRefined .desktopEventClip{
+  display:grid;grid-template-columns:clamp(76px,15vw,150px) minmax(46px,.45fr) minmax(70px,1fr) auto;gap:12px;align-items:center;padding:5px 8px;
+  min-width:0;border-radius:6px;background:var(--win-dvr-back,var(--hs-panel,#16161a))
+}
+body.desktopRefined .desktopEventFrame{display:grid;place-items:center;min-height:44px;width:100%;aspect-ratio:16/9;overflow:hidden;padding:0;border:1px solid #67636c55;border-radius:6px;background:#27262d;color:#ddd;cursor:pointer}
+body.desktopRefined .desktopEventFrame img{display:block;width:100%;height:100%;object-fit:cover}
+body.desktopRefined .desktopEventClip time{font-weight:700;font-variant-numeric:tabular-nums}
+body.desktopRefined .desktopEventKind{justify-self:start;border-radius:5px;padding:5px 8px;background:#5b2330;color:#ffe5ea}
+body.desktopRefined .desktopEventOpen{min-height:36px;padding:5px 9px;border:1px solid #74666f;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+body.desktopRefined .desktopEventClip :is(button):focus-visible{outline:2px solid #ff8190;outline-offset:2px}
+body.desktopRefined .dvrFullscreenHeader .desktopRecordingStrip{margin-left:auto;pointer-events:auto;background:#111014da;padding-inline:8px;border-radius:7px}
+body.desktopRefined .dvrFullscreen>.dvrClipControls:not([hidden]){
+  grid-template-columns:minmax(44px,1fr) auto auto auto minmax(54px,1fr);justify-content:stretch;align-items:center;min-width:0;
+  gap:4px 14px;padding:22px clamp(6px,3vw,34px) 10px;background:linear-gradient(180deg,transparent,#080809ed);
+  border:0;border-radius:0;box-shadow:none
+}
+body.desktopRefined .dvrFullscreen .dvrClipControls :is(.dvrClipHeading,.dvrClipRow){display:contents}
+body.desktopRefined .dvrFullscreen .dvrClipControls>small{display:none}
+body.desktopRefined .dvrFullscreen .dvrScrubTrack{grid-area:1/1/2/6;min-width:0}
+body.desktopRefined .dvrFullscreen .dvrClipMute{grid-area:2/1}
+body.desktopRefined .dvrFullscreen .dvrStepBack{grid-area:2/2}
+body.desktopRefined .dvrFullscreen .dvrClipToggle{grid-area:2/3}
+body.desktopRefined .dvrFullscreen .dvrStepAhead{grid-area:2/4}
+body.desktopRefined .dvrFullscreen .dvrScrubTime{grid-area:2/5;margin:0;font:650 12px/1.2 system-ui,sans-serif}
+body.desktopRefined .dvrFullscreen .dvrClipFull[hidden]{display:none!important}
+body.desktopRefined .dvrFullscreen .dvrScrubTrack:has(input){width:min(90vw,1400px);max-width:100%}
+@media(max-width:720px){
+ body.desktopRefined .desktopEventClip{grid-template-columns:76px auto minmax(0,1fr);gap:5px}
+ body.desktopRefined .desktopEventOpen{grid-column:2/4;justify-self:start}
+}
+
+/* The compact Windows rail is still present in narrow native windows. */
+@media(max-width:1023px){
+ html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app{
+   margin-left:var(--desktop-sidebar)!important;width:calc(100% - var(--desktop-sidebar))!important
+ }
+ html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined>.topbar{
+   margin-left:var(--desktop-sidebar);width:calc(100% - var(--desktop-sidebar))!important;box-sizing:border-box;min-width:0
+ }
+}
+body.desktopRefined .desktopWindowsSidebar .desktopRailHeader>.desktopBrand{box-shadow:none!important;border-color:transparent!important;background:none!important}
+body.desktopRefined #app:has(.desktopContext[data-view="live"])>.footer{margin-top:8px}
+@media(max-width:1023px){
+ html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined .topbar>.desktopTopStatus{
+   flex:1 1 4rem!important;min-width:0;margin-right:0!important
+ }
+ html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined .topbar .desktopTopStatus>span{min-width:0;white-space:normal}
+ html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined .topbar .desktopTopStatus small{display:none}
+}
+/* The Windows owner uses one rewind control; legacy preset chips stay in the code for other layouts. */
+body.desktopRefined #stage.desktopWindowsStage #liveRewind{display:none!important}

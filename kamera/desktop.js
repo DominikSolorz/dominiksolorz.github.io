@@ -8,11 +8,57 @@ import { createViewMemory } from './core/view-memory.mjs?v=1';
 import { systemStore } from "./core/store.mjs";
 import { operatorStatus } from "./core/operator-status.mjs?v=1";
 import { mountCameraWorkspace } from './camera-workspace.mjs?v=4';
-import { mountEventWorkspace, mountDiagnosticWorkspace, mirrorLivePreview, diagnosticCards } from "./workspace-panels.mjs?v=5";
+import { mountEventWorkspace, mountDiagnosticWorkspace, mirrorLivePreview, diagnosticCards } from "./workspace-panels.mjs?v=7";
 import { mountLocationMap } from "./mobile-map.mjs?v=8";
 import { ICONS, mountRecentEvents, mountLiveOverlay, systemStatus } from "./home-dashboard.mjs?v=3";
 // „Łączenie…” mówi więcej: z czym się łączymy (pomysł z rundy Replit).
 const clarifyConnectionText=()=>{const node=document.getElementById("placeholder");if(!node)return;const fix=()=>{if(node.textContent.trim()==="Łączenie…")node.textContent="Łączenie z komputerem z kamerą…";};const watch=new MutationObserver(fix);watch.observe(node,{childList:true,characterData:true,subtree:true});fix();window.addEventListener("pagehide",()=>watch.disconnect(),{once:true});};
+
+function mountWindowsRecordingStrip({header, status, app, controls, badge, timer, start, stop}) {
+  if (![header, status, app, controls, badge, timer, start, stop].every(Boolean)) return;
+  const strip = document.createElement("div");
+  strip.className = "desktopRecordingStrip";
+  strip.innerHTML = '<span class="desktopRecordingClock" aria-label="Stan i czas nagrywania"><i aria-hidden="true"></i><span>REC</span><time>—</time></span><button type="button" class="desktopRecordingAction"></button>';
+  const indicator = strip.querySelector(".desktopRecordingClock");
+  const elapsed = strip.querySelector("time");
+  const action = strip.querySelector("button");
+  const allowed = () => !app.hidden && !controls.hidden && !document.body.classList.contains("accessPending");
+  const running = () => !badge.hidden;
+  function paint() {
+    const active = running();
+    strip.hidden = !allowed();
+    strip.dataset.recording = String(active);
+    elapsed.textContent = active ? timer.textContent.trim() || "00:00:00" : "—";
+    indicator.setAttribute("aria-label", active ? "Nagrywanie aktywne" : "Nagrywanie nieaktywne");
+    action.textContent = active ? "Zatrzymaj zapis" : "Nagrywaj";
+    action.disabled = start.disabled || stop.disabled;
+  }
+  function place() {
+    // The archive/fullscreen header is outside the normal Windows toolbar.
+    const host = document.querySelector(".dvrFullscreen[open] .dvrFullscreenHeader")
+      || document.querySelector(".archiveModal .archiveModalHead") || header;
+    if (strip.parentElement === host) return;
+    if (host === header) status.after(strip);
+    else host.insertBefore(strip, host.querySelector("button"));
+  }
+  action.addEventListener("click", () => {
+    if (!allowed() || start.disabled || stop.disabled) return;
+    if (running()) {
+      if (window.confirm("Zatrzymać nagrywanie? Podgląd na żywo pozostanie włączony.")) stop.click();
+    } else start.click();
+    paint();
+  });
+  const stateObserver = new MutationObserver(paint);
+  for (const node of [app, controls, badge, start, stop])
+    stateObserver.observe(node, {attributes:true, attributeFilter:["hidden", "disabled"]});
+  stateObserver.observe(timer, {childList:true, characterData:true, subtree:true});
+  stateObserver.observe(document.body, {attributes:true, attributeFilter:["class"]});
+  const routeObserver = new MutationObserver(place);
+  routeObserver.observe(document.body, {childList:true});
+  window.addEventListener("pagehide", () => { stateObserver.disconnect(); routeObserver.disconnect(); }, {once:true});
+  paint();
+  place();
+}
 
 const isTransmitter = location.hash === "#nadaj";
 // Tryb urządzenia jest rozstrzygany raz, przed załadowaniem CSS w index.html.
@@ -26,6 +72,7 @@ if (desktopRequested) {
   let cameraWorkspace = null;
   document.documentElement.classList.add("desktopMode");
   document.body.classList.add("desktopMode");
+  if (windowsPanel) document.body.classList.add("desktopRefined");
   // Panel operatora jest elementem po zalogowaniu. Desktop tworzy strukturę
   // wcześniej, ale do pomyślnego PIN-u lewy pasek pozostaje niewidoczny.
   if ($('app')?.hidden !== false) document.body.classList.add("accessPending");
@@ -35,6 +82,8 @@ if (desktopRequested) {
   desktopTopStatus.className = "desktopTopStatus";
   desktopTopStatus.innerHTML = '<i></i><span><b id="desktopTopStatusText">Sprawdzam system…</b><small id="desktopTopStatusDetail">—</small></span>';
   header?.prepend(desktopTopStatus);
+  if (windowsPanel) mountWindowsRecordingStrip({header, status:desktopTopStatus, app:$("app"),
+    controls:$("ctrlBar"), badge:$("recBadge"), timer:$("recTime"), start:$("ctrlStart"), stop:$("ctrlStop")});
   const search = document.createElement("label");
   search.className = "desktopSearch";
   search.innerHTML = '<span aria-hidden="true">⌕</span><input id="desktopSearchInput" type="search" placeholder="Szukaj zdarzeń i nagrań…" aria-label="Szukaj zdarzeń i nagrań">';
@@ -118,7 +167,7 @@ if (desktopRequested) {
     profile.querySelector("b").textContent = "Mój profil";
     profile.title = "Mój profil";
     nav.append(profile);
-    nav.querySelector('[data-desktop-view="live"] b').textContent = "Podgląd";
+    nav.querySelector('[data-desktop-view="live"] b').textContent = "Dom";
   }
   const navPaths = {
     live: '<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',
@@ -275,6 +324,7 @@ if (desktopRequested) {
     liveStage.classList.add("desktopWindowsStage");
     top.prepend($("liveBadge"), $("recBadge"));
     top.append(liveStage.querySelector(".monitorClock"));
+    actions.querySelector(".hsRec")?.remove(); // Recording has one deliberate shortcut in the title bar.
     actions.before($("audioHud"), $("liveRewind"));
     const facePanel = liveStage.querySelector(".face-local-overlay");
     if (facePanel) tools.append(facePanel);
@@ -396,7 +446,9 @@ if (desktopRequested) {
   eventsScreen.setAttribute("aria-label", "Zdarzenia");
   eventsScreen.innerHTML = '';
   context.insertAdjacentElement("afterend", eventsScreen);
-  mountEventWorkspace(eventsScreen);
+  mountEventWorkspace(eventsScreen, { grouped:windowsPanel, openRecording:windowsPanel ? at => {
+    if (!$("app").hidden) document.dispatchEvent(new CustomEvent("hs-open-recordings-at",{detail:{at}}));
+  } : null });
   const diagnosticsScreen = document.createElement("section");
   diagnosticsScreen.className = "desktopDiagnosticsScreen"; diagnosticsScreen.hidden = true;
   diagnosticsScreen.setAttribute("aria-label", "Diagnostyka systemu");
@@ -652,7 +704,7 @@ if (desktopRequested) {
     const crumb = context.querySelector("p");
     const heading = context.querySelector("h1");
     if (crumb) crumb.innerHTML = `${label[0]} <span>/</span> HOME SECURITY`;
-    if (heading) { if (view === "live") heading.innerHTML = "Witaj w <em>HOME SECURITY</em>"; else heading.textContent = label[1]; }
+    if (heading) { if (view === "live" && !windowsPanel) heading.innerHTML = "Witaj w <em>HOME SECURITY</em>"; else heading.textContent = windowsPanel && view === "live" ? "Monitoring" : label[1]; }
     context.dataset.view = view;
     const pageIcon = context.querySelector(".hsPageIcon"); if (pageIcon) pageIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${navPaths[view] || navPaths.live}</svg>`;
     scenes.hidden = windowsPanel || view !== "live";
@@ -712,7 +764,7 @@ if (desktopRequested) {
     footer.className = "desktopProfileDock";
     footer.innerHTML = `<button type="button" class="desktopProfileTrigger" popovertarget="desktopProfileMenu" aria-label="Menu konta" title="Menu konta">
       <span class="desktopProfileAvatar" aria-hidden="true">${navIcon('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>')}</span>
-      <span class="desktopProfileName">Moje konto</span>
+      <span class="desktopProfileName">Profil</span>
     </button>
     <div id="desktopProfileMenu" class="desktopProfileMenu" popover aria-label="Konto HOME SECURITY">
       <button type="button" data-profile-action="theme">Zmień motyw</button>
@@ -807,7 +859,7 @@ if (desktopRequested) {
 
   const collapse = $("desktopCollapse");
   const savedSidebar = localStorage.getItem("home-security-desktop-sidebar");
-  const collapsed = savedSidebar === "collapsed" || (windowsPanel && savedSidebar === null);
+  const collapsed = savedSidebar === "collapsed" || (windowsPanel && savedSidebar === null && innerWidth < 1050);
   document.documentElement.classList.toggle("desktopSidebarCollapsed", collapsed);
   const paintCollapse = () => {
     const isCollapsed = document.documentElement.classList.contains("desktopSidebarCollapsed");

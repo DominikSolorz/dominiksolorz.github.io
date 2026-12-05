@@ -45,15 +45,16 @@ export function mountDiagnosticWorkspace(container,{store=systemStore}={}) {
  };
  filter.addEventListener('change',render);const unsubscribe=store.subscribe(s=>{latest=s;render();});const timer=setInterval(render,15000);render();return()=>{unsubscribe();clearInterval(timer);};
 }
-export function mountEventWorkspace(container,{store=systemStore}={}) {
+export function mountEventWorkspace(container,{store=systemStore,grouped=false,openRecording=null}={}) {
  const toolbar=node('div',null,'workspaceToolbar'),dateLabel=node('label','Dzień '),date=node('input');date.type='date';date.setAttribute('aria-label','Dzień zdarzeń');dateLabel.append(date);toolbar.append(dateLabel);
  const filters={};for(const [key,text] of [['motion','Ruch'],['sound','Dźwięk']]){const l=node('label',null,'workspaceCheck'),i=node('input');i.type='checkbox';i.checked=true;l.append(i,node('span',text));filters[key]=i;toolbar.append(l);}
  const clear=node('button','Wszystkie dni','btn ghost');clear.type='button';toolbar.append(clear);
  const exportCsv=node('button','Eksportuj CSV','btn ghost eventCsvExport');exportCsv.type='button';exportCsv.title='Zapisz zdarzenia widoczne na liście do pliku CSV (Excel, Arkusze Google)';toolbar.append(exportCsv);
  const layout=node('div',null,'eventWorkspace'),list=node('div',null,'eventWorkspaceList'),detail=node('section',null,'eventWorkspaceDetail');detail.setAttribute('aria-label','Szczegóły zdarzenia');layout.append(list,detail);container.append(toolbar,layout);
+ if(grouped)layout.classList.add("eventWorkspaceGrouped");
  let items=[],selected=null;const read=new Set();
  const key=e=>`${e.at}:${e.kind}`;
- function show(e){selected=e;detail.replaceChildren(node('h3','Szczegóły zdarzenia'));
+ function show(e){selected=e;detail.classList.toggle('eventDetailSelected',Boolean(e));detail.replaceChildren(node('h3','Szczegóły zdarzenia'));
   if(!e){detail.append(node('p','Wybierz zdarzenie z listy.'));return;}
   if(validThumbnail(e.thumbnail)){const image=node('img');image.src=e.thumbnail;image.alt='Klatka kamery w chwili wykrycia zdarzenia';detail.append(image);}else detail.append(node('p','Brak zapisanej klatki tego zdarzenia.','eventNoFrame'));
   detail.append(node('p',clock(e.at)),node('h3',e.kind==='ruch'?'Wykryty ruch':'Wykryty dźwięk'));
@@ -62,6 +63,31 @@ export function mountEventWorkspace(container,{store=systemStore}={}) {
  let visible=[];
  function render(){const filtered=filterCameraEvents(items,{date:date.value,motion:filters.motion.checked,sound:filters.sound.checked});visible=filtered;exportCsv.disabled=!filtered.length;list.replaceChildren();
   if(!filtered.length)list.append(node('p','Brak zdarzeń spełniających wybrane filtry.','workspaceEmpty'));
+  if(grouped){
+   const days=new Map(), today=new Date(), yesterday=new Date(today);
+   yesterday.setDate(yesterday.getDate()-1);
+   for(const e of filtered.slice().sort((a,b)=>b.at-a.at)){
+    const day=localDate(e.at);
+    if(!days.has(day)){
+     const section=node('section',null,'desktopEventDay');
+     const headingText=day===localDate(today)?'Dzisiaj':day===localDate(yesterday)?'Wczoraj':new Date(e.at).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'});
+     section.append(node('h3',headingText));days.set(day,section);list.append(section);
+    }
+    const row=node('article',null,'desktopEventClip');
+    const frame=node('button',null,'desktopEventFrame');frame.type='button';
+    frame.setAttribute('aria-label','Szczegóły zdarzenia '+clock(e.at));
+    if(validThumbnail(e.thumbnail)){const image=node('img');image.src=e.thumbnail;image.alt='';image.loading='lazy';frame.append(image);}
+    else frame.append(node('span','Brak klatki'));
+    frame.addEventListener('click',()=>show(e));
+    const time=node('time',new Date(e.at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}));time.dateTime=new Date(e.at).toISOString();
+    const kind=node('span',e.kind==='ruch'?'Ruch':'Dźwięk','desktopEventKind');
+    const open=node('button',openRecording?'▷ Otwórz nagranie':'Szczegóły','desktopEventOpen');
+    open.type='button';open.addEventListener('click',()=>openRecording?openRecording(e.at):show(e));
+    row.append(frame,time,kind,open);days.get(day).append(row);
+   }
+   if(selected&&!filtered.some(e=>key(e)===key(selected)))show(null);
+   return;
+  }
   for(const e of filtered){const button=node('button',null,'eventWorkspaceRow');button.type='button';button.classList.toggle('selected',selected&&key(selected)===key(e));button.setAttribute('aria-pressed',String(Boolean(selected&&key(selected)===key(e))));
    if(validThumbnail(e.thumbnail)){const image=node('img');image.src=e.thumbnail;image.alt='';button.append(image);}else button.append(node('span',e.kind==='ruch'?'◉':'◖','eventKindIcon'));
    const text=node('span');text.append(node('strong',e.kind==='ruch'?'Ruch w obrazie':'Dźwięk'),node('small',clock(e.at)));button.append(text,node('span',read.has(key(e))?'Przeczytane':'Nowe'));button.addEventListener('click',()=>{show(e);render();});list.append(button);
