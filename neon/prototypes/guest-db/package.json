@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test guest-invites.test.mjs guest-http.test.mjs guest-live.test.mjs turn-cloudflare.test.mjs",
+    "test": "node --test guest-invites.test.mjs guest-http.test.mjs guest-live.test.mjs turn-cloudflare.test.mjs guest-client.test.mjs",
     "test:webrtc": "node --test guest-webrtc.test.mjs"
   },
   "devDependencies": {
