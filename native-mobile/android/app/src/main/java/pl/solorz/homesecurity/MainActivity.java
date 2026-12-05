@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -28,6 +27,7 @@ public final class MainActivity extends ComponentActivity {
     private WebView web;
     private int fittedHomeWidth=-1;
     private AppUpdater updater;
+    private AndroidNeonOAuth neonOAuth;
     private final MicrophoneAccess microphone = new MicrophoneAccess(this);
     private TextView status;
     private View home, error, loading, bottom;
@@ -70,9 +70,14 @@ public final class MainActivity extends ComponentActivity {
         // Opening the camera panel is explicit; allow its video track to start when connected.
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUserAgentString(settings.getUserAgentString()+" HomeSecurityNative/"+BuildConfig.VERSION_NAME+" Android");
-        web.setBackgroundColor(Color.rgb(9,13,22));
+        web.setBackgroundColor(getColor(R.color.hs_background));
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
+        if (!getIntent().getBooleanExtra("hsEmulatorFixture", false))
+            neonOAuth = AndroidNeonOAuth.attach(this, web);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                if (neonOAuth != null) neonOAuth.cancel();
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if(!request.isForMainFrame()) return false;
@@ -168,6 +173,7 @@ public final class MainActivity extends ComponentActivity {
         gap.setLayoutParams(new android.widget.LinearLayout.LayoutParams(wide?1:dp(12),wide?dp(12):1));
     }
     private void showHome() {
+        if (neonOAuth != null) neonOAuth.cancel();
         web.onPause();
         web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(el=>el.pause())",null);
         showingHome=true; home.setVisibility(View.VISIBLE); web.setVisibility(View.GONE);
@@ -195,7 +201,7 @@ public final class MainActivity extends ComponentActivity {
                 }
                 web.loadDataWithBaseURL(NavigationPolicy.view(route),html,"text/html","UTF-8",null);
             } catch(IOException failed) { showError(); }
-        } else web.loadUrl(NavigationPolicy.view(route));
+        } else web.loadUrl(NavigationPolicy.view(route) + (neonOAuth != null ? "&konto=neon" : ""));
     }
     private void applyPhoneRoute() {
         String route=org.json.JSONObject.quote(currentRoute);
@@ -226,7 +232,7 @@ public final class MainActivity extends ComponentActivity {
         for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount}) {
             TextView tab=findViewById(id); boolean active=id==selected;
             tab.setSelected(active); tab.setBackgroundResource(active?R.drawable.nav_active:0);
-            int tint=Color.parseColor(active?"#51EAE2":"#B6CDD8");
+            int tint=getColor(active?R.color.hs_accent_light:R.color.hs_muted);
             tab.setTextColor(tint); tab.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(tint));
         }
     }
@@ -246,5 +252,8 @@ public final class MainActivity extends ComponentActivity {
             background = false;
         }
     }
-    @Override protected void onDestroy() { if(updater!=null)updater.close(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() {
+        if (neonOAuth != null) neonOAuth.cancel();
+        if(updater!=null)updater.close(); web.destroy(); super.onDestroy();
+    }
 }

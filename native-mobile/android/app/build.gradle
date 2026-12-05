@@ -7,6 +7,8 @@ android {
         minSdk 30
         targetSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        buildConfigField 'boolean', 'ENABLE_ANDROID_NEON_OAUTH', 'false'
+        manifestPlaceholders.androidNeonOAuthEnabled = 'false'
         versionCode Integer.parseInt(System.getenv('HOME_SECURITY_ANDROID_VERSION_CODE') ?: '3')
         versionName System.getenv('HOME_SECURITY_ANDROID_VERSION_NAME') ?: '0.3.0'
     }
@@ -26,13 +28,28 @@ android {
         }
     }
     buildTypes {
-        debug { applicationIdSuffix '.preview'; versionNameSuffix '-preview' }
-        release { minifyEnabled false; if (signingPath) signingConfig signingConfigs.ownerRelease }
+        debug {
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+            // Even the opt-in preview additionally requires Android domain verification.
+            def prototype = project.findProperty('neonAndroidOAuthPrototype') == 'true'
+            buildConfigField 'boolean', 'ENABLE_ANDROID_NEON_OAUTH', String.valueOf(prototype)
+            manifestPlaceholders.androidNeonOAuthEnabled = String.valueOf(prototype)
+        }
+        release {
+            minifyEnabled false
+            def signedNeon = project.findProperty('neonAndroidOAuthRelease') == 'true'
+            if (signedNeon && !signingPath) throw new GradleException('Neon release requires the owner signing key')
+            buildConfigField 'boolean', 'ENABLE_ANDROID_NEON_OAUTH', String.valueOf(signedNeon)
+            manifestPlaceholders.androidNeonOAuthEnabled = String.valueOf(signedNeon)
+            if (signingPath) signingConfig signingConfigs.ownerRelease
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
     implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.webkit:webkit:1.13.0'
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test:rules:1.6.1'
