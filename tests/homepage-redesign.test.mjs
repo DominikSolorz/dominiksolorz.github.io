@@ -5,21 +5,22 @@ import {readFile} from 'node:fs/promises';
 const read=async path=>(await readFile(new URL('../'+path,import.meta.url),'utf8')).replaceAll('\r\n','\n');
 
 test('public topic pages explain real use cases and privacy responsibilities without fictitious footage',async()=>{
- const names=['jak-dziala','mozliwosci','przygotowanie','wymagania','stan-projektu','pytania'];
- const home=(await Promise.all(['design/marketing/home.html',...names.map(n=>'design/marketing/'+n+'.html')].map(read))).join('\n');
- const brochure=(await Promise.all(names.map(n=>read('kamera/'+n+'.html')))).join('\n');
+ const names=['przygotowanie','wymagania','stan-projektu','pytania'];
+ const home=(await Promise.all(['design/marketing/home.html','design/documents/jak-dziala.html',...names.map(n=>'design/marketing/'+n+'.html')].map(read))).join('\n');
+ const brochure=(await Promise.all(['jak-dziala',...names].map(n=>read('kamera/'+n+'.html')))).join('\n');
  for(const html of [home,brochure]){
-  for(const id of ['w-praktyce','zastosowania','prywatnosc','jak-dziala','specyfikacja','stan-projektu','wybierz-start','faq','asystent'])
+  for(const id of ['w-praktyce','nagrania','prywatnosc','jak-dziala','specyfikacja','stan-projektu','wybierz-start','faq','asystent'])
    assert.ok(html.includes('id="'+id+'"'),id);
-  for(const text of ['miniatury są schematami','SCHEMAT','folderu','Wydanie rozwojowe','nadajnika'])
+  for(const text of ['Ilustracja poglądowa','folder','Wydanie rozwojowe','nadajnika'])
    assert.ok(html.includes(text),text);
-  assert.ok(html.includes('nie jest rzeczywisty obraz')||html.includes('schematami'),'previews are labelled as illustrations');
+  assert.ok(html.includes('Ilustracja poglądowa'),'previews are labelled as illustrations');
   assert.ok(!html.includes('Kup teraz'),'website has no checkout');
   assert.ok(!html.includes('Odtwórz film'),'no fake video links');
  }
- const ids=[...home.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+ const entry=await read('design/marketing/home.html');
+ const ids=[...entry.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length,'no duplicate section IDs');
- for(const [,anchor] of home.matchAll(/href="#([^"]+)"/g))
+ for(const [,anchor] of entry.matchAll(/href="#([^"]+)"/g))
   assert.ok(ids.includes(anchor),'missing destination: '+anchor);
 });
 
@@ -37,13 +38,12 @@ test('new homepage conversion actions point to actual account and contact paths'
 });
 
 test('responsive feature diagrams disclose illustration status and avoid false telemetry',async()=>{
- const home=(await read('design/marketing/mozliwosci.html'))+(await read('design/marketing/jak-dziala.html'));
+ const home=await read('design/documents/jak-dziala.html');
  const css=await read('kamera/marketing.css');
- assert.equal((home.match(/class="mktScenarioCard"/g)||[]).length,3);
- assert.ok(home.includes('mktScenarioVisualFoot">OBRAZ · SCHEMAT'));
- assert.ok(home.includes('mktPrivacyNote'));
- assert.ok(css.includes('.mktScenarioGrid{display:grid'));
- assert.ok(css.includes('.mktPrivacyGrid{display:grid'));
+ assert.equal((home.match(/data-hs-book-art/g)||[]).length,4);
+ assert.equal((home.match(/Ilustracja poglądowa/g)||[]).length,4);
+ assert.doesNotMatch(await read('kamera/sitemap.xml'),/mozliwosci\.html/);
+ assert.doesNotMatch(await read('kamera/index.html'),/mozliwosci\.html/);
  assert.ok(css.includes('@media(max-width:700px)'));
  assert.ok(css.includes('prefers-reduced-motion:reduce'));
  assert.ok(css.includes('mktHeroFacts'));

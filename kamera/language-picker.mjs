@@ -10,7 +10,7 @@ const languages=[
  ['he','il','עברית'],['hi','in','हिन्दी'],['ko','kr','한국어'],['vi','vn','Tiếng Việt'],
  ['id','id','Bahasa Indonesia'],['th','th','ไทย'],['fa','ir','فارسی']
 ];
-const originals=new Set(['polityka-prywatnosci.html','o-systemie.html','rodo.html','regulamin.html','zasady-korzystania.html','instrukcja.html','dokumenty.html']);
+const originals=new Set(['polityka-prywatnosci.html','o-systemie.html','rodo.html','regulamin.html','zasady-korzystania.html','instrukcja.html','dokumenty.html','jak-dziala.html']);
 const labels={local:'Tłumaczenie automatyczne',external:'Otwórz tłumaczenie w Google Translate'};
 const fold=s=>String(s??'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/ł/g,'l').replace(/æ/g,'ae').replace(/ß/g,'ss').trim();
 const names=(locale,type)=>{try{return new Intl.DisplayNames(locale,{type,fallback:'none'});}catch{return null;}};
@@ -96,7 +96,15 @@ async function setLanguage(option,status,page){
    if(signal.aborted)return;
    const values=data.languages[option.lang];
    if(!Array.isArray(values)||values.length!==data.source.length)throw Error('Invalid language pack');
-   snapshot();applyTranslations(new Map(data.source.map((key,i)=>[key,values[i]])),option.lang);
+   const dict=new Map(data.source.map((key,i)=>[key,values[i]]));
+   if(page==='jak-dziala.html'){
+    const {howBookTranslations}=await import('./how-book-translations.mjs');
+    if(signal.aborted)return;
+    const guide=howBookTranslations;
+    guide.pl.forEach((key,i)=>dict.set(key,guide[option.lang][i]));
+    dict.set(guide.pl[0]+' — HOME SECURITY',guide[option.lang][0]+' — HOME SECURITY');
+   }
+   snapshot();applyTranslations(dict,option.lang);
    status.replaceChildren(el('span',null,'Język strony został zmieniony.'));
    return;
   }catch{if(signal.aborted)return;}

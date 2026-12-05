@@ -1,17 +1,5 @@
 [
   {
-    "slug": "jak-dziala",
-    "title": "Jak działa HOME SECURITY",
-    "description": "Komputer udostępnia obraz, a telefon otwiera Twój panel. Sprawdź podział ról i kolejność uruchomienia.",
-    "assets": ""
-  },
-  {
-    "slug": "mozliwosci",
-    "title": "Możliwości systemu",
-    "description": "Poznaj podgląd, nagrania, dostęp do konta i diagnostykę — wraz z warunkami ich działania.",
-    "assets": ""
-  },
-  {
     "slug": "dla-firm",
     "title": "Monitoring dla firm",
     "description": "Podgląd, nagrania i zdarzenia dla biura, sklepu, warsztatu i magazynu. Sprawdź, co działa już teraz i jak wygląda wdrożenie.",

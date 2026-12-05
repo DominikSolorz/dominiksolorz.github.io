@@ -14,7 +14,7 @@ if(new URL(origin).origin!==origin||!origin.startsWith('https://'))throw Error('
 const version=JSON.parse(await readFile(join(repo,'hosting/public-site/release.json'),'utf8')).version;
 if(!Number.isSafeInteger(version)||version<1)throw Error('Invalid public website release');
 const topicFiles=JSON.parse(await readFile(join(repo,'design/marketing/pages.json'),'utf8')).map(p=>p.slug+'.html');
-const names=[...topicFiles,'pobierz.html','index.html','o-systemie.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html','polityka-prywatnosci.html','regulamin.html','rodo.html','zasady-korzystania.html','instrukcja.html','dokumenty.html'];
+const names=[...topicFiles,'jak-dziala.html','pobierz.html','index.html','o-systemie.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html','polityka-prywatnosci.html','regulamin.html','rodo.html','zasady-korzystania.html','instrukcja.html','dokumenty.html'];
 const publicPaths=new Set(names.map(name=>'/kamera/'+name));publicPaths.add('/kamera/');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const sri=bytes=>'sha256-'+createHash('sha256').update(bytes).digest('base64');
@@ -126,11 +126,11 @@ const editorialDir=join(narrationDir,'editorial');
 const editorialManifest=JSON.parse(await readFile(join(editorialDir,'manifest-v1.json'),'utf8'));
 await mkdir(join(output,'kamera/book-narration/editorial'),{recursive:true});
 for(const track of Object.keys(editorialManifest.tracks)){
- if(!/^(?:(?:polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)-pl|rodo-es)$/.test(track))throw Error('Unexpected public voice guide '+track);
+ if(!/^(?:(?:polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)-pl|rodo-es|jak-dziala-(?:pl|en|de|fr|es|uk))$/.test(track))throw Error('Unexpected public voice guide '+track);
  for(const ext of ['.m4a','.json'])await writeFile(join(output,'kamera/book-narration/editorial',track+ext),await readFile(join(editorialDir,track+ext)));
 }
 await writeFile(join(output,'kamera/book-narration/editorial/manifest-v1.json'),JSON.stringify(editorialManifest)+'\n');
-const sitemapPaths=[...topicFiles,'','pobierz.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html'];
+const sitemapPaths=[...topicFiles,'jak-dziala.html','','pobierz.html','galeria.html','blog/index.html','blog/pierwsze-uruchomienie.html','blog/zapis-lokalny-i-drive.html','blog/diagnostyka-monitoringu.html'];
 await writeFile(join(output,'kamera/sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapPaths.map(p=>'<url><loc>'+origin+'/kamera/'+p+'</loc></url>').join('\n')+'\n</urlset>\n');
 await writeFile(join(output,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+origin+'/kamera/sitemap.xml\n');
 await writeFile(join(output,'404.html'),'<!doctype html><html lang="pl"><meta charset="utf-8"><title>Nie znaleziono strony</title><h1>Nie znaleziono strony</h1><a href="/kamera/">Wróć do HOME SECURITY</a></html>');

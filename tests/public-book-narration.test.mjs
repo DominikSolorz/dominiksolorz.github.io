@@ -31,14 +31,17 @@ test('each public book has Henry recordings and ordered timestamps in all six la
 
 test('editorial narratives are separate from the legal document and uses verified cue sheets',async()=>{
  const manifest=JSON.parse(await read('editorial/manifest-v1.json'));
- assert.deepEqual(manifest.languages,['pl','es']);
- assert.equal(Object.keys(manifest.tracks).length,6);
+ assert.deepEqual(manifest.languages,['pl','en','de','fr','es','uk']);
+ assert.equal(Object.keys(manifest.tracks).length,12);
  for(const track of Object.keys(manifest.tracks)){
-  assert.match(track,/^(?:[a-z-]+-pl|rodo-es)$/);
+  assert.match(track,/^(?:[a-z-]+-pl|rodo-es|jak-dziala-(?:pl|en|de|fr|es|uk))$/);
   const editorial=JSON.parse(await read('editorial/'+track+'.json'));
-  const original=JSON.parse(await read(track+'.json'));
-  assert.equal(editorial.length,original.length,track);
-  assert.notDeepEqual(editorial[0].lines,original[0].lines,track);
+  if(track.startsWith('jak-dziala-'))assert.equal(editorial.length,4,track);
+  else{
+   const original=JSON.parse(await read(track+'.json'));
+   assert.equal(editorial.length,original.length,track);
+   assert.notDeepEqual(editorial[0].lines,original[0].lines,track);
+  }
   assert.ok(editorial.every(({lines,cues})=>lines.length>=1&&cues.length===lines.length),track);
   assert.ok((await stat(new URL('editorial/'+track+'.m4a',dir))).size>10000,track);
  }

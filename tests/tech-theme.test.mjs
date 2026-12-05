@@ -6,13 +6,14 @@ import {panelStylesheet,panelSection} from './helpers/panel-css.mjs';
 const read = file => readFile(new URL('../' + file, import.meta.url), 'utf8');
 
 test('Tech Ops public theme loads last on generated marketing and document pages', async () => {
-  const [home, mozliwosci, instrukcja, panel, sw] = await Promise.all([
-    read('kamera/index.html'), read('kamera/mozliwosci.html'), read('kamera/instrukcja.html'), read('kamera/panel.html'), read('kamera/sw.js')
+  const [home, how, instrukcja, panel, sw] = await Promise.all([
+    read('kamera/index.html'), read('kamera/jak-dziala.html'), read('kamera/instrukcja.html'), read('kamera/panel.html'), read('kamera/sw.js')
   ]);
-  for (const [name, html] of [['index', home], ['mozliwosci', mozliwosci]]) {
+  for (const [name, html] of [['index', home]]) {
     assert.ok(html.includes('href="tech-theme.css?v=11"'), name);
     assert.ok(html.indexOf('tech-theme.css') > html.indexOf('marketing.css'), name + ': theme must follow marketing.css');
   }
+  assert.ok(how.indexOf('tech-theme.css?v=11') > how.indexOf('legal-premium.css'));
   assert.ok(instrukcja.indexOf('tech-theme.css?v=11') > instrukcja.indexOf('legal-premium.css'));
   assert.ok(panel.includes('href="tech-theme.css?v=10"'));
   assert.ok(sw.includes('./tech-theme.css?v=10'));

@@ -6,6 +6,7 @@ if(main&&article&&hero){
  const make=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label)n.textContent=label;return n;};
  const button=(cls,label)=>{const b=make('button',cls,label);b.type='button';return b;};
  const pages=[];let page=null;
+ const how=main.dataset.hsLegalBook==='jak-dziala';
  const start=heading=>{
   const sec=make('section','hsBookPage');sec.dataset.hsBookPage='';sec.tabIndex=-1;
   if(heading){if(!heading.id)heading.id='hs-chapter-'+(pages.length+1);sec.setAttribute('aria-labelledby',heading.id);}
@@ -48,11 +49,12 @@ if(main&&article&&hero){
  }
  hero.prepend(dust);
  const mark=make('div','hsBookEmblem');mark.setAttribute('aria-hidden','true');
- for(let i=0;i<12;i++){
+ if(how){const logo=document.querySelector('.legalBrand img')?.cloneNode(false);if(logo){logo.className='hsHowSeal';logo.alt='';mark.append(logo);}}
+ for(let i=0;!how&&i<12;i++){
   const star=make('span',null,'★');star.style.setProperty('--star-rotation',(i*30)+'deg');mark.append(star);
  }
  const notice=make('p','hsBookIndependent','Dokumentacja HOME SECURITY. Nie jest publikacją instytucji Unii Europejskiej.');
- hero.append(mark,coverAct,notice);
+ hero.append(mark,coverAct);if(!how)hero.append(notice);
  const shell=make('div','hsBookShell');
  let toc=main.querySelector(':scope > .legalToc');
  if(!toc&&pages.some(x=>x.heading)){
@@ -75,7 +77,8 @@ if(main&&article&&hero){
  enableSound.hidden=skipSound.hidden=true;
  const downloadSound=make('a','hsBookMode hsBookSoundUnlock','Pobierz nagranie w tym języku');
  downloadSound.hidden=true;downloadSound.download='';
- guidedSheet.append(guideStatus,enableSound,skipSound,downloadSound,guideHeading,guideText);article.append(guidedSheet);
+ const guideArt=make('div','hsHowArtSlot');guideArt.hidden=true;
+ guidedSheet.append(guideStatus,enableSound,skipSound,downloadSound,guideHeading,guideArt,guideText);article.append(guidedSheet);
  if(imprint)article.prepend(imprint);
  spread.append(left,article);
  const reading=make('div','hsBookReading');
@@ -298,9 +301,9 @@ if(main&&article&&hero){
  };
  function prepareRecording(g){
   const book=main.dataset.hsLegalBook;
-  if(!recordedLocales.has(g.lang)||!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja)$/.test(book))return;
+  if(!recordedLocales.has(g.lang)||!/^(polityka-prywatnosci|rodo|regulamin|zasady-korzystania|instrukcja|jak-dziala)$/.test(book))return;
   g.track=book+'-'+g.lang;
-  g.editorial=g.lang==='pl'||book==='rodo'&&g.lang==='es';
+  g.editorial=book==='jak-dziala'||g.lang==='pl'||book==='rodo'&&g.lang==='es';
   const folder=g.editorial?new URL('editorial/',audioFolder):audioFolder;
   g.mediaURL=new URL(g.track+'.m4a',folder);
   const media=new Audio();
@@ -411,7 +414,7 @@ if(main&&article&&hero){
   if(guide!==g)return unavailable('stopped');
   if(g.gain)g.gain.gain.value=1;
   main.dataset.hsNarrationState='playing';downloadSound.hidden=true;
-  setText(guideStatus,g.editorial?(g.lang==='es'?'Henry · Guía del documento. «Detener» muestra el texto íntegro.':'Henry • przewodnik po dokumencie. „Zatrzymaj” pokazuje pełny tekst.'):'Lektor • Henry');
+  setText(guideStatus,g.editorial?(how?'Henry':g.lang==='es'?'Henry · Guía del documento. «Detener» muestra el texto íntegro.':'Henry • przewodnik po dokumencie. „Zatrzymaj” pokazuje pełny tekst.'):'Lektor • Henry');
   return new Promise(resolve=>{
    let idx=0,node=null,timer;
    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -567,16 +570,20 @@ if(main&&article&&hero){
  }
  async function guidePage(g,i,animate){
   if(guide!==g)return;
-  guideText.replaceChildren();
+  guideText.replaceChildren();guideArt.replaceChildren();guideArt.hidden=true;
   const leaf=turn(i,false,animate,true);
   strip.scrollIntoView({block:'start',behavior:'instant'});
   await waitForLeaf(leaf,g);
   if(guide!==g)return;
-  const formal=chunksFor(pages[i].sec,g.lang);
+  const formal=how?[pages[i].sec.querySelector('p')?.textContent?.trim()||''].filter(Boolean):chunksFor(pages[i].sec,g.lang);
   const editorial=g.editorial?(await g.manifest)?.[i]?.lines:null;
-  const headingText=editorial?pages[i].heading?.textContent?.trim()||'':'';
+  const headingText=editorial||how?pages[i].heading?.textContent?.trim()||'':'';
   guideHeading.hidden=!headingText;setText(guideHeading,headingText);
   if(guide!==g)return;
+  if(how){
+   const image=pages[i].sec.querySelector('[data-hs-book-art]')?.cloneNode(true);
+   if(image){image.removeAttribute('id');guideArt.append(image);guideArt.hidden=false;}
+  }
   const lines=Array.isArray(editorial)&&editorial.length?editorial:formal;
   const recorded=await playRecording(g,i,lines);
   if(guide!==g)return;
