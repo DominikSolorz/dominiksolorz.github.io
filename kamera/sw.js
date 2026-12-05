@@ -9,7 +9,7 @@ SHELL.push("./assets/hs-logo.webp");
 SHELL.push("./recproto.js?v=37", "./core/live-rewind.mjs?v=3", "./live-rewind-ui.mjs?v=4");
 // Trzy lekkie banery otwarcia mobilnego oraz ich kod: dostepne rowniez w PWA.
 // Publiczne arkusze strony startowej także są częścią pamięci offline.
-SHELL.push("./marketing-book.mjs?v=7", "./document-book.mjs?v=21", "./language-picker.mjs?v=7", "./welcome-translations.mjs?v=1");
+SHELL.push("./marketing-book.mjs?v=8", "./document-book.mjs?v=21", "./language-picker.mjs?v=7", "./welcome-translations.mjs?v=1");
 SHELL.push("./marketing.css?v=21", "./marketing-motion.css?v=10", "./marketing-motion.mjs?v=4", "./marketing-navigation.css?v=5", "./marketing-navigation.mjs?v=2", "./marketing-gallery.css?v=5", "./marketing-gallery.mjs?v=2", "./marketing-start.css?v=4", "./marketing-start.mjs?v=2", "./marketing-auto-update.css?v=3", "./marketing-auto-update.mjs?v=6", "./marketing-contact.js?v=9", "./tech-theme.css?v=10");
 // Wygląd i kod pobierane z sieci z pominięciem pamięci HTTP przeglądarki,
 // żeby nowy service worker nie zapisał do pamięci offline starej kopii pliku.

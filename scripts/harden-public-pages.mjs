@@ -35,12 +35,13 @@ export async function hardenPublicPages(root){
   }
  const inlineStyles=[...html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style>/g)].map(m=>m[0]).join('');
  html=html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g,'').replace('</head>',inlineStyles+'</head>');
-  // This tiny synchronous compatibility check must run before other page modules, without a network hop.
-  const bridge=/<script src="public-entry\.js\?v=\d+"><\/script>/;
-  if(bridge.test(html)){
-   const js=await readFile(resolve(camera,'public-entry.js'),'utf8');
+  // Preserve OAuth-before-entry execution order without a parser-blocking request.
+  for(const [entry,attribute] of [['desktop-auth-return','data-desktop-auth-return'],['public-entry','data-public-entry']]){
+   const bridge=new RegExp('<script src="'+entry+'\\.js\\?v=\\d+"><\\/script>');
+   if(!bridge.test(html))continue;
+   const js=await readFile(resolve(camera,entry+'.js'),'utf8');
    if(/<\/script/i.test(js))throw Error('Unsafe script terminator');
-   html=html.replace(bridge,`<script data-public-entry>${js}</script>`);
+   html=html.replace(bridge,()=>`<script ${attribute}>${js}</script>`);
   }
   const canonical=html.match(/rel="canonical" href="([^"]+)"/)?.[1];
   if(canonical){

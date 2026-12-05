@@ -29,6 +29,7 @@ test('every marketing navigation and asset link resolves to an existing local fi
   const html=await read(page);
   for(const match of html.matchAll(/(?:href|src)="([^"]+)"/g)){
    const href=match[1];if(/^(?:https?:|mailto:|tel:|#)/.test(href))continue;
+   if(/^data:image\/gif;base64,[A-Za-z0-9+/=]+$/.test(href))continue;
    const url=new URL(href,new URL(page,base));url.search='';url.hash='';
    if(url.pathname.endsWith('/'))url.pathname+='index.html';
    assert.ok((await stat(url)).isFile(),page+' → '+href);

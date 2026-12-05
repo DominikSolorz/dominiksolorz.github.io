@@ -1,4 +1,4 @@
-import {embeddedPublicHome} from './helpers/public-home.mjs';
+import {embeddedPublicHome,normalizePublicHero} from './helpers/public-home.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
@@ -18,7 +18,14 @@ test('public hero shows the house photo with priority and fixed size',async()=>{
  assert.equal((explanation.match(/<svg /g)||[]).length,4);
  assert.ok(Buffer.byteLength(explanation)<14_000,'inline chapter art stays lightweight');
  assert.ok(index.includes(embeddedPublicHome(source)));
- assert.ok(brochure.includes(source.trimEnd()));
+ const publicBody=brochure.slice(brochure.indexOf('<div role="group" id="publicHome"'),brochure.lastIndexOf('</body>')).trimEnd();
+ const withoutSeasonSelector=normalizePublicHero(publicBody,source);
+ assert.equal(withoutSeasonSelector,source.trimEnd(),'only the hero image changes between public and embedded markup');
+ for(const [name,limit] of [['site-hero-dom-480.webp',26000],['site-hero-dom-800.webp',50000],['december-book-cover-320.webp',30000],['december-book-cover-480.webp',64000]]){
+  assert.ok((await stat(new URL('../kamera/assets/'+name,import.meta.url))).size<limit,name);
+  assert.ok(brochure.includes(name),name);
+ }
+ assert.match(brochure,/<noscript><img src="assets\/site-hero-dom\.webp"/);
 });
 
 test('gallery uses the eight requested full-resolution URLs',async()=>{

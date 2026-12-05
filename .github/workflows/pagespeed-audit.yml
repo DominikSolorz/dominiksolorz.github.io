@@ -43,6 +43,7 @@ jobs:
           sparse-checkout: |
             scripts/summarize-lighthouse.mjs
             kamera/version.json
+            kamera/index.html
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -64,10 +65,13 @@ jobs:
         run: |
           set -euo pipefail
           BUILD="$(node -p "require('./kamera/version.json').version")"
+          SPEED_MARKER="$(grep -o 'name="home-security-public-speed" content="[^"]*"' kamera/index.html | head -1)"
+          test -n "$SPEED_MARKER"
           for i in $(seq 1 36); do
             url="https://dominiksolorz.github.io/kamera/o-systemie.html?audit=${GITHUB_SHA}&attempt=${i}"
             if html="$(curl --fail --silent --show-error --max-time 15 --header "Cache-Control: no-cache" "$url")" \
               && [[ "$html" == *"home-security-build\" content=\"${BUILD}\""* ]] \
+              && [[ "$html" == *"$SPEED_MARKER"* ]] \
               && curl --fail --silent --show-error --max-time 15 --head "https://dominiksolorz.github.io/kamera/assets/home-security-hero-640.webp?audit=${GITHUB_SHA}" > /dev/null; then
               echo "Pages is serving HOME SECURITY build ${BUILD} with the optimized media."
               break

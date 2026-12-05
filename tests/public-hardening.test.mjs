@@ -38,6 +38,13 @@ test('deployment CSS is inline and strict CSP hashes match the exact deployed sc
    const path=join(temp,'kamera',name),html=await readFile(path,'utf8');
    assert.ok(!/<link[^>]+rel="stylesheet"/.test(html),name);
    assert.ok(!/<script src="public-entry/.test(html),name);
+   if(name==='index.html'||name==='o-systemie.html'){
+    assert.match(html,/<script data-desktop-auth-return>/);
+    assert.ok(html.indexOf('data-desktop-auth-return')<html.indexOf('data-public-entry'));
+    assert.match(html,/<script data-hs-hero-loader>/);
+    assert.match(html,/<noscript><img src="assets\/site-hero-dom\.webp"/);
+    assert.doesNotMatch(html,/<script src="desktop-auth-return/);
+   }
    assert.ok(!/<style\b/.test(html.slice(html.indexOf('<body'))),'all inline styles must be in the head: '+name);
    const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
    assert.ok(policy.includes("'strict-dynamic'"));assert.ok(policy.includes("require-trusted-types-for 'script'"));

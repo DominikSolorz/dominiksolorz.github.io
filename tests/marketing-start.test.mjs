@@ -1,4 +1,4 @@
-import {embeddedPublicHome} from './helpers/public-home.mjs';
+import {embeddedPublicHome,normalizePublicHero} from './helpers/public-home.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -45,7 +45,7 @@ test('public topic pages preserve honest sales and concept disclosures',async()=
  assert.ok(!home.includes('Zapłać teraz'));
  const [page,app]=await Promise.all(['kamera/o-systemie.html','kamera/panel.html'].map(read));
  const slot=/<(?:section|div)(?: role="group")? id="publicHome"[\s\S]*?<\/(?:section|div)>(?=\s*<section id="authDialog")/;
- assert.ok(page.includes(home.trimEnd()));
+ assert.ok(normalizePublicHero(page,home).includes(home.trimEnd()));
  assert.equal(app.match(slot)?.[0],embeddedPublicHome(home));
 });
 

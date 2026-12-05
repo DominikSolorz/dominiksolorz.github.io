@@ -1,4 +1,4 @@
-import {embeddedPublicHome} from './helpers/public-home.mjs';
+import {embeddedPublicHome,normalizePublicHero} from './helpers/public-home.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -11,7 +11,7 @@ test('public introduction stays identical in the app and indexed landing page',a
   ].map(read));
   const slot=/<(?:section|div)(?: role="group")? id="publicHome"[\s\S]*?<\/(?:section|div)>(?=\s*<section id="authDialog")/;
   assert.equal(index.match(slot)?.[0],embeddedPublicHome(home));
-  assert.ok(brochure.includes(home.trimEnd()));
+  assert.ok(normalizePublicHero(brochure,home).includes(home.trimEnd()));
   for(const [id,file] of Object.entries({'wybierz-start':'stan-projektu',asystent:'pytania',faq:'pytania'})){assert.ok(!home.includes('id="'+id+'"'),id);assert.ok((await read('kamera/'+file+'.html')).includes('id="'+id+'"'),file);}
 });
 

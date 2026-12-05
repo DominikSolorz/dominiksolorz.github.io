@@ -1,6 +1,7 @@
 const home=document.querySelector('body.marketingPage #publicHome');
 const main=home?.querySelector('#mkt-content');
-const coverSection=main?.querySelector(':scope > .hsHero');
+const staticBook=main?.querySelector(':scope > [data-hs-static-book]');
+const coverSection=staticBook?.querySelector('.hsHero')||main?.querySelector(':scope > .hsHero');
 const chapters=Array.from(main?.querySelectorAll(':scope > section:not(.hsHero)')||[]);
 if(home&&main&&coverSection&&chapters.length){
  const make=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e};
@@ -16,40 +17,51 @@ if(home&&main&&coverSection&&chapters.length){
  const getUi=()=>ui[(document.documentElement.lang||'pl').split('-')[0]]||ui.pl;
  const headerLogo=home.querySelector('.mktHeader .mktBrand img');
  const emblem=(cls)=>{const img=headerLogo?.cloneNode(false);if(img){img.className=cls;img.removeAttribute('loading');img.alt='';return img;}return make('span',cls,'HS');};
- const root=make('div','hsHomeBook');root.dataset.hsHomeBook='';root.setAttribute('role','region');
+ const root=staticBook||make('div','hsHomeBook');root.dataset.hsHomeBook='';root.setAttribute('role','region');
  const december=new Date().getMonth()===11;
- const seasonImage=december?make('img','hsDecemberHomeArt'):null;
+ const visual=coverSection.querySelector('.hsHeroVisual');
+ const preloadedCover=visual?.querySelector('#hsPublicHeroImage.hsDecemberHomeArt');
+ const seasonImage=december?(preloadedCover||make('img','hsDecemberHomeArt')):null;
  if(seasonImage){
   root.dataset.hsSeason='december';
+  const describeCover=()=>{const caption=visual?.querySelector('figcaption');if(caption&&document.documentElement.lang==='pl')caption.textContent='Ilustracja świąteczna';};
+  if(preloadedCover){
+   if(seasonImage.complete&&seasonImage.naturalWidth)describeCover();
+   else seasonImage.addEventListener('load',()=>{if(seasonImage.classList.contains('hsDecemberHomeArt'))describeCover();},{once:true});
+  }else{
   seasonImage.src=new URL('assets/december-book-cover.webp',import.meta.url).href;
   seasonImage.addEventListener('error',()=>{seasonImage.src=new URL('assets/december-book.svg',import.meta.url).href;},{once:true});
   seasonImage.width=704;seasonImage.height=880;seasonImage.alt='';seasonImage.decoding='async';
-  const visual=coverSection.querySelector('.hsHeroVisual');
   visual?.prepend(seasonImage);
   seasonImage.addEventListener('load',()=>{
    visual?.classList.add('hsDecemberArtReady');
    visual?.querySelectorAll('img:not(.hsDecemberHomeArt)').forEach(img=>{img.hidden=true});
-   const caption=visual?.querySelector('figcaption');if(caption&&document.documentElement.lang==='pl')caption.textContent='Ilustracja świąteczna';
+   describeCover();
   },{once:true});
+  }
  }
 
- const cover=make('div','hsHomeBookCover'),ribbon=make('div','hsHomeBookCoverRibbon','HOME SECURITY · PRZEWODNIK');
- ribbon.setAttribute('aria-hidden','true');
- const seal=emblem('hsHomeBookSeal'),entry=button('hsHomeBookOpen','Otwórz książkę');
- cover.append(seal,ribbon,coverSection);
+ const cover=staticBook?.querySelector('.hsHomeBookCover')||make('div','hsHomeBookCover');
  const heroActions=coverSection.querySelector('.hsHeroActions');
- heroActions?.prepend(entry);
  const startFallback=heroActions?.querySelector('a.hsStartBtn');
- if(startFallback)startFallback.hidden=true;
- const shortcuts=make('nav','hsHomeBookQuick');
+ const entry=staticBook?startFallback:button('hsHomeBookOpen','Otwórz książkę');
+ const shortcuts=staticBook?.querySelector('.hsHomeBookQuick')||make('nav','hsHomeBookQuick');
  shortcuts.setAttribute('aria-label','Szybkie odnośniki');
- const account=home.querySelector('.mktHeader .mktLoginLink')?.href;
- const download=home.querySelector('.mktTopNav a[href*="pobierz"]')?.href;
- const links=[make('a','hsHomeBookQuickLink'),make('a','hsHomeBookQuickLink'),make('a','hsHomeBookQuickLink')];
- links[0].href=account||'panel.html?auth=login';
- links[1].href=account||'panel.html?auth=login';
- links[2].href=document.getElementById('hs-pobierz')?'#hs-pobierz':download||'pobierz.html';
- shortcuts.append(...links);
+ let links=[...shortcuts.querySelectorAll('.hsHomeBookQuickLink')];
+ if(!staticBook){
+  const ribbon=make('div','hsHomeBookCoverRibbon','HOME SECURITY · PRZEWODNIK');
+  ribbon.setAttribute('aria-hidden','true');
+  cover.append(emblem('hsHomeBookSeal'),ribbon,coverSection);
+  heroActions?.prepend(entry);
+  if(startFallback)startFallback.hidden=true;
+  const account=home.querySelector('.mktHeader .mktLoginLink')?.href;
+  const download=home.querySelector('.mktTopNav a[href*="pobierz"]')?.href;
+  links=[make('a','hsHomeBookQuickLink'),make('a','hsHomeBookQuickLink'),make('a','hsHomeBookQuickLink')];
+  links[0].href=account||'panel.html?auth=login';
+  links[1].href=account||'panel.html?auth=login';
+  links[2].href=document.getElementById('hs-pobierz')?'#hs-pobierz':download||'pobierz.html';
+  shortcuts.append(...links);
+ }
  const speech=globalThis.speechSynthesis;
  let narration=false,currentSpeech=null,voiceRetries=0;
  const voiceStatus=make('p','hsHomeVoiceStatus');voiceStatus.hidden=true;voiceStatus.setAttribute('role','status');voiceStatus.dataset.noTranslate='';
@@ -110,7 +122,8 @@ if(home&&main&&coverSection&&chapters.length){
  left.append(emblem('hsHomeBookSmallSeal'),tocTitle,toc);
  spread.append(left,right);shell.append(bar,spread);
  bar.after(voiceStatus);
- root.append(shortcuts,cover,shell);main.insertBefore(root,main.querySelector(':scope > .hsHonest'));
+ if(staticBook)root.append(shell);
+ else {root.append(shortcuts,cover,shell);main.insertBefore(root,main.querySelector(':scope > .hsHonest'));}
  const title=i=>chapters[i]?.querySelector('h2')?.textContent?.trim()||'';
  function label(){
   const l=getUi();
@@ -128,7 +141,7 @@ if(home&&main&&coverSection&&chapters.length){
   rear.append(make('p',null,'HOME SECURITY'),make('h2',null,title(current)));
   if(previous<0){
    front.dataset.cover='';
-   if(seasonImage&&seasonImage.complete&&seasonImage.naturalWidth){
+   if(seasonImage?.classList.contains('hsDecemberHomeArt')&&seasonImage.complete&&seasonImage.naturalWidth){
     const movingArt=seasonImage.cloneNode();movingArt.className='hsDecemberTurnArt';front.prepend(movingArt);
    }
   }
@@ -156,8 +169,8 @@ if(home&&main&&coverSection&&chapters.length){
  const byHash=hash=>{
   try{const id=decodeURIComponent(hash.slice(1));return id?chapters.findIndex(c=>c.id===id||c.contains(document.getElementById(id))):-1;}catch{return -1;}
  };
- entry.addEventListener('click',()=>{narration=true;voiceRetries=0;show(0,true,true);});
- startFallback?.addEventListener('click',()=>{narration=true;voiceRetries=0;});
+ entry.addEventListener('click',event=>{event.preventDefault();narration=true;voiceRetries=0;show(0,true,true);});
+ if(startFallback!==entry)startFallback?.addEventListener('click',()=>{narration=true;voiceRetries=0;});
  back.addEventListener('click',()=>show(index-1,true,true));forward.addEventListener('click',()=>show(index+1,true,true));closed.addEventListener('click',()=>show(-1,false,true));
  root.addEventListener('keydown',e=>{
   if(index<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,textarea,select,video,[contenteditable]'))return;

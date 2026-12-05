@@ -1,3 +1,4 @@
+import {normalizePublicHero} from './helpers/public-home.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -60,8 +61,8 @@ test('standalone brochure and embedded public homepage match source',async()=>{
  const note=downloads.indexOf('class="hsNeonNotice"',android);
  const apk=downloads.indexOf('id="android-apk"',android);
  assert.ok(android>=0&&note>android&&apk>note,'Android account limitation appears before the APK download');
- assert.ok(brochure.includes(src.trimEnd()));
- assert.ok(brochure.includes('Monitoring domu i podgląd — HOME SECURITY'));
+ assert.ok(normalizePublicHero(brochure,src).includes(src.trimEnd()));
+ assert.ok(brochure.includes('Monitoring domu na komputerze i telefonie — HOME SECURITY'));
 });
 
 test('PWA shell and every marketing page have consistent revisions',async()=>{

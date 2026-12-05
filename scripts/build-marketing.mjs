@@ -52,9 +52,41 @@ const accountReturnBridge = `<script src="desktop-auth-return.js?v=1"></script><
   target.hash = location.hash;
   location.replace(target.href);
 })();</script>`;
-const publicHome=head('Monitoring domu i podgląd','HOME SECURITY: monitoring domowy przez komputer Windows i telefon. Zobacz podgląd, archiwum nagrań, wymagania i instrukcje konfiguracji.','')
- .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=10"></script><script type="module" src="marketing-book.mjs?v=7"></script><script type="module" src="language-picker.mjs?v=7"></script><link rel="manifest" href="manifest.webmanifest?v=4"></head>')
- +home+'\n</body></html>\n';
+// A single hero request: the local month picks the illustration before the app modules run.
+const heroImage=/<img src="assets\/site-hero-dom\.webp"[^>]+>/;
+if(!heroImage.test(home))throw Error('Homepage hero image not found');
+let publicHero=home.replace(heroImage,plain=>plain.replace('src="assets/site-hero-dom.webp"',
+ 'id="hsPublicHeroImage" style="display:none!important" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"')+
+ '<noscript>'+plain.replace('fetchpriority="high"', 'fetchpriority="high" srcset="assets/site-hero-dom-480.webp 480w, assets/site-hero-dom-800.webp 800w, assets/site-hero-dom.webp 1540w" sizes="(max-width:760px) 90vw, 540px"')+'</noscript>'+
+ `<script data-hs-hero-loader>(() => {
+  const img=document.getElementById('hsPublicHeroImage'), visual=img.parentElement;
+  img.style.removeProperty('display');
+  const photo=()=>{
+   img.classList.remove('hsDecemberHomeArt');visual.classList.remove('hsDecemberArtReady');
+   img.width=1540;img.height=610;img.alt='Dom nocą z kamerą monitoringu';
+   img.sizes='(max-width:760px) 90vw, 540px';
+   img.srcset='assets/site-hero-dom-480.webp 480w, assets/site-hero-dom-800.webp 800w, assets/site-hero-dom.webp 1540w';
+   img.src='assets/site-hero-dom.webp';
+  };
+  if(new Date().getMonth()!==11){photo();return;}
+  const book=img.closest('[data-hs-static-book]'); if(book)book.dataset.hsSeason='december';
+  img.classList.add('hsDecemberHomeArt');visual.classList.add('hsDecemberArtReady');
+  img.width=704;img.height=880;img.alt='';
+  img.sizes='(max-width:600px) 164px, 360px';
+  img.addEventListener('error',photo,{once:true});
+  img.srcset='assets/december-book-cover-320.webp 320w, assets/december-book-cover-480.webp 480w, assets/december-book-cover.webp 704w';
+  img.src='assets/december-book-cover.webp';
+ })()</script>`);
+// Keep the cover at the same position before and after the animated book initializes.
+const heroSection=/<section class="hsHero mktContainer"[^>]*>[\s\S]*?<\/section>/;
+if(!heroSection.test(publicHero))throw Error('Homepage hero section not found');
+publicHero=publicHero.replace(heroSection,section=>{
+ const open=section.replace('mktButton hsStartBtn','hsHomeBookOpen hsStartBtn').replace('Otwórz księgę powitalną <span aria-hidden="true">↓</span>','Otwórz książkę');
+ return '<div class="hsHomeBook" data-hs-static-book role="region" aria-label="Książka HOME SECURITY"><nav class="hsHomeBookQuick" aria-label="Szybkie odnośniki"><a class="hsHomeBookQuickLink" href="panel.html?auth=login">Logowanie</a><a class="hsHomeBookQuickLink" href="panel.html?auth=login">Monitoring</a><a class="hsHomeBookQuickLink" href="#hs-pobierz">Pobierz</a></nav><div class="hsHomeBookCover"><img class="hsHomeBookSeal" src="assets/hs-logo.webp" width="60" height="60" alt=""><div class="hsHomeBookCoverRibbon" aria-hidden="true">HOME SECURITY · PRZEWODNIK</div>'+open+'</div></div>';
+});
+const publicHome=head('Monitoring domu na komputerze i telefonie','HOME SECURITY zamienia komputer z Windows i kamerą w monitoring domu. Zobacz, jak otworzyć podgląd na telefonie, odtworzyć nagrania i pobrać aplikację.','')
+ .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=10"></script><script type="module" src="marketing-book.mjs?v=8"></script><script type="module" src="language-picker.mjs?v=7"></script><link rel="manifest" href="manifest.webmanifest?v=4"><meta name="home-security-public-speed" content="2"></head>')
+ +publicHero+'\n</body></html>\n';
 await emit('index.html',publicHome);
 // Keep old inbound product links working; canonical points at the single homepage.
 await emit('o-systemie.html',publicHome);

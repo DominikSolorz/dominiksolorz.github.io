@@ -11,6 +11,8 @@ const workerSource=await readFile(new URL('../kamera/sw.js',import.meta.url),'ut
 const currentUpdateModule=publicSource.match(/marketing-auto-update\.mjs\?v=\d+/)?.[0];
 const currentSW=workerSource.match(/kamera-domowa-shell-v(\d+)/)?.[1];
 const currentMarketingCSS=publicSource.match(/marketing\.css\?v=\d+/)?.[0];
+const currentPublicSpeed=publicSource.match(/name="home-security-public-speed" content="[^"]+"/)?.[0];
+assert.ok(currentPublicSpeed,'Cannot derive public speed revision');
 // The single private-panel stylesheet: the live panel.html must reference this exact revision.
 const panelSource=await readFile(new URL('../kamera/panel.html',import.meta.url),'utf8');
 const currentPanelCSS=panelSource.match(/<template id="panelStyles">[\s\S]*?href="(panel\.css\?v=\d+)"/)?.[1];
@@ -52,7 +54,7 @@ const checks=[
   ['regulamin.html',['o-systemie.html','Regulamin']],
   ['rodo.html',['o-systemie.html','Informacja RODO']],
   ['panel.html',['name="home-security-build" content="'+expectedBuild+'"','id="authDialog"','id="publicHome"',currentPanelCSS]],
-  ['index.html',['http-equiv="Content-Security-Policy"','require-trusted-types-for','data-source="'+currentMarketingCSS+'"','marketing-navigation.mjs?v=2','name="robots" content="index,follow"','rel="canonical" href="https://dominiksolorz.github.io/kamera/"','data-public-entry','assets/hs-logo.webp']],
+  ['index.html',['http-equiv="Content-Security-Policy"','require-trusted-types-for','data-source="'+currentMarketingCSS+'"','marketing-navigation.mjs?v=2','name="robots" content="index,follow"','rel="canonical" href="https://dominiksolorz.github.io/kamera/"','data-public-entry','data-desktop-auth-return','data-hs-hero-loader',currentPublicSpeed,'assets/hs-logo.webp']],
   ['sitemap.xml',['/kamera/galeria.html','/kamera/</loc>']],
   ['../index.html',['./kamera/','location.replace']]
 ];
@@ -65,6 +67,7 @@ const assets=[
  'marketing-motion.css?v=10',currentMarketingCSS,'marketing-navigation.css?v=5','marketing-navigation.mjs?v=2',
  '../docs/ui-193/01-pulpit.png','../docs/ui-193/07-telefon.png',
  'assets/home-security-hero-640.webp','assets/home-security-hero.webp','assets/home-security-how-it-works-640.webp','assets/ds-logo-96.webp','assets/ds-logo-192.webp','../docs/ui-193/01-pulpit-480.webp','../docs/ui-193/01-pulpit-640.webp','../docs/ui-193/01-pulpit-720.webp','../docs/ui-193/01-pulpit-960.webp',
+ 'assets/site-hero-dom-480.webp','assets/site-hero-dom-800.webp','assets/december-book-cover-320.webp','assets/december-book-cover-480.webp',
  'assets/home-security-hero.png','assets/hs-logo.webp','downloads/HOME-SECURITY-Desktop-Setup-'+expectedDesktop.version+'.exe'
 ];
 
@@ -74,7 +77,7 @@ while(true){
     const html=await get('o-systemie.html');
     const app=await get('panel.html');
     const expected='home-security-build" content="'+expectedBuild+'"';
-    assert.ok(html.includes('href="przygotowanie.html"')&&html.includes(expected)&&html.includes(currentUpdateModule),'The public homepage is still serving the previous release');
+    assert.ok(html.includes('href="przygotowanie.html"')&&html.includes(expected)&&html.includes(currentUpdateModule)&&html.includes(currentPublicSpeed),'The public homepage is still serving the previous release');
     assert.ok(app.includes(expected)&&app.includes('app.js?v='+expectedBuild),'The protected panel is still serving the previous release');
     break;
   }catch(error){
