@@ -9,7 +9,7 @@ function boxes(d, from, to) {
   const out = [];
   for (let o = from; o + 8 <= to;) {
     let size = u32(d, o), head = 8;
-    if (size === 1) { size = Number(d.getBigUint64(o + 8)); head = 16; } else if (size === 0) size = to - o;
+    if (size === 1) { if(o+16>to)break; size = Number(d.getBigUint64(o + 8)); head = 16; } else if (size === 0) size = to - o;
     if (size < head || o + size > to) break;
     out.push({ type: type(d, o), start: o, end: o + size, body: o + head });
     o += size;
@@ -26,14 +26,40 @@ function setDur(d, b, off0, off1, value) {
   else d.setUint32(b.body + off0, Math.min(0xffffffff, Math.round(value)));
 }
 
+// Read only box headers and movie metadata. Loading mdat as an ArrayBuffer
+// can hold a second copy of a multi-hundred-megabyte recording on an iPhone.
+async function* topBoxes(blob, from = 0) {
+  for (let at=from, count=0; at+8<=blob.size && count<30_000; count++) {
+    const bytes=await blob.slice(at, at+16).arrayBuffer();
+    const d=new DataView(bytes);
+    if(bytes.byteLength<8)return;
+    let size=u32(d,0), head=8;
+    if(size===1){
+      if(bytes.byteLength<16)return;
+      size=Number(d.getBigUint64(8));head=16;
+    }else if(size===0)size=blob.size-at;
+    if(!Number.isSafeInteger(size)||size<head||at+size>blob.size)return;
+    yield {type:type(d,0),start:at,end:at+size};
+    at+=size;
+  }
+}
+async function metadata(blob, box) {
+  if(box.end-box.start>4*1024*1024)return null;
+  const bytes=new Uint8Array(await blob.slice(box.start,box.end).arrayBuffer());
+  const d=new DataView(bytes.buffer);
+  const local=boxes(d,0,bytes.length)[0];
+  return local?{bytes,d,local}:null;
+}
+
 export async function fixMp4Duration(blob) {
   if (!/mp4/i.test(blob.type || "") || blob.size < 16) return blob;
-  const buf = new Uint8Array(await blob.arrayBuffer());
-  const d = new DataView(buf.buffer);
-  const top = boxes(d, 0, buf.length);
-  const moov = top.find(b => b.type === "moov");
-  if (!moov || !top.some(b => b.type === "moof")) return blob; // zwykłe MP4 — ma już długość
-
+  let movie;
+  for await (const box of topBoxes(blob)) if(box.type==="moov"){movie=box;break;}
+  if(!movie)return blob;
+  const header=await metadata(blob,movie);
+  if(!header)return blob;
+  const {bytes:buf,d,local:moov}=header;
+  const withHeader=(...parts)=>new Blob([blob.slice(0,movie.start),...parts,blob.slice(movie.end)],{type:blob.type});
   const mvhd = child(d, moov, "mvhd");
   if (!mvhd) return blob;
   const movieScale = u32(d, mvhd.body + (d.getUint8(mvhd.body) === 1 ? 20 : 12));
@@ -55,23 +81,32 @@ export async function fixMp4Duration(blob) {
 
   // Suma długości próbek we wszystkich fragmentach.
   let absoluteOffsets = false;
-  for (const moof of top.filter(b => b.type === "moof")) {
-    for (const traf of children(d, moof, "traf")) {
-      const tfhd = child(d, traf, "tfhd"); if (!tfhd) continue;
-      const flags = u32(d, tfhd.body) & 0xffffff;
-      const t = tracks.get(u32(d, tfhd.body + 4)); if (!t) continue;
+  let sawFragment=false;
+  for await (const box of topBoxes(blob)) {
+    if(box.type!=="moof")continue;
+    const fragment=await metadata(blob,box);
+    if(!fragment)return blob;
+    sawFragment=true;
+    const {d:fd,local:moof}=fragment;
+    for (const traf of children(fd, moof, "traf")) {
+      const tfhd = child(fd, traf, "tfhd"); if (!tfhd) continue;
+      const flags = u32(fd, tfhd.body) & 0xffffff;
+      const t = tracks.get(u32(fd, tfhd.body + 4)); if (!t) continue;
       if (flags & 0x01) absoluteOffsets = true;
-      let o = tfhd.body + 8 + (flags & 0x01 ? 8 : 0) + (flags & 0x02 ? 4 : 0);
-      const def = flags & 0x08 ? u32(d, o) : t.defDur;
-      for (const trun of children(d, traf, "trun")) {
-        const tf = u32(d, trun.body) & 0xffffff, count = u32(d, trun.body + 4);
+      const o = tfhd.body + 8 + (flags & 0x01 ? 8 : 0) + (flags & 0x02 ? 4 : 0);
+      const def = flags & 0x08 ? u32(fd, o) : t.defDur;
+      for (const trun of children(fd, traf, "trun")) {
+        const tf = u32(fd, trun.body) & 0xffffff, count = u32(fd, trun.body + 4);
         let p = trun.body + 8 + (tf & 0x01 ? 4 : 0) + (tf & 0x04 ? 4 : 0);
         const per = (tf & 0x100 ? 4 : 0) + (tf & 0x200 ? 4 : 0) + (tf & 0x400 ? 4 : 0) + (tf & 0x800 ? 4 : 0);
-        if (tf & 0x100) { for (let i = 0; i < count; i++, p += per) t.total += u32(d, p); }
-        else t.total += def * count;
+        if (tf & 0x100) {
+          if(p+count*per>trun.end)return blob;
+          for (let i = 0; i < count; i++, p += per) t.total += u32(fd, p);
+        } else t.total += def * count;
       }
     }
   }
+  if(!sawFragment)return blob;
   const seconds = Math.max(0, ...[...tracks.values()].map(t => (t.scale ? t.total / t.scale : 0)));
   if (!seconds) return blob;
 
@@ -82,8 +117,8 @@ export async function fixMp4Duration(blob) {
     setDur(d, t.mdhd, 16, 24, t.total);
   }
   const mehd = mvex && child(d, mvex, "mehd");
-  if (mehd) { setDur(d, mehd, 4, 4, seconds * movieScale); return new Blob([buf], { type: blob.type }); }
-  if (!mvex || absoluteOffsets) return new Blob([buf], { type: blob.type });
+  if (mehd) { setDur(d, mehd, 4, 4, seconds * movieScale); return withHeader(buf); }
+  if (!mvex || absoluteOffsets) return withHeader(buf);
 
   // Brak mehd: dokładamy go (16 bajtów) na początku mvex. Przesunięcia danych w moof są względne — bezpieczne.
   const mehdBox = new Uint8Array(16), md = new DataView(mehdBox.buffer);
@@ -91,5 +126,5 @@ export async function fixMp4Duration(blob) {
   md.setUint32(12, Math.min(0xffffffff, Math.round(seconds * movieScale)));
   const grow = (b) => { if (u32(d, b.start) === 1) d.setBigUint64(b.start + 8, d.getBigUint64(b.start + 8) + 16n); else d.setUint32(b.start, u32(d, b.start) + 16); };
   grow(moov); grow(mvex);
-  return new Blob([buf.subarray(0, mvex.body), mehdBox, buf.subarray(mvex.body)], { type: blob.type });
+  return withHeader(buf.subarray(0, mvex.body), mehdBox, buf.subarray(mvex.body));
 }

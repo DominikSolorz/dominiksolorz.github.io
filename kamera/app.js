@@ -21,12 +21,12 @@ import { oldRecordingPlan } from "./local-retention.mjs?v=1";
 import { createRecordingDeletion } from "./recording-actions.mjs?v=2";
 import { localRecordingView } from './recording-view-state.mjs?v=1';
 import { mountNativeDriveUI, nativeDriveSummary } from './native-drive-ui.mjs?v=2';
-import { fixMp4Duration } from "./mp4fix.js?v=2";
+import { fixMp4Duration } from "./mp4fix.js?v=3";
 import * as diskstore from "./diskstore.js?v=12";
 import { closeRecordingFragment } from './close-recording-fragment.mjs?v=1';
 import { createPictureInPicture } from './picture-in-picture.mjs?v=1';
-import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=35";
-import { mountDvr } from "./dvr-ui.js?v=115";
+import { serve as serveRecordings, createClient as createRecClient } from "./recproto.js?v=36";
+import { mountDvr } from "./dvr-ui.js?v=116";
 import { accountLoginUrl } from "./recent-accounts.mjs?v=1";
 import { accountClient, usesNeonAccounts } from "./auth.js?v=18";
 import { currentAccountUser, requestPasswordReset, changeCurrentPin, rememberSignedOutAccount } from "./auth.js?v=18";
@@ -91,7 +91,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "299"; // musi się zgadzać z version.json
+const VERSION = "300"; // musi się zgadzać z version.json
 const rewindRing = createRewindRing();
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
@@ -2594,7 +2594,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "299";
+  const SERVICE_WORKER_BUILD = "300";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{
@@ -2608,7 +2608,7 @@ if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
     autoApply:false,
     // Web pages update without a click, but never while the camera is live,
     // during recording, or while a user is editing a form.
-    canAutoApply:()=>!sender.live&&!archive.status().recording&&!(video.srcObject?.getVideoTracks?.()||[]).some(track=>track.readyState==='live')&&!document.querySelector('input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus,dialog[open]'),
+    canAutoApply:()=>!sender.live&&!archive.status().recording&&!viewingArchive&&!dvr?.busy&&document.body.dataset.mobileView!=="recordings"&&!(video.srcObject?.getVideoTracks?.()||[]).some(track=>track.readyState==='live')&&!document.querySelector('input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus,dialog[open]'),
     onState:state=>{webUpdateState=state;paintWebUpdate();},
     prepareReload:()=>archive.prepareUpdate(),abortReload:()=>archive.abortUpdate(),
     reload:()=>location.replace(freshUpdateURL(location.href,VERSION,Date.now()))});

@@ -3,7 +3,7 @@
 // znaczniki ruchu 🏃 i dźwięku 🔊, szare przerwy (kamera nie nagrywała), przewijanie, „● NA ŻYWO”
 // i biblioteka z przyciskami Udostępnij / Pobierz / ☁️ Wyślij na Google Drive.
 // Pliki pobierane są z komputera przez kanał danych WebRTC (recproto.js) — działa też na internecie komórkowym.
-import { fixMp4Duration } from "./mp4fix.js?v=2";
+import { fixMp4Duration } from "./mp4fix.js?v=3";
 import {validThumbnail,captureEventFrame} from "./workspace-panels.mjs?v=5";
 import {localDayRange,previousLocalDay} from './recording-time.mjs?v=1';
 import {confirmRecordingDeletion} from './recording-actions.mjs?v=2';
@@ -396,11 +396,18 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   async function downloadFile(f) {
     progressBadge.hidden = false; progressBadge.textContent = `Pobieram ${hm(f.start)}… 0%`;
     try {
-      const { blob: raw } = await client.get(f.name, (got, size) => { progressBadge.textContent = `Pobieram ${hm(f.start)}… ${Math.round((100 * got) / size)}%`; });
-      // Dopisanie długości nagrania — bez tego iPhone nie pozwala przewijać (traktuje plik jak transmisję na żywo).
+      let lastPercent=-1;
+      const { blob: raw } = await client.get(f.name, (got, size) => {
+        const percent=Math.max(0,Math.min(99,Math.floor(100*got/Math.max(1,size))));
+        if(percent===lastPercent)return;
+        lastPercent=percent;
+        progressBadge.textContent=`Pobieram ${hm(f.start)}… ${percent}%`;
+      });
+      progressBadge.textContent = "Pobrano. Przygotowuję do odtworzenia…";
+      // Naprawa metadanych czyta wyłącznie nagłówki, bez kopiowania całego filmu.
       const blob = await fixMp4Duration(raw).catch(() => raw);
-      cache.set(f.name, blob);
-      while (cache.size > 3) cache.delete(cache.keys().next().value);
+      cache.clear();
+      if(blob.size<=64*1024*1024)cache.set(f.name, blob);
       return blob;
     } finally { progressBadge.hidden = true; }
   }
@@ -525,6 +532,10 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
         return;
       }
       stage.hidden = false;
+      playback.pause();
+      if(playback.hasAttribute("src")){
+        URL.revokeObjectURL(playback.src);playback.removeAttribute("src");playback.load();
+      }
       const blob = await fetchFile(f);
       if (revision !== playRevision) return;
       playing = f; drawLib();
@@ -538,6 +549,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
         playback.addEventListener("loadedmetadata", done, {once:true});
       });
       if (revision !== playRevision) return;
+      if(playback.error)throw Error("Przeglądarka nie może otworzyć tego pliku.");
       if (offsetMs > 0) {
         // Pliki z nagrywania bywają bez długości — „przewinięcie na koniec” każe przeglądarce ją ustalić.
         if (!Number.isFinite(playback.duration)) { playback.currentTime = 1e9; await new Promise(r => setTimeout(r, 300)); }
@@ -548,7 +560,11 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       if (paused) playback.pause(); else playback.play().catch(() => {});
       if (embedded) stage.scrollIntoView({block:"start",behavior:"instant"});
     } catch (e) {
-      if (revision === playRevision) toast(`Nie udało się pobrać nagrania: ${e.message || e}`);
+      if (revision === playRevision) {
+        toast(`Nie udało się otworzyć nagrania: ${e.message || e}`);
+        progressBadge.hidden=false;
+        progressBadge.textContent="Nie udało się odtworzyć. Możesz wybrać inne nagranie lub pobrać ten plik.";
+      }
     }
   }
 
@@ -582,6 +598,12 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   }
 
   playback.addEventListener("timeupdate", () => { if (playing && !dragging && pendingSeek === null && !playback.seeking) { updateClip(); cursor = playing.start + playback.currentTime * 1000; draw(); } });
+  playback.addEventListener("error",()=>{
+    if(!playing || playback.hidden || !playback.getAttribute("src"))return;
+    clipControls.hidden=true;
+    progressBadge.hidden=false;
+    progressBadge.textContent="Nie udało się odtworzyć tego pliku. Spróbuj pobrać go lub wybierz inne nagranie.";
+  });
   // Po końcu pliku od razu następny — ciągłe oglądanie.
   playback.addEventListener("ended", () => {
     // Lista odświeża się co minutę (nowe obiekty) — następny plik szukamy po czasie, nie po pozycji obiektu.
@@ -737,7 +759,7 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
     paintClipButtons();
     listTitle.textContent=embedded?"Nagrania z wybranego dnia":"Lista nagrań (archiwum)";
     if (embedded) { stage.hidden = !playing; drawLib(); paintDayCards(); refreshSavedDays(); }
-    else { goLive(); }
+    else { goLive(); cache.clear(); }
   }
-  return { start, stop, refresh, goLive, openArchive, closeArchive, setEmbedded };
+  return { start, stop, refresh, goLive, openArchive, closeArchive, setEmbedded, get busy(){return downloads.size>0||!!playing||!!archiveModal;} };
 }
