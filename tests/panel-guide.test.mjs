@@ -25,8 +25,8 @@ test('public book chapters hand off to real account screens, not a bypass or pri
   assert.ok(page.includes('panel.html?auth=register&amp;prowadzenie=1'));
  }
  for(const page of [alias,index])assert.doesNotMatch(page,/src="panel-guide/);
- assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=3"[\s\S]*<\/template>/);
- assert.ok(sw.includes('./panel-guide.mjs?v=3'));
+ assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=4"[\s\S]*<\/template>/);
+ assert.ok(sw.includes('./panel-guide.mjs?v=4'));
  assert.doesNotMatch(module,/__openSecurePanel|__ensureAccountReady|fetch\(|getUserMedia|\.submit\(|localStorage/);
 });
 
@@ -44,4 +44,19 @@ test('December art is used as a decorative cover, not as content required to ent
  assert.equal(photo.toString('ascii',8,12),'WEBP');assert.ok(photo.length<150_000);
  assert.match(guide,/december-book-cover\.webp/);
  assert.ok(panel.includes('id="lock"')&&panel.includes('id="app" hidden'));
+});
+
+test('illustrated cards swipe without copying any button into the moving leaf',async()=>{
+ const code=await readFile(new URL('../kamera/panel-guide.mjs',import.meta.url),'utf8');
+ assert.match(code,/hsJourneyChapterArt/);
+ assert.match(code,/book\.addEventListener\('pointerup'/);
+ assert.match(code,/sheet\.inert=true/);
+ assert.doesNotMatch(code,/sheet\.append\([^\n]*(footer|prev|next|go\.cloneNode)/);
+ const doc=await readFile(new URL('../kamera/document-book.mjs',import.meta.url),'utf8');
+ assert.match(doc,/hsLegalWinterArt/);
+ assert.match(doc,/id\)\)return 'help'/);
+ for(const key of ['home','key','archive','help']){
+  const b=await readFile(new URL('../kamera/assets/december-'+key+'.webp',import.meta.url));
+  assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(b.length<55_000);
+ }
 });

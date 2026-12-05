@@ -37,6 +37,10 @@ if(typeof document!=='undefined'){
   const action=(text,fn)=>{const b=make('button','hsJourneyButton',text);b.type='button';b.addEventListener('click',fn);return b};
   const info=(title,text,help=true)=>{
    const region=make('aside','hsJourneyHint'), h=make('strong','',title),p=make('p','',text);
+   if(december){
+    const smallArt=make('img','hsJourneyHintArt');smallArt.alt='';smallArt.width=52;smallArt.height=52;smallArt.loading='lazy';
+    smallArt.src=new URL('assets/december-key.webp',import.meta.url).href;region.append(smallArt);
+   }
    region.append(h,p);if(help)region.append(link('Pomoc i instrukcja','pomoc.html',true));return {region,h,p};
   };
   const boot=document.getElementById('boot');
@@ -59,6 +63,9 @@ if(typeof document!=='undefined'){
   const book=make('div','hsJourneyBook'), header=make('div','hsJourneyHeader');
   if(december)dialog.dataset.hsSeason='december';
   const title=make('h2','');title.id='hsJourneyTitle';
+  const chapterArt=make('figure','hsJourneyChapterArt');chapterArt.hidden=true;chapterArt.setAttribute('aria-hidden','true');
+  const chapterImage=make('img','');chapterImage.alt='';chapterImage.draggable=false;chapterImage.width=360;chapterImage.height=360;chapterArt.append(chapterImage);
+  const pictures=['home','home','archive','archive','help'];
   const para=make('p','hsJourneyProse'), page=make('p','hsJourneyCounter');page.setAttribute('aria-live','polite');
   const navMessage=make('p','hsJourneyProse','Ta zakładka nie jest dostępna na tym ekranie. Wybierz pomoc lub wróć do przewodnika.');navMessage.hidden=true;navMessage.setAttribute('role','status');
   const footer=make('div','hsJourneyActions');
@@ -102,14 +109,31 @@ if(typeof document!=='undefined'){
   };
   const move=(to,animate=true)=>{
    if(to<0||to>=pages.length)return;
-   const back=to<index;index=to;navMessage.hidden=true;
+   const back=to<index,old=index;
+   leaf?.remove();leaf=null;
+   let sheet=null;
+   if(animate&&old!==to&&book.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    sheet=make('div','hsJourneyPaperLeaf');
+    sheet.setAttribute('aria-hidden','true');sheet.inert=true;
+    sheet.append(title.cloneNode(true));
+    sheet.firstElementChild.removeAttribute('id');
+    if(!chapterArt.hidden)sheet.append(chapterArt.cloneNode(true));
+    sheet.append(para.cloneNode(true));
+   }
+   index=to;navMessage.hidden=true;
+   chapterArt.hidden=!december;
+   if(december){
+    const picture=viewer?(to===0?'home':'help'):pictures[to];
+    chapterImage.src=new URL('assets/december-'+picture+'.webp',import.meta.url).href;
+   }
    const [label,body,target,cta]=pages[index];
    page.textContent=`Karta ${index+1} z ${pages.length}`;title.textContent=label;para.textContent=body;
    go.hidden=!target;go.dataset.to=target||'';go.textContent=cta||'';
    prev.disabled=index===0;next.disabled=index===pages.length-1;
-   if(animate&&book.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    book.getAnimations().forEach(a=>a.cancel());
-    book.animate([{transform:`perspective(850px) rotateY(${back?-12:12}deg)`,opacity:.38},{transform:'none',opacity:1}],{duration:480,easing:'ease-out'});
+   if(sheet){
+    book.append(sheet);leaf=sheet;
+    if(back)sheet.style.transformOrigin='100% 50%';
+    sheet.animate([{transform:'rotateY(0)'},{transform:back?'rotateY(160deg)':'rotateY(-160deg)',opacity:.12}],{duration:1650,easing:'cubic-bezier(.36,.03,.24,1)'}).finished.catch(()=>{}).finally(()=>{sheet.remove();if(leaf===sheet)leaf=null;});
    }
   };
   const go=action('Otwórz',()=>route(go.dataset.to));
@@ -152,8 +176,16 @@ if(typeof document!=='undefined'){
   exit.append(make('span','hsJourneyCloseText','Zamknij'),closeGlyph);
   header.append(page,exit);
   footer.append(prev,next,go,link('Pomoc i instrukcja','pomoc.html',true));
-  book.append(title,para,navMessage,footer);dialog.append(header,seasonalCover,book);
+  book.append(title,chapterArt,para,navMessage,footer);dialog.append(header,seasonalCover,book);
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+  let swipe=null;
+  book.addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.target.closest?.('button,a')&&!book.hidden)swipe=[e.pointerId,e.clientX,e.clientY];});
+  book.addEventListener('pointercancel',()=>{swipe=null;});
+  book.addEventListener('pointerup',e=>{
+   const g=swipe;swipe=null;if(g?.[0]!==e.pointerId||e.pointerType==='mouse'&&getSelection()?.toString())return;
+   const dx=e.clientX-g[1],dy=e.clientY-g[2];
+   if(Math.abs(dx)>=58&&Math.abs(dx)>Math.abs(dy)*1.5)move(index+(dx<0?1:-1));
+  });
   dialog.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(!seasonalCover.hidden){if(e.key==='ArrowRight')begin.click();return;}move(index+(e.key==='ArrowRight'?1:-1));}

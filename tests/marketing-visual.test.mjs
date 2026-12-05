@@ -13,7 +13,7 @@ test('product explanation remains on its own page with real illustrations and ex
   assert.doesNotMatch(html,/Odtwórz film/);
  }
  assert.match(page,/data-hs-legal-book="jak-dziala"/);
- assert.match(page,/document-book\.mjs\?v=18/);
+ assert.match(page,/document-book\.mjs\?v=19/);
  assert.match(await read('kamera/legal-premium.css'),/@keyframes hsHowFoldOut/);
  assert.ok((await read('kamera/pytania.html')).includes('Czy założenie konta oznacza zakup?'));
 });

@@ -444,3 +444,27 @@ main[data-hs-legal-book="jak-dziala"] .hsHowStage{margin-block-end:26px;clip-pat
 main[data-hs-legal-book="jak-dziala"] .hsHowStage::before{inset-block-end:13%;box-shadow:0 6px 12px #684328}
 main[data-hs-legal-book="jak-dziala"] .hsHowPop figcaption{padding:.32rem .55rem .32rem .6rem;background:#fff2d6}
 main[data-hs-legal-book="jak-dziala"] .hsBookQuill::after{left:3px}
+
+/* December paper figures are decorative, below the heading and separate from legal prose. */
+.legalPage main[data-hs-season="december"][data-hs-book-mode="cover"] .legalHero{
+ background:radial-gradient(ellipse at 87% 35%,#315d50,#102b23 60%,#0a1e18)!important;
+ border-color:#a6c2ac!important;
+}
+.legalPage main[data-hs-season="december"][data-hs-book-mode="cover"] .legalHero::before{background:#d9bd7a;box-shadow:-4px 0 #103a30,6px 0 15px #091c1875}
+.legalPage main[data-hs-season="december"] :is(.hsBookArrow,.hsBookMode):not(.hsBookOpen){background:#285449;color:#fff9e8;border-color:#94b399}
+.legalPage main[data-hs-season="december"] .hsBookArrow:not(:disabled):hover{background:#346657}
+.legalPage main[data-hs-season="december"] .hsBookEmblem{border-color:#b4c6a9}
+.legalPage .hsLegalWinterCoverArt{position:absolute;inset:30px 20px auto auto;max-width:22%;height:auto;border-radius:9px;box-shadow:0 10px 24px #0820188a;pointer-events:none}
+.legalPage main[data-hs-season="december"][data-hs-book-mode="pages"] .hsLegalWinterCoverArt{display:none}
+.legalPage .hsLegalWinterArt{margin:.45rem 0 1rem;display:grid;place-items:center;overflow:hidden;width:min(100%,390px);background:#e8ecdb;border:1px solid #acbaa0;border-radius:8px;isolation:isolate}
+.legalPage .hsLegalWinterArt img{display:block;width:100%;height:clamp(104px,19vh,165px);object-fit:cover;object-position:center}
+.legalPage main[data-hs-season="december"] .hsBookReading .hsBookSpread{outline:2px solid #688978;outline-offset:-1px}
+.legalPage main[data-hs-season="december"] .legalContent{touch-action:pan-y}
+.legalPage .hsPhysicalCover:has(.hsLegalWinterLeafCover){isolation:isolate;color:#fff8e6;text-shadow:0 2px 6px #051613;overflow:hidden}
+.legalPage .hsLegalWinterLeafCover{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;filter:brightness(.65)}
+.legalPage .hsPhysicalLeaf .hsLegalWinterArt img{height:clamp(78px,17vh,121px)}
+@media(max-width:600px){
+ .legalPage .hsLegalWinterCoverArt{position:relative;inset:auto;display:block;margin:12px auto;width:90px;max-width:30%}
+ .legalPage .hsLegalWinterArt img{height:clamp(96px,16vh,137px)}
+}
+@media print{.legalPage :is(.hsLegalWinterArt,.hsLegalWinterCoverArt){display:none!important}}

@@ -245,3 +245,6 @@ body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroAct
 body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHero::before{background:none!important}
 body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHero h1 em{-webkit-text-fill-color:#f3dc9c!important;text-shadow:none}
 body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroVisual.hsDecemberArtReady figcaption{color:#d3e2d6!important}
+.hsHomeBook[data-hs-season="december"] .hsHomeBookShell{border-color:#a7bea6;background:#17332b}
+.hsHomeBook[data-hs-season="december"] .hsHomeBookShell :is(.hsHomeBookArrow,.hsHomeBookClose){background:#285449;border-color:#97b29e;color:#fff8df}
+.hsHomeBook[data-hs-season="december"] .hsHomeWinterChapterArt{display:block;width:min(100%,380px);height:clamp(105px,19vh,173px);object-fit:cover;object-position:center;margin:8px 0 14px;border:1px solid #aeb9a3;border-radius:9px}

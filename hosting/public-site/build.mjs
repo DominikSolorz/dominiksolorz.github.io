@@ -114,7 +114,7 @@ for(const [path,destination] of [['kamera/panel.html',legacy+'/kamera/panel.html
 await writeFile(join(output,'kamera/version.json'),JSON.stringify({version})+'\n');
 await writeFile(join(output,'kamera/language-pack.json'),await readFile(join(repo,'kamera/language-pack.json')));
 await mkdir(join(output,'kamera/assets'),{recursive:true});
-for(const art of ['december-book.svg','december-book-cover.webp'])await writeFile(join(output,'kamera/assets',art),await readFile(join(repo,'kamera/assets',art)));
+for(const art of ['december-book.svg','december-book-cover.webp','december-home.webp','december-key.webp','december-archive.webp','december-help.webp'])await writeFile(join(output,'kamera/assets',art),await readFile(join(repo,'kamera/assets',art)));
 const narrationDir=join(repo,'kamera/book-narration');
 const narrationManifest=JSON.parse(await readFile(join(narrationDir,'manifest-v1.json'),'utf8'));
 await mkdir(join(output,'kamera/book-narration'),{recursive:true});

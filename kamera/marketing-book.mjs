@@ -6,7 +6,7 @@ if(home&&main&&coverSection&&chapters.length){
  const make=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e};
  const button=(cls,label)=>{const b=make('button',cls,label);b.type='button';return b};
  const ui={
-  pl:['Otwórz książkę','Do okładki','Spis rozdziałów','Poprzednia karta','Następna karta','Karta','Książka HOME SECURITY','Logowanie','Monitoring','Pobierz'],
+  pl:['Otwórz książkę','Od początku','Spis rozdziałów','Poprzednia karta','Następna karta','Karta','Książka HOME SECURITY','Logowanie','Monitoring','Pobierz'],
   en:['Open the book','Back to cover','Contents','Previous page','Next page','Page','HOME SECURITY book','Sign in','Monitoring','Download'],
   de:['Buch öffnen','Zurück zum Umschlag','Inhaltsverzeichnis','Vorherige Seite','Nächste Seite','Seite','HOME SECURITY Buch','Anmelden','Überwachung','Downloads'],
   fr:['Ouvrir le livre','Retour à la couverture','Sommaire','Page précédente','Page suivante','Page','Livre HOME SECURITY','Connexion','Surveillance','Télécharger'],
@@ -49,7 +49,7 @@ if(home&&main&&coverSection&&chapters.length){
  shortcuts.append(...links);
  const shell=make('div','hsHomeBookShell');shell.hidden=true;
  const bar=make('div','hsHomeBookBar');
- const back=button('hsHomeBookArrow','‹'),forward=button('hsHomeBookArrow','›'),closed=button('hsHomeBookClose','Do okładki');
+ const back=button('hsHomeBookArrow','‹'),forward=button('hsHomeBookArrow','›'),closed=button('hsHomeBookClose','Od początku');
  const count=make('span','hsHomeBookCount');count.setAttribute('role','status');
  bar.append(back,count,forward,closed);
  const spread=make('div','hsHomeSpread');
@@ -58,6 +58,13 @@ if(home&&main&&coverSection&&chapters.length){
  const right=make('div','hsHomeBookRight'),tocButtons=[];
  let index=-1,lastLeaf=null,startX=null;
  chapters.forEach((section,i)=>{
+  if(december){
+   const image=make('img','hsHomeWinterChapterArt');image.alt='';image.draggable=false;image.loading='lazy';image.decoding='async';image.width=360;image.height=360;
+   const picture=section.id==='hs-konto'||section.id==='hs-wejscie'?'key':section.querySelector('.hsHomeFaq')||section.classList.contains('hsHomeFaq')?'help':i===3?'archive':'home';
+   image.src=new URL('assets/december-'+picture+'.webp',import.meta.url).href;
+   section.querySelector('h2')?.after(image);
+  }
+
   if(!section.id)section.id='ksiazka-rozdzial-'+(i+1);
   section.hidden=true;right.append(section);
   const c=button('hsHomeBookChapter','');tocButtons.push(c);c.addEventListener('click',()=>show(i,true,true));toc.append(c);

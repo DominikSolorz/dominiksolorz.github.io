@@ -7,6 +7,22 @@ if(main&&article&&hero){
  const button=(cls,label)=>{const b=make('button',cls,label);b.type='button';return b;};
  const pages=[];let page=null;
  const how=main.dataset.hsLegalBook==='jak-dziala';
+ const december=new Date().getMonth()===11;
+ if(december)main.dataset.hsSeason='december';
+ const winterURL=who=>new URL('assets/december-'+who+'.webp',import.meta.url).href;
+ const winterPicture=(heading,i)=>{
+  const id=heading?.id??'';
+  if(/pomoc|reklamac|kontakt|skarg|zakonczen|wniosk/.test(id))return 'help';
+  if(/nagra|zapis|archiw|kopi|retenc/.test(id))return 'archive';
+  if(/rodo|prywat|praw|dostep|dany|konto|pin/.test(id))return 'key';
+  return ['home','key','archive','help'][i%4];
+ };
+ const winterFigure=key=>{
+  const figure=make('figure','hsLegalWinterArt');figure.setAttribute('aria-hidden','true');figure.dataset.hsWinterArt=key;
+  const img=make('img',null);img.alt='';img.draggable=false;img.src=winterURL(key);img.width=360;img.height=360;img.loading='lazy';img.decoding='async';figure.append(img);
+  return figure;
+ };
+
  const start=heading=>{
   const sec=make('section','hsBookPage');sec.dataset.hsBookPage='';sec.tabIndex=-1;
   if(heading){if(!heading.id)heading.id='hs-chapter-'+(pages.length+1);sec.setAttribute('aria-labelledby',heading.id);}
@@ -26,6 +42,13 @@ if(main&&article&&hero){
   page.append(n);
  }
  if(!pages.length)start().append(...gap);
+ if(december&&!how){
+  pages.forEach(({sec,heading},i)=>{
+   const fig=winterFigure(winterPicture(heading,i));
+   if(heading)heading.after(fig);else sec.prepend(fig);
+  });
+ }
+
  const coverAct=make('div','hsBookCoverActions');
  const open=button('hsBookOpen','Start');open.hidden=true;
  const skip=button('hsBookMode hsBookSkip','Pomiń animację');skip.hidden=true;
@@ -55,6 +78,12 @@ if(main&&article&&hero){
  }
  const notice=make('p','hsBookIndependent','Dokumentacja HOME SECURITY. Nie jest publikacją instytucji Unii Europejskiej.');
  hero.append(mark,coverAct);if(!how)hero.append(notice);
+ if(december){
+  const front=make('img','hsLegalWinterCoverArt');front.alt='';front.decoding='async';front.width=704;front.height=880;
+  front.src=new URL('assets/december-book-cover.webp',import.meta.url).href;
+  hero.insertBefore(front,coverAct);
+ }
+
  const shell=make('div','hsBookShell');
  let toc=main.querySelector(':scope > .legalToc');
  if(!toc&&pages.some(x=>x.heading)){
@@ -94,7 +123,8 @@ if(main&&article&&hero){
  const guideStop=button('hsBookMode hsBookGuideStop','Zatrzymaj');
  guideStop.hidden=true;strip.append(prev,indexLabel,next,skipTurn,guideHere,guideStop);
  const tools=make('div','hsBookTools');
- const cover=button('hsBookMode','Wróć do okładki');
+ const cover=button('hsBookMode','Od początku');
+ const coverWords={pl:'Od początku',en:'From the beginning',de:'Von vorne beginnen',fr:'Reprendre au début',es:'Desde el principio',uk:'З початку'};
  const motion=button('hsBookMode hsBookMotion','Animacja kartek');
  const tocToggle=button('hsBookMode hsBookTocToggle','Spis rozdziałów');
  tocToggle.setAttribute('aria-expanded','false');
@@ -188,6 +218,7 @@ if(main&&article&&hero){
  const setText=(n,t)=>{if(n.textContent!==t)n.textContent=t;};
  function render(){
   main.dataset.hsBookMode=mode;shell.hidden=mode==='cover';
+  setText(cover,coverWords[(document.documentElement.lang||'pl').split('-')[0]]||coverWords.pl);
   paintDustControls();
   coverAct.hidden=mode!=='cover';foot.hidden=strip.hidden=mode!=='pages';
   if(imprint)imprint.hidden=mode!=='pages'||index!==0;
@@ -213,15 +244,20 @@ if(main&&article&&hero){
   if(isCover){
    face.classList.add('hsPhysicalCover');
    face.append(make('p','hsPhysicalKicker','HOME SECURITY'),make('h2',null,hero.querySelector('h1')?.textContent||'Dokumentacja'));
+   if(december){
+    const art=hero.querySelector('.hsLegalWinterCoverArt')?.cloneNode();
+    if(art){art.className='hsLegalWinterLeafCover';face.prepend(art);}
+   }
    const stamp=make('div','hsPhysicalStars','✦ ✦ ✦');face.append(stamp,make('p',null,'Podręcznik i dokumenty'));
   }else{
    face.append(make('p','hsPhysicalKicker','HOME SECURITY / DOKUMENTACJA'));
    face.append(make('h2',null,info.heading||'Informacje wstępne'));
+   if(december&&info.winter)face.append(winterFigure(info.winter));
    for(const p of info.paras)face.append(make('p',null,p));
   }
  }
  function physicalContent(i) {
-  return {heading:pages[i].heading?.textContent?.trim()||'',paras:[...pages[i].sec.querySelectorAll('p,li')].slice(0,4)
+  return {heading:pages[i].heading?.textContent?.trim()||'',winter:pages[i].sec.querySelector('[data-hs-winter-art]')?.dataset.hsWinterArt,paras:[...pages[i].sec.querySelectorAll('p,li')].slice(0,4)
         .map(n=>n.textContent.trim()).filter(Boolean)};
  }
  function flip(direction,wasCover,oldPage,newPage){
@@ -580,8 +616,8 @@ if(main&&article&&hero){
   const headingText=editorial||how?pages[i].heading?.textContent?.trim()||'':'';
   guideHeading.hidden=!headingText;setText(guideHeading,headingText);
   if(guide!==g)return;
-  if(how){
-   const image=pages[i].sec.querySelector('[data-hs-book-art]')?.cloneNode(true);
+  if(how||december){
+   const image=pages[i].sec.querySelector(how?'[data-hs-book-art]':'[data-hs-winter-art]')?.cloneNode(true);
    if(image){image.removeAttribute('id');guideArt.append(image);guideArt.hidden=false;}
   }
   const lines=Array.isArray(editorial)&&editorial.length?editorial:formal;
