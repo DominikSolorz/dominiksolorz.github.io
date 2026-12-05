@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});try{const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:"reduce"});const errors=[];page.on('pageerror',e=>errors.push(e.message));const panel=fs.readFileSync('kamera/panel.html','utf8');const styles=panel.match(/<template id="panelStyles">([\s\S]*?)<\/template>/)[1];let body=panel.match(/<body[^>]*>([\s\S]*)<\/body>/)[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='desktop.invalid')return route.abort();const name=u.pathname.slice(1);if(name){const file=path.resolve('kamera',name);return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''});}return route.fulfill({contentType:'text/html',body:`<!doctype html><html class="desktopMode" lang="pl" data-client-runtime="windows"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<script>const routeParams=new URLSearchParams(location.search);</script><body class="desktopMode">${body}<script type="module">document.querySelectorAll('body > :not(main):not(header):not(script)').forEach(n=>n.hidden=true);document.getElementById('app').hidden=false;window.chrome=window.chrome||{};window.nativeMessages=[];const nativeListeners=[];window.chrome.webview={postMessage:m=>window.nativeMessages.push(m),addEventListener:(type,fn)=>nativeListeners.push(fn),removeEventListener:()=>{}};window.replyUpdate=data=>nativeListeners.forEach(fn=>fn({data}));await import('/desktop.js');const {mountDvr}=await import('/dvr-ui.js');window.fixtureDvr=mountDvr({client:{connected:false},drive:null,root:document.getElementById('dvrCard'),listRoot:document.getElementById('dvrListCard'),stage:document.getElementById('stage'),toast:()=>{}});window.primaryBefore=document.getElementById('video');const canvas=document.createElement('canvas');canvas.width=320;canvas.height=180;canvas.getContext('2d').fillRect(0,0,320,180);window.fixtureTrack=canvas.captureStream(1).getVideoTracks()[0];window.primaryBefore.srcObject=new MediaStream([window.fixtureTrack]);document.querySelector('[data-desktop-view="controls"]').click();</script></body></html>`});});await page.goto('https://desktop.invalid/');await page.waitForFunction(()=>window.fixtureDvr && window.primaryBefore && document.querySelector('[data-desktop-view="controls"]'));
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});try{const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:"reduce"});const errors=[];page.on('pageerror',e=>errors.push(e.message));const panel=fs.readFileSync('kamera/panel.html','utf8');const styles=panel.match(/<template id="panelStyles">([\s\S]*?)<\/template>/)[1];let body=panel.match(/<body[^>]*>([\s\S]*)<\/body>/)[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='desktop.invalid')return route.abort();const name=u.pathname.slice(1);if(name){const file=path.resolve('kamera',name);return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''});}return route.fulfill({contentType:'text/html',body:`<!doctype html><html class="desktopMode" lang="pl" data-client-runtime="windows"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<script>const routeParams=new URLSearchParams(location.search);</script><body class="desktopMode">${body}<script type="module">document.querySelectorAll('body > :not(main):not(header):not(script)').forEach(n=>n.hidden=true);document.getElementById('app').hidden=routeParams.has('startup');window.chrome=window.chrome||{};window.nativeMessages=[];const nativeListeners=[];window.chrome.webview={postMessage:m=>window.nativeMessages.push(m),addEventListener:(type,fn)=>nativeListeners.push(fn),removeEventListener:()=>{}};window.replyUpdate=data=>nativeListeners.forEach(fn=>fn({data}));await import('/desktop.js');const {mountDvr}=await import('/dvr-ui.js');window.fixtureDvr=mountDvr({client:{connected:false},drive:null,root:document.getElementById('dvrCard'),listRoot:document.getElementById('dvrListCard'),stage:document.getElementById('stage'),toast:()=>{}});window.primaryBefore=document.getElementById('video');const canvas=document.createElement('canvas');canvas.width=320;canvas.height=180;canvas.getContext('2d').fillRect(0,0,320,180);window.fixtureTrack=canvas.captureStream(1).getVideoTracks()[0];window.primaryBefore.srcObject=new MediaStream([window.fixtureTrack]);document.querySelector('[data-desktop-view="controls"]').click();</script></body></html>`});});await page.goto('https://desktop.invalid/');await page.waitForFunction(()=>window.fixtureDvr && window.primaryBefore && document.querySelector('[data-desktop-view="controls"]'));
 
 const assert=require('node:assert/strict');
 assert.equal(await page.locator('.desktopSidebarFoot').count(),0);
@@ -252,6 +252,51 @@ await page.locator('[data-settings-group="picture"]').evaluate(button=>button.cl
 assert.equal(await page.locator('#desktopSettingsControls').evaluate(el=>el.getAnimations().length),0);
 assert.equal(await page.locator('.desktopSettingsStep').innerText(),'01 / 08');
 assert.equal(await sameStream(),true);
+// Fresh native startup: the host may show real progress, never start an update from the DOM.
+await page.goto('https://desktop.invalid/?startup=1');
+await page.waitForFunction(()=>window.fixtureDvr && window.primaryBefore);
+assert.equal(await page.locator('#app').isVisible(),false);
+await send({status:'available',version:'1.4.76',hasUpdate:true,startupPresentation:true});
+assert.equal(await overlay.isVisible(),false);
+await page.locator('#desktopUpdateAction').evaluate(button=>button.click());
+assert.equal(await page.evaluate(()=>window.nativeMessages.some(message=>message.type==='desktop.update.request')),false);
+await send({status:'downloading',version:'1.4.76',startupPresentation:true,percent:42});
+await overlay.waitFor({state:'visible'});
+assert.equal(await overlay.locator('strong').innerText(),'Aktualizujemy do wersji 1.4.76');
+await send({status:'error',version:'1.4.76',startupPresentation:true,message:'Błąd połączenia'});
+await overlay.getByRole('button',{name:'Zamknij'}).click();
+await page.evaluate(async ()=>{
+  const {beginDesktopAccessClock}=await import('/desktop-update-overlay.mjs?v=5');
+  window.startAccessClock=beginDesktopAccessClock;
+  window.accessClock=beginDesktopAccessClock('pin');
+});
+const access=page.locator('.desktopAccessClock');
+await access.waitFor({state:'visible'});
+assert.equal(await access.locator('strong').innerText(),'Logowanie');
+assert.equal(await access.locator('progress').getAttribute('value'),null);
+await page.evaluate(()=>window.accessClock.panel());
+assert.match(await access.locator('p').innerText(),/Otwieramy panel/);
+await page.evaluate(()=>{
+  document.body.classList.remove('accessPending');
+  document.getElementById('app').hidden=false;
+});
+await access.waitFor({state:'detached'});
+await page.evaluate(()=>{
+  document.getElementById('app').hidden=true;
+  document.body.classList.add('accessPending');
+});
+await send({status:'downloading',version:'1.4.76',startupPresentation:true,percent:42});
+assert.equal(await overlay.isVisible(),false,'a stale startup state must not reopen an update after re-lock');
+await page.evaluate(()=>window.accessClock=window.startAccessClock('profile'));
+assert.equal(await access.locator('strong').innerText(),'Dziękujemy za rejestrację');
+assert.match(await access.locator('p').innerText(),/aktualizujemy profil/);
+await page.evaluate(()=>window.accessClock.finish());
+await access.waitFor({state:'detached'});
+await page.evaluate(()=>{
+  document.documentElement.dataset.clientRuntime='web';
+  window.startAccessClock('profile');
+});
+assert.equal(await access.count(),0);
 assert.deepEqual(errors,[]);
 console.log('PASS desktop sidebar removed; current/checking/offline/equal/older hidden; real offer, download, prepared install and cancellation verified');
 }finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

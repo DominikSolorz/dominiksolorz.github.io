@@ -1,3 +1,4 @@
+import { beginDesktopAccessClock } from "./desktop-update-overlay.mjs?v=5";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
 import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization } from './desktop-oauth.mjs?v=3';
@@ -315,7 +316,7 @@ async function continueWithSession(signedInUser = null) {
   const missingProfile = !profile || !profile.first_name || !profile.last_name || !profile.address_line || !profile.postal_code;
   const missingConsent = !profile?.privacy_accepted_at || !profile?.terms_accepted_at;
   if (missingProfile || missingConsent) {
-    const form = $("profileForm"); const meta = user.user_metadata || {};
+    const form = $("profileForm"); if (form.dataset) form.dataset.profileSetup = String(missingProfile); const meta = user.user_metadata || {};
     form.first_name.value = profile?.first_name || meta.first_name || ""; form.last_name.value = profile?.last_name || meta.last_name || "";
     form.address_line.value = profile?.address_line || meta.address_line || ""; form.postal_code.value = profile?.postal_code || meta.postal_code || ""; form.phone.value = profile?.phone || meta.phone || "";
     section("profile");
@@ -381,13 +382,19 @@ $("registerForm")?.addEventListener("submit", async event => {
   if (form.password.value.length < 10) return message("Hasło powinno mieć co najmniej 10 znaków.", true);
   if (form.password.value !== form.password_repeat.value) return message("Hasła nie są identyczne.", true);
   if (!form.terms.checked) return message("Zaakceptuj Regulamin i Politykę prywatności.", true);
+  const submit = form.querySelector('[type="submit"]');
+  if (submit?.disabled) return;
+  if (submit) submit.disabled = true;
   message("Tworzę konto i wysyłam link potwierdzający…");
+  const clock = beginDesktopAccessClock("signup");
   try {
     const { error } = await accountClient.auth.signUp({ email, password: form.password.value, options: { emailRedirectTo: callbackUrl(), data: { first_name: first, last_name: last, address_line: address, postal_code: code, phone } } });
     if (error) return message(explainAuthError(error), true);
     pendingConfirmationEmail = email;
     section("confirm");
+    message("Dziękujemy za rejestrację. Potwierdź konto z wiadomości e-mail.");
   } catch (error) { message(explainAuthError(error), true); }
+  finally { clock.finish(); if (submit) submit.disabled = false; }
 });
 $("resendConfirmation")?.addEventListener("click", async () => {
   if (!pendingConfirmationEmail) return message("Wpisz adres e-mail w formularzu rejestracji, aby wysłać link ponownie.", true);
@@ -403,14 +410,31 @@ $("verificationCodeForm")?.addEventListener("submit", async event => {
   const token = clean($("verificationCode")?.value);
   if (!/^\d{6,8}$/.test(token)) return message("Wpisz pełny kod z wiadomości e-mail (6–8 cyfr).", true);
   if (!pendingConfirmationEmail) return message("Wróć do rejestracji i wpisz adres e-mail, aby potwierdzić kod.", true);
+  const submit = event.currentTarget.querySelector('[type="submit"]');
+  if (submit?.disabled) return;
+  if (submit) submit.disabled = true;
   message("Potwierdzam kod…");
+  const clock = beginDesktopAccessClock("confirm");
   try {
     const { error } = await accountClient.auth.verifyOtp({ email: pendingConfirmationEmail, token, type: "signup" });
     if (error) return message(explainAuthError(error), true);
+    clock.profile();
     await continueWithSession();
   } catch (error) { message(explainAuthError(error), true); }
+  finally { clock.finish(); if (submit) submit.disabled = false; }
 });
-$("profileForm")?.addEventListener("submit", async event => { event.preventDefault(); if (!event.currentTarget.terms.checked) return message("Zaakceptuj Regulamin i Politykę prywatności.", true); try { await saveProfile(event.currentTarget); await continueWithSession(); } catch (error) { message(error.message, true); } });
+$("profileForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.terms.checked) return message("Zaakceptuj Regulamin i Politykę prywatności.", true);
+  const submit = form.querySelector('[type="submit"]');
+  if (submit?.disabled) return;
+  if (submit) submit.disabled = true;
+  const clock = beginDesktopAccessClock(form.dataset.profileSetup === "true" ? "profile" : "profileUpdate");
+  try { await saveProfile(form); await continueWithSession(); }
+  catch (error) { message(error.message, true); }
+  finally { clock.finish(); if (submit) submit.disabled = false; }
+});
 document.querySelectorAll("[data-device]").forEach(button => button.addEventListener("click", () => {
   document.querySelectorAll("[data-device]").forEach(item => { const active = item === button; item.classList.toggle("selected", active); item.setAttribute("aria-pressed", String(active)); });
   $("deviceValue").value = button.dataset.device;

@@ -1,5 +1,6 @@
 // Ekran blokady z klawiaturą PIN (telefon) i wpisywaniem z klawiatury (komputer).
-import { unlock } from "./access.js?v=22";
+import { beginDesktopAccessClock } from "./desktop-update-overlay.mjs?v=5";
+import { unlock } from "./access.js?v=23";
 
 export function requireAccess({bindRemote} = {}) {
   const root = document.getElementById("lock");
@@ -36,11 +37,13 @@ export function requireAccess({bindRemote} = {}) {
       // Dostęp właściciela jest celowo tylko dla bieżącej sesji aplikacji.
       // Zamknięcie programu/okna usuwa sesję i przy kolejnym uruchomieniu
       // zawsze wymaga wpisania PIN-u.
+      const clock = beginDesktopAccessClock("pin");
       let key;
       try { key = await unlock(pin, false); }
-      catch { busy = false; pin = ''; render(); msg.textContent = 'Nie udało się sprawdzić PIN-u. Sprawdź połączenie i wersję aplikacji, a następnie spróbuj ponownie.'; msg.className = 'pinMsg bad'; return; }
+      catch { clock.finish(); busy = false; pin = ''; render(); msg.textContent = 'Nie udało się sprawdzić PIN-u. Sprawdź połączenie i wersję aplikacji, a następnie spróbuj ponownie.'; msg.className = 'pinMsg bad'; return; }
       busy = false;
-      if (key) { complete(key); return; }
+      if (key) { clock.panel(); complete(key); return; }
+      clock.finish();
       pin = ""; render(); msg.textContent = "Zły PIN. Spróbuj ponownie."; msg.className = "pinMsg bad";
       root.querySelector(".pinCard").classList.remove("shake"); void root.offsetWidth; root.querySelector(".pinCard").classList.add("shake");
     }
@@ -52,6 +55,7 @@ export function requireAccess({bindRemote} = {}) {
       msg.textContent = ""; render();
     }
     function onKey(e) {
+      if (e.target?.closest?.(".desktopUpdateOverlay")) return;
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === "Backspace") press("del");
       else if (e.key === "Enter") press("ok");

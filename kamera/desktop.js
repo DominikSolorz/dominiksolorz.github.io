@@ -1,4 +1,4 @@
-import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=4";
+import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=5";
 import {desktopUpdatePresentation} from "./desktop-update-presentation.mjs?v=1";
 import {iconMarkup} from "./ui-icons.mjs?v=1";
 // HOME SECURITY Desktop: nakładka robocza dla dużego ekranu.
@@ -238,22 +238,29 @@ if (desktopRequested) {
     else action.title=label;
     $("desktopUpdateStatus").textContent = state.message || "";
     if (updateOverlay) {
-      if (updatePanelVisible) updateOverlay.receive(state);
+      // Before the first PIN, only an operation confirmed in the native bar can
+      // report active progress. The DOM never gains permission to start it.
+      startupUpdatePresentation = state.startupPresentation === true && !updatePanelEverVisible;
+      if (updatePanelVisible || startupUpdatePresentation) updateOverlay.receive(state);
+      else hideUpdateFeedback();
     } else {
       const progress = $("desktopUpdateProgress"); progress.hidden = !presentation.progress;
       if (Number.isFinite(state.percent)) progress.value = Math.max(0, Math.min(100, state.percent));
       else progress.removeAttribute("value");
     }
   });
-  // The updater is available only after account login and PIN unlock. Keep
-  // background version checks independent from this presentation boundary.
+  // Sidebar requests still require account login and PIN. An update already
+  // authorized in the native startup bar has a display-only exception.
   function hideUpdateFeedback() { updateOverlay?.hide(); }
   let updatePanelVisible = false;
+  let updatePanelEverVisible = false, startupUpdatePresentation = false;
   const syncUpdateAccess = () => {
     const app = $("app");
     updatePanelVisible = Boolean(app && !app.hidden && !document.body.classList.contains("accessPending"));
+    updatePanelEverVisible ||= updatePanelVisible;
+    if (updatePanelEverVisible) startupUpdatePresentation = false;
     const quickSearch = $("desktopQuickSearch");
-    if (!updatePanelVisible) hideUpdateFeedback();
+    if (!updatePanelVisible && !startupUpdatePresentation) hideUpdateFeedback();
     if (!updatePanelVisible && quickSearch?.matches(":popover-open")) quickSearch.hidePopover();
     window.chrome?.webview?.postMessage({ type: "desktop.update.visibility", visible: updatePanelVisible });
   };
