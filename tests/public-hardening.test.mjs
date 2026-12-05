@@ -41,6 +41,8 @@ test('deployment CSS is inline and strict CSP hashes match the exact deployed sc
    assert.ok(!/<style\b/.test(html.slice(html.indexOf('<body'))),'all inline styles must be in the head: '+name);
    const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
    assert.ok(policy.includes("'strict-dynamic'"));assert.ok(policy.includes("require-trusted-types-for 'script'"));
+   if(/<main\b[^>]*\bdata-hs-legal-book=/.test(html))assert.ok(policy.includes("media-src 'self' blob:"),name);
+   else assert.ok(!policy.includes("media-src"),name);
    assert.ok(!policy.includes("script-src 'unsafe-inline'"));assert.ok(!policy.includes("'unsafe-eval'"));
    assert.ok(!policy.includes('frame-ancestors'),'never claim unsupported meta framing protection');
    for(const [,attrs,body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)){

@@ -57,6 +57,7 @@ export async function hardenPublicPages(root){
   }
   const policy=["default-src 'none'","script-src "+[...hashes].join(' ')+" 'strict-dynamic' 'self'",
    "style-src 'self' 'unsafe-inline'","img-src 'self' data:","font-src 'self'",
+   ...(/<main\b[^>]*\bdata-hs-legal-book=/.test(html)?["media-src 'self' blob:"]:[]),
    "connect-src 'self' https://ksacbcrzuwdahnmggfxg.supabase.co","manifest-src 'self'",
    "object-src 'none'","base-uri 'none'","form-action 'self' https://ksacbcrzuwdahnmggfxg.supabase.co",
    "require-trusted-types-for 'script'","trusted-types hs-support-static","upgrade-insecure-requests"].join('; ');

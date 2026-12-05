@@ -39,7 +39,7 @@ const get=async(path,{method='GET'}={})=>{
 const checks=[
   ['o-systemie.html',['id="publicHome"','Wydanie rozwojowe','href="jak-dziala.html"']],
   ['przygotowanie.html',['id="przygotowanie"','data-mkt-setup','marketing-start.mjs?v=2']],
-  ['jak-dziala.html',['data-hs-legal-book="jak-dziala"','data-hs-book-art','id="w-praktyce"']],
+  ['jak-dziala.html',['data-hs-legal-book="jak-dziala"','data-hs-book-art','id="w-praktyce"',"media-src 'self' blob:"]],
   ['wymagania.html',['id="specyfikacja"']],
   ['stan-projektu.html',['id="stan-projektu"']],
   ['pytania.html',['id="faq"']],
