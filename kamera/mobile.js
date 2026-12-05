@@ -2,6 +2,7 @@
 // Przełącza tylko widoki istniejącej strony — transmisja i nagrywanie działają dalej.
 // index.html wybiera tryb urządzenia przed narysowaniem strony. To obejmuje
 // aplikację instalowaną oraz zwykły Chrome na telefonie/tablecie.
+import { createMobileLanguage, languages as phoneLanguages } from "./mobile-ui-language.mjs?v=1";
 import { createRouter } from "./core/router.mjs";
 import { mountMobileCameraFrame } from './mobile-camera-frame.mjs?v=1';
 import { mountMobileCameraInfo } from './mobile-camera-status.mjs?v=1';
@@ -15,6 +16,7 @@ import { mountLiveRewind } from "./live-rewind-ui.mjs?v=4";
 // „Łączenie…” mówi więcej: z czym się łączymy (pomysł z rundy Replit).
 const clarifyConnectionText=()=>{const node=document.getElementById("placeholder");if(!node)return;const fix=()=>{if(node.textContent.trim()==="Łączenie…")node.textContent="Łączenie z komputerem z kamerą…";};const watch=new MutationObserver(fix);watch.observe(node,{childList:true,characterData:true,subtree:true});fix();window.addEventListener("pagehide",()=>watch.disconnect(),{once:true});};
 const isMobileOwnerApp = document.documentElement.classList.contains("mobileOwnerMode");
+const isNativeShell = /HomeSecurityNative/i.test(navigator.userAgent);
 
 if (isMobileOwnerApp) {
   const byId = id => document.getElementById(id);
@@ -486,13 +488,77 @@ if (isMobileOwnerApp) {
     if(node)previewObserver.observe(node,{attributes:true,childList:true,subtree:true,characterData:true});
   }
   mountLiveOverlay(byId("stage"), { video: byId("video"), phone: true });
-  const isNativeShell = /HomeSecurityNative/i.test(navigator.userAgent);
   const tabBar = document.createElement("nav");
   tabBar.className = "hsTabBar"; tabBar.setAttribute("aria-label", "Główne sekcje");
   const gridIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
   tabBar.innerHTML = [["home","Monitoring",ICONS.home],["recordings","Nagrania",ICONS.play],["menu","Więcej",gridIcon]]
     .map(([v,l,i]) => `<button type="button" data-hs-tab="${v}">${i}<span>${l}</span></button>`).join("");
   if (!isNativeShell) { app?.append(tabBar); document.body.classList.add("hsHasTabBar"); }
+  const phoneLanguage=createMobileLanguage({location,history,storage:()=>window.localStorage,native:isNativeShell});
+  const phoneLanguageLabel=document.createElement('label');
+  phoneLanguageLabel.className='deviceLayoutCard';
+  phoneLanguageLabel.style.display='grid';
+  phoneLanguageLabel.style.gap='.4rem';
+  const phoneLanguageName=document.createElement('strong');
+  const phoneLanguageSelect=document.createElement('select');
+  phoneLanguageSelect.id='hsMobileLanguage';
+  phoneLanguageSelect.style.minHeight='44px';
+  phoneLanguageSelect.style.fontSize='16px';
+  const languageScope=document.createElement('small');
+  for(const [code,name] of Object.entries(phoneLanguages)){
+    const option=document.createElement('option');
+    option.value=code;option.lang=code;option.textContent=name;phoneLanguageSelect.append(option);
+  }
+  phoneLanguageLabel.append(phoneLanguageName,phoneLanguageSelect,languageScope);
+  if(!isNativeShell)settingsHome.querySelector('.settingsTitle')?.after(phoneLanguageLabel);
+  // Only painted, author-supplied controls. Private names, logs, status messages
+  // and recordings are neither enumerated nor translated.
+  const textControls=[
+    ['#mobileSideMenuTitle','menu'],['#mobileBackHome span','back'],
+    ['#mobileSettingsHome .settingsTitle h2','settings'],['#mobileSettingsHome .settingsTitle p','settingsIntro'],
+    ['#mobileSettingsHome [data-setting-section="controls"] strong','sources'],
+    ['#mobileSettingsHome [data-setting-section="image"] strong','media'],
+    ['#mobileSettingsHome [data-setting-section="recording"] strong','recording'],
+    ['#mobileSettingsHome [data-settings-events] strong','notifications'],
+    ['#mobileSettingsHome [data-settings-remote] strong','remote'],
+    ['#mobileSettingsHome [data-settings-account] strong','account'],
+    ['#mobileSettingsHome a[href$="/dokumenty.html"] strong','legal'],
+    ['.hsTabBar [data-hs-tab="home"] span','home'],
+    ['.hsTabBar [data-hs-tab="recordings"] span','recordings'],
+    ['.hsTabBar [data-hs-tab="menu"] span','more']
+  ];
+  const ariaControls=[
+    ['#mobileMenuBtn','openMenu'],['.mobileDrawerClose','closeMenu'],
+    ['#mobileBackHome','back'],['#hsPhoneBell','alerts'],['#hsPhoneAvatar','profile'],['.hsTabBar','categories']
+  ];
+  function paintMobileTitle(view){
+    const title=byId('mobilePageTitle');
+    if(title){title.textContent=phoneLanguage.label(view)||phoneLanguage.label('panel');title.lang=phoneLanguage.language;}
+  }
+  function paintMobileLanguage(){
+    document.documentElement.dataset.hsMobileLanguage=phoneLanguage.language;
+    phoneLanguageLabel.lang=phoneLanguage.language;
+    phoneLanguageName.textContent=phoneLanguage.label('language');
+    languageScope.textContent=phoneLanguage.label('scope');
+    phoneLanguageSelect.value=phoneLanguage.language;
+    for(const [selector,key] of textControls)document.querySelectorAll(selector).forEach(node=>{
+      node.textContent=phoneLanguage.label(key);node.lang=phoneLanguage.language;
+    });
+    for(const [selector,key] of ariaControls)document.querySelectorAll(selector).forEach(node=>{
+      node.setAttribute('aria-label',phoneLanguage.label(key));node.lang=phoneLanguage.language;
+    });
+    const functions={home:'home',camera:'camera',recordings:'recordings',alerts:'alerts',cloud:'cloud',appearance:'appearance',updates:'updates',playback:'playback'};
+    for(const node of document.querySelectorAll('.mobileFunctionLinks button')){
+      const key=node.hasAttribute('data-open-mobile-profile')?'profile':node.hasAttribute('data-open-mobile-map')?'map':functions[node.dataset.openMobileView];
+      const direct=[...node.childNodes].find(n=>n.nodeType===3&&n.data.trim());
+      if(key&&direct){direct.data=phoneLanguage.label(key)+' ';node.lang=phoneLanguage.language;}
+    }
+    paintMobileTitle(document.body.dataset.mobileView||'home');
+  }
+  phoneLanguageSelect.addEventListener('change',()=>{if(phoneLanguage.select(phoneLanguageSelect.value))paintMobileLanguage();});
+  if(!isNativeShell)window.addEventListener('storage',e=>{if(e.key==='hs-public-language'&&phoneLanguage.select(e.newValue))paintMobileLanguage();});
+  paintMobileLanguage();
+
   const sizeHomeTile=()=>{
     if (document.body.dataset.mobileView!=="home" || app.hidden) return;
     const viewport=window.visualViewport;
@@ -571,7 +637,7 @@ if (isMobileOwnerApp) {
 
   const viewHistory = [];
   function renderView(view) {
-    byId("mobilePageTitle").textContent = ({ home: "Monitoring", camera: "Kamery", alerts: "Zdarzenia", recordings: "Nagrania", settings: "Ustawienia", cloud:"Chmura",menu:"Menu",appearance:"Wygląd",updates:"Aktualizacje",playback:"Mini-okno" })[view] || "Panel";
+    paintMobileTitle(view);
     const visible = new Set(views[view] || views.home);
     document.body.dataset.mobileView = view;
     document.querySelectorAll(".hsTabBar [data-hs-tab]").forEach(b => b.classList.toggle("active", b.dataset.hsTab === view));
