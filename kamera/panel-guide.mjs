@@ -1,4 +1,4 @@
-import {autoBookPage,connectBookPreference} from './panel-book-preferences.mjs?v=1';
+import {autoBookPage,connectBookPreference} from './panel-book-preferences.mjs?v=2';
 // Display-only onboarding. Account/PIN gates and existing navigation own their actions.
 export const phaseFor = ({app,auth,pin,accessPending,viewer,closed}) =>
  auth ? 'auth' : pin ? 'pin' : app && !accessPending ? (viewer ? 'viewer' : 'panel') : closed ? 'closed' : 'waiting';

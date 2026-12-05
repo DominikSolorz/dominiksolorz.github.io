@@ -2,15 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import { getMappedNeonUser, isNeonAccountRoute } from '../kamera/neon-web-account.mjs';
+import { getMappedNeonUser, isNeonAccountRoute, withinNeonDeadline } from '../kamera/neon-web-account.mjs';
 const source = await readFile(new URL('../kamera/auth.js', import.meta.url), 'utf8');
-const functionSource = source.slice(source.indexOf('export async function currentAccountUser()'), source.indexOf('export async function accessRoleForCurrentUser()')).replace('export ', '');
-function readUser({ user = null, error = null, neon = false, profileId = null } = {}) {
+const functionSource = source.slice(source.indexOf('const accountRead ='), source.indexOf('export async function accessRoleForCurrentUser()')).replace('export ', '');
+function readUser({ user = null, error = null, neon = false, profileId = null, stalled = false } = {}) {
   const context = {
     usesNeonAccounts: neon,
     getMappedNeonUser,
+    withinNeonDeadline: read => withinNeonDeadline(read, 25),
     accountClient: {
-      auth: { getUser: async () => ({ data: { user }, error }) },
+      auth: { getUser: async () => stalled ? new Promise(()=>{}) : ({ data: { user }, error }) },
       rpc: async () => ({ data: profileId }),
     },
   };
@@ -47,4 +48,8 @@ test('Neon is the owner login default and never activates for camera receiver li
   assert.equal(isNeonAccountRoute('?auth=login'), true);
   assert.equal(isNeonAccountRoute('?auth=login&konto=supabase'), false);
   assert.equal(isNeonAccountRoute('?konto=neon&odbiorca=cam-00000000000000000000000000000000'), false);
+});
+
+test('a stalled Neon session read is an explicit outage, not an anonymous or verified user',async()=>{
+ await assert.rejects(readUser({neon:true,stalled:true}),error=>error.code==='HS_NEON_UNAVAILABLE');
 });

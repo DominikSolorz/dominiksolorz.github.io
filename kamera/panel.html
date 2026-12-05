@@ -906,11 +906,30 @@ html:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #auth
 </dialog>
 
 <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
-<div id="bootError" class="card bootError" hidden></div>
+<div id="bootError" class="card bootError" role="alert" hidden></div>
 <script>
 // Zamiast pustego ekranu: pokaż błąd uruchomienia i przycisk odświeżenia.
 (function(){
-  function show(msg){var b=document.getElementById("bootError");if(!b)return;b.hidden=false;b.innerHTML='<b>Strona nie uruchomiła się poprawnie.</b><br><span class="muted small"></span><div class="row"><button class="btn primary" onclick="location.reload()">Odśwież</button></div>';b.querySelector("span").textContent=msg||"";}
+  function show(msg){var b=document.getElementById("bootError");if(!b||b.dataset.kind==="neon-unavailable")return;b.hidden=false;b.innerHTML='<b>Strona nie uruchomiła się poprawnie.</b><br><span class="muted small"></span><div class="row"><button class="btn primary" onclick="location.reload()">Odśwież</button></div>';b.querySelector("span").textContent=msg||"";}
+  window.addEventListener("hs-neon-unavailable",function(){
+    const box=document.getElementById("bootError");
+    if(!box||window.__kameraReady)return;
+    const title=document.createElement("b"), detail=document.createElement("p"), row=document.createElement("div");
+    const retry=document.createElement("button"), documents=document.createElement("a");
+    title.textContent="Logowanie Neon chwilowo niedostępne";
+    detail.textContent="Nie udało się uruchomić usługi logowania. Panel pozostaje zamknięty. Możesz ponowić próbę lub otworzyć publiczne dokumenty.";
+    row.className="row";retry.type="button";retry.className="btn primary";retry.textContent="Spróbuj ponownie";
+    retry.addEventListener("click",()=>{
+      const next=new URL("./panel.html",location.href);
+      next.searchParams.set("auth","login");
+      next.searchParams.set("konto","neon");
+      next.searchParams.set("bootRetry",String(Date.now()));
+      location.replace(next.href);
+    });
+    documents.href="./spis-podstron.html";documents.className="btn";documents.textContent="Spis podstron";
+    row.append(retry,documents);box.replaceChildren(title,detail,row);
+    box.dataset.kind="neon-unavailable";box.hidden=false;
+  },{once:true});
   window.addEventListener("error",function(e){if(window.__panelRuntimeStarted&&!window.__kameraReady)show(e.message||"Błąd ładowania pliku");},true);
   window.addEventListener("unhandledrejection",function(e){if(window.__panelRuntimeStarted&&!window.__kameraReady)show(String(e.reason&&e.reason.message||e.reason));});
   // Na telefonie pierwsze pobranie biblioteki połączenia może trwać dłużej niż 10 s.
@@ -920,14 +939,14 @@ html:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #auth
 </script>
 <template id="panelRuntime">
 <script src="vendor/supabase.js?v=2.117.2"></script>
-<script type="module" src="auth.js?v=19"></script>
+<script type="module" src="auth.js?v=20"></script>
 <script type="module" src="auth-experience.mjs?v=3"></script>
-<script type="module" src="panel-guide.mjs?v=5"></script>
-<script type="module" src="app.js?v=306&pin=24&monitor=3&archive=1&control=2&locale=3&gallery=1"></script>
+<script type="module" src="panel-guide.mjs?v=6"></script>
+<script type="module" src="app.js?v=306&pin=24&monitor=3&archive=1&control=2&locale=3&gallery=1&account=1"></script>
 <script type="module" src="desktop.js?v=87"></script>
 <script type="module" src="mobile.js?v=75"></script>
 </template>
-<script type="module" src="panel-entry.mjs?v=5"></script>
+<script type="module" src="panel-entry.mjs?v=6"></script>
 </body>
 </html>
 

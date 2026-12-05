@@ -12,7 +12,7 @@ if (typeof document !== 'undefined' && !window.__hsDesktopOAuthReturning) {
   let started = false;
   const showFailure = () => {
     const box = document.getElementById('bootError');
-    if (!box) return;
+    if (!box || box.dataset?.kind === "neon-unavailable") return;
     box.hidden = false;
     box.textContent = 'Nie udało się pobrać panelu. Sprawdź połączenie i odśwież stronę.';
   };

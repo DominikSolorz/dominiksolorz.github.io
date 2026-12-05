@@ -12,7 +12,7 @@ export function autoBookPage({preference,shown,open}){
  if(preference.show_mode==='always')return preference.finished?0:preference.last_page;
  return preference.finished?null:preference.last_page;
 }
-export async function connectBookPreference(authProvider=()=>import('./auth.js?v=19')){
+export async function connectBookPreference(authProvider=()=>import('./auth.js?v=20')){
  const {usesNeonAccounts,accountClient,currentAccountUser}=await authProvider();
  if(!usesNeonAccounts)return null;
  const user=await currentAccountUser();

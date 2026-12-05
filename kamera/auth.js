@@ -3,7 +3,7 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
 import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization } from './desktop-oauth.mjs?v=3';
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
-import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser } from "./neon-web-account.mjs";
+import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser, withinNeonDeadline } from "./neon-web-account.mjs?v=2";
 
 import { recentAccounts } from "./recent-accounts.mjs?v=1";
 
@@ -11,7 +11,12 @@ const { createClient } = window.supabase;
 export const usesNeonAccounts = window.chrome?.webview
   ? window.__HOME_SECURITY_NEON_OAUTH__ === true
   : isNeonAccountRoute(location.search, navigator.userAgent);
-export const accountClient = usesNeonAccounts ? await createNeonWebAccountClient() : createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+const startNeonAccount=()=>createNeonWebAccountClient().catch(error=>{
+  // Do not release the session/PIN gate or switch identity provider on failure.
+  window.dispatchEvent(new Event("hs-neon-unavailable"));
+  throw error;
+});
+export const accountClient = usesNeonAccounts ? await startNeonAccount() : createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: window.chrome?.webview ? "pkce" : "implicit", storageKey: "home-security-account-v1" },
 });
 
@@ -192,6 +197,7 @@ function takeDeviceEntry(user) {
 }
 
 function explainAuthError(error) {
+  if (error?.code === "HS_NEON_UNAVAILABLE") return "Neon nie odpowiedział na czas. Konto nie zostało potwierdzone. Spróbuj ponownie.";
   const raw = String(error?.message || error?.error_description || error || "Nieznany błąd logowania.");
   const text = raw.toLowerCase();
   if (text.includes("invalid login credentials")) return "Nieprawidłowy e-mail lub hasło.";
@@ -210,21 +216,23 @@ async function hashText(value) {
 }
 function randomSalt() { const bytes = crypto.getRandomValues(new Uint8Array(24)); return b64(bytes); }
 
+const accountRead = read => usesNeonAccounts ? withinNeonDeadline(read) : read();
+
 export async function currentAccountUser() {
-  const { data: { user }, error } = await accountClient.auth.getUser();
-  // A visitor opening the login form normally has no session yet.
-  // Only this explicit client state is anonymous; all other errors still fail closed.
-  if (error?.name === 'AuthSessionMissingError' || (usesNeonAccounts && error?.code === "session_not_found")) return null;
-  if (error) throw error;
-  // Server-confirmed user, not user-editable metadata or the browser's token text.
-  const googleIdentity = user?.identities?.some(identity => identity.provider === "google");
-  if (googleIdentity && !user.email_confirmed_at) throw new Error("Adres e-mail konta Google nie został potwierdzony przez usługę logowania.");
-  return usesNeonAccounts ? getMappedNeonUser(accountClient, user) : user || null;
+  return accountRead(async () => {
+    const { data: { user }, error } = await accountClient.auth.getUser();
+    // Only an explicit anonymous state can be treated as signed out.
+    if (error?.name === 'AuthSessionMissingError' || (usesNeonAccounts && error?.code === "session_not_found")) return null;
+    if (error) throw error;
+    const googleIdentity = user?.identities?.some(identity => identity.provider === "google");
+    if (googleIdentity && !user.email_confirmed_at) throw new Error("Adres e-mail konta Google nie został potwierdzony przez usługę logowania.");
+    return usesNeonAccounts ? getMappedNeonUser(accountClient, user) : user || null;
+  });
 }
 export async function accessRoleForCurrentUser() {
   const user = await currentAccountUser();
   if (!user) return null;
-  const { data, error } = await accountClient.from("user_access_roles").select("role").eq("user_id", user.id).maybeSingle();
+  const { data, error } = await accountRead(() => accountClient.from("user_access_roles").select("role").eq("user_id", user.id).maybeSingle());
   if (error) throw error;
   return data?.role || "viewer";
 }
@@ -234,7 +242,7 @@ export async function securityForCurrentUser() {
   return securityFor(user);
 }
 async function securityFor(user) {
-  const { data, error } = await accountClient.from("user_security").select("pin_salt,pin_hash,pin_wrapped_access_key,failed_attempts,locked_until").eq("user_id", user.id).maybeSingle();
+  const { data, error } = await accountRead(() => accountClient.from("user_security").select("pin_salt,pin_hash,pin_wrapped_access_key,failed_attempts,locked_until").eq("user_id", user.id).maybeSingle());
   if (error) throw error;
   return data || null;
 }
@@ -271,7 +279,7 @@ async function savePin(pin) {
   if (error) throw error;
 }
 async function profileFor(user) {
-  const { data, error } = await accountClient.from("user_profiles").select("*").eq("user_id", user.id).maybeSingle();
+  const { data, error } = await accountRead(() => accountClient.from("user_profiles").select("*").eq("user_id", user.id).maybeSingle());
   if (error) throw error;
   return data || null;
 }

@@ -18,9 +18,30 @@ const neonUrl = "https://ep-super-water-bh3zxt4a.c-10.eu-central-1.aws.neon.tech
 const sdkUrl = "https://esm.sh/@neon/neon-js@0.10.2/supabase?bundle";
 const appAccountId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export async function createNeonWebAccountClient() {
-  const { createClient } = await import(sdkUrl);
-  const client = createClient(neonUrl);
+export class NeonUnavailableError extends Error {
+  constructor() {
+    super("Nie udało się połączyć z usługą logowania Neon. Spróbuj ponownie.");
+    this.name = "NeonUnavailableError";
+    this.code = "HS_NEON_UNAVAILABLE";
+  }
+}
+
+// Bound only start-up and read-only identity checks, not login mutations.
+// A late result cannot complete the operation after the caller received a timeout.
+export async function withinNeonDeadline(read, timeoutMs = 8000) {
+  let timer;
+  const stalled = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new NeonUnavailableError()), timeoutMs);
+  });
+  try { return await Promise.race([Promise.resolve().then(read), stalled]); }
+  finally { clearTimeout(timer); }
+}
+
+export async function createNeonWebAccountClient({loadSDK = () => import(sdkUrl), timeoutMs = 8000} = {}) {
+  let sdk;
+  try { sdk = await withinNeonDeadline(loadSDK, timeoutMs); }
+  catch { throw new NeonUnavailableError(); }
+  const client = sdk.createClient(neonUrl);
   const api = client.schema("hs_api");
 
   return {

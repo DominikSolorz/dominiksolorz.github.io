@@ -26,8 +26,8 @@ test('public book chapters hand off to real account screens, not a bypass or pri
   assert.ok(page.includes('panel.html?auth=register&amp;konto=neon&amp;prowadzenie=1'));
  }
  for(const page of [alias,index])assert.doesNotMatch(page,/src="panel-guide/);
- assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=5"[\s\S]*<\/template>/);
- assert.ok(sw.includes('./panel-guide.mjs?v=5'));
+ assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=6"[\s\S]*<\/template>/);
+ assert.ok(sw.includes('./panel-guide.mjs?v=6'));
  assert.doesNotMatch(module,/__openSecurePanel|__ensureAccountReady|fetch\(|getUserMedia|\.submit\(|getMappedNeonUser/);
 });
 
