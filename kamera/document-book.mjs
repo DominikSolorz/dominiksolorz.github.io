@@ -1,4 +1,4 @@
-const main=document.querySelector('body.legalPage main[data-hs-privacy-book]');
+const main=document.querySelector('body.legalPage main[data-hs-legal-book]');
 const article=main?.querySelector(':scope > .legalContent');
 const hero=main?.querySelector(':scope > .legalHero');
 if(main&&article&&hero){
@@ -12,7 +12,7 @@ if(main&&article&&hero){
   pages.push({sec,heading});article.append(sec);return sec;
  };
  const content=[...article.childNodes];const identity=main.querySelector(':scope > .legalIdentity');
- const oldAudio=main.querySelector(':scope > [data-hs-read]');
+ const oldAudio=main.querySelector(':scope > #odsluch, :scope > [data-hs-read]');
  if(identity||oldAudio){page=start();if(identity)page.append(identity);if(oldAudio)page.append(oldAudio);}
  const gap=[];
  for(const n of content){
