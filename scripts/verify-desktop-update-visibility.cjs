@@ -170,6 +170,45 @@ const beforeScroll=(await page.locator('.desktopBrandedTopbar').boundingBox()).y
 await page.evaluate(()=>window.scrollTo(0,260));
 const scrolled=(await page.locator('.desktopBrandedTopbar').boundingBox()).y;
 assert.ok(scrolled<beforeScroll-80,JSON.stringify({beforeScroll,scrolled}));
+await page.evaluate(()=>document.dispatchEvent(new CustomEvent("hs-open-program-settings",{cancelable:true})));
+await page.locator('.desktopSettingsScreen').waitFor({state:'visible'});
+const groups = {
+  picture: ['#ownerLight','#desktopPreviewContrast','#pictureStyle','#gridToggle'],
+  sound: ['#ownerMedia','#audioProfilePick'],
+  quality: ['#ownerQuality'],
+  recording: ['#ownerOnce','#recordPlan'],
+  detection: ['#detectToggle'],
+  devices: ['.desktopSettingsControls .desktopDeviceManager']
+};
+for (const [width,height] of [[1440,1000],[1024,700],[820,650]]) {
+  await page.setViewportSize({width,height});
+  for (const [name, ids] of Object.entries(groups)) {
+    const button = page.locator(`[data-settings-group="${name}"]`);
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.desktopSettingsTabs [aria-pressed="true"]').count(),1);
+    for(const [other, selectors] of Object.entries(groups)){
+      for(const selector of selectors){
+        const node=page.locator(selector);
+        if(await node.count() && (other!==name || ['picture','sound','quality'].includes(name)))
+          assert.equal(await node.isVisible(),other===name,selector+' '+name);
+      }
+    }
+    const labelsFit=await page.locator('.desktopSettingsTabs small').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth <= el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
+    assert.equal(labelsFit,true,'category text fits '+width);
+
+  }
+  for(const name of ['access','application']){
+    await page.locator(`[data-settings-group="${name}"]`).click();
+    assert.equal(await page.locator('.desktopSettingsEmpty').isVisible(),true);
+  }
+  await page.locator('[data-settings-group="picture"]').click();
+  await page.locator('#ownerLight').evaluate(el=>el.hidden=true);
+  await page.locator('[data-settings-group="sound"]').click();
+  await page.locator('[data-settings-group="picture"]').click();
+  assert.equal(await page.locator('#ownerLight').isVisible(),false);
+  await page.locator('#ownerLight').evaluate(el=>el.hidden=false);
+}
 assert.deepEqual(errors,[]);
 console.log('PASS desktop sidebar removed; current/checking/offline/equal/older hidden; real offer, download, prepared install and cancellation verified');
 }finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

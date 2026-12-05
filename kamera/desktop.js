@@ -563,17 +563,19 @@ if (desktopRequested) {
       <div><h2>Ustawienia kamery</h2><p>Dostosuj obraz, dźwięk, nagrywanie i dostęp do wybranej kamery.</p></div>
     </header>
     <nav class="desktopSettingsTabs" aria-label="Kategorie ustawień kamery">
-      <button type="button" data-settings-group="picture">${ICONS.camera}<span><b>Obraz</b><small>Kontrast, kolory, ostrość</small></span></button>
-      <button type="button" data-settings-group="sound">${ICONS.sound}<span><b>Dźwięk</b><small>Mikrofon i odsłuch</small></span></button>
-      <button type="button" data-settings-group="quality">${ICONS.record}<span><b>Jakość</b><small>Rozdzielczość nagrań</small></span></button>
-      <button type="button" data-settings-group="recording">${ICONS.list}<span><b>Nagrywanie</b><small>Zapis i harmonogram</small></span></button>
-      <button type="button" data-settings-group="detection">${ICONS.motion}<span><b>Detekcja</b><small>Ruch i dźwięk</small></span></button>
-      <button type="button" data-settings-group="devices">${ICONS.gear}<span><b>Urządzenia</b><small>Kamery i mikrofony</small></span></button>
-      <button type="button" data-settings-group="access">${ICONS.shield}<span><b>Dostęp</b><small>PIN i link odbiorcy</small></span></button>
-      <button type="button" data-settings-group="application">${ICONS.home}<span><b>Aplikacja</b><small>Autostart i wygląd</small></span></button>
+      <button type="button" data-settings-group="picture" aria-controls="desktopSettingsControls">${ICONS.camera}<span><b>Obraz</b><small>Jasność i kolory</small></span></button>
+      <button type="button" data-settings-group="sound" aria-controls="desktopSettingsControls">${ICONS.sound}<span><b>Dźwięk</b><small>Mikrofon i źródło</small></span></button>
+      <button type="button" data-settings-group="quality" aria-controls="desktopSettingsControls">${ICONS.record}<span><b>Jakość</b><small>Rozdzielczość nagrań</small></span></button>
+      <button type="button" data-settings-group="recording" aria-controls="desktopSettingsControls">${ICONS.list}<span><b>Nagrywanie</b><small>Czas i harmonogram</small></span></button>
+      <button type="button" data-settings-group="detection" aria-controls="desktopSettingsControls">${ICONS.motion}<span><b>Detekcja</b><small>Ruch i dźwięk</small></span></button>
+      <button type="button" data-settings-group="devices" aria-controls="desktopSettingsControls">${ICONS.gear}<span><b>Urządzenia</b><small>Kamery i mikrofony</small></span></button>
+      <button type="button" data-settings-group="access" aria-controls="desktopSettingsControls">${ICONS.shield}<span><b>Dostęp</b><small>PIN i link odbiorcy</small></span></button>
+      <button type="button" data-settings-group="application" aria-controls="desktopSettingsControls">${ICONS.home}<span><b>Aplikacja</b><small>Autostart i aktualizacje</small></span></button>
     </nav>
     <div class="desktopSettingsGrid">
-      <section class="desktopSettingsControls" aria-label="Parametry wybranej kategorii"></section>
+      <section id="desktopSettingsControls" class="desktopSettingsControls" aria-labelledby="desktopSettingsGroupTitle">
+        <header class="desktopSettingsGroupHeading"><h2 id="desktopSettingsGroupTitle" aria-live="polite"></h2></header>
+      </section>
       <section class="desktopSettingsPreview" aria-label="Rzeczywisty podgląd kamery">
         <div class="desktopSettingsPreviewHead"><b id="desktopSettingsCameraName">Podgląd kamery</b><span id="desktopSettingsLiveState">● oczekiwanie</span></div>
         <div class="desktopSettingsLiveFrame"></div>
@@ -618,12 +620,12 @@ if (desktopRequested) {
   settingsScreen.querySelector(".desktopSettingsPreview").hidden = true;
   settingsScreen.querySelector(".desktopSettingsGrid").classList.add("settingsOnly");
   const settingsHelp=document.createElement("aside");settingsHelp.className="settingsHelp";
-  settingsHelp.innerHTML='<h3>Pomoc</h3><p></p><small>Zmiana zakładki nie zatrzymuje kamery ani nagrywania. Dostępność ustawień zależy od urządzenia i uprawnień.</small>';
+  settingsHelp.innerHTML='<h3>Warto wiedzieć</h3><p></p><small>Zmiana kategorii nie zatrzymuje kamery ani nagrywania.</small>';
   settingsScreen.querySelector(".desktopSettingsGrid").append(settingsHelp);
   settingsScreen.querySelector(".desktopSettingsFooter button").remove();
   const autoSaveNote = document.createElement("p");
   autoSaveNote.className = "muted small";
-  autoSaveNote.textContent = "Zmiany są stosowane przez poszczególne kontrolki. Parametry dostępne tylko na nadajniku pozostają zablokowane w podglądzie.";
+  autoSaveNote.textContent = "Dostępność ustawień zależy od urządzenia i uprawnień.";
   settingsScreen.querySelector(".desktopSettingsFooter").append(autoSaveNote);
 
   const previewTweaks = document.createElement("section");
@@ -646,7 +648,7 @@ if (desktopRequested) {
     quality: [$("ownerQuality")],
     recording: [$("ownerOnce"), recordingSettings],
     detection: [detectionSettings],
-    devices: [deviceManager],
+    devices: [deviceManager, $("reloadPcBtn")],
     access: [],
     application: []
   };
@@ -656,10 +658,13 @@ if (desktopRequested) {
   emptySettings.className = "desktopSettingsEmpty";
   const setSettingsGroup = group => {
     activeSettingsGroup = settingsGroups[group] ? group : "picture";
-    settingsHelp.querySelector("p").textContent=({picture:"Korekta podglądu zmienia wygląd obrazu na tym ekranie. Nie udaje sprzętowej regulacji obiektywu.",sound:"Wybierz obraz z dźwiękiem lub sam obraz. Mikrofon wymaga zgody na komputerze nadającym.",quality:"Wyższa jakość zwiększa rozmiar nagrań i obciążenie łącza. Faktyczne parametry odczytasz w Diagnostyce.",recording:"Harmonogram i długość segmentu dotyczą nowych nagrań. Zatrzymanie zapisu pozostawia podgląd na żywo.",detection:"Zdarzenia ruchu i dźwięku pojawią się w zakładce Zdarzenia. Nie są klasyfikacją osób ani pojazdów.",devices:"Podłącz urządzenie, wykryj je i wybierz z listy. Zmiana źródła wymaga dostępu do komputera.",access:"PIN odblokowuje panel. Dostęp do folderu oraz autoryzacja Google Drive są osobnymi zgodami.",application:"Program Windows działa bez Chrome. Aktualizacja jest pokazywana dopiero po wykryciu nowszej wersji."})[activeSettingsGroup]||"";
+    settingsHelp.querySelector("p").textContent=({picture:"Kontrast i nasycenie zmieniają podgląd na tym urządzeniu, nie parametry obiektywu.",sound:"Wybierz obraz z dźwiękiem lub sam obraz. Mikrofon wymaga zgody na komputerze nadającym.",quality:"Wyższa jakość zwiększa rozmiar nagrań i obciążenie łącza. Faktyczne parametry odczytasz w Diagnostyce.",recording:"Harmonogram i długość segmentu dotyczą nowych nagrań. Zatrzymanie zapisu pozostawia podgląd na żywo.",detection:"Zdarzenia ruchu i dźwięku pojawią się w zakładce Zdarzenia. Nie są klasyfikacją osób ani pojazdów.",devices:"Podłącz urządzenie, wykryj je i wybierz z listy. Zmiana źródła wymaga dostępu do komputera.",access:"PIN odblokowuje panel. Dostęp do folderu oraz autoryzacja Google Drive są osobnymi zgodami.",application:"Program Windows działa bez Chrome. Aktualizacja jest pokazywana dopiero po wykryciu nowszej wersji."})[activeSettingsGroup]||"";
     if (activeSettingsGroup === "devices") settingsControls.append(deviceManager);
     const visible = new Set(settingsGroups[activeSettingsGroup].filter(Boolean));
-    Object.values(settingsGroups).flat().filter(Boolean).forEach(row => { row.hidden = !visible.has(row); });
+    Object.values(settingsGroups).flat().filter(Boolean).forEach(row => {
+      // Filtr kategorii nie może nadpisywać stanu widoczności nadanego przez panel.
+      row.toggleAttribute("data-settings-filtered", !visible.has(row));
+    });
     emptySettings.textContent = ({
       detection: "Detekcja ruchu i dźwięku jest konfigurowana na komputerze-kamerze. Po uruchomieniu transmisji pokażemy tu faktycznie dostępne opcje urządzenia.",
       devices: "Ta kamera korzysta obecnie z urządzenia wybranego na komputerze-kamerze. Nie zmieniamy źródła zdalnie bez potwierdzenia tego komputera.",
@@ -668,10 +673,12 @@ if (desktopRequested) {
     })[activeSettingsGroup] || "";
     emptySettings.hidden = Boolean(visible.size) || !emptySettings.textContent;
     if (!emptySettings.parentElement) setCard?.append(emptySettings);
+    if (setCard) setCard.hidden = ![...visible].some(row => setCard.contains(row)) && emptySettings.hidden;
     settingsTabs.querySelectorAll("button").forEach(button => {
       const active = button.dataset.settingsGroup === activeSettingsGroup;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
+      if (active) $("desktopSettingsGroupTitle").textContent = button.querySelector("b").textContent;
     });
   };
   if (setCard) {
