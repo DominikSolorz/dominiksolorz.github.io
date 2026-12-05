@@ -19,7 +19,9 @@ test('all bundled welcome languages translate all four chapters and the legal an
 test('the language picker stays local; the reader follows the same language',async()=>{
  const [picker,book]=await Promise.all(['kamera/language-picker.mjs','kamera/marketing-book.mjs'].map(read));
  assert.doesNotMatch(picker,/translate\.google|translate\.goog|_x_tr/);
- assert.match(picker,/welcomeTranslations\[option\.lang\]/);
+ assert.match(picker,/const data=await pack\(option\.lang\)/);
+ assert.match(picker,/Object\.entries\(data\?\.welcome/);
+ assert.doesNotMatch(picker,/import\(['"]\.\/welcome-translations/);
  assert.match(picker,/delete document\.documentElement\.dataset\.hsLanguageRequested/);
  assert.match(book,/utterance\.lang=voice\.lang/);
  assert.match(book,/prefers-reduced-motion: reduce/);
