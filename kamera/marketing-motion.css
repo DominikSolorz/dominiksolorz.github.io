@@ -198,18 +198,20 @@ body.marketingPage #publicHome .hsHomeBookRight .hsStartSteps .hsStepNo{backgrou
 /* Christmas edition: the art belongs to the cover, never over the links or body copy. */
 .hsHomeBook[data-hs-season="december"] .hsHomeBookCover{
  --hs-winter-gold:#e9c987;--hs-winter-deep:#101d20;
- background:radial-gradient(ellipse at 86% 16%,#304646 0,transparent 58%),linear-gradient(125deg,#2c2025,#131e22 67%)!important;
- border-color:#a47b58!important;
+ background:radial-gradient(ellipse at 86% 16%,#356553 0,transparent 58%),linear-gradient(125deg,#244c3d,#0c2921 67%)!important;
+ border-color:#8dac9d!important;
 }
 .hsHomeBook[data-hs-season="december"] .hsHomeBookCoverRibbon{color:#f3d9a1}
-.hsHomeBook[data-hs-season="december"] .hsHomeBookOpen{background:linear-gradient(115deg,#f9dca0,#c49259);border-color:#f0d7a2;color:#241915}
+.hsHomeBook[data-hs-season="december"] .hsHomeBookOpen{background:#fbf6df;border-color:#ecd8a3;color:#193e31}
 .hsHomeBook[data-hs-season="december"] .hsHeroVisual.hsDecemberArtReady>img:not(.hsDecemberHomeArt){display:none}
 .hsHomeBook[data-hs-season="december"] .hsHeroVisual>.hsDecemberHomeArt{
- object-fit:contain;object-position:center;height:auto;aspect-ratio:640/760;max-height:410px;width:auto;max-width:100%;
+ object-fit:contain;object-position:center;height:auto;aspect-ratio:4/5;max-height:410px;width:auto;max-width:100%;
  display:block;margin:10px auto 0;border-radius:20px;box-shadow:0 12px 35px #0e090bc9;
 }
 .hsHomeBook[data-hs-season="december"] .hsHeroVisual:not(.hsDecemberArtReady)>.hsDecemberHomeArt{display:none}
-.hsHomeBook[data-hs-season="december"] .hsHomeBookRight{box-shadow:inset 4px 0 #a4794dc9}
+.hsHomeBook[data-hs-season="december"] .hsHomeBookRight{box-shadow:inset 4px 0 #6b947fc9}
 @media(max-width:600px){
  .hsHomeBook[data-hs-season="december"] .hsHeroVisual>.hsDecemberHomeArt{max-height:235px;max-width:77%}
 }
+.hsHomeBook[data-hs-season="december"] .hsHomeTurnFront:has(.hsDecemberTurnArt){isolation:isolate;color:#fff4d9}
+.hsHomeBook[data-hs-season="december"] .hsDecemberTurnArt{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-1;filter:brightness(.72);pointer-events:none}

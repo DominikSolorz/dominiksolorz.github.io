@@ -21,8 +21,9 @@ if(home&&main&&coverSection&&chapters.length){
  const seasonImage=december?make('img','hsDecemberHomeArt'):null;
  if(seasonImage){
   root.dataset.hsSeason='december';
-  seasonImage.src=new URL('assets/december-book.svg',import.meta.url).href;
-  seasonImage.width=640;seasonImage.height=760;seasonImage.alt='';seasonImage.decoding='async';
+  seasonImage.src=new URL('assets/december-book-cover.webp',import.meta.url).href;
+  seasonImage.addEventListener('error',()=>{seasonImage.src=new URL('assets/december-book.svg',import.meta.url).href;},{once:true});
+  seasonImage.width=704;seasonImage.height=880;seasonImage.alt='';seasonImage.decoding='async';
   const visual=coverSection.querySelector('.hsHeroVisual');
   visual?.prepend(seasonImage);
   seasonImage.addEventListener('load',()=>{
@@ -78,7 +79,12 @@ if(home&&main&&coverSection&&chapters.length){
   const name=previous<0?'HOME SECURITY':title(previous);
   front.append(make('p',null,'HOME SECURITY'),make('h2',null,name));
   rear.append(make('p',null,'HOME SECURITY'),make('h2',null,title(current)));
-  if(previous<0)front.dataset.cover='';
+  if(previous<0){
+   front.dataset.cover='';
+   if(seasonImage&&seasonImage.complete&&seasonImage.naturalWidth){
+    const movingArt=seasonImage.cloneNode();movingArt.className='hsDecemberTurnArt';front.prepend(movingArt);
+   }
+  }
   leaf.append(front,rear);spread.append(leaf);lastLeaf=leaf;
   const finish=()=>{leaf.remove();if(lastLeaf===leaf)lastLeaf=null;};
   leaf.addEventListener('animationend',finish,{once:true});leaf.addEventListener('animationcancel',finish,{once:true});setTimeout(finish,2300);

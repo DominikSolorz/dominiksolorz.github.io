@@ -121,6 +121,91 @@
 .hsJourneyDialog[data-hs-season="december"] .hsJourneyWinterCover .hsJourneyButton{background:linear-gradient(120deg,#f2d394,#ce9b5b);color:#281b17;font-weight:800;min-height:44px}
 .hsJourneyWinterLeaf{pointer-events:none;position:absolute;inset:0;transform-origin:0 50%;background:#241820;border-radius:8px;overflow:hidden;z-index:2;border:1px solid #bd9566}
 .hsJourneyWinterLeaf img{display:block;position:absolute;inset:0;margin:auto;max-height:100%;max-width:100%;object-fit:contain;height:auto;width:auto}
+/* One leather cover, with the title set into the artwork instead of extra nested frames. */
+.hsJourneyDialog[data-hs-cover="sealed"]{
+ width:min(390px,calc(100% - 34px));padding:0;border:0;border-radius:12px 21px 21px 12px;
+ background:#251619;box-shadow:5px 4px 0 #ad825b,8px 7px 0 #62412e,0 22px 65px #000b;overflow:clip;
+}
+.hsJourneyDialog[data-hs-cover="sealed"]::before{
+ content:"";position:absolute;inset:0 auto 0 7px;width:9px;z-index:3;pointer-events:none;
+ background:linear-gradient(90deg,#12090a77,#e6b57032 58%,transparent);
+}
+.hsJourneyDialog[data-hs-cover="sealed"] .hsJourneyHeader{position:absolute;inset:5px 5px auto auto;z-index:4;margin:0}
+.hsJourneyDialog[data-hs-cover="sealed"] .hsJourneyCounter{display:none}
+.hsJourneyDialog .hsJourneyCloseGlyph{display:none}
+.hsJourneyDialog[data-hs-cover="sealed"] .hsJourneyCloseText{display:none}
+.hsJourneyDialog[data-hs-cover="sealed"] .hsJourneyCloseGlyph{display:inline}
+.hsJourneyDialog[data-hs-cover="sealed"] .hsJourneyClose{
+ width:44px;height:44px;border-radius:50%;background:#211519cc;border:1px solid #e8c99463;color:#fff4d8;
+ font:500 25px/1 system-ui,sans-serif;padding:0;
+}
+.hsJourneyDialog .hsJourneyWinterCover{
+ position:relative;isolation:isolate;display:grid;grid-template-rows:auto auto 1fr auto;
+ align-items:start;justify-items:center;aspect-ratio:4/5;box-sizing:border-box;
+ border:0;border-radius:0;padding:clamp(22px,4vw,36px) 25px 18px;
+ background:#251619;text-align:center;overflow:hidden;
+}
+.hsJourneyDialog .hsJourneyWinterCover::after{
+ position:absolute;content:"";inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(180deg,#1d101499 0,transparent 36%,transparent 73%,#1d1014e6 100%);
+}
+.hsJourneyDialog .hsJourneyWinterCover .hsJourneyWinterArt{
+ position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-width:none;max-height:none;
+ object-fit:cover;object-position:center 55%;border:0;border-radius:0;margin:0;
+}
+.hsJourneyDialog .hsJourneyWinterCover .hsJourneyWinterKicker{
+ margin:0 0 .45rem;font-size:.61rem;letter-spacing:.2em;color:#ffdf92;text-shadow:0 1px 5px #140b0b;
+}
+.hsJourneyDialog .hsJourneyWinterCover .hsJourneyWinterTitle{
+ margin:0;font:700 clamp(23px,6.6vw,35px)/1.04 Georgia,serif;letter-spacing:-.02em;color:#fff6dd;
+ max-width:9em;text-shadow:0 2px 6px #211316;text-wrap:balance;
+}
+.hsJourneyDialog .hsJourneyWinterCover>.hsJourneyButton{
+ grid-row:4;align-self:end;min-height:43px;padding-inline:17px;border-radius:999px;
+ background:linear-gradient(125deg,#ffe6ab,#d7a464);color:#281c17;font-weight:780;box-shadow:0 4px 14px #12060a99;
+}
+.hsJourneyWinterLeaf img{width:100%;height:100%;object-fit:cover}
+@media(max-height:610px){
+ .hsJourneyDialog .hsJourneyWinterCover{min-height:0;padding-top:22px;padding-bottom:15px}
+}
+/* Evergreen bound cover with a snow-ivory page block. No burgundy or brown UI in December. */
+.hsJourneyDialog[data-hs-season="december"]{
+ background:linear-gradient(145deg,#173e33,#09231e);border-color:#a9c5ae;
+ box-shadow:0 22px 65px #020e0cba,0 0 34px #c6e7c01a;
+}
+.hsJourneyDialog[data-hs-cover="sealed"]{
+ background:#0b251e;border:0;
+ box-shadow:4px 4px 0 #dce5d2,7px 7px 0 #3f6957,0 19px 55px #03130dc9;
+}
+.hsJourneyDialog[data-hs-cover="sealed"]::before{
+ background:linear-gradient(90deg,#06160e88,#dfedb72f 61%,transparent);
+}
+.hsJourneyDialog[data-hs-cover="sealed"] .hsJourneyClose{
+ color:#fffbee;border-color:#def0da5c;background:#0d281fbf;
+}
+.hsJourneyDialog .hsJourneyWinterCover{background:#0b241e}
+.hsJourneyDialog .hsJourneyWinterCover::after{
+ background:linear-gradient(180deg,#061d1538 0,transparent 34%,transparent 75%,#08221ac9 100%);
+}
+.hsJourneyDialog .hsJourneyWinterCover .hsJourneyWinterKicker{
+ color:#f1dd9e;text-shadow:0 1px 5px #08130b;
+}
+.hsJourneyDialog .hsJourneyWinterCover .hsJourneyWinterTitle{
+ color:#fffdf0;text-shadow:0 2px 6px #0a251b;
+}
+.hsJourneyDialog[data-hs-season="december"] .hsJourneyBook{
+ background:linear-gradient(90deg,#c7d7c7,#fafbf3 24px,#fdfcf3);border-color:#cddacf;
+ box-shadow:3px 4px #a0b7a5;
+}
+.hsJourneyDialog[data-hs-season="december"] :is(.hsJourneyBook h2,.hsJourneyProse,.hsJourneyBook .hsJourneyLink){color:#17372c}
+.hsJourneyDialog[data-hs-season="december"] .hsJourneyBook .hsJourneyLink{border-color:#648274}
+.hsJourneyDialog[data-hs-season="december"] .hsJourneyButton:not(:disabled){
+ background:#285749;color:#f8fff8;border-color:#8cac99;
+}
+.hsJourneyDialog[data-hs-season="december"] .hsJourneyWinterCover>.hsJourneyButton{
+ background:#fcf5dd;color:#16382d;border-color:#e4cc8f;box-shadow:0 4px 15px #031f15ac;
+}
+.hsJourneyWinterLeaf{background:#102e24;border-color:#b9cfb8}
 </style>
 <template id="panelStyles">
 <!-- Jedyny arkusz prywatnego panelu. Zasady: docs/PANEL-CSS.md -->
@@ -705,7 +790,7 @@
 <script src="vendor/supabase.js?v=2.117.2"></script>
 <script type="module" src="auth.js?v=19"></script>
 <script type="module" src="auth-experience.mjs?v=3"></script>
-<script type="module" src="panel-guide.mjs?v=2"></script>
+<script type="module" src="panel-guide.mjs?v=3"></script>
 <script type="module" src="app.js?v=306&pin=24&monitor=3"></script>
 <script type="module" src="desktop.js?v=85"></script>
 <script type="module" src="mobile.js?v=72"></script>

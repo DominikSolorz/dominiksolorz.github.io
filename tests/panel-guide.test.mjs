@@ -25,8 +25,8 @@ test('public book chapters hand off to real account screens, not a bypass or pri
   assert.ok(page.includes('panel.html?auth=register&amp;prowadzenie=1'));
  }
  for(const page of [alias,index])assert.doesNotMatch(page,/src="panel-guide/);
- assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=2"[\s\S]*<\/template>/);
- assert.ok(sw.includes('./panel-guide.mjs?v=2'));
+ assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=3"[\s\S]*<\/template>/);
+ assert.ok(sw.includes('./panel-guide.mjs?v=3'));
  assert.doesNotMatch(module,/__openSecurePanel|__ensureAccountReady|fetch\(|getUserMedia|\.submit\(|localStorage/);
 });
 
@@ -40,5 +40,8 @@ test('December art is used as a decorative cover, not as content required to ent
  assert.match(guide,/duration:1650/);
  assert.match(art,/<svg\b/);assert.doesNotMatch(art,/<script\b|<foreignObject\b/);
  assert.ok(Buffer.byteLength(art)<10_000);
+ const photo=await readFile(new URL('../kamera/assets/december-book-cover.webp',import.meta.url));
+ assert.equal(photo.toString('ascii',8,12),'WEBP');assert.ok(photo.length<150_000);
+ assert.match(guide,/december-book-cover\.webp/);
  assert.ok(panel.includes('id="lock"')&&panel.includes('id="app" hidden'));
 });

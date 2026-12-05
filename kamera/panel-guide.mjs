@@ -115,12 +115,12 @@ if(typeof document!=='undefined'){
   const go=action('Otwórz',()=>route(go.dataset.to));
   const prev=action('← Poprzednia',()=>move(index-1)), next=action('Następna →',()=>move(index+1));
   const seasonalCover=make('section','hsJourneyWinterCover');seasonalCover.hidden=true;
-  const coverTitle=make('h2','hsJourneyWinterTitle','Zimowa księga panelu');coverTitle.id='hsJourneyWinterTitle';
+  const coverTitle=make('h2','hsJourneyWinterTitle','Zimowa księga');coverTitle.id='hsJourneyWinterTitle';
   const coverKicker=make('p','hsJourneyWinterKicker','HOME SECURITY · GRUDZIEŃ');
-  const coverArt=make('img','hsJourneyWinterArt');coverArt.alt='';coverArt.width=640;coverArt.height=760;
+  const coverArt=make('img','hsJourneyWinterArt');coverArt.alt='';coverArt.width=704;coverArt.height=880;
   const begin=action('Otwórz książkę',()=>{
    if(!dialog.open||seasonalCover.hidden)return;
-   coverSeen=true;seasonalCover.hidden=true;book.hidden=false;
+   coverSeen=true;seasonalCover.hidden=true;book.hidden=false;delete dialog.dataset.hsCover;
    dialog.setAttribute('aria-labelledby','hsJourneyTitle');
    move(0,false);
    if(book.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -137,13 +137,19 @@ if(typeof document!=='undefined'){
    focusReturn=from;unmark();move(at,false);
    const sealed=december&&!viewer&&!coverSeen&&at===0;
    seasonalCover.hidden=!sealed;book.hidden=sealed;
-   if(sealed&&!coverArt.hasAttribute('src'))coverArt.src=new URL('assets/december-book.svg',import.meta.url).href;
+   if(sealed)dialog.dataset.hsCover='sealed';else delete dialog.dataset.hsCover;
+   if(sealed&&!coverArt.hasAttribute('src')){
+    coverArt.addEventListener('error',()=>{coverArt.src=new URL('assets/december-book.svg',import.meta.url).href;},{once:true});
+    coverArt.src=new URL('assets/december-book-cover.webp',import.meta.url).href;
+   }
    dialog.setAttribute('aria-labelledby',sealed?'hsJourneyWinterTitle':'hsJourneyTitle');
    if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
    title.setAttribute('tabindex','-1');if(sealed)begin.focus();else title.focus();
 
   };
-  const exit=action('Zamknij',()=>close());
+  const exit=action('',()=>close());exit.classList.add('hsJourneyClose');exit.setAttribute('aria-label','Zamknij');
+  const closeGlyph=make('span','hsJourneyCloseGlyph','×');closeGlyph.setAttribute('aria-hidden','true');
+  exit.append(make('span','hsJourneyCloseText','Zamknij'),closeGlyph);
   header.append(page,exit);
   footer.append(prev,next,go,link('Pomoc i instrukcja','pomoc.html',true));
   book.append(title,para,navMessage,footer);dialog.append(header,seasonalCover,book);
