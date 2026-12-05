@@ -582,6 +582,7 @@ if (isMobileOwnerApp) {
     if (menuDrawer.open) { menuDrawer.close(); return; }
     if (app.hidden) return;
     menuDrawer.showModal();
+    menuDrawer.scrollTop = 0;
     menuTrigger.setAttribute('aria-expanded', 'true');
   });
   backHome.addEventListener('click',goBack);
