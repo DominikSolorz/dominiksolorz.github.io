@@ -5900,3 +5900,18 @@ html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive .hsHomeStop:not([hidd
   position:absolute;z-index:13;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));
   min-height:44px;padding:8px 12px;border:1px solid #ffffff50;border-radius:12px;background:#121014de;color:#fff;touch-action:manipulation
 }
+
+/* Sound belongs to the live canvas and remains reachable in full screen. */
+html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive .hsHomeSound:not([hidden]){
+  position:absolute;z-index:14;right:max(12px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 30px);
+  display:grid;justify-items:end;gap:4px;max-width:min(290px,calc(100% - 24px));pointer-events:none
+}
+.hsHomeSoundButtons{display:flex;gap:6px;pointer-events:auto}
+.hsHomeSoundButtons>button{
+  display:grid;place-items:center;min-width:44px;min-height:44px;padding:4px;
+  border:1px solid #ffffff50;border-radius:12px;background:#121014ef;color:#fff;font-size:20px;touch-action:manipulation
+}
+.hsHomeSoundButtons>button:disabled{opacity:.68}
+.hsHomeSoundButtons>button[aria-pressed=true]{border-color:#ff6574;background:#531d28}
+.hsHomeSoundButtons>button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#hsHomeSoundStatus:not(:empty){border-radius:8px;padding:5px 8px;background:#121014ef;color:#fff;font-size:12px;text-align:right;line-height:1.35}

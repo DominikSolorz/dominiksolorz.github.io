@@ -41,7 +41,7 @@ import { NativeAgentClient } from "./communication/native-agent-client.mjs";
 import { createAgentTelemetry } from "./communication/agent-telemetry.mjs?v=2";
 import { createReconnectingChannel } from "./core/reconnecting-channel.mjs?v=2";
 import { createNeonSignalClient } from "./core/neon-signal-client.mjs";
-import { captureEventFrame } from "./workspace-panels.mjs?v=5";
+import { captureEventFrame } from "./workspace-panels.mjs?v=6";
 import { CommandClient, CommandDispatcher } from "./communication/commands.mjs";
 import { createPeerDiagnostics } from "./core/peer-diagnostics.mjs";
 import { sealFolder, openFolder } from "./communication/folder-channel.mjs";
@@ -89,7 +89,7 @@ function spoolRecording(data,name,state) {
   storageSaveTail=saving.catch(()=>{});return saving;
 }
 const PUBLIC_PANEL_URL = "https://dominiksolorz.github.io/kamera/";
-const VERSION = "294"; // musi się zgadzać z version.json
+const VERSION = "295"; // musi się zgadzać z version.json
 const recClient = createRecClient(); // telefon: nagrania z komputera-kamery przez kanał danych WebRTC
 // Komputer-kamera: ta sama oś czasu, ale nagrania czytane prosto z własnej pamięci (bez kanału danych).
 const localRecClient = {
@@ -1826,7 +1826,12 @@ const viewer = (() => {
       ? "✅ Komputer odtwarza Twój głos — mów"
       : "🔇 Komputer wyciszył rozmowę. Kliknij okno HOME SECURITY na komputerze albo zaktualizuj program.";
   }
-  let camOff = false, liveNote = false, transportProblem = "";
+  let camOff = false, liveNote = false, transportProblem = "", hostMicOn;
+  const syncListeningTrack = () => {
+    const hasTrack = !!video.srcObject?.getAudioTracks?.().some(track => track.readyState === "live");
+    const available = hasTrack && hostMicOn !== false;
+    if (available !== listeningAvailable) setListeningAvailable(available);
+  };
   const chan = reconnectingChannel({
     label: "Podgląd",
     onSignal,
@@ -1849,6 +1854,8 @@ const viewer = (() => {
   function reset() {
     pc?.close(); pc = null; pending = [];
     video.srcObject = null;
+    const homePlayer = $("hsHomeLiveVideo");
+    if (homePlayer) { homePlayer.muted = true; homePlayer.srcObject = null; }
     showLive(""); showPlaceholder("Łączenie…"); $("startHere").hidden = true;
     setListeningAvailable(false);
   }
@@ -1860,21 +1867,23 @@ const viewer = (() => {
   // dźwięk z telefonu. Wtedy tylko podmieniamy ścieżkę — bez sygnału.
   const legacyTalkHost = () => { const build = Number(ctrlState.hostVersion) || 0; return build > 0 && build < 283; };
   function resumeListening(wasMuted) {
-    video.muted = listeningAvailable ? (wasMuted && !listeningWanted) : video.muted;
-    video.play().catch(() => {});
+    const player = listeningPlayer();
+    player.muted = !listeningAvailable || (wasMuted && !listeningWanted);
+    if (player.srcObject) player.play().catch(() => {});
     paintListeningControls();
   }
   function stopTalkback() {
-    const wasMuted = video.muted;
+    const wasMuted = listeningPlayer().muted;
     talkStream?.getTracks().forEach(track => track.stop());
     talkStream = null;
     setPhoneAudioSession("auto");
     resumeListening(wasMuted);
   }
 
+  let talkAttempt = 0;
   async function toggleTalkback() {
     const button = $("talkbackBtn"), state = $("talkbackState");
-    if (!button || !TALKBACK_AVAILABLE) return;
+    if (!active || !button || !TALKBACK_AVAILABLE) return;
     if (talkEnabled) {
       talkEnabled = false;
       clearTimeout(talkConfirmTimer);
@@ -1887,10 +1896,13 @@ const viewer = (() => {
       return;
     }
     button.disabled = true;
+    const attempt = ++talkAttempt;
     try {
-      const wasMuted = video.muted;
+      const wasMuted = listeningPlayer().muted;
       setPhoneAudioSession("play-and-record");
-      talkStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+      const requested = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+      if (!active || attempt !== talkAttempt) { requested.getTracks().forEach(track => track.stop()); return; }
+      talkStream = requested;
       talkEnabled = true;
       resumeListening(wasMuted);
       button.textContent = "🔴 Zakończ rozmowę";
@@ -1905,6 +1917,7 @@ const viewer = (() => {
       // Bez zrywania połączenia: mikrofon wchodzi w istniejącą ścieżkę głosu,
       // obraz i odsłuch z komputera grają dalej.
       if (talkSender && pc?.connectionState === "connected") await talkSender.replaceTrack(talkStream.getAudioTracks()[0] || null);
+      if (!active || attempt !== talkAttempt) return;
       if (chan.channel && !(legacyTalkHost() && talkSender)) send(chan.channel, { type: "viewer-talkback", viewerId, enabled: true, live: true });
       clearTimeout(talkConfirmTimer);
       talkConfirmTimer = setTimeout(() => {
@@ -1913,11 +1926,12 @@ const viewer = (() => {
           : "Brak połączenia z komputerem z kamerą — rozmowa czeka. Włącz program HOME SECURITY na komputerze i sprawdź internet.";
       }, 15000);
     } catch (error) {
+      if (attempt !== talkAttempt) return;
       talkEnabled = false;
       stopTalkback();
       if (state) state.textContent = error?.name === "NotAllowedError" ? "Zezwól Chrome na mikrofon, aby rozmawiać" : "Nie udało się uruchomić mikrofonu telefonu";
     } finally {
-      button.disabled = false;
+      if (attempt === talkAttempt) button.disabled = false;
     }
   }
 
@@ -1936,6 +1950,8 @@ const viewer = (() => {
     }
     if (!["viewer-join", "viewer-leave"].includes(sig.type) && !(sig.type === "ice" && sig.from === "viewer")) lastSeen = Date.now();
     if (sig.type === "heartbeat") {
+      hostMicOn = sig.media === "v" ? false : sig.diag?.micOn;
+      syncListeningTrack();
       if (sig.rec) showRecStatus(sig.rec);
       if(sig.rec)systemStore.component("storage",{status:/InvalidBlob|Nie udało się zapisać/i.test(sig.rec.reason||"")?"error":sig.rec.folder&&sig.rec.folder!=="nieustawiony"?"ready":"unselected",name:sig.rec.folder||"",message:sig.rec.lastFile?`Ostatni plik: ${sig.rec.lastFile}`:""});
       if (sig.mode) applyMode(sig.mode, sig.until);
@@ -1975,9 +1991,12 @@ const viewer = (() => {
         // Minimalne opóźnienie odtwarzania (obraz „na żywo”, bez zbędnego buforowania).
         try { e.receiver.jitterBufferTarget = 0; } catch { /* brak wsparcia */ }
         try { e.receiver.playoutDelayHint = 0; } catch { /* brak wsparcia */ }
+        if (pc !== conn) return;
         const s = e.streams[0];
+        if (!s) return;
         if (video.srcObject !== s) { video.srcObject = s; video.play().catch(() => {}); }
-        setListeningAvailable(s.getAudioTracks().length > 0);
+        if (e.track.kind === "audio") e.track.addEventListener("ended", () => { if (pc === conn) syncListeningTrack(); });
+        syncListeningTrack();
       };
       conn.ondatachannel = e => { if (e.channel.label === "nagrania") recClient.attach(e.channel); };
       conn.onicecandidate = e => { if (e.candidate) send(chan.channel, { type: "ice", viewerId, from: "viewer", candidate: e.candidate.toJSON() }); };
@@ -2054,6 +2073,20 @@ const viewer = (() => {
   function stop() {
     if (!active) return;
     active = false;
+    talkAttempt++;
+    talkEnabled = false;
+    clearTimeout(talkConfirmTimer);
+    talkSender?.replaceTrack(null).catch(() => {});
+    stopTalkback();
+    const talkButton = $("talkbackBtn");
+    if (talkButton) {
+      talkButton.disabled = false;
+      talkButton.textContent = "🎙 Rozmawiaj z komputerem";
+      talkButton.setAttribute("aria-pressed", "false");
+    }
+    if ($("talkbackState")) $("talkbackState").textContent = "";
+    if (MOBILE_OWNER_APP) listeningWanted = false;
+    hostMicOn = undefined;
     commandClient.disconnect();
     clearInterval(watchdog);
     send(chan.channel, { type: "viewer-leave", viewerId });
@@ -2061,6 +2094,7 @@ const viewer = (() => {
   }
 
   window.addEventListener("online", () => { if (active) chan.reconnect(); });
+  window.addEventListener("pagehide", stop);
   window.addEventListener("beforeunload", () => { stopTalkback(); if (active) send(chan.channel, { type: "viewer-leave", viewerId }); });
 
   function sendZoom(st) { send(chan.channel, { type: "zoom", ...st }); }
@@ -2490,7 +2524,7 @@ installAppBtn.addEventListener("click", async () => {
 if (!window.__HOME_SECURITY_BUNDLED_PANEL__) {
   // Osobny numer przy zmianie powłoki PWA wymusza pobranie nowego workera,
   // zamiast ponownego otwierania starego panelu z pamięci Chrome lub WebView2.
-  const SERVICE_WORKER_BUILD = "294";
+  const SERVICE_WORKER_BUILD = "295";
   let webUpdateState={status:'checking',message:'Sprawdzam aktualizacje…'};
   const paintWebUpdate=()=>{
     document.querySelectorAll('[data-web-update]').forEach(button=>{
@@ -2834,6 +2868,14 @@ let listeningAvailable = false;
 // Czy właściciel chce słuchać. Ponowne połączenie (chwilowy brak ścieżki audio)
 // nie może wyłączać odsłuchu, który sam włączył.
 let listeningWanted = false;
+function listeningPlayer() {
+  const home = MOBILE_OWNER_APP && document.body.dataset.mobileView === "home" ? $("hsHomeLiveVideo") : null;
+  return home || video;
+}
+function muteListeningPlayers() {
+  video.muted = true;
+  if ($("hsHomeLiveVideo")) $("hsHomeLiveVideo").muted = true;
+}
 function setListeningAvailable(available) {
   listeningAvailable = Boolean(available);
   const button = $("soundBtn");
@@ -2842,7 +2884,7 @@ function setListeningAvailable(available) {
   button.disabled = !listeningAvailable;
   slider.disabled = !listeningAvailable;
   if (!listeningAvailable) {
-    video.muted = true;
+    muteListeningPlayers();
     button.textContent = "🎙 Brak dźwięku z kamery";
     button.setAttribute("aria-pressed", "false");
     button.title = "Kamera nie przekazuje obecnie ścieżki audio";
@@ -2850,10 +2892,12 @@ function setListeningAvailable(available) {
     $("audioHud").dataset.state = "unavailable";
     return;
   }
-  if (listeningWanted && !sender.live && video.muted) {
-    video.muted = false;
-    if (!video.volume) video.volume = 1;
-    video.play().catch(() => { video.muted = true; paintListeningControls(); toastMsg("Stuknij 🔊, aby wznowić odsłuch po ponownym połączeniu."); });
+  const player = listeningPlayer();
+  if (listeningWanted && !sender.live && player.muted) {
+    if (player !== video && player.srcObject !== video.srcObject) player.srcObject = video.srcObject;
+    player.muted = false;
+    if (!player.volume) player.volume = 1;
+    player.play().catch(() => { player.muted = true; paintListeningControls(); toastMsg("Stuknij 🔊, aby wznowić odsłuch po ponownym połączeniu."); });
   }
   paintListeningControls();
 }
@@ -2862,7 +2906,7 @@ function paintListeningControls() {
   // Playing the captured microphone on its own computer feeds the speakers
   // back into capture. Remote listeners and recordings retain the audio track.
   if (sender.live) {
-    video.muted = true;
+    muteListeningPlayers();
     $("soundBtn").disabled = true;
     $("listenVolume").disabled = true;
     $("soundBtn").textContent = "Mikrofon nadawany bez lokalnego odsłuchu";
@@ -2874,8 +2918,9 @@ function paintListeningControls() {
   }
   $("soundBtn").disabled = false;
   $("listenVolume").disabled = false;
-  const muted = video.muted;
-  const volume = Math.round((Number(video.volume) || 0) * 100);
+  const player = listeningPlayer();
+  const muted = player.muted;
+  const volume = Math.round((Number(player.volume) || 0) * 100);
   const button = $("soundBtn");
   button.textContent = muted ? "🔊 Włącz odsłuch" : "🔇 Wycisz odsłuch";
   button.setAttribute("aria-pressed", String(!muted));
@@ -2892,20 +2937,36 @@ $("soundBtn").addEventListener("click", async () => {
     $("soundBtn").setAttribute("aria-controls", "listenVolume");
   }
   if (!listeningAvailable || sender.live) return;
-  video.muted = !video.muted;
-  listeningWanted = !video.muted;
-  if (!video.muted && !video.volume) video.volume = 1;
-  // Odtwarzanie dźwięku wymaga świadomego kliknięcia użytkownika.
-  if (!video.muted) await video.play().catch(() => {});
+  const player = listeningPlayer();
+  if (player !== video) {
+    video.muted = true;
+    if (!video.srcObject) return;
+    if (player.srcObject !== video.srcObject) player.srcObject = video.srcObject;
+  }
+  player.muted = !player.muted;
+  listeningWanted = !player.muted;
+  if (!player.muted && !player.volume) player.volume = 1;
+  // Call play directly in the click, not after an asynchronous UI update.
+  if (!player.muted) {
+    try { await player.play(); }
+    catch {
+      player.muted = true;
+      listeningWanted = false;
+      paintListeningControls();
+      toastMsg("Nie udało się włączyć dźwięku. Stuknij głośnik ponownie.");
+      return;
+    }
+  }
   paintListeningControls();
-  toastMsg(video.muted ? "Odsłuch wyłączony." : `Odsłuch włączony — głośność ${Math.round(video.volume * 100)}%.`);
+  toastMsg(player.muted ? "Odsłuch wyłączony." : `Odsłuch włączony — głośność ${Math.round(player.volume * 100)}%.`);
 });
 $("listenVolume").addEventListener("input", event => {
-  if (sender.live) { video.muted = true; paintListeningControls(); return; }
+  if (sender.live) { muteListeningPlayers(); paintListeningControls(); return; }
   const volume = Math.max(0, Math.min(100, Number(event.target.value) || 0)) / 100;
-  video.volume = volume;
-  if (volume > 0 && video.muted) video.muted = false;
-  listeningWanted = !video.muted;
+  const player = listeningPlayer();
+  player.volume = volume;
+  if (volume > 0 && player.muted) player.muted = false;
+  listeningWanted = !player.muted;
   paintListeningControls();
 });
 paintListeningControls();

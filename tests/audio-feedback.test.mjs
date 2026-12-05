@@ -7,8 +7,8 @@ test('sender cannot play microphone locally while remote viewer retains listenin
  const elements=new Map();
  const $=id=>{if(!elements.has(id))elements.set(id,{dataset:{},setAttribute(k,v){this[k]=v;}});return elements.get(id);};
  const sender={live:true},video={muted:false,volume:0.6};
- const context=vm.createContext({$,sender,video,listeningAvailable:true});
- const begin=app.indexOf('function paintListeningControls()');
+ const context=vm.createContext({$,sender,video,listeningAvailable:true,MOBILE_OWNER_APP:false});
+ const begin=app.indexOf('function listeningPlayer()');
  vm.runInContext(app.slice(begin,app.indexOf('$("soundBtn").addEventListener',begin))+'\nglobalThis.paint=paintListeningControls;',context);
  context.paint();
  assert.equal(video.muted,true);assert.equal($('soundBtn').disabled,true);assert.equal($('listenVolume').disabled,true);

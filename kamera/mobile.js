@@ -6,11 +6,11 @@ import { createRouter } from "./core/router.mjs";
 import { mountMobileCameraFrame } from './mobile-camera-frame.mjs?v=1';
 import { mountMobileCameraInfo } from './mobile-camera-status.mjs?v=1';
 import { createViewMemory } from './core/view-memory.mjs?v=1';
-import { mountEventWorkspace, mountDiagnosticWorkspace } from "./workspace-panels.mjs?v=5";
+import { mountEventWorkspace, mountDiagnosticWorkspace } from "./workspace-panels.mjs?v=6";
 import { mountLocationMap } from "./mobile-map.mjs?v=8";
 import { ICONS, mountLiveOverlay } from "./home-dashboard.mjs?v=3";
 import { systemStore } from "./core/store.mjs";
-import { mirrorLivePreview } from "./workspace-panels.mjs?v=5";
+import { mirrorLivePreview } from "./workspace-panels.mjs?v=6";
 // „Łączenie…” mówi więcej: z czym się łączymy (pomysł z rundy Replit).
 const clarifyConnectionText=()=>{const node=document.getElementById("placeholder");if(!node)return;const fix=()=>{if(node.textContent.trim()==="Łączenie…")node.textContent="Łączenie z komputerem z kamerą…";};const watch=new MutationObserver(fix);watch.observe(node,{childList:true,characterData:true,subtree:true});fix();window.addEventListener("pagehide",()=>watch.disconnect(),{once:true});};
 const isMobileOwnerApp = document.documentElement.classList.contains("mobileOwnerMode");
@@ -239,6 +239,12 @@ if (isMobileOwnerApp) {
         <span class="hsPhoneLiveEmpty"><span class="hsPlay">${ICONS.play}</span><b id="hsHomePreviewAction">Włącz podgląd</b><small id="hsHomePreviewStatus" aria-live="polite"></small></span>
         <span class="hsChip"><i class="hsDot" id="hsPhoneCamDot"></i>Kamera główna</span><span class="hsLiveBadge" id="hsPhoneLiveBadge" hidden>• NA ŻYWO</span>
       </button>
+      <div class="hsHomeSound" id="hsHomeSound" role="group" aria-label="Dźwięk podglądu" hidden>
+        <div class="hsHomeSoundButtons">
+          <button type="button" id="hsHomeListen" aria-label="Włącz odsłuch" title="Włącz odsłuch" aria-pressed="false" aria-describedby="hsHomeSoundStatus" disabled><span aria-hidden="true">🔈</span></button>
+          <button type="button" id="hsHomeTalk" aria-label="Rozmawiaj z komputerem" title="Rozmawiaj z komputerem" aria-pressed="false" aria-describedby="hsHomeSoundStatus" disabled><span aria-hidden="true">🎙</span></button>
+        </div><span id="hsHomeSoundStatus" role="status"></span>
+      </div>
       <button type="button" class="hsHomeStop" id="hsHomeStop" aria-label="Zatrzymaj podgląd na tym urządzeniu" hidden>Zatrzymaj</button>
       <button type="button" class="hsHomeZoomReset" id="hsHomeZoomReset" aria-label="Wyzeruj przybliżenie" hidden>1×</button>
       <button type="button" class="hsHomeFrameToggle" id="hsHomeFrameToggle" aria-pressed="false" aria-label="Pokaż cały kadr" hidden>Cały kadr</button>
@@ -253,6 +259,7 @@ if (isMobileOwnerApp) {
   const homeFrame=byId("hsHomeFrameToggle");
   const homeArea=homeFrame.parentElement;
   const homeVideo=homeTile.querySelector("video");
+  homeVideo.id="hsHomeLiveVideo";
   const homeFullscreen=byId("hsHomeFullscreen");
   const homeZoomReset=byId("hsHomeZoomReset");
   const zoom={scale:1,x:0,y:0};
@@ -385,7 +392,32 @@ if (isMobileOwnerApp) {
     homeFrame.parentElement.dataset.frame=fit ? "fit" : "fill";
     resetZoom();
   });
-  mirrorLivePreview(byId("video"), homeVideo, homePlaceholder);
+  const disposeLiveMirror=mirrorLivePreview(byId("video"), homeVideo, homePlaceholder, { followAudioControl:true });
+  window.addEventListener("pagehide",event=>{if(!event.persisted)disposeLiveMirror();});
+  const homeSound=byId("hsHomeSound"), homeListen=byId("hsHomeListen"), homeTalk=byId("hsHomeTalk");
+  const sourceListen=byId("soundBtn"), sourceTalk=byId("talkbackBtn"), talkStatus=byId("talkbackState");
+  function syncHomeSound(live) {
+    const listening=sourceListen.getAttribute("aria-pressed")==="true";
+    const talking=sourceTalk?.getAttribute("aria-pressed")==="true";
+    homeSound.hidden=!live&&!talking;
+    const listenName=sourceListen.disabled ? "Brak dźwięku z kamery" : listening ? "Wycisz odsłuch" : "Włącz odsłuch";
+    const talkName=talking ? "Zakończ rozmowę" : "Rozmawiaj z komputerem";
+    homeListen.disabled=!live||sourceListen.disabled;
+    homeTalk.disabled=(!live&&!talking)||!sourceTalk||sourceTalk.hidden||sourceTalk.disabled;
+    for(const [button,name,on,icon] of [[homeListen,listenName,listening,listening?"🔊":"🔈"],[homeTalk,talkName,talking,talking?"🔴":"🎙"]]){
+      button.setAttribute("aria-label",name);
+      button.title=name;
+      button.setAttribute("aria-pressed",String(on));
+      button.firstElementChild.textContent=icon;
+    }
+    const note=talkStatus?.textContent || (sourceListen.disabled && live ? "Brak dźwięku z kamery" : "");
+    const status=byId("hsHomeSoundStatus");
+    if(status.textContent!==note)status.textContent=note;
+  }
+  homeListen.addEventListener("click",()=>{if(!homeListen.disabled)sourceListen.click();});
+  homeTalk.addEventListener("click",()=>{if(!homeTalk.disabled)sourceTalk.click();});
+  const homeSoundObserver=new MutationObserver(()=>syncHomeSound(homePreview && Boolean(byId("topStatus")?.classList.contains("live"))));
+  for (const node of [sourceListen,sourceTalk,talkStatus]) if(node)homeSoundObserver.observe(node,{attributes:true,childList:true,characterData:true,subtree:true});
   const homeStop=byId("hsHomeStop");
   let homePreview=false,waitNotice=0,slowConnection=false;
   const clearWaitNotice=()=>{
@@ -398,6 +430,7 @@ if (isMobileOwnerApp) {
     homeArea.dataset.gestures=String(live);
     if(!live && (fingers.size || zoom.scale>1))resetZoom();
     byId("hsPhoneLiveBadge").hidden=!live;
+    syncHomeSound(live);
     homeFrame.hidden=!live;
     homeFullscreen.disabled=!live && !inHomeFullscreen();
     byId("hsPhoneCamDot").classList.toggle("on",live);
