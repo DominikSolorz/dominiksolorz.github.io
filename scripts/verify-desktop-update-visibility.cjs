@@ -71,7 +71,8 @@ const fullscreen = await overlay.evaluate(node=>{
 assert.equal(fullscreen,true);
 await page.keyboard.press('Escape');
 assert.equal(await overlay.isVisible(),true,'Escape cannot interfere with an update that is already underway');
-await page.waitForFunction(()=>document.querySelector('.desktopUpdateOverlay time').textContent!=='Czas: 00:00');
+await page.waitForFunction(()=>Number.parseFloat(document.querySelector('.desktopUpdateClockHand').style.getPropertyValue('--clock-angle'))>=6);
+assert.match(await overlay.locator('time').innerText(),/^00:0[1-9]$/,'clock displays elapsed time');
 await send({status:'verifying',hasUpdate:true});
 assert.equal(await overlay.locator('strong').innerText(),'Aktualizujemy do wersji '+target);
 assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),true);
