@@ -26,15 +26,43 @@ function symbol(code) {
 }
 const keep='[data-hs-language], [data-no-translate], input, textarea, select, script, style, svg, code, pre, time, [translate="no"],[contenteditable], [data-hs-version],[data-hs-load-time],[data-hs-online], a[href^="mailto:"], a[href^="tel:"]';
 const rtl=new Set(['ar','he','fa']);
-let current='pl',pending=null,packPromise=null;
+let current='pl',pending=null,legacyPack=null;
 const bundled=new Set(['en','de','fr','es','uk']);
+const packs=new Map();
+const publicTitles={
+ en:'Home monitoring on your computer and phone — HOME SECURITY',
+ de:'Hausüberwachung am Computer und Smartphone — HOME SECURITY',
+ fr:'Surveillance du domicile sur ordinateur et téléphone — HOME SECURITY',
+ es:'Vigilancia del hogar desde el ordenador y el móvil — HOME SECURITY',
+ uk:'Домашній відеонагляд на комп’ютері й телефоні — HOME SECURITY'
+};
 function stopAudio(){globalThis.speechSynthesis?.cancel();}
-function pack(){
- if(!packPromise)packPromise=fetch(new URL('language-pack.json?v=2',import.meta.url)).then(r=>{
+function getPack(path){
+ return fetch(new URL(path,import.meta.url)).then(r=>{
   if(!r.ok)throw Error('Missing language pack');
   return r.json();
- }).catch(err=>{packPromise=null;throw err;});
- return packPromise;
+ });
+}
+function validatePack(lang,source,values){
+ if(!Array.isArray(source)||!Array.isArray(values)||values.length!==source.length||!source.length)throw Error('Invalid language pack: '+lang);
+ return {source,values};
+}
+function pack(lang){
+ if(!bundled.has(lang))return Promise.reject(Error('Unsupported local language'));
+ if(!packs.has(lang)){
+  const request=getPack('language-packs/'+lang+'.json?v=1').then(data=>{
+   if(data.lang!==lang)throw Error('Wrong language pack');
+   if(!data.welcome||!data.guide)throw Error('Missing book translations');
+   return {...validatePack(lang,data.source,data.values),welcome:data.welcome,guide:data.guide};
+  }).catch(async()=>{
+   // Still works during a mixed-version deployment or with an older offline cache.
+   if(!legacyPack)legacyPack=getPack('language-pack.json?v=2').catch(err=>{legacyPack=null;throw err;});
+   const data=await legacyPack;
+   return {...validatePack(lang,data.source,data.languages?.[lang]),legacy:true};
+  }).catch(err=>{packs.delete(lang);throw err;});
+  packs.set(lang,request);
+ }
+ return packs.get(lang);
 }
 const saved=new Map();
 const savedAttrs=new Map();
@@ -86,25 +114,16 @@ async function setLanguage(option,status,page){
  if(bundled.has(option.lang)){
   status.replaceChildren(el('span',null,'Wczytuję tłumaczenie strony…'));
   try{
-   const data=await pack().catch(err=>{if(page!=='o-systemie.html')throw err;return null;});
+   const data=await pack(option.lang);
    if(signal.aborted)return;
-   const values=data?.languages?.[option.lang];
-   if(data&&(!Array.isArray(values)||values.length!==data.source.length))throw Error('Invalid language pack');
-   const dict=new Map(data?data.source.map((key,i)=>[key,values[i]]):[]);
-   if(page==='jak-dziala.html'){
-    const {howBookTranslations}=await import('./how-book-translations.mjs');
-    if(signal.aborted)return;
-    const guide=howBookTranslations;
-    guide.pl.forEach((key,i)=>dict.set(key,guide[option.lang][i]));
-    dict.set(guide.pl[0]+' — HOME SECURITY',guide[option.lang][0]+' — HOME SECURITY');
-   }
+   const dict=new Map(data.source.map((key,i)=>[key,data.values[i]]));
+   if(page==='jak-dziala.html')for(const [key,translated] of Object.entries(data?.guide||{}))dict.set(key,translated);
    if(page==='o-systemie.html'){
-    const {welcomeTranslations}=await import('./welcome-translations.mjs?v=1');
-    if(signal.aborted)return;
-    for(const [key,translated] of Object.entries(welcomeTranslations[option.lang]||{}))dict.set(key,translated);
+    for(const [key,translated] of Object.entries(data?.welcome||{}))dict.set(key,translated);
+    if(title==='Monitoring domu na komputerze i telefonie — HOME SECURITY')dict.set(title,publicTitles[option.lang]);
    }
    snapshot();applyTranslations(dict,option.lang);
-   status.replaceChildren(el('span',null,data?'Język strony został zmieniony.':'Przetłumaczono księgę powitalną. Reszta strony nie jest jeszcze dostępna w tym języku.'));
+   status.replaceChildren(el('span',null,data.legacy?'Wczytano tłumaczenie podstawowe. Niektóre fragmenty pozostają w języku polskim.':'Język strony został zmieniony.'));
    return;
   }catch{if(signal.aborted)return;}
  }

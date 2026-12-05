@@ -85,7 +85,7 @@ publicHero=publicHero.replace(heroSection,section=>{
  return '<div class="hsHomeBook" data-hs-static-book role="region" aria-label="Książka HOME SECURITY"><nav class="hsHomeBookQuick" aria-label="Szybkie odnośniki"><a class="hsHomeBookQuickLink" href="panel.html?auth=login">Logowanie</a><a class="hsHomeBookQuickLink" href="panel.html?auth=login">Monitoring</a><a class="hsHomeBookQuickLink" href="#hs-pobierz">Pobierz</a></nav><div class="hsHomeBookCover"><img class="hsHomeBookSeal" src="assets/hs-logo.webp" width="60" height="60" alt=""><div class="hsHomeBookCoverRibbon" aria-hidden="true">HOME SECURITY · PRZEWODNIK</div>'+open+'</div></div>';
 });
 const publicHome=head('Monitoring domu na komputerze i telefonie','HOME SECURITY zamienia komputer z Windows i kamerą w monitoring domu. Zobacz, jak otworzyć podgląd na telefonie, odtworzyć nagrania i pobrać aplikację.','')
- .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=10"></script><script type="module" src="marketing-book.mjs?v=8"></script><script type="module" src="language-picker.mjs?v=7"></script><link rel="manifest" href="manifest.webmanifest?v=4"><meta name="home-security-public-speed" content="2"></head>')
+ .replace('</head>',accountReturnBridge+'<script src="public-entry.js?v=10"></script><script type="module" src="marketing-book.mjs?v=8"></script><script type="module" src="language-picker.mjs?v=8"></script><link rel="manifest" href="manifest.webmanifest?v=4"><meta name="home-security-public-speed" content="3"></head>')
  +publicHero+'\n</body></html>\n';
 await emit('index.html',publicHome);
 // Keep old inbound product links working; canonical points at the single homepage.
