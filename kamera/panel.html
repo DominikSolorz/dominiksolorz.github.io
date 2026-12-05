@@ -111,6 +111,16 @@
 .hsJourneyActions{display:flex;gap:8px;flex-wrap:wrap}
 .hsJourneyBook .hsJourneyLink{color:#542d20;border-color:#906545}
 @media(max-width:420px){.hsJourneyDock{padding:7px;gap:5px}.hsJourneyBook{padding:14px}.hsJourneyButton,.hsJourneyLink{font-size:.77rem;min-height:41px}}
+.hsJourneyDialog[data-hs-season="december"]{border:2px solid #bb925f;background:linear-gradient(145deg,#301e25,#122427 88%);color:#fff3dc;box-shadow:0 22px 65px #020711b3,0 0 42px #f6ba6620}
+.hsJourneyDialog[data-hs-season="december"] .hsJourneyBook{position:relative;perspective:1000px;background:linear-gradient(90deg,#d2b380,#fff5de 26px,#fff5de);box-shadow:3px 4px #a37a52}
+.hsJourneyDialog[data-hs-season="december"] .hsJourneyButton:not(:disabled){background:linear-gradient(145deg,#623541,#422327);border-color:#c49b6a;color:#fff4db}
+.hsJourneyWinterCover{border:1px solid #b98d62;border-radius:12px;padding:12px 10px 16px;text-align:center;background:radial-gradient(ellipse at center,#324345,#232021 80%)}
+.hsJourneyWinterCover .hsJourneyWinterKicker{font:800 .68rem/1.35 system-ui,sans-serif;letter-spacing:.13em;color:#e8c389;margin:0 0 5px}
+.hsJourneyWinterCover .hsJourneyWinterTitle{font:700 clamp(20px,5vw,36px)/1.12 Georgia,serif;color:#fff5da;margin:0 5px 10px}
+.hsJourneyWinterArt{display:block;width:auto;height:auto;max-width:min(100%,290px);max-height:min(50vh,330px);margin:0 auto 12px;border-radius:10px}
+.hsJourneyDialog[data-hs-season="december"] .hsJourneyWinterCover .hsJourneyButton{background:linear-gradient(120deg,#f2d394,#ce9b5b);color:#281b17;font-weight:800;min-height:44px}
+.hsJourneyWinterLeaf{pointer-events:none;position:absolute;inset:0;transform-origin:0 50%;background:#241820;border-radius:8px;overflow:hidden;z-index:2;border:1px solid #bd9566}
+.hsJourneyWinterLeaf img{display:block;position:absolute;inset:0;margin:auto;max-height:100%;max-width:100%;object-fit:contain;height:auto;width:auto}
 </style>
 <template id="panelStyles">
 <!-- Jedyny arkusz prywatnego panelu. Zasady: docs/PANEL-CSS.md -->
@@ -695,7 +705,7 @@
 <script src="vendor/supabase.js?v=2.117.2"></script>
 <script type="module" src="auth.js?v=19"></script>
 <script type="module" src="auth-experience.mjs?v=3"></script>
-<script type="module" src="panel-guide.mjs?v=1"></script>
+<script type="module" src="panel-guide.mjs?v=2"></script>
 <script type="module" src="app.js?v=306&pin=24&monitor=3"></script>
 <script type="module" src="desktop.js?v=85"></script>
 <script type="module" src="mobile.js?v=72"></script>

@@ -25,7 +25,20 @@ test('public book chapters hand off to real account screens, not a bypass or pri
   assert.ok(page.includes('panel.html?auth=register&amp;prowadzenie=1'));
  }
  for(const page of [alias,index])assert.doesNotMatch(page,/src="panel-guide/);
- assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=1"[\s\S]*<\/template>/);
- assert.ok(sw.includes('./panel-guide.mjs?v=1'));
+ assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=2"[\s\S]*<\/template>/);
+ assert.ok(sw.includes('./panel-guide.mjs?v=2'));
  assert.doesNotMatch(module,/__openSecurePanel|__ensureAccountReady|fetch\(|getUserMedia|\.submit\(|localStorage/);
+});
+
+test('December art is used as a decorative cover, not as content required to enter the panel',async()=>{
+ const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+ const [guide,homepage,art,panel]=await Promise.all(['kamera/panel-guide.mjs','kamera/marketing-book.mjs','kamera/assets/december-book.svg','kamera/panel.html'].map(read));
+ assert.match(guide,/new Date\(\)\.getMonth\(\)===11/);
+ assert.match(homepage,/new Date\(\)\.getMonth\(\)===11/);
+ assert.match(guide,/december&&!viewer&&!coverSeen&&at===0/);
+ assert.match(guide,/prefers-reduced-motion: reduce/);
+ assert.match(guide,/duration:1650/);
+ assert.match(art,/<svg\b/);assert.doesNotMatch(art,/<script\b|<foreignObject\b/);
+ assert.ok(Buffer.byteLength(art)<10_000);
+ assert.ok(panel.includes('id="lock"')&&panel.includes('id="app" hidden'));
 });

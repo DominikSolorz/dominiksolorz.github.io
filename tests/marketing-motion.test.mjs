@@ -70,9 +70,9 @@ test('all marketing pages load the motion styles and script, including the panel
  for(const path of paths){
    const html=await read(path),prefix=path.includes('/blog/')?'../':'';
    const isPublicHome=path==='kamera/index.html'||path==='kamera/o-systemie.html';
-   const cssVersion=isPublicHome?4:3;
+   const cssVersion=isPublicHome?5:3;
    assert.ok(html.includes('href="'+prefix+'marketing-motion.css?v='+cssVersion+'"'),path);
-   assert.equal(html.includes('marketing-book.mjs?v=1'),isPublicHome,path);
+   assert.equal(html.includes('marketing-book.mjs?v=2'),isPublicHome,path);
    assert.ok(html.includes('src="'+prefix+'marketing-motion.mjs?v=3"'),path);
    assert.equal((html.match(/marketing-motion\.mjs\?v=3/g)||[]).length,1,path);
  }

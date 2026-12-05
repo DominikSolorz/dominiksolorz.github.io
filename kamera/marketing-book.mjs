@@ -17,6 +17,20 @@ if(home&&main&&coverSection&&chapters.length){
  const headerLogo=home.querySelector('.mktHeader .mktBrand img');
  const emblem=(cls)=>{const img=headerLogo?.cloneNode(false);if(img){img.className=cls;img.removeAttribute('loading');img.alt='';return img;}return make('span',cls,'HS');};
  const root=make('div','hsHomeBook');root.dataset.hsHomeBook='';root.setAttribute('role','region');
+ const december=new Date().getMonth()===11;
+ const seasonImage=december?make('img','hsDecemberHomeArt'):null;
+ if(seasonImage){
+  root.dataset.hsSeason='december';
+  seasonImage.src=new URL('assets/december-book.svg',import.meta.url).href;
+  seasonImage.width=640;seasonImage.height=760;seasonImage.alt='';seasonImage.decoding='async';
+  const visual=coverSection.querySelector('.hsHeroVisual');
+  visual?.prepend(seasonImage);
+  seasonImage.addEventListener('load',()=>{
+   visual?.classList.add('hsDecemberArtReady');
+   const caption=visual?.querySelector('figcaption');if(caption&&document.documentElement.lang==='pl')caption.textContent='Ilustracja świąteczna';
+  },{once:true});
+ }
+
  const cover=make('div','hsHomeBookCover'),ribbon=make('div','hsHomeBookCoverRibbon','HOME SECURITY · PRZEWODNIK');
  ribbon.setAttribute('aria-hidden','true');
  const seal=emblem('hsHomeBookSeal'),entry=button('hsHomeBookOpen','Otwórz książkę');
