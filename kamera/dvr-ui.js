@@ -1,3 +1,4 @@
+import {toolLabel,archiveLabels} from "./mobile-tools-language.mjs?v=1";
 // Podgląd jak w rejestratorze (DVR) na telefonie: pod obrazem na żywo pasek czasu dnia z nagraniami z Google Drive
 // (plus pliki, które komputer-kamera jeszcze wysyła),
 // znaczniki ruchu 🏃 i dźwięku 🔊, szare przerwy (kamera nie nagrywała), przewijanie, „● NA ŻYWO”
@@ -21,6 +22,8 @@ const nameTime = n => { const m = /(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2
 const SEG_MS = 600000;
 
 export function mountDvr({ client, drive, allowUpload = true, removeRecording=null, canRemove=()=>false, root, listRoot = null, stage: liveStage, toast, onState = () => {} }) {
+  const mobileLocale=()=>document.documentElement?.classList?.contains('mobileOwnerMode')?document.documentElement.dataset.hsMobileLanguage||'pl':'pl';
+  const label=key=>toolLabel(mobileLocale(),key);
   // Odtwarzacz ma własny kontener. Nigdy nie przenosi i nie modyfikuje liveVideo.
   const stage = el("div", { className: "stage archivePlaybackStage", hidden: true });
   root.before(stage);
@@ -181,10 +184,23 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   const dayCardNextCopy=el("span");
   const dayCardHelp=el("a",{textContent:"Instrukcja nagrań",href:"instrukcja.html#archiwum"});
   dayCardNext.append(dayCardNextCopy,dayCardHelp);
-  dayCards.append(el("h2",{textContent:"Archiwum nagrań"}),dayCardStatus,dayCardNext,dayCardList);
+  const dayCardsTitle=el("h2",{textContent:label("archive")});
+  dayCards.append(dayCardsTitle,dayCardStatus,dayCardNext,dayCardList);
   let selectedArchiveDay=null, availableArchiveDays=[];
   let lastDaysCheck = 0, daysPending = false, daysFailed = false;
-  const monthLabel=new Intl.DateTimeFormat("pl-PL",{month:"long",year:"numeric",timeZone:"UTC"});
+  function paintCalendarLocale(){
+    const hint=archiveLabels(mobileLocale(),archiveCalendarHint({connected:client.connected,loading:daysPending,readFailed:daysFailed,count:availableArchiveDays.length}));
+    dayCards.lang=mobileLocale();
+    dayCards.setAttribute("aria-label",label("byDate"));
+    dayCardsTitle.textContent=label("archive");dayCardHelp.textContent=label("archiveHelp");
+    dayCards.dataset.state=hint.kind;
+    if(dayCardStatus.textContent!==hint.text)dayCardStatus.textContent=hint.text;
+    dayCardNext.hidden=!hint.next;
+    if(hint.next){
+      dayCardNextCopy.textContent=hint.next;
+      dayCardHelp.href=hint.href;
+    }
+  }
   function paintDayCards(){
     dayCards.hidden=!embedded;
     if(!embedded)return;
@@ -194,14 +210,8 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       if(!groups.has(month))groups.set(month,[]);
       groups.get(month).push(entry);
     }
-    const hint=archiveCalendarHint({connected:client.connected,loading:daysPending,readFailed:daysFailed,count:availableArchiveDays.length});
-    dayCards.dataset.state=hint.kind;
-    if(dayCardStatus.textContent!==hint.text)dayCardStatus.textContent=hint.text;
-    dayCardNext.hidden=!hint.next;
-    if(hint.next){
-      dayCardNextCopy.textContent=hint.next;
-      dayCardHelp.href=hint.href;
-    }
+    const monthLabel=new Intl.DateTimeFormat(mobileLocale(),{month:"long",year:"numeric",timeZone:"UTC"});
+    paintCalendarLocale();
     dayCardList.replaceChildren(...Array.from(groups).map(([month,items])=>el("section",{className:"dvrDayMonth"},
       el("h3",{textContent:monthLabel.format(new Date(month+"-01T12:00:00Z"))}),
       el("div",{className:"dvrDayGrid"},...items.map(({day:d,count})=>{
@@ -268,9 +278,9 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
   function paintClipButtons(){
     const paused=playback.paused, muted=playback.muted;
     showClipGlyph(clipToggle,paused?"play":"pause");
-    clipToggle.setAttribute("aria-label",paused?"Odtwórz":"Wstrzymaj");
+    clipToggle.setAttribute("aria-label",label(paused?"play":"pause"));
     showClipGlyph(clipMute,muted?"muted":"sound");
-    clipMute.setAttribute("aria-label",muted?"Włącz dźwięk nagrania":"Wycisz nagranie");
+    clipMute.setAttribute("aria-label",label(muted?"clipUnmute":"clipMute"));
     clipMute.setAttribute("aria-pressed",String(muted));
   }
   for(const event of ["play","pause","ended","volumechange"])playback.addEventListener(event,paintClipButtons);
@@ -846,9 +856,24 @@ export function mountDvr({ client, drive, allowUpload = true, removeRecording=nu
       scrubBack.title="Cofnij o sekundę (strzałka w lewo)";
       scrubAhead.title="Przesuń o sekundę (strzałka w prawo)";
     }
-    listTitle.textContent=embedded?"Nagrania z wybranego dnia":"Lista nagrań (archiwum)";
+    listTitle.textContent=embedded?label("archiveDay"):"Lista nagrań (archiwum)";
     if (embedded) { stage.hidden = !playing; drawLib(); paintDayCards(); refreshSavedDays(); }
     else { goLive(); cache.clear(); }
   }
+  function paintToolsLocale(){
+    if(!document.documentElement?.classList?.contains('mobileOwnerMode'))return;
+    todayBtn.textContent=label("today");yestBtn.textContent=label("yesterday");
+    dateInput.setAttribute("aria-label",label("date"));
+    clipControls.querySelector(".dvrSliderLabel").textContent=label("playerSeek");
+    fullClose.textContent=label("exitFull");
+    clipFull.setAttribute("aria-label",label("full"));
+    const dateCaption=[...compactDate.childNodes].find(n=>n.nodeType===3);
+    if(dateCaption)dateCaption.data=label("date")+" ";
+    if(embedded)listTitle.textContent=label("archiveDay");
+    paintCalendarLocale();paintClipButtons();
+  }
+  document.addEventListener("hs-mobile-language",paintToolsLocale);
+  window.addEventListener("pagehide",e=>{if(!e.persisted)document.removeEventListener("hs-mobile-language",paintToolsLocale);});
+  paintToolsLocale();
   return { start, stop, refresh, goLive, openArchive, closeArchive, setEmbedded, get busy(){return downloads.size>0||!!playing||!!archiveModal;} };
 }

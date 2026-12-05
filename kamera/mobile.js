@@ -1,3 +1,4 @@
+import {toolLabel} from "./mobile-tools-language.mjs?v=1";
 // HOME SECURITY Mobile: osobny układ PWA dla właściciela.
 // Przełącza tylko widoki istniejącej strony — transmisja i nagrywanie działają dalej.
 // index.html wybiera tryb urządzenia przed narysowaniem strony. To obejmuje
@@ -21,6 +22,8 @@ const isNativeShell = /HomeSecurityNative/i.test(navigator.userAgent);
 if (isMobileOwnerApp) {
   const byId = id => document.getElementById(id);
   const app = byId("app");
+  const phoneLanguage=createMobileLanguage({location,history,storage:()=>window.localStorage,native:isNativeShell});
+  const tool=(key)=>toolLabel(phoneLanguage.language,key);
   document.body.classList.add("mobileOwnerMode");
   document.querySelectorAll('#authDialog .authBrand img, #lock .pinLogo img').forEach(image => {
     image.src = 'assets/hs-logo.webp';
@@ -353,7 +356,7 @@ if (isMobileOwnerApp) {
     Boolean(homeVideo.webkitDisplayingFullscreen) || homeArea.classList.contains("hsHomeInFullscreen");
   const syncFullscreen=()=>{
     const active=inHomeFullscreen();
-    const label=active ? "Zamknij pełny ekran" : "Pełny ekran";
+    const label=tool(active?"exitFull":"full");
     homeFullscreen.setAttribute("aria-label",label);
     homeFullscreen.setAttribute("aria-pressed",String(active));
     homeFullscreen.title=label;
@@ -396,11 +399,15 @@ if (isMobileOwnerApp) {
       homeFullscreen.focus();
     }
   });
+  function paintHomeFrame(){
+    const fit=homeFrame.getAttribute("aria-pressed")==="true";
+    homeFrame.textContent=tool(fit?"fill":"fit");
+    homeFrame.setAttribute("aria-label",tool(fit?"fillAria":"fitAria"));
+  }
   homeFrame.addEventListener("click",()=>{
     const fit=homeFrame.getAttribute("aria-pressed") !== "true";
     homeFrame.setAttribute("aria-pressed",String(fit));
-    homeFrame.textContent=fit ? "Wypełnij ekran" : "Cały kadr";
-    homeFrame.setAttribute("aria-label",fit ? "Wypełnij ekran obrazem" : "Pokaż cały kadr");
+    paintHomeFrame();
     homeFrame.parentElement.dataset.frame=fit ? "fit" : "fill";
     resetZoom();
   });
@@ -412,8 +419,8 @@ if (isMobileOwnerApp) {
     const listening=sourceListen.getAttribute("aria-pressed")==="true";
     const talking=sourceTalk?.getAttribute("aria-pressed")==="true";
     homeSound.hidden=!live&&!talking;
-    const listenName=sourceListen.disabled ? "Brak dźwięku z kamery" : listening ? "Wycisz odsłuch" : "Włącz odsłuch";
-    const talkName=talking ? "Zakończ rozmowę" : "Rozmawiaj z komputerem";
+    const listenName=tool(sourceListen.disabled?"noSound":listening?"mute":"listen");
+    const talkName=tool(talking?"endTalk":"talk");
     homeListen.disabled=!live||sourceListen.disabled;
     homeTalk.disabled=(!live&&!talking)||!sourceTalk||sourceTalk.hidden||sourceTalk.disabled;
     for(const [button,name,on,icon] of [[homeListen,listenName,listening,listening?"🔊":"🔈"],[homeTalk,talkName,talking,talking?"🔴":"🎙"]]){
@@ -422,7 +429,7 @@ if (isMobileOwnerApp) {
       button.setAttribute("aria-pressed",String(on));
       button.firstElementChild.textContent=icon;
     }
-    const note=talkStatus?.textContent || (sourceListen.disabled && live ? "Brak dźwięku z kamery" : "");
+    const note=talkStatus?.textContent || (sourceListen.disabled && live ? tool("noSound") : "");
     const status=byId("hsHomeSoundStatus");
     if(status.textContent!==note)status.textContent=note;
   }
@@ -454,16 +461,19 @@ if (isMobileOwnerApp) {
       syncHomePreview();
     },10000);
     homeStop.hidden=!homePreview;
-    const action=homePreview ? (live ? "Podgląd na żywo" : slowConnection ? "Nadal czekamy na obraz" : "Łączenie z kamerą…") : "Włącz podgląd";
+    paintHomeMessages(live);
+  };
+  function paintHomeMessages(live){
+    const action=tool(homePreview?(live?"previewLive":slowConnection?"waiting":"connecting"):"previewOn");
     byId("hsHomePreviewAction").textContent=action;
     const details=homePreview&&!live ? byId("placeholder")?.textContent.trim() || "" : "";
-    const status=slowConnection ? [details,"Sprawdź, czy aplikacja na komputerze z kamerą jest włączona."].filter(Boolean).join(" ") : details;
+    const status=slowConnection ? [details,tool("checkComputer")].filter(Boolean).join(" ") : details;
     const statusNode=byId("hsHomePreviewStatus");
     if(statusNode.textContent!==status)statusNode.textContent=status;
     homeTile.setAttribute("aria-label",action);
     homeTile.setAttribute("aria-pressed",String(homePreview));
     homeTile.setAttribute("aria-disabled",String(homePreview));
-  };
+  }
   const setHomePreview=(active)=>{
     homePreview=active;
     document.dispatchEvent(new CustomEvent("hs-mobile-home-preview",{detail:{active}}));
@@ -494,7 +504,6 @@ if (isMobileOwnerApp) {
   tabBar.innerHTML = [["home","Monitoring",ICONS.home],["recordings","Nagrania",ICONS.play],["menu","Więcej",gridIcon]]
     .map(([v,l,i]) => `<button type="button" data-hs-tab="${v}">${i}<span>${l}</span></button>`).join("");
   if (!isNativeShell) { app?.append(tabBar); document.body.classList.add("hsHasTabBar"); }
-  const phoneLanguage=createMobileLanguage({location,history,storage:()=>window.localStorage,native:isNativeShell});
   const phoneLanguageLabel=document.createElement('label');
   phoneLanguageLabel.className='deviceLayoutCard';
   phoneLanguageLabel.style.display='grid';
@@ -554,6 +563,18 @@ if (isMobileOwnerApp) {
       if(key&&direct){direct.data=phoneLanguage.label(key)+' ';node.lang=phoneLanguage.language;}
     }
     paintMobileTitle(document.body.dataset.mobileView||'home');
+    for(const id of ['hsPhoneLiveTitle','hsHomePreviewAction','hsPhoneLiveBadge','hsHomeStop','hsHomeFrameToggle','hsHomeFullscreen','hsHomeListen','hsHomeTalk']){
+      const node=byId(id);if(node)node.lang=phoneLanguage.language;
+    }
+    byId("hsPhoneLiveTitle").textContent=tool("previewLive");
+    byId("hsPhoneLiveBadge").textContent="• "+tool("live");
+    const stop=byId("hsHomeStop");stop.textContent=tool("stopPreview");stop.setAttribute("aria-label",tool("stopPreview"));
+    byId("hsHomeZoomReset").setAttribute("aria-label",tool("resetZoom"));
+    paintHomeFrame();syncFullscreen();
+    const live=homePreview&&Boolean(byId("topStatus")?.classList.contains("live"));
+    paintHomeMessages(live);syncHomeSound(live);
+    document.dispatchEvent(new CustomEvent("hs-mobile-language",{detail:{lang:phoneLanguage.language}}));
+
   }
   phoneLanguageSelect.addEventListener('change',()=>{if(phoneLanguage.select(phoneLanguageSelect.value))paintMobileLanguage();});
   if(!isNativeShell)window.addEventListener('storage',e=>{if(e.key==='hs-public-language'&&phoneLanguage.select(e.newValue))paintMobileLanguage();});

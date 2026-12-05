@@ -31,5 +31,5 @@ test('the mobile language pack is part of the panel and offline shell',async()=>
  assert.match(script,/settingsHome.querySelector\('\.settingsTitle'\)\?\.after\(phoneLanguageLabel\)/);
  assert.match(script,/paintMobileTitle\(view\)/);
  assert.match(script,/if \(!isNativeShell\) \{ app\?\.append\(tabBar\)/);
- assert.match(markup,/mobile\.js\?v=73/);assert.match(sw,/mobile\.js\?v=73/);assert.match(sw,/mobile-ui-language\.mjs\?v=1/);
+ const rev=markup.match(/mobile\.js\?v=\d+/)?.[0];assert.ok(rev);assert.ok(sw.includes('./'+rev));assert.match(sw,/mobile-ui-language\.mjs\?v=1/);
 });
