@@ -270,3 +270,48 @@
 .hsBookBar{position:relative}
 .legalPage .hsBookSkipTurn{position:absolute;inset:auto 0 0 auto;translate:0 calc(100% + 13px);z-index:20;background:#183052;color:#fff4d8;box-shadow:0 3px 12px #070d21a6;min-height:40px}
 .hsBookSkipTurn[hidden]{display:none!important}
+
+/* Document motion is independent of the privacy book, with no delay before reading. */
+.legalPage [data-hs-document-motion]{--hs-doc-accent:#f0a75c;--hs-doc-halo:#e8783338}
+.legalPage [data-hs-document-motion="rodo"]{--hs-doc-accent:#8cbeff;--hs-doc-halo:#4c86ff42}
+.legalPage [data-hs-document-motion="regulamin"]{--hs-doc-accent:#ff9e9c;--hs-doc-halo:#ed44683b}
+.legalPage [data-hs-document-motion="zasady-korzystania"]{--hs-doc-accent:#79dac0;--hs-doc-halo:#3fafa03d}
+.legalPage [data-hs-document-motion="instrukcja"]{--hs-doc-accent:#c9aeff;--hs-doc-halo:#9668df42}
+.legalPage [data-hs-document-motion] .legalHero{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 86% 13%,var(--hs-doc-halo),transparent 58%),linear-gradient(135deg,#242732,#14151b 79%);
+}
+.legalPage [data-hs-document-motion] .legalHero::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(108deg,transparent 24%,var(--hs-doc-halo) 47%,transparent 68%);
+ opacity:0;
+}
+.legalPage [data-hs-document-motion] .legalHero::after{
+ content:"";position:absolute;inset:auto 16% 0;height:2px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,var(--hs-doc-accent),transparent);
+}
+.legalPage [data-hs-document-motion] .legalContent h2[data-hs-document-chapter]::after{
+ content:"";display:block;width:min(180px,55%);height:2px;margin-top:8px;
+ background:linear-gradient(90deg,var(--hs-doc-accent),transparent);opacity:.65;transform-origin:left;
+}
+@media (prefers-reduced-motion:no-preference){
+ .legalPage [data-hs-document-motion] .legalHero{animation:hsDocArrival .8s cubic-bezier(.15,.75,.22,1) both}
+ .legalPage [data-hs-document-motion] .legalHero::before{animation:hsDocSweep 1.15s .07s ease-out both}
+ .legalPage [data-hs-document-motion] .legalHero::after{animation:hsDocLine .85s .16s ease-out both}
+ .legalPage [data-hs-document-motion] .legalHero h1{animation:hsDocTitle .72s .1s cubic-bezier(.13,.74,.24,1) both}
+ .legalPage [data-hs-document-motion] .legalHero .legalHeroIcon{animation:hsDocIcon .8s cubic-bezier(.2,.8,.2,1) both}
+ .legalPage [data-hs-document-motion] .legalTabs a{animation:hsDocTitle .54s calc(.09s + var(--hs-doc-step,0)*.05s) ease-out backwards;transition:transform .24s ease,border-color .24s ease,background-color .24s ease}
+ .legalPage [data-hs-document-motion] .legalTabs a:nth-child(2){--hs-doc-step:1}
+ .legalPage [data-hs-document-motion] .legalTabs a:nth-child(3){--hs-doc-step:2}
+ .legalPage [data-hs-document-motion] .legalTabs a:nth-child(4){--hs-doc-step:3}
+ .legalPage [data-hs-document-motion] .legalTabs a:nth-child(5){--hs-doc-step:4}
+ .legalPage [data-hs-document-motion] .legalTabs a:hover{transform:translateY(-3px)}
+ .legalPage [data-hs-document-motion] .legalContent h2[data-hs-document-chapter="seen"]{animation:hsDocChapter .54s cubic-bezier(.18,.72,.24,1)}
+ .legalPage [data-hs-document-motion] .legalContent h2[data-hs-document-chapter="seen"]::after{animation:hsDocLine .7s ease-out both}
+}
+@keyframes hsDocArrival{from{transform:translateY(17px) scale(.988);opacity:.72}to{transform:none;opacity:1}}
+@keyframes hsDocSweep{0%{transform:translateX(-73%);opacity:0}32%{opacity:1}100%{transform:translateX(65%);opacity:0}}
+@keyframes hsDocTitle{from{transform:translateY(12px);opacity:.7}to{transform:none;opacity:1}}
+@keyframes hsDocIcon{0%{transform:translateY(9px) scale(.87);opacity:.72}60%{transform:translateY(-3px) scale(1.05)}100%{transform:none;opacity:1}}
+@keyframes hsDocLine{from{transform:scaleX(.12);opacity:.22}to{transform:scaleX(1);opacity:.8}}
+@keyframes hsDocChapter{from{transform:translateY(7px);text-shadow:0 0 16px var(--hs-doc-accent)}to{transform:none;text-shadow:none}}
