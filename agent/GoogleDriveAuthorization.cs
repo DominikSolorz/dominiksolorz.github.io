@@ -17,10 +17,15 @@ public static class GoogleDriveAuthorization
         if(pickFolder is not null) { GoogleDriveApi.ValidateId(pickFolder); if(fullDrive)throw new ArgumentException("Picker requires drive.file only."); }
         if(new FileInfo(clientJson).Length>16384) throw new DriveFailure("OAUTH_CLIENT_FILE_INVALID",true);
         using var config=JsonDocument.Parse(await File.ReadAllBytesAsync(clientJson,cancellation));
-        var installed=config.RootElement.GetProperty("installed");
-        var clientId=installed.GetProperty("client_id").GetString()!;
-        var clientSecret=installed.GetProperty("client_secret").GetString()!;
-        if(!clientId.EndsWith(".apps.googleusercontent.com",StringComparison.Ordinal)) throw new DriveFailure("OAUTH_CLIENT_INVALID",true);
+        if (config.RootElement.ValueKind != JsonValueKind.Object ||
+            !config.RootElement.TryGetProperty("installed", out var installed) || installed.ValueKind != JsonValueKind.Object ||
+            !installed.TryGetProperty("client_id", out var id) || id.ValueKind != JsonValueKind.String ||
+            !installed.TryGetProperty("client_secret", out var secretValue) || secretValue.ValueKind != JsonValueKind.String)
+            throw new DriveFailure("OAUTH_CLIENT_FILE_INVALID", true);
+        var clientId = id.GetString()!;
+        var clientSecret = secretValue.GetString()!;
+        if (!clientId.EndsWith(".apps.googleusercontent.com", StringComparison.Ordinal) || string.IsNullOrWhiteSpace(clientSecret))
+            throw new DriveFailure("OAUTH_CLIENT_FILE_INVALID", true);
         var verifier=Base64Url(RandomNumberGenerator.GetBytes(32)); var state=Base64Url(RandomNumberGenerator.GetBytes(32));
         var challenge=Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancellation); timeout.CancelAfter(TimeSpan.FromMinutes(5)); var ct=timeout.Token;

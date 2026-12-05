@@ -17,6 +17,13 @@ export function storageDescription(state) {
     `Potwierdzone na Drive: ${counts.succeeded || 0}. Oczekujące: ${(counts.queued || 0) + (counts.retry_wait || 0) + (counts.running || 0)}. Wymagające sprawdzenia: ${(counts.blocked || 0) + (counts.failed || 0)}.` +
     (state.mode === 'cloud' ? ' Bufor tymczasowy jest usuwany dopiero po potwierdzeniu pliku przez serwer Google. Bez internetu nagrania czekają na komputerze.' : '');
 }
+const storageErrors = {
+  INTEGRATION_UNAVAILABLE: 'Dysk Google nie jest jeszcze połączony. Na komputerze nadającym wybierz „Autoryzuj konto Google”.',
+  OAUTH_CLIENT_FILE_INVALID: 'Wybierz plik JSON klienta OAuth typu Komputer z Google Cloud.',
+  OAUTH_CONSENT_DENIED: 'Google nie otrzymał zgody na dostęp do Dysku. Rozpocznij autoryzację ponownie na komputerze.',
+  AUTHORIZATION_CANCELLED: 'Anulowano wybór pliku konfiguracji Google.'
+};
+
 export class RecordingStorageClient {
   constructor(webview = globalThis.__HOME_SECURITY_STORAGE_BRIDGE__ && globalThis.chrome?.webview) {
     this.webview = webview; this.pending = new Map(); this.state = null;
@@ -25,7 +32,7 @@ export class RecordingStorageClient {
       if (reply?.type !== 'storage.result') return;
       const pending = this.pending.get(reply.id); if (!pending) return;
       clearTimeout(pending.timer); this.pending.delete(reply.id);
-      if (reply.error) pending.reject(Error(`Operacja zapisu niepotwierdzona (${reply.error}).`));
+      if (reply.error) pending.reject(Error(Object.hasOwn(storageErrors, reply.error) ? storageErrors[reply.error] : `Operacja zapisu niepotwierdzona (${reply.error}).`));
       else pending.resolve(reply.result);
     };
     webview?.addEventListener('message', this.listener);
@@ -65,28 +72,72 @@ export class RecordingStorageClient {
 export function mountRecordingStorage({ root, execute, authorize, canManage = () => true }) {
   const mode = root.querySelector('[data-storage-mode]'), folder = root.querySelector('[data-storage-folder]');
   const status = root.querySelector('[data-storage-status]'), link = root.querySelector('[data-storage-open]');
-  let busy = false;
-  async function refresh() {
-    const state = await execute('storage-snapshot');
-    if (!busy) mode.value = state.mode;
-    if (document.activeElement !== folder) folder.value = state.folderId ? `https://drive.google.com/drive/folders/${state.folderId}` : '';
-    link.hidden = !state.folderId; if (state.folderId) link.href = `https://drive.google.com/drive/folders/${driveFolderId(state.folderId)}`;
-    status.textContent = storageDescription(state); return state;
+  const apply = root.querySelector('[data-storage-apply]'), connect = root.querySelector('[data-storage-connect]');
+  const disconnect = root.querySelector('[data-storage-disconnect]'), refreshButton = root.querySelector('[data-storage-refresh]');
+  const auth = root.querySelector('[data-storage-authorize]');
+  let busy = false, state = null, modeEdited = false, folderEdited = false;
+
+  function updateControls() {
+    const locked = busy || !canManage();
+    const connected = state?.connected === true;
+    mode.disabled = apply.disabled = locked || !state;
+    for (const option of mode.options) option.disabled = option.value !== 'local' && !connected;
+    folder.disabled = locked || !(connected || authorize);
+    connect.disabled = disconnect.disabled = locked || !connected;
+    auth.disabled = refreshButton.disabled = locked;
   }
-  const run = async operation => {
+
+  async function refresh() {
+    state = await execute('storage-snapshot');
+    if (!modeEdited || (!state.connected && mode.value !== 'local')) {
+      mode.value = state.mode;
+      modeEdited = false;
+    }
+    const folderUrl = state.folderId ? 'https://drive.google.com/drive/folders/' + driveFolderId(state.folderId) : '';
+    if (!folderEdited && root.ownerDocument.activeElement !== folder) folder.value = folderUrl;
+    link.hidden = !folderUrl;
+    if (folderUrl) link.href = folderUrl;
+    status.textContent = storageDescription(state);
+    updateControls();
+  }
+
+  async function run(operation) {
     if (busy || !canManage()) return;
-    busy = true; root.querySelectorAll('button,select,input').forEach(el => el.disabled = true);
-    status.textContent = 'Sprawdzam i zapisuję ustawienie na komputerze nadającym…';
-    try { await operation(); busy = false; await refresh(); }
-    catch (error) { status.textContent = error.message; }
-    finally { busy = false; root.querySelectorAll('button,select,input').forEach(el => el.disabled = !canManage()); }
-  };
-  root.querySelector('[data-storage-apply]').onclick = () => run(() => execute('storage-set', { mode: mode.value }));
-  root.querySelector('[data-storage-connect]').onclick = () => run(() => execute('storage-connect', { folderId: driveFolderId(folder.value) }));
-  root.querySelector('[data-storage-disconnect]').onclick = () => run(() => execute('storage-disconnect'));
-  root.querySelector('[data-storage-refresh]').onclick = () => run(() => Promise.resolve());
-  const auth = root.querySelector('[data-storage-authorize]'); auth.hidden = !authorize;
-  auth.onclick = () => run(() => authorize(driveFolderId(folder.value)));
+    busy = true;
+    updateControls();
+    status.textContent = 'Sprawdzam ustawienia na komputerze nadającym…';
+    try {
+      await operation();
+      await refresh();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      busy = false;
+      updateControls();
+    }
+  }
+
+  mode.onchange = () => { modeEdited = true; };
+  folder.oninput = () => { folderEdited = true; };
+  apply.onclick = () => run(async () => {
+    await execute('storage-set', { mode: mode.value });
+    modeEdited = false;
+  });
+  connect.onclick = () => run(async () => {
+    await execute('storage-connect', { folderId: driveFolderId(folder.value) });
+    folderEdited = false;
+  });
+  disconnect.onclick = () => run(async () => {
+    await execute('storage-disconnect');
+    folderEdited = modeEdited = false;
+  });
+  refreshButton.onclick = () => run(() => Promise.resolve());
+  auth.hidden = !authorize;
+  auth.onclick = authorize ? () => run(async () => {
+    await authorize(driveFolderId(folder.value));
+    folderEdited = false;
+  }) : null;
+  updateControls();
   refresh().catch(error => { status.textContent = error.message; });
   const timer = setInterval(() => { if (!busy) refresh().catch(() => {}); }, 15000);
   return () => clearInterval(timer);

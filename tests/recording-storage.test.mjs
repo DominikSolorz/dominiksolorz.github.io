@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
-import {driveFolderId,storageDescription,RecordingStorageClient} from '../kamera/recording-storage.mjs';
+import {driveFolderId,storageDescription,RecordingStorageClient,mountRecordingStorage} from '../kamera/recording-storage.mjs';
 globalThis.crypto ??= webcrypto;
 test('Drive folder input rejects foreign hosts and accepts real folder URLs',()=>{
   assert.equal(driveFolderId('https://drive.google.com/drive/u/0/folders/abcdefghijk'),'abcdefghijk');
@@ -34,4 +34,31 @@ test('closed segment transfers exact bytes in bounded acknowledged chunks',async
 test('native failure never acknowledges a completed recording',async()=>{
   const fixture=host({failComplete:true}),client=new RecordingStorageClient(fixture.bridge);
   await assert.rejects(client.save(new Blob(['bytes']),'kamera-2026-10-29_20-00-00.mp4',{revision:7}),/DISK_FULL/);client.dispose();
+});
+
+test('phone offers Drive settings only after the sender confirms its Drive connection', async t => {
+  const elements = Object.fromEntries(['mode','folder','status','open','apply','connect','disconnect','refresh','authorize'].map(key => [key, {}]));
+  elements.mode.options = ['local','cloud','both'].map(value => ({ value }));
+  const root = { ownerDocument: {}, querySelector: selector => elements[selector.slice(14, -1)] };
+  const calls = [];
+  let snapshot = { mode: 'local', connected: false };
+  t.after(mountRecordingStorage({
+    root,
+    execute: async (name, args) => { calls.push({ name, args }); return snapshot; }
+  }));
+  await Promise.resolve();
+  assert.equal(elements.connect.disabled, true);
+  assert.equal(elements.authorize.hidden, true);
+  assert.equal(elements.mode.options[2].disabled, true);
+  snapshot = { mode: 'local', connected: true, folderId: 'abcdefghijk' };
+  await elements.refresh.onclick();
+  assert.equal(elements.connect.disabled, false);
+  assert.equal(elements.mode.options[2].disabled, false);
+  elements.mode.value = 'both';
+  elements.mode.onchange();
+  await elements.refresh.onclick();
+  assert.equal(elements.mode.value, 'both');
+  snapshot = { ...snapshot, mode: 'both' };
+  await elements.apply.onclick();
+  assert.deepEqual(calls.find(call => call.name === 'storage-set').args, { mode: 'both' });
 });
