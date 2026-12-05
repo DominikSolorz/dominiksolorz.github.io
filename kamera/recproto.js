@@ -56,7 +56,7 @@ export function createClient() {
   const waiters = new Set();
 
   function attach(channel) {
-    dc = channel; dc.binaryType = "arraybuffer";
+    dc = channel; dc.binaryType = "blob";
     dc.onopen = () => { waiters.forEach(w => w()); waiters.clear(); onOpen?.(); };
     dc.onclose = () => {
       for (const [, p] of pending) p.reject(new Error("rozłączono z kamerą"));
@@ -65,7 +65,9 @@ export function createClient() {
     dc.onmessage = e => {
       if (typeof e.data !== "string") {
         if (!cur) return;
-        cur.parts.push(e.data); cur.got += e.data.byteLength;
+        // Blob packets avoid coalescing a second full array of bytes in the tab.
+        const part = e.data instanceof Blob ? e.data : new Blob([e.data]);
+        cur.parts.push(part); cur.got += part.size;
         cur.onProgress?.(cur.got, cur.size);
         if (cur.got >= cur.size) { const c = cur; cur = null; pending.delete(c.id); c.resolve({ blob: new Blob(c.parts, { type: c.type }), meta: c.meta }); }
         return;
