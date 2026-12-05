@@ -1,5 +1,6 @@
 // Server-only Fetch handler. All dependencies must come from the trusted host server.
 import {createHmac,randomInt} from 'node:crypto';
+import {RelayQuotaExceeded} from './turn-turnix.mjs';
 import {issueGuestQr,guestQrDigest} from '../guest-qr.mjs';
 const ID=/^[A-Za-z0-9._:@-]{1,200}$/;
 const CODE=/^([1-9][0-9]{0,18})[ -]([0-9]{8})$/;
@@ -105,7 +106,12 @@ export function createGuestHandler({origin,query,auth,ownsCamera,allowAttempt,ma
         const seconds=Math.min(900,Math.floor((Number(rows[0].expires)-Date.now())/1000)-5);
         if(!Number.isInteger(seconds)||seconds<60)return fail(404);
         if(typeof issueTurn!=='function')return fail(503);
-        return reply(200,{iceServers:await issueTurn({seconds}),validForSeconds:seconds});
+        try {
+          return reply(200,{iceServers:await issueTurn({seconds}),validForSeconds:seconds});
+        } catch(error) {
+          if(error instanceof RelayQuotaExceeded)return reply(429,{error:'relay_quota_exceeded'});
+          throw error;
+        }
       }
       if(url.pathname==='/guest/live-grant'){
         if(!serial(d.serial) || !validId(d.recipient) || !validId(d.camera)) return fail(400);
