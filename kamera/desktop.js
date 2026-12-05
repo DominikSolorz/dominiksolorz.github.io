@@ -382,6 +382,9 @@ if (desktopRequested) {
     actions.before($("audioHud"), $("liveRewind"));
     const facePanel = liveStage.querySelector(".face-local-overlay");
     if (facePanel) tools.append(facePanel);
+    // Keep the original zoom controls in the layout flow; their handlers and video stay in place.
+    const zoomDock = $("zoomBar");
+    if (zoomDock) tools.append(zoomDock);
     tools.append(bar);
     liveStage.append(tools);
     // The rewind range and listening buttons share the same row, never the same pixels.
