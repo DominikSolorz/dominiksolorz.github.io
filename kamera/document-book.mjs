@@ -390,7 +390,7 @@ if(main&&article&&hero){
  }
  async function playRecording(g,i,lines){
   if(!g.media||!lines.length)return false;
-  setText(guideStatus,'Ładuję nagranie Henry’ego…');
+  setText(guideStatus,({pl:'Ładuję nagranie…',en:'Loading audio…',de:'Audio wird geladen…',fr:'Chargement de l’audio…',es:'Cargando el audio…',uk:'Завантаження аудіо…'})[g.lang]||'Loading audio…');
   const manifest=await g.manifest;
   if(guide!==g)return false;
   const packet=manifest?.[i],cues=packet?.cues,spoken=packet?.lines,media=g.media,signal=g.controller.signal;
@@ -414,7 +414,7 @@ if(main&&article&&hero){
   if(guide!==g)return unavailable('stopped');
   if(g.gain)g.gain.gain.value=1;
   main.dataset.hsNarrationState='playing';downloadSound.hidden=true;
-  setText(guideStatus,g.editorial?(how?'Henry':g.lang==='es'?'Henry · Guía del documento. «Detener» muestra el texto íntegro.':'Henry • przewodnik po dokumencie. „Zatrzymaj” pokazuje pełny tekst.'):'Lektor • Henry');
+  setText(guideStatus,'');
   return new Promise(resolve=>{
    let idx=0,node=null,timer;
    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -566,7 +566,7 @@ if(main&&article&&hero){
   });
  }
  function setGuideStatus(g){
-  setText(guideStatus,g.voice&&!g.voiceFailed?'Lektor • '+g.voice.name:'Tryb bez głosu: na urządzeniu nie ma dostępnego lektora w tym języku.');
+  setText(guideStatus,g.voice&&!g.voiceFailed?'':'Tryb bez głosu: na urządzeniu nie ma dostępnego lektora w tym języku.');
  }
  async function guidePage(g,i,animate){
   if(guide!==g)return;

@@ -426,3 +426,16 @@ main[data-hs-book-mode="pages"] .hsBookPage:has(~.hsBookGuidedSheet[hidden]) .hs
 .legalPage main[data-hs-legal-book="jak-dziala"][data-hs-book-mode="pages"] .legalHero{display:none!important}
 .legalPage main[data-hs-legal-book="jak-dziala"] :is(.hsBookArrow,.hsBookMode){background:#43282c;color:#fff4db;border-color:#a47b54}
 .legalPage main[data-hs-legal-book="jak-dziala"] .hsBookArrow:not(:disabled):hover{background:#653c39}
+/* Prose has its own area. The moving pen cannot cross the artwork above it. */
+.hsBookGuidedSheet .hsBookGuideStatus:empty{display:none}
+.legalPage .hsBookGuidedSheet .hsBookGuideText{font-size:clamp(16px,1.5vw,19px);line-height:1.55}
+main[data-hs-legal-book="jak-dziala"] .hsHowArtSlot:not([hidden]){display:flow-root;contain:paint;margin-block:.1rem .75rem}
+main[data-hs-legal-book="jak-dziala"] .hsBookGuideText{isolation:isolate;overflow:clip;display:flow-root;padding-block:.85rem .5rem;padding-inline-end:1.25rem}
+main[data-hs-legal-book="jak-dziala"] .hsBookGuideLine{font-size:inherit;line-height:inherit}
+main[data-hs-legal-book="jak-dziala"] .hsHowArtSlot .hsHowPop{margin-block:.55rem .35rem}
+@media(max-width:550px){
+ .legalPage .hsBookGuidedSheet .hsBookEditorialHeading{font-size:clamp(17px,4.7vw,20px)}
+ .legalPage .hsBookGuidedSheet .hsBookGuideText{font-size:16px;line-height:1.6}
+ main[data-hs-legal-book="jak-dziala"] .hsBookQuill::after{width:26px;height:35px}
+ main[data-hs-legal-book="jak-dziala"] .hsHowStage{max-width:min(100%,230px)}
+}
