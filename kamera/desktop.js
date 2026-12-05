@@ -1,4 +1,4 @@
-import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=3";
+import {mountDesktopUpdateOverlay} from "./desktop-update-overlay.mjs?v=4";
 import {desktopUpdatePresentation} from "./desktop-update-presentation.mjs?v=1";
 import {iconMarkup} from "./ui-icons.mjs?v=1";
 // HOME SECURITY Desktop: nakładka robocza dla dużego ekranu.

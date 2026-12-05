@@ -330,14 +330,14 @@ internal static class Program
             updateInfo.SetBounds(16, 4, Math.Max(100, right - 24), 42);
         }
 
-        private void PublishUpdateState(string status, string message = "", double? percent = null)
+        private void PublishUpdateState(string status, string message = "", double? percent = null, long? receivedBytes = null, long? totalBytes = null)
         {
             updateState = new {
                 type = "desktop.update.state", status, version = offeredUpdate?.Version,
                 installedVersion = DesktopVersion, hasUpdate = HasUpdateOffer,
                 lastCheckedUtc = lastSuccessfulUpdateCheckUtc.HasValue ? lastSuccessfulUpdateCheckUtc.Value.ToString("O") : null,
                 checkIntervalMinutes = 10,
-                message, percent
+                message, percent, receivedBytes, totalBytes
             };
             try { if (AgentWebViewBridge.Trusted(webView.CoreWebView2.Source)) webView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(updateState)); } catch { }
             var checkedText = lastSuccessfulUpdateCheckUtc.HasValue
@@ -869,6 +869,7 @@ internal static class Program
                     using var downloadDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));
                     response.EnsureSuccessStatusCode();
                     var total = response.Content.Headers.ContentLength;
+                    PublishUpdateState("downloading", "Pobieranie aktualizacji…", total is > 0 ? 0d : null, 0, total);
                     await using var source = await response.Content.ReadAsStreamAsync();
                     await using var target = File.Create(temporaryPath);
                     var buffer = new byte[65536]; long received = 0; var lastReport = Stopwatch.StartNew();
@@ -880,7 +881,7 @@ internal static class Program
                         double? percent = total is > 0 ? Math.Min(100, 100.0 * received / total.Value) : null;
                         updateProgress.Style = percent.HasValue ? ProgressBarStyle.Continuous : ProgressBarStyle.Marquee;
                         if (percent.HasValue) updateProgress.Value = (int)percent.Value;
-                        PublishUpdateState("downloading", percent.HasValue ? $"Pobrano {percent.Value:0}%" : $"Pobrano {received / 1048576} MB", percent);
+                        PublishUpdateState("downloading", percent.HasValue ? $"Pobrano {percent.Value:0}%" : $"Pobrano {received / 1048576} MB", percent, received, total);
                     }
                     if (total.HasValue && received != total.Value) throw new InvalidDataException("Pobieranie nie jest kompletne.");
                 }

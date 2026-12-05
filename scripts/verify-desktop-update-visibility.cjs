@@ -56,9 +56,11 @@ assert.equal(await page.evaluate(()=>window.nativeMessages.at(-1).type),'desktop
 const overlay=page.locator('.desktopUpdateOverlay');
 assert.equal(await overlay.isVisible(),false,'click only requests the Windows confirmation');
 const target='2.34.56';
-await send({status:'downloading',version:target,hasUpdate:true,percent:42});
+await send({status:'downloading',version:target,hasUpdate:true,percent:42,receivedBytes:21_000_000,totalBytes:50_000_000});
 assert.equal(await overlay.locator('strong').innerText(),'Aktualizujemy do wersji '+target);
-assert.equal(await overlay.locator('.desktopUpdateMetrics span').innerText(),'42%');
+assert.equal(await overlay.locator('.desktopUpdatePercent span').innerText(),'42%');
+assert.equal(await overlay.locator('.desktopUpdateSize span').innerText(),'21 / 50 MB');
+assert.equal(await overlay.locator('.desktopUpdateEta').isVisible(),false);
 const fullscreen = await overlay.evaluate(node=>{
  const box=node.getBoundingClientRect();
  const track=node.querySelector('progress').getBoundingClientRect();
@@ -73,6 +75,13 @@ await page.keyboard.press('Escape');
 assert.equal(await overlay.isVisible(),true,'Escape cannot interfere with an update that is already underway');
 await page.waitForFunction(()=>Number.parseFloat(document.querySelector('.desktopUpdateClockHand').style.getPropertyValue('--clock-angle'))>=6);
 assert.match(await overlay.locator('time').innerText(),/^00:0[1-9]$/,'clock displays elapsed time');
+await page.waitForTimeout(600);
+await send({status:'downloading',version:target,hasUpdate:true,percent:48,receivedBytes:24_000_000,totalBytes:50_000_000});
+assert.match(await overlay.locator('.desktopUpdateEta span').innerText(),/^ok\. \d+ s$/);
+await send({status:'downloading',version:target,hasUpdate:true,message:'Pobieranie przez zapasowe połączenie Windows…'});
+assert.equal(await overlay.locator('.desktopUpdateEta').isVisible(),false);
+assert.equal(await overlay.locator('.desktopUpdateSize').isVisible(),false);
+assert.equal(await overlay.locator('p').innerText(),'Pobieranie przez zapasowe połączenie Windows…');
 await send({status:'verifying',hasUpdate:true});
 assert.equal(await overlay.locator('strong').innerText(),'Aktualizujemy do wersji '+target);
 assert.equal(await page.locator('#desktopUpdateProgress').isVisible(),true);

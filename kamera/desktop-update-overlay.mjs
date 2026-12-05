@@ -18,6 +18,9 @@ export function updateClock(milliseconds) {
   const seconds=Math.max(0,Math.floor(milliseconds/1000));
   return `${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;
 }
+const formatMB = new Intl.NumberFormat("pl-PL", {maximumFractionDigits:1});
+function toMB(bytes){return formatMB.format(bytes/1_000_000);}
+function validBytes(bytes){return Number.isSafeInteger(bytes)&&bytes>=0;}
 export function mountDesktopUpdateOverlay({progress}) {
   const overlay=document.createElement("dialog");
   overlay.className="desktopUpdateOverlay";
@@ -35,19 +38,49 @@ export function mountDesktopUpdateOverlay({progress}) {
     </div>
     <div class="desktopUpdateBottom">
       <div class="desktopUpdateMetrics"><div class="desktopUpdateTime" aria-hidden="true"><small>Czas od rozpoczęcia</small><time></time></div>
-        <div class="desktopUpdatePercent" aria-hidden="true"><small>Postęp pobierania</small><span></span></div></div>
+        <div class="desktopUpdatePercent" aria-hidden="true"><small>Postęp pobierania</small><span></span></div>
+        <div class="desktopUpdateSize"><small>Rozmiar pobierania</small><span></span></div>
+        <div class="desktopUpdateEta"><small>Do końca pobierania</small><span></span></div>
+      </div>
     </div>`;
   const title=overlay.querySelector("strong"), phase=overlay.querySelector("p");
   const elapsed=overlay.querySelector("time"), percentReadout=overlay.querySelector(".desktopUpdateMetrics span");
+  const size=overlay.querySelector(".desktopUpdateSize span"), eta=overlay.querySelector(".desktopUpdateEta span");
   const hand=overlay.querySelector(".desktopUpdateClockHand");
   const dismiss=overlay.querySelector(".desktopUpdateDismiss");
   progress.setAttribute("aria-label","Postęp aktualizacji");
   overlay.querySelector(".desktopUpdateBottom").prepend(progress);
   document.body.append(overlay);
   let started=null, timer=0, version="", wasBusy=false;
+  let transfer=null;
+  function sampleTransfer(state,now){
+    const {receivedBytes:bytes,totalBytes:total}=state;
+    if(state.status!=="downloading"||!validBytes(bytes)){transfer=null;return;}
+    const size=validBytes(total)&&total>0&&bytes<=total?total:null;
+    if(!transfer||transfer.size!==size||bytes<transfer.bytes||now-transfer.last>=4000){
+      transfer={bytes,size,startBytes:bytes,start:now,last:now};
+    } else if(bytes>transfer.bytes){
+      transfer.bytes=bytes;
+      transfer.last=now;
+    }
+  }
   const showText=(node,text)=>{if(node.textContent!==text) node.textContent=text;};
   function tick() {
-    const ms=started===null?0:performance.now()-started;
+    const now=performance.now();
+    const ms=started===null?0:now-started;
+    const t=transfer;
+    const label=t?(t.size===null?`${toMB(t.bytes)} MB pobrano`:`${toMB(t.bytes)} / ${toMB(t.size)} MB`):"";
+    showText(size,label);
+    size.parentElement.hidden=!label;
+    const sampleMs=t?t.last-t.start:0;
+    const sampleBytes=t?t.bytes-t.startBytes:0;
+    let estimate="";
+    if(t&&t.size!==null&&t.bytes<t.size&&now-t.last<4000&&sampleMs>=1500&&sampleBytes>0){
+      const seconds=Math.max(1,Math.ceil((t.size-t.bytes)*sampleMs/sampleBytes/1000));
+      estimate=seconds<60?`ok. ${seconds} s`:`ok. ${Math.ceil(seconds/60)} min`;
+    }
+    showText(eta,estimate);
+    eta.parentElement.hidden=!estimate;
     showText(elapsed,started===null?"":updateClock(ms));
     hand.style.setProperty("--clock-angle",`${Math.floor(ms/1000)*6}deg`);
   }
@@ -55,7 +88,7 @@ export function mountDesktopUpdateOverlay({progress}) {
   function hide() {
     if(overlay.open)overlay.close();
     overlay.hidden=true;progress.hidden=true;clearTimer();started=null;
-    wasBusy=false;version="";
+    wasBusy=false;version="";transfer=null;
   }
   dismiss.addEventListener("click",hide);
   overlay.addEventListener("cancel", event=>{
@@ -82,7 +115,8 @@ export function mountDesktopUpdateOverlay({progress}) {
     overlay.dataset.busy=String(inProgress||status==="checking");
     const showVersion=version&&(inProgress||["available","staged","error"].includes(status));
     showText(title,showVersion?(inProgress?`Aktualizujemy do wersji ${version}`:`Aktualizacja do wersji ${version}`):"Aktualizacja HOME SECURITY");
-    const detail=inProgress&&status==="downloading" ? "" : (typeof state.message==="string"?state.message:"");
+    sampleTransfer(state,performance.now());
+    const detail=typeof state.message==="string"&&(status!=="downloading"||!validBytes(state.receivedBytes))?state.message:"";
     showText(phase,detail||PHASE[status]||"Sprawdzanie aktualizacji");
     const pct=status==="downloading"&&Number.isFinite(state.percent)?Math.round(Math.max(0,Math.min(100,state.percent))):null;
     progress.hidden=!inProgress; if(pct===null)progress.removeAttribute("value");else progress.value=pct;
