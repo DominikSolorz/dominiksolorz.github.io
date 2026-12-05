@@ -215,3 +215,30 @@ body.marketingPage #publicHome .hsHomeBookRight .hsStartSteps .hsStepNo{backgrou
 }
 .hsHomeBook[data-hs-season="december"] .hsHomeTurnFront:has(.hsDecemberTurnArt){isolation:isolate;color:#fff4d9}
 .hsHomeBook[data-hs-season="december"] .hsDecemberTurnArt{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-1;filter:brightness(.72);pointer-events:none}
+/* Narrow phones get the cover art and the start action before a long headline. */
+@media(max-width:600px){
+ body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover{padding-block:15px 20px}
+ .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHomeBookSeal{display:none}
+ .hsHomeBook[data-hs-season="december"] .hsHomeBookCoverRibbon{margin:0 6px 6px;font-size:.62rem}
+ body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHero{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-block:2px 6px}
+ body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroVisual.hsDecemberArtReady{grid-row:1;min-width:0;margin:0 auto;border:0;box-shadow:none;background:none;display:grid;justify-items:center}
+ .hsHomeBook[data-hs-season="december"] .hsHeroVisual.hsDecemberArtReady .hsDecemberHomeArt{max-height:clamp(130px,24svh,204px);margin:0;border-radius:8px;max-width:100%}
+ .hsHomeBook[data-hs-season="december"] .hsHeroVisual.hsDecemberArtReady figcaption{font-size:.63rem;line-height:1.2;padding:3px 4px 0;margin:0;color:#e0eede}
+ .hsHomeBook[data-hs-season="december"] .hsHeroCopy .hsHomeEyebrow{display:none}
+ body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHero h1{font-size:clamp(27px,7vw,39px)!important;line-height:1.08!important;margin:0 0 .4rem}
+ .hsHomeBook[data-hs-season="december"] .hsHero .mktLead{font-size:.9rem;line-height:1.45;margin:0 0 .65rem}
+ .hsHomeBook[data-hs-season="december"] .hsHeroActions{gap:7px;margin:0}
+ .hsHomeBook[data-hs-season="december"] .hsHeroActions .hsHomeBookOpen{width:100%;min-height:44px}
+}
+body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHero{
+ background:none!important;border:0!important;box-shadow:none!important
+}
+body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHomeBookCover .hsHero h1 em{color:#f3dc9c!important}
+body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroVisual.hsDecemberArtReady>img:not(.hsDecemberHomeArt){display:none!important}
+body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroActions .hsStartBtn{background:#386b57!important;border-color:#96bda4!important;color:#fffef3!important}
+@media(max-width:600px){
+ body.marketingPage #publicHome .hsHomeBook[data-hs-season="december"] .hsHeroVisual.hsDecemberArtReady img.hsDecemberHomeArt{
+  display:block!important;width:auto!important;height:clamp(135px,24svh,204px)!important;aspect-ratio:4/5!important;
+  min-height:0!important;max-width:100%!important;object-fit:contain!important
+ }
+}

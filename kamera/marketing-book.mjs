@@ -28,6 +28,7 @@ if(home&&main&&coverSection&&chapters.length){
   visual?.prepend(seasonImage);
   seasonImage.addEventListener('load',()=>{
    visual?.classList.add('hsDecemberArtReady');
+   visual?.querySelectorAll('img:not(.hsDecemberHomeArt)').forEach(img=>{img.hidden=true});
    const caption=visual?.querySelector('figcaption');if(caption&&document.documentElement.lang==='pl')caption.textContent='Ilustracja świąteczna';
   },{once:true});
  }
