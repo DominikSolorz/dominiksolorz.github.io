@@ -6153,14 +6153,17 @@ html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined #app .
 }
 body.desktopRefined #stage.desktopWindowsStage .hsLiveTop #recBadge{margin-left:auto!important}
 body.desktopRefined #stage.desktopWindowsStage .hsLiveTop .monitorClock{display:none}
-body.desktopRefined #stage.desktopWindowsStage .hsLiveRewind:not([hidden]){
-  left:14px;right:min(205px,27%);bottom:9px;min-height:44px;align-items:center
+body.desktopRefined #stage.desktopWindowsStage .hsLiveBar>.hsLiveRewind:not([hidden]){
+  position:static;inset:auto;min-height:44px;align-items:center;min-width:0;flex:1 1 260px;
+  pointer-events:auto
 }
 body.desktopRefined #stage.desktopWindowsStage .hsLiveRewindBar:not([hidden]){
   background:transparent;border:0;border-radius:0;padding-inline:0
 }
 body.desktopRefined #stage.desktopWindowsStage .hsLiveRewindBar input[type="range"]{accent-color:#ed273a}
-body.desktopRefined #stage.desktopWindowsStage .desktopStageTools .hsLiveBar{justify-content:flex-end}
+body.desktopRefined #stage.desktopWindowsStage .desktopStageTools .hsLiveBar{justify-content:flex-end;column-gap:12px;row-gap:5px}
+body.desktopRefined #stage.desktopWindowsStage .hsLiveBar>:is(#audioHud,.hsSound,.hsLiveActions){flex:0 0 auto;max-width:100%}
+body.desktopRefined #stage.desktopWindowsStage .hsLiveBar #soundBtn{min-width:40px;min-height:40px}
 body.desktopRefined #stage.desktopWindowsStage .desktopStageTools #audioHud,
 body.desktopRefined #stage.desktopWindowsStage .desktopStageTools .face-local-overlay{justify-self:end}
 html.desktopMode:not(.policeCommand):not(.usMilitary) body.desktopRefined .eventWorkspaceGrouped{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -6245,4 +6248,8 @@ body.desktopRefined .desktopRecordingAction:hover:not(:disabled){background:#522
   transition:none
  }
  body.desktopRefined :is(.desktopEventDay h3,.dvrDayCards,.workspaceToolbar){animation:none}
+}
+/* Focusing the speaker must not resize its hit target before a click. */
+html.desktopMode body.desktopRefined #stage.desktopWindowsStage .hsLiveBar #audioHud:not(.audioExpanded) .audioVolume{
+  display:none!important
 }

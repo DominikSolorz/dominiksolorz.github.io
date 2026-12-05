@@ -330,6 +330,15 @@ if (desktopRequested) {
     if (facePanel) tools.append(facePanel);
     tools.append(bar);
     liveStage.append(tools);
+    // The rewind range and listening buttons share the same row, never the same pixels.
+    const dockRewind = () => {
+      const strip = liveStage.querySelector(":scope > .hsLiveRewind");
+      if (strip) bar.prepend(strip);
+    };
+    const rewindObserver = new MutationObserver(dockRewind);
+    rewindObserver.observe(liveStage, {childList:true});
+    window.addEventListener("pagehide",()=>rewindObserver.disconnect(),{once:true});
+    dockRewind();
   }
   mountRecentEvents(overview.querySelector(".hsEventsCard"), { limit: 4, onAll: () => setActive("events") });
   $("hsRecCard").addEventListener("click", () => $("hsQuickRecord").click());
@@ -682,7 +691,13 @@ if (desktopRequested) {
     eventsScreen.hidden = view !== "events";
     diagnosticsScreen.hidden = view !== "diagnostics";
     if(view==="controls"){controlDeviceDock.prepend(deviceManager);deviceManager.hidden=false;}
-    const audioHud=$("audioHud");if(audioHud)(view==="controls"?controlPreview:liveStage)?.append(audioHud);
+    const audioHud=$("audioHud");
+    const soundDock=windowsPanel ? liveStage?.querySelector(".desktopStageTools .hsLiveBar") : null;
+    if(audioHud){
+      if(view==="controls")controlPreview?.append(audioHud);
+      else if(soundDock)soundDock.insertBefore(audioHud,soundDock.querySelector(".hsLiveActions"));
+      else liveStage?.append(audioHud);
+    }
     if (eventCard) { eventsDrawer.append(eventCard); eventCard.open = true; }
     if (layout) layout.hidden = true;
     context.querySelector(".desktopContextActions").hidden = view !== "live";
