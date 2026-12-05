@@ -20,6 +20,7 @@ on:
       - 'kamera/*.css'
       - 'kamera/*.webmanifest'
       - 'kamera/index.html'
+      - 'kamera/panel.html'
       - 'kamera/core/**'
       - 'kamera/communication/**'
       - 'kamera/version.json'
