@@ -1,0 +1,71 @@
+.legalPage:has(main[data-hs-book-mode]){background:radial-gradient(76rem 38rem at 52% 0%,#1b2944,#111621 61%,#0f1219)!important}
+.legalPage main[data-hs-book-mode]{width:min(1180px,calc(100% - 44px))!important;padding:25px 0 57px!important;display:block!important}
+.legalPage main[data-hs-book-mode] .legalHero{position:relative;overflow:hidden;padding:32px clamp(21px,5vw,55px)!important;margin:0 0 15px!important;border:1px solid #6b81b1!important;border-radius:20px!important;background:radial-gradient(ellipse at 85% 15%,#2c4774,#18294a 49%,#101d35 100%)!important;box-shadow:0 20px 70px #080f1c8a,10px 0 0 -5px #15233b,-8px 0 0 -4px #b58b40!important}
+.legalPage main[data-hs-book-mode] .legalHero::before{content:'';position:absolute;inset:0 auto 0 12px;width:2px;background:#d9b866;opacity:.76;pointer-events:none}
+.legalPage [data-hs-book-mode="cover"] .legalHero{min-height:316px;box-sizing:border-box;cursor:pointer}
+.legalPage [data-hs-book-mode]:not([data-hs-book-mode="cover"]) .legalHero{padding-block:20px!important}
+.legalPage main[data-hs-book-mode] .legalHero .legalHeroIcon{display:none}
+.legalPage main[data-hs-book-mode] .legalHero h1{position:relative;margin:0 0 11px!important;max-width:85%;color:#fff7e2!important;font:700 clamp(38px,5.4vw,70px)/1.04 Georgia,'Times New Roman',serif!important;letter-spacing:-.043em!important;overflow-wrap:anywhere}
+.legalPage [data-hs-book-mode]:not([data-hs-book-mode="cover"]) .legalHero h1{font-size:clamp(30px,4vw,45px)!important}
+.legalPage main[data-hs-book-mode] .legalHero p{position:relative;max-width:76%;margin:7px 0 0!important;line-height:1.55;color:#e0e9fa!important}
+.legalPage main[data-hs-book-mode] .legalHero .publicEyebrow{margin-top:0!important;margin-bottom:12px!important;font:750 11px/1.4 system-ui,sans-serif;letter-spacing:.16em;color:#f5d894!important}
+.legalPage main[data-hs-book-mode] .legalHero .hsBookIndependent{font-size:11px;color:#c4cce1!important;margin-top:17px!important}
+.hsBookEmblem{position:absolute;inset:0 6% 0 auto;margin:auto 0;width:clamp(95px,17vw,195px);height:clamp(95px,17vw,195px);pointer-events:none;opacity:.83;--radius:clamp(38px,7vw,80px)}
+.hsBookEmblem span{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:22px;height:22px;margin:-11px;color:#f4d480;font-size:clamp(12px,2.1vw,25px);transform:rotate(var(--star-rotation)) translateY(calc(-1 * var(--radius))) rotate(calc(-1 * var(--star-rotation)))}
+[data-hs-book-mode]:not([data-hs-book-mode="cover"]) .hsBookEmblem{scale:.68;opacity:.46}
+.hsBookCoverActions,.hsBookTools{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-block-start:18px}
+.hsBookCoverActions[hidden],.hsBookShell[hidden],.hsBookPage[hidden],.hsBookBar[hidden],.hsBookBottom[hidden]{display:none!important}
+.legalPage .hsBookOpen,.legalPage .hsBookMode{appearance:none;display:inline-flex;align-items:center;min-height:45px;padding:8px 14px;border:1px solid #aebfe0;border-radius:8px;background:#23374f;color:#fdf4e0;font:700 14px/1.35 system-ui,sans-serif;cursor:pointer}
+.legalPage .hsBookOpen{background:#f1d493;color:#2d230e;border-color:#f5dfb4}
+.legalPage .hsBookOpen:hover,.legalPage .hsBookMode:hover{box-shadow:0 0 0 2px #d5ad5980}
+.legalPage main[data-hs-book-mode] .legalTabs{margin:0 0 16px!important;padding-block:4px;max-width:100%;overflow:auto}
+.legalPage main[data-hs-book-mode] .legalTabs a[aria-current="page"]{background:#355683!important;border-color:#8ba3d0!important;color:#fff!important}
+.hsBookShell{display:grid;grid-template-columns:minmax(0,225px) minmax(0,1fr);gap:20px;align-items:start}
+.hsBookShell:not(:has(.hsBookSidebar)){grid-template-columns:minmax(0,1fr)}
+.hsBookSidebar{position:sticky;top:82px;max-height:calc(100dvh - 100px);overflow:auto;border:1px solid #506180;border-radius:14px;background:#19253e;padding:13px 10px}
+.hsBookIndexTitle{margin:0 9px 5px;color:#f4d893;font:750 11px/1.5 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase}
+.legalPage .hsBookSidebar .legalToc{margin:0!important;gap:4px;padding:2px;border:0!important;background:none!important;display:grid!important;grid-template-columns:minmax(0,1fr)}
+.legalPage .hsBookSidebar .legalToc a{padding:7px 9px;color:#e2edff!important;font-size:13px;text-decoration:none}
+.legalPage .hsBookSidebar .legalToc a[aria-current="location"]{background:#365279!important;color:#fff!important}
+.hsBookReading{min-width:0;perspective:1600px}
+.hsBookBar,.hsBookBottom{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px;scroll-margin-top:85px}
+.hsBookBottom{margin-top:10px}
+.legalPage .hsBookArrow{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:43px;padding:5px 10px;border:1px solid #6681b4;border-radius:9px;background:#223554;color:#fff;font:750 29px/1 system-ui,sans-serif;cursor:pointer}
+.legalPage .hsBookBottomArrow{font-size:13px}
+.legalPage .hsBookArrow:disabled{opacity:.42;cursor:not-allowed}
+.legalPage .hsBookArrow:not(:disabled):hover{background:#385786;border-color:#e4c381}
+.hsBookProgress{text-align:center;min-width:0;color:#e1e9fa;font:650 12px/1.4 system-ui,sans-serif}
+.hsBookCounter{color:#f9dd98;letter-spacing:.08em;text-transform:uppercase}
+.hsBookChapter{display:block;max-width:36ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.legalPage main[data-hs-book-mode] .legalContent{position:relative;margin:0!important;padding:0!important;border:1px solid #d5c3a9!important;border-radius:13px!important;box-shadow:0 13px 40px #07091488;background:#fcf7ed!important;color:#2c2930!important;touch-action:pan-y}
+.hsBookPage{box-sizing:border-box;min-height:285px;padding:27px clamp(17px,5vw,48px) 34px clamp(23px,5vw,54px);transform-origin:0 50%;position:relative;background:linear-gradient(90deg,#e7d9c6,#fcf7ed 20px,#fcf7ed 100%);border-radius:12px;outline:none}
+.hsBookPage:focus-visible{outline:2px solid #5677b3;outline-offset:-3px}
+.hsBookPage::before{content:'HOME SECURITY   /   DOKUMENTACJA';display:block;padding-bottom:11px;border-bottom:1px solid #c9b9a2;color:#6b5632;font:800 10px/1.1 system-ui,sans-serif;letter-spacing:.16em}
+.hsBookFull .hsBookPage+.hsBookPage{border-top:1px solid #d8cbb7}
+.hsBookNext{animation:hsBookNext .54s cubic-bezier(.22,.6,.35,1) both}
+.hsBookPrev{transform-origin:100% 50%;animation:hsBookPrev .54s cubic-bezier(.22,.6,.35,1) both}
+@keyframes hsBookNext{from{transform:rotateY(-27deg);opacity:.28;filter:brightness(.77)}to{transform:none;opacity:1;filter:none}}
+@keyframes hsBookPrev{from{transform:rotateY(27deg);opacity:.28;filter:brightness(.77)}to{transform:none;opacity:1;filter:none}}
+.legalPage main[data-hs-book-mode] .legalContent :is(h2,h3){margin:16px 0 9px!important;color:#29263a!important;font-family:Georgia,'Times New Roman',serif!important;line-height:1.22!important}
+.legalPage main[data-hs-book-mode] .legalContent h2{font-size:clamp(22px,3vw,34px)!important;scroll-margin-top:108px}
+.legalPage main[data-hs-book-mode] .legalContent :is(p,li,dt,dd,td,th,span,strong,b,label){color:#302d37!important}
+.legalPage main[data-hs-book-mode] .legalContent :is(p,li){line-height:1.75!important;overflow-wrap:anywhere}
+.legalPage main[data-hs-book-mode] .legalContent :is(a,a:hover){color:#245680!important;text-decoration:underline;text-underline-offset:3px}
+.legalPage main[data-hs-book-mode] .legalContent :is(.legalIdentity,[data-hs-read],.legalNotice){border:1px solid #cebea7!important;border-radius:9px;background:#efe7d9!important;color:#302d37!important;padding:12px 16px!important}
+.legalPage main[data-hs-book-mode] .legalContent :is(table,.legalTable){max-width:100%;overflow:auto}
+.legalPage main[data-hs-book-mode] .legalContent :is(.legalStepNum,.legalBadge){color:#fff!important}
+@media(max-width:780px){
+ .legalPage main[data-hs-book-mode]{width:calc(100% - 24px)!important;padding-top:12px!important}
+ .legalPage main[data-hs-book-mode] .legalHero{padding-inline:25px 15px!important}
+ .legalPage main[data-hs-book-mode] .legalHero p{max-width:88%}
+ .hsBookEmblem{inset-inline-end:3%;opacity:.27}
+ .hsBookShell{grid-template-columns:1fr;gap:12px}
+ .hsBookSidebar{position:static;max-height:190px}
+ .hsBookChapter{max-width:28ch}
+}
+@media(prefers-reduced-motion:reduce){.hsBookNext,.hsBookPrev{animation:none!important}}
+@media print{
+ .legalPage main[data-hs-book-mode] .legalHero,.legalPage .hsBookBar,.legalPage .hsBookBottom,.legalPage .hsBookTools,.legalPage .hsBookSidebar{display:none!important}
+ .hsBookShell[hidden],.hsBookPage[hidden],.hsBookShell{display:block!important}
+ .hsBookPage{break-inside:avoid-page;min-height:0;background:#fff!important}
+}

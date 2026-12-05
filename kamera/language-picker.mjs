@@ -102,7 +102,10 @@ function readAudio(status){
  const voice=voices.find(v=>v.lang.toLowerCase()===current.toLowerCase())||voices[0];
  if(!voice){status.textContent='Brak lokalnego głosu dla tego języka. Zainstaluj go w ustawieniach urządzenia.';return;}
  const main=document.querySelector('main')||document.body;
- const raw=main.innerText.trim();if(!raw)return;
+ const currentSheet=main.querySelector('[data-hs-book-page]:not([hidden])');
+ const book=main.querySelector('.legalContent');
+ const readingTarget=main.dataset.hsBookMode==='pages'&&currentSheet?currentSheet:book||main;
+ const raw=(main.dataset.hsBookMode==='cover'?readingTarget.textContent:readingTarget.innerText).trim();if(!raw)return;
  const chunks=raw.match(/[\s\S]{1,220}(?:\s|$)|[\s\S]{1,220}/g)||[];
  if(!chunks.length)return;
  stopAudio();const reading=readingId;
@@ -177,6 +180,7 @@ document.querySelectorAll('.hsLangReset').forEach(button=>button.addEventListene
  pending?.abort();restore();active('pl');
  document.querySelector('.hsLangTrigger')?.focus();
 }));
+document.addEventListener('hs-book-page-change',stopAudio);
 window.addEventListener('pagehide',stopAudio);
 const page=location.pathname.split('/').pop()||'o-systemie.html';
 if(originals.has(page))document.querySelectorAll('[data-hs-language]').forEach((host,id)=>mount(host,page,id));
