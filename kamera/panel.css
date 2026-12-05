@@ -5934,3 +5934,30 @@ html.mobileOwnerMode body #app #mobileOverview .hsOnlyLive .hsHomeSound:not([hid
 html.mobileOwnerMode body[data-mobile-view="recordings"] #app .archivePlaybackStage:not([hidden]){
   width:100%;min-height:120px;max-height:min(46dvh,370px);aspect-ratio:16/9;scroll-margin-top:12px
 }
+.dvrSavedDayRow:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;color:#dfcfd7}
+.dvrSavedDays{min-height:44px;max-width:100%;padding:6px 10px}
+.dvrScrubTrack{position:relative;min-width:0}
+.dvrClipControls #dvrClipSlider{margin:0;width:100%;height:44px;min-width:0;accent-color:#ff5077;touch-action:pan-y}
+.dvrScrubPreview:not([hidden]) {
+  position:absolute;z-index:41;bottom:calc(100% + 6px);left:clamp(72px,var(--dvr-thumb-x,50%),calc(100% - 72px));
+  width:144px;transform:translateX(-50%);pointer-events:none;overflow:hidden;
+  border:1px solid #fff8;border-radius:8px;background:#0e0a0c;color:#fff;text-align:center
+}
+.dvrScrubPreview canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.dvrScrubPreview[data-ready=false] canvas{visibility:hidden}
+.dvrScrubStamp{display:block;font:650 13px/1.5 system-ui;font-variant-numeric:tabular-nums}
+.dvrClipHeading .dvrClipFull{min-height:44px;white-space:nowrap;margin-left:auto}
+dialog.dvrFullscreen{
+  position:fixed;inset:0;margin:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;border:0;background:#090709;color:#fff;
+}
+dialog.dvrFullscreen[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;overflow:hidden}
+.dvrFullscreen::backdrop{background:#090709}
+.dvrFullscreenHeader{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dvrFullscreenHeader button{min-height:44px}
+.dvrFullscreen .archivePlaybackStage:not([hidden]){
+  width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;background:#000
+}
+.dvrFullscreen .archivePlaybackStage video{object-fit:contain}
+.dvrFullscreen .dvrClipControls:not([hidden]){margin:0;max-width:100%}
+.dvrFullscreen .dvrClipControls small{display:none}
