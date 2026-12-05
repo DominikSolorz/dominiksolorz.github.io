@@ -19,14 +19,15 @@ create table hs_guest_private.invitation (
   recipient_id text not null check (length(recipient_id) between 1 and 200),
   camera_id text not null check (length(camera_id) between 1 and 200),
   expires_at timestamptz not null,
+  access_from timestamptz not null default statement_timestamp(),
   access_until timestamptz not null,
   capabilities text[] not null,
   used_at timestamptz,
   revoked_at timestamptz,
   check (owner_id <> recipient_id),
-  check (access_until >= expires_at),
+  check (access_until >= expires_at and access_from < access_until),
   check (cardinality(capabilities) > 0 and
-    capabilities <@ array['live','audio','archive']::text[] and array_position(capabilities, null) is null)
+    capabilities <@ array['live','audio','archive','settings.preview_zoom','settings.preview_quality']::text[] and array_position(capabilities, null) is null)
 );
 create table hs_guest_private.camera_grant (
   serial bigint primary key references hs_guest_private.invitation (serial),
@@ -44,7 +45,7 @@ create function hs_guest_private.accept_invitation(
   p_recipient text, p_method text, p_digest text, p_terms text, p_privacy text, p_notice text,
   p_terms_accepted boolean, p_privacy_acknowledged boolean, p_notice_acknowledged boolean
 )
-returns table (camera_id text, capabilities text[], access_until timestamptz)
+returns table (camera_id text, capabilities text[], access_from timestamptz, access_until timestamptz)
 language sql volatile security invoker
 set search_path = pg_catalog, pg_temp
 as $$
@@ -58,13 +59,13 @@ as $$
        and i.expires_at > statement_timestamp() and i.access_until > statement_timestamp()
        and p_digest ~ '^[0-9a-f]{64}$'
        and ((p_method = 'qr' and i.qr_digest = p_digest) or (p_method = 'manual' and i.manual_digest = p_digest))
-    returning i.serial, i.camera_id, i.capabilities, i.access_until, i.used_at
+    returning i.serial, i.camera_id, i.capabilities, i.access_from, i.access_until, i.used_at
   ), recorded as (
     insert into hs_guest_private.camera_grant (serial, granted_at, terms, privacy, notice)
     select serial, used_at, p_terms, p_privacy, p_notice from accepted
     returning serial
   )
-  select a.camera_id, a.capabilities, a.access_until from accepted as a join recorded as r using (serial);
+  select a.camera_id, a.capabilities, a.access_from, a.access_until from accepted as a join recorded as r using (serial);
 $$;
 -- Authorize each new request; the transport layer must also close active streams on revocation.
 create function hs_guest_private.camera_permissions(p_recipient text, p_camera text)
@@ -78,7 +79,7 @@ as $$
     cross join lateral unnest(i.capabilities) as c(capability)
    where i.recipient_id = p_recipient and i.camera_id = p_camera
      and i.used_at is not null and i.revoked_at is null and g.revoked_at is null
-     and i.access_until > statement_timestamp();
+     and i.access_from <= statement_timestamp() and i.access_until > statement_timestamp();
 $$;
 
 create function hs_guest_private.revoke_invitation(p_owner text, p_serial bigint)
@@ -97,17 +98,18 @@ $$;
 -- Server-side authorization of one existing guest peer, scoped to the
 -- transmitter's authenticated owner, guest, camera and specific invitation.
 create function hs_guest_private.live_grant(p_owner text,p_recipient text,p_camera text,p_serial bigint)
-returns table (id text,recipient text,camera text,"live" boolean,expires bigint)
+returns table (id text,recipient text,camera text,"live" boolean,video boolean,audio boolean,expires bigint)
 language sql stable security invoker
 set search_path = pg_catalog, pg_temp
 as $$
-  select i.serial::text, i.recipient_id, i.camera_id, true,
+  select i.serial::text, i.recipient_id, i.camera_id, true, 'live'=any(i.capabilities), 'audio'=any(i.capabilities),
          floor(extract(epoch from i.access_until)*1000)::bigint
     from hs_guest_private.invitation as i
     join hs_guest_private.camera_grant as g using (serial)
    where i.owner_id=p_owner and i.recipient_id=p_recipient and i.camera_id=p_camera and i.serial=p_serial
      and i.used_at is not null and i.revoked_at is null and g.revoked_at is null
-     and 'live'=any(i.capabilities) and i.access_until>statement_timestamp();
+     and i.capabilities && array['live','audio']::text[]
+     and i.access_from<=statement_timestamp() and i.access_until>statement_timestamp();
 $$;
 
 revoke all on all tables in schema hs_guest_private from public;
