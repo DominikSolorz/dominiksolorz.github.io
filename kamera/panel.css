@@ -6500,3 +6500,69 @@ html.desktopMode[data-client-runtime="windows"][data-hs-december-flow] body.desk
 html.desktopMode[data-client-runtime="windows"][data-hs-december-flow] body.desktopRefined #app #stage.desktopWindowsStage .hsLiveRewindBar input[type="range"]::-moz-range-thumb{
   border-color:#d6e8bd!important;background:#73a98c!important
 }
+
+/* The December reader carries through the actual phone sign-in and PIN screens.
+   Keep the bright paper action separate from the evergreen frame and quiet help. */
+@media(max-width:760px),(max-height:520px) and (hover:none){
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog:not([hidden]){
+  align-items:safe center;justify-items:center;overflow:auto;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important
+ }
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authCard{
+  box-sizing:border-box;min-width:0;width:min(100%,440px)!important;
+  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))!important;
+  padding:15px clamp(12px,4vw,25px) 18px!important;gap:8px;
+  border:1px solid #9db59a!important;border-radius:16px!important;
+  background:linear-gradient(145deg,#214438,#102b23 65%)!important;
+  box-shadow:inset 0 0 0 3px #f4e3b21c,0 16px 36px #07191197!important;scroll-padding-block:12px
+ }
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authBrand{gap:2px;margin:0 40px 2px}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authBrand img{width:50px;height:50px;filter:none;background:transparent}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authBrand p{margin:2px 0 0;font-size:clamp(15px,4.6vw,23px)}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authBrand p b{color:#f3dda2!important;text-shadow:none}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authBrand small{font-size:.76rem;line-height:1.35;color:#e3eadc}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authClose{inset:8px 8px auto auto;min-width:44px;min-height:44px}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authForm{gap:8px}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authForm :is(h1,h2){font-size:clamp(22px,6.6vw,29px)!important;line-height:1.15;overflow-wrap:anywhere}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog :is(.authLead,.authGoogleEntry p){margin:0 0 3px;font-size:.88rem;line-height:1.4;color:#e1e9db!important}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog :is(.authPrimary,.authGoogleButton,.authTextBtn){min-height:44px;line-height:1.3}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authPrimary{margin-top:0;font-size:1rem}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog #loginForm[hidden]~.authGoogleEntry .authDivider{display:none}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog :is(.authTextBtn b,.authForgot,.authCheck a){color:#f3dda2!important}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authCheck input{accent-color:#e4c990}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authField{min-width:0;border-color:#789986!important;background:#122e25!important}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog .authField input{min-width:0;font-size:16px!important}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #authDialog #hsJourneyAuth{order:1}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) :is(#hsJourneyAuth,#hsJourneyPin){
+  min-width:0;margin:3px 0 5px;padding:8px 10px;text-align:start;overflow-wrap:anywhere;
+  border-color:#819e89;border-radius:9px;font-size:.81rem;line-height:1.42
+ }
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) :is(#hsJourneyAuth,#hsJourneyPin) .hsJourneyHintArt{width:40px;height:40px;margin-block:0}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock:not([hidden]){
+  align-items:safe center;min-height:100dvh!important;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+  background:radial-gradient(ellipse at 50% 10%,#244e3e,#0b201a 72%)!important
+ }
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .pinCard{
+  box-sizing:border-box;width:min(100%,360px)!important;padding:13px clamp(12px,4vw,22px)!important;
+  background:linear-gradient(145deg,#24473a,#142f26 75%)!important;border:1px solid #9db59a!important;
+  border-radius:16px!important;box-shadow:inset 0 0 0 3px #f4e3b21c!important
+ }
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .pinLogo{width:46px!important;height:46px!important;margin:0 auto 6px!important}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .pinLogo img{width:42px!important;height:42px!important;filter:none}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .pinCard h2{margin:3px 0 4px!important;font-size:clamp(22px,6.6vw,27px)!important;line-height:1.15}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .pinEyebrow{font-size:.69rem;line-height:1.35;letter-spacing:.07em;margin:0}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .pinDots{gap:6px!important;margin:9px 0 5px!important}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .pinDots i{flex-basis:34px!important}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .keypad{gap:7px!important;margin:8px auto!important}
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .keypad button{
+  min-height:clamp(44px,7.6dvh,54px)!important;font-size:1.25rem!important;background:#1f4637!important;
+  border:1px solid #7d9c8b!important;color:#fff9e8!important;box-shadow:none!important
+ }
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #lock .keypad button[data-k="ok"]{
+  background:#ebd39b!important;color:#18392d!important;border-color:#f6dfa6!important
+ }
+ html[data-hs-december-flow]:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) :is(#authDialog,#lock) :is(button,input,a):focus-visible{
+  outline:2px solid #f3dda2;outline-offset:2px
+ }
+}
