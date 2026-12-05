@@ -28,11 +28,16 @@ final class NativeBook {
     private static final int[] ACTIONS = {
         0, R.string.book_second_action, R.string.book_third_action, R.string.book_fourth_action
     };
+    private static final int[] ILLUSTRATIONS = {
+        R.drawable.book_chapter_1, R.drawable.book_chapter_2, R.drawable.book_chapter_3, R.drawable.book_chapter_4
+    };
     interface OnAction { void open(int page); }
 
     private final Activity host;
-    private final FrameLayout stage;
-    private final View cover, reader, shortcuts, close;
+    private final BookSwipeLayout stage;
+    private final View cover, reader, shortcuts, close, controls;
+    private final ImageView chapterArt;
+    private final boolean winter;
     private final Button open, previous, next, action;
     private final TextView counter, heading, body;
     private final OnAction actions;
@@ -54,7 +59,15 @@ final class NativeBook {
         heading = host.findViewById(R.id.nativeBookHeading);
         body = host.findViewById(R.id.nativeBookText);
         close = host.findViewById(R.id.nativeBookClose);
-        applySeason(isWinter(Calendar.getInstance()));
+        controls = host.findViewById(R.id.nativeBookControls);
+        chapterArt = host.findViewById(R.id.nativeBookChapterArt);
+        winter = isWinter(Calendar.getInstance());
+        applySeason(winter);
+        stage.setPageSwipe(left -> {
+            boolean rtl = stage.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            int delta = left != rtl ? 1 : -1;
+            if (page >= 0 && page + delta >= 0) turnTo(page + delta);
+        });
         open.setOnClickListener(v -> turnTo(0));
         next.setOnClickListener(v -> turnTo(page + 1));
         previous.setOnClickListener(v -> { if (page > 0) turnTo(page - 1); });
@@ -68,6 +81,9 @@ final class NativeBook {
         host.findViewById(R.id.nativeBookWinterArt).setVisibility(winter ? View.VISIBLE : View.GONE);
         host.findViewById(R.id.nativeBookWinterRule).setVisibility(winter ? View.VISIBLE : View.GONE);
         if (!winter) return;
+        controls.setBackground(WinterFrame.panel(host, true));
+        chapterArt.setBackground(WinterFrame.panel(host, true));
+        chapterArt.setClipToOutline(true);
         cover.setBackground(WinterCoverArt.jacket(host));
         host.findViewById(R.id.nativeBookCoverMark).setVisibility(View.GONE);
         host.findViewById(R.id.nativeBookCoverDescription).setVisibility(View.GONE);
@@ -110,10 +126,16 @@ final class NativeBook {
         shortcuts.setVisibility(index < 0 ? View.VISIBLE : View.GONE);
         cover.setVisibility(index < 0 ? View.VISIBLE : View.GONE);
         reader.setVisibility(index < 0 ? View.GONE : View.VISIBLE);
+        controls.setVisibility(index < 0 ? View.GONE : View.VISIBLE);
+        stage.setSwipeEnabled(index >= 0);
         if (index < 0) { open.setEnabled(true); return; }
         if(wasCover)((android.widget.ScrollView)host.findViewById(R.id.homeScreen)).scrollTo(0,0);
         counter.setText(host.getString(R.string.book_counter, index + 1, TITLES.length));
         heading.setText(TITLES[index]);
+        if (winter) {
+            chapterArt.setImageResource(ILLUSTRATIONS[index]);
+            chapterArt.setVisibility(View.VISIBLE);
+        }
         body.setText(TEXTS[index]);
         previous.setEnabled(index > 0);
         next.setEnabled(index + 1 < TITLES.length);

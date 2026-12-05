@@ -7,10 +7,10 @@
         </LinearLayout>
         <ImageButton android:id="@+id/refreshPanel" android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_refresh" android:contentDescription="@string/refresh" android:background="?android:attr/selectableItemBackgroundBorderless"/>
     </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <FrameLayout android:id="@+id/nativeContentFrame" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <ScrollView android:id="@+id/homeScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false">
             <LinearLayout android:id="@+id/homeContent" android:layout_gravity="center_horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="22dp" android:paddingTop="14dp" android:paddingBottom="28dp">
-                <FrameLayout android:id="@+id/nativeBookStage" android:layout_width="match_parent" android:layout_height="wrap_content" android:clipChildren="false" android:clipToPadding="false">
+                <pl.solorz.homesecurity.BookSwipeLayout android:id="@+id/nativeBookStage" android:layout_width="match_parent" android:layout_height="wrap_content" android:clipChildren="false" android:clipToPadding="false">
                     <LinearLayout android:id="@+id/nativeBookCover" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="26dp" android:paddingEnd="22dp" android:paddingTop="17dp" android:paddingBottom="18dp" android:background="@drawable/book_cover">
                         <ImageView android:id="@+id/nativeBookCoverMark" android:layout_width="52dp" android:layout_height="52dp" android:src="@drawable/hs_brand_mark" android:importantForAccessibility="no"/>
                         <TextView android:id="@+id/nativeBookCoverLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/book_label" android:textColor="@color/hs_gilt" android:textSize="11sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.13" android:layout_marginTop="12dp"/>
@@ -24,14 +24,17 @@
                         <View android:id="@+id/nativeBookWinterRule" android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="7dp" android:background="@drawable/book_winter_rule" android:visibility="gone" android:importantForAccessibility="no"/>
                         <TextView android:id="@+id/nativeBookHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/hs_ink" android:textSize="26sp" android:fontFamily="serif" android:accessibilityHeading="true" android:layout_marginTop="9dp"/>
                         <TextView android:id="@+id/nativeBookText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/hs_ink" android:textSize="15sp" android:lineSpacingExtra="2dp" android:layout_marginTop="12dp"/>
-                        <Button android:id="@+id/nativeBookAction" style="@style/MobilePrimaryButton" android:layout_marginTop="12dp" android:visibility="gone"/>
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="12dp">
-                            <Button android:id="@+id/nativeBookPrev" android:layout_width="48dp" android:layout_height="48dp" android:text="@string/book_arrow_left" android:textSize="26sp" android:textColor="@color/hs_ink" android:contentDescription="@string/book_prev" android:backgroundTint="@color/hs_paper_edge"/>
-                            <Button android:id="@+id/nativeBookClose" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:text="@string/book_close" android:textSize="12sp" android:textAllCaps="false" android:textColor="@color/hs_ink" android:backgroundTint="@color/hs_paper" android:layout_marginHorizontal="5dp"/>
-                            <Button android:id="@+id/nativeBookNext" android:layout_width="48dp" android:layout_height="48dp" android:text="@string/book_arrow_right" android:textSize="26sp" android:textColor="@color/hs_ink" android:contentDescription="@string/book_next" android:backgroundTint="@color/hs_paper_edge"/>
-                        </LinearLayout>
+                        <ImageView android:id="@+id/nativeBookChapterArt" android:layout_width="match_parent" android:layout_height="134dp" android:layout_marginTop="14dp" android:scaleType="centerCrop" android:visibility="gone" android:importantForAccessibility="no"/>
                     </LinearLayout>
-                </FrameLayout>
+                </pl.solorz.homesecurity.BookSwipeLayout>
+                <LinearLayout android:id="@+id/nativeBookControls" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="10dp" android:paddingVertical="4dp" android:layout_marginTop="10dp" android:visibility="gone">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="12dp">
+                        <Button android:id="@+id/nativeBookPrev" android:layout_width="48dp" android:layout_height="48dp" android:text="@string/book_arrow_left" android:textSize="26sp" android:textColor="@color/hs_ink" android:contentDescription="@string/book_prev" android:backgroundTint="@color/hs_paper_edge"/>
+                        <Button android:id="@+id/nativeBookClose" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:text="@string/book_close" android:textSize="12sp" android:textAllCaps="false" android:textColor="@color/hs_ink" android:backgroundTint="@color/hs_paper_edge" android:layout_marginHorizontal="5dp"/>
+                        <Button android:id="@+id/nativeBookNext" android:layout_width="48dp" android:layout_height="48dp" android:text="@string/book_arrow_right" android:textSize="26sp" android:textColor="@color/hs_ink" android:contentDescription="@string/book_next" android:backgroundTint="@color/hs_paper_edge"/>
+                    </LinearLayout>
+                    <Button android:id="@+id/nativeBookAction" style="@style/MobilePrimaryButton" android:layout_marginTop="12dp" android:visibility="gone"/>
+                </LinearLayout>
                 <LinearLayout android:id="@+id/nativeHomeShortcuts" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                 <LinearLayout android:id="@+id/homeCards" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp">
                 <LinearLayout android:id="@+id/liveCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_hero" android:padding="20dp">

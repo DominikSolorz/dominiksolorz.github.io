@@ -44,6 +44,7 @@ public final class MainActivity extends ComponentActivity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_main);
+        if (NativeBook.isWinter(java.util.Calendar.getInstance())) WinterFrame.apply(this);
         book = new NativeBook(this, page -> {
             if (page == 1) openPanel("home", false);
             else if (page == 2) openBookDocument("dokumenty.html");
@@ -236,7 +237,9 @@ public final class MainActivity extends ComponentActivity {
     private void selectTab(int selected) {
         for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount}) {
             TextView tab=findViewById(id); boolean active=id==selected;
-            tab.setSelected(active); tab.setBackgroundResource(active?R.drawable.nav_active:0);
+            tab.setSelected(active);
+            if (active && NativeBook.isWinter(java.util.Calendar.getInstance())) tab.setBackground(WinterFrame.panel(this, true));
+            else tab.setBackgroundResource(active ? R.drawable.nav_active : 0);
             int tint=getColor(active?R.color.hs_gilt:R.color.hs_text_muted);
             tab.setTextColor(tint); tab.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(tint));
         }

@@ -217,6 +217,15 @@ public class MobileEmulatorTest {
             device.executeShellCommand("settings put system font_scale 1.0");
         }
     }
+    private boolean swipeBook(ActivityScenario<MainActivity> scenario, boolean left) {
+        Rect rect = new Rect();
+        scenario.onActivity(a -> assertTrue(a.findViewById(R.id.nativeBookStage).getGlobalVisibleRect(rect)));
+        int inset = rect.width() / 4;
+        int from = left ? rect.right - inset : rect.left + inset;
+        int to = left ? rect.left + inset : rect.right - inset;
+        return device.swipe(from, rect.centerY(), to, rect.centerY(), 20);
+    }
+
     private void waitForBookLeaf(ActivityScenario<MainActivity> scenario, boolean moving) throws Exception {
         waitFor(() -> {
             AtomicBoolean matches = new AtomicBoolean();
@@ -266,12 +275,27 @@ public class MobileEmulatorTest {
             assertTrue(visible(scenario,R.id.nativeBookReader));
             scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,1,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
             assertFalse("No duplicate monitoring card below the open book",visible(scenario,R.id.liveCard));
+            scenario.onActivity(a -> {
+                View controls = a.findViewById(R.id.nativeBookControls);
+                assertSame("Controls are outside the animated snapshot stage",
+                        a.findViewById(R.id.nativeBookStage).getParent(), controls.getParent());
+                assertEquals("Od początku", ((android.widget.Button) a.findViewById(R.id.nativeBookClose)).getText().toString());
+            });
+            assertEquals(NativeBook.isWinter(java.util.Calendar.getInstance()),
+                    visible(scenario,R.id.nativeBookChapterArt));
             assertTrue("Bottom monitoring route stays visible",visible(scenario,R.id.navHome));
             capture(scenario,"10-native-book-paper");
             captureBookTurn(scenario,R.id.nativeBookNext,"10b-native-book-turn-frame");
             waitForBookLeaf(scenario,false);
             scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,2,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
             capture(scenario,"11-native-book-monitoring-chapter");
+            assertTrue(swipeBook(scenario, true));
+            waitForBookLeaf(scenario,false);
+            scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,3,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
+            capture(scenario,"11b-native-book-private-chapter-after-swipe");
+            assertTrue(swipeBook(scenario, false));
+            waitForBookLeaf(scenario,false);
+            scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,2,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
             control("nativeBookPrev").click();
             waitForBookLeaf(scenario,false);
             waitFor(()->!visible(scenario,R.id.nativeBookAction),8000);

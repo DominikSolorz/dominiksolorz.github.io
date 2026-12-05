@@ -41,7 +41,7 @@ składnik systemowy</string>
     <string name="book_winter_title">Dom w blasku świąt</string>
     <string name="book_winter_open">Otwórz świąteczną księgę</string>
     <string name="book_open">Otwórz przewodnik</string>
-    <string name="book_close">Do okładki</string>
+    <string name="book_close">Od początku</string>
     <string name="book_prev">Poprzednia kartka</string>
     <string name="book_next">Następna kartka</string>
     <string name="book_counter">Karta %1$d z %2$d</string>
