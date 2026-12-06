@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -28,6 +27,7 @@ public final class MainActivity extends ComponentActivity {
     private WebView web;
     private int fittedHomeWidth=-1;
     private AppUpdater updater;
+    private NativeBook book;
     private final MicrophoneAccess microphone = new MicrophoneAccess(this);
     private TextView status;
     private View home, error, loading, bottom;
@@ -39,11 +39,37 @@ public final class MainActivity extends ComponentActivity {
         try { return provider!=null && Integer.parseInt(provider.versionName.split("[.]")[0])>=124; }
         catch(RuntimeException invalidVersion) { return false; }
     }
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(AppLanguage.localized(base));
+    }
+
+    private String panelUrl(String route) {
+        return NavigationPolicy.view(route) + "&lang=" + AppLanguage.current(this);
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_main);
+        android.widget.Button language = findViewById(R.id.nativeLanguage);
+        String locale = AppLanguage.current(this);
+        language.setText(locale.toUpperCase(java.util.Locale.ROOT));
+        language.setContentDescription(getString(R.string.language_selected, AppLanguage.labels()[AppLanguage.selected(this)]));
+        language.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.language_choose)
+                .setSingleChoiceItems(AppLanguage.labels(), AppLanguage.selected(this), (dialog, selected) -> {
+                    dialog.dismiss();
+                    if (AppLanguage.choose(this, selected)) recreate();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show());
+        if (NativeBook.isWinter(java.util.Calendar.getInstance())) WinterFrame.apply(this);
+        book = new NativeBook(this, page -> {
+            if (page == 1) openPanel("home", false);
+            else if (page == 2) openBookDocument("dokumenty.html");
+            else if (page == 3) openBookDocument("instrukcja.html");
+        });
+        if (state != null) book.restore(state.getInt("native.book.page",-1));
         ((TextView)findViewById(R.id.versionNote)).setText(getString(R.string.preview_note,BuildConfig.VERSION_NAME));
         findViewById(R.id.nativeRoot).addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->fitHomeContent());
         updater=new AppUpdater(this);
@@ -70,7 +96,7 @@ public final class MainActivity extends ComponentActivity {
         // Opening the camera panel is explicit; allow its video track to start when connected.
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUserAgentString(settings.getUserAgentString()+" HomeSecurityNative/"+BuildConfig.VERSION_NAME+" Android");
-        web.setBackgroundColor(Color.rgb(9,13,22));
+        web.setBackgroundColor(getColor(R.color.hs_graphite));
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -79,7 +105,10 @@ public final class MainActivity extends ComponentActivity {
                 if(NavigationPolicy.isPanel(url)) return false;
                 if(request.getUrl().getPath()!=null && request.getUrl().getPath().contains("/auth/")) {
                     new AlertDialog.Builder(MainActivity.this).setTitle(R.string.login_title)
-                        .setMessage(R.string.login_notice).setPositiveButton(R.string.understood,null).show(); return true;
+                        .setMessage(R.string.login_notice)
+                        .setPositiveButton(R.string.login_open_neon_browser, (dialog, button) -> openNeonLoginInBrowser())
+                        .setNegativeButton(R.string.understood, null).show();
+                    return true;
                 }
                 if(request.hasGesture() && NavigationPolicy.isExternalHttps(url)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
@@ -93,7 +122,7 @@ public final class MainActivity extends ComponentActivity {
                 if(NavigationPolicy.isPanel(url)) {
                     applyPhoneRoute();
                     // Remove duplicate web navigation; account and PIN gates are untouched.
-                    web.evaluateJavascript("(()=>{if(document.getElementById('hs-native-chrome'))return;const s=document.createElement('style');s.id='hs-native-chrome';s.textContent='.mobileBottomNav{display:none!important}body.mobileOwnerMode{padding-bottom:0!important}';document.head.append(s)})()",null);
+                    web.evaluateJavascript("(()=>{if(document.getElementById('hs-native-chrome'))return;const s=document.createElement('style');s.id='hs-native-chrome';document.documentElement.classList.add('hsAndroidBook');s.textContent='.mobileBottomNav{display:none!important}body.mobileOwnerMode{padding-bottom:0!important}html.hsAndroidBook:not(.policeCommand):not(.usMilitary) #authDialog .authField{border-color:#76514d!important}html.hsAndroidBook:not(.policeCommand):not(.usMilitary) #authDialog .authCard{border-color:#76514d!important}';document.head.append(s)})()",null);
                 }
             }
             @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError failure) { if(request.isForMainFrame()) showError(); }
@@ -114,7 +143,7 @@ public final class MainActivity extends ComponentActivity {
         findViewById(R.id.errorGoHome).setOnClickListener(v->showHome());
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if(showingHome) { finish(); return; }
+                if(showingHome) { if(!book.back())finish(); return; }
                 if(pageFailed) { showHome(); return; }
                 // Validate the active document; WebView.getUrl() may report about:blank for a loaded base URL.
                 web.evaluateJavascript("(()=>location.origin==='https://dominiksolorz.github.io' && location.pathname.startsWith('/kamera/') && typeof window.hsMobileBack==='function' ? window.hsMobileBack() : null)()", result -> {
@@ -133,7 +162,8 @@ public final class MainActivity extends ComponentActivity {
         });
         if(state!=null && !state.getBoolean("native.home",true)) {
             currentRoute=state.getString("native.route","home");
-            if(web.restoreState(state)!=null) showPanel(); else openPanel(currentRoute,true);
+            if(AppLanguage.current(this).equals(state.getString("native.locale")) && web.restoreState(state)!=null) showPanel();
+            else openPanel(currentRoute,true);
         } else showHome();
     }
     private int dp(float value) { return Math.round(value*getResources().getDisplayMetrics().density); }
@@ -193,9 +223,9 @@ public final class MainActivity extends ComponentActivity {
                     byte[] buffer=new byte[4096]; int count; while((count=stream.read(buffer))!=-1) bytes.write(buffer,0,count);
                     html=new String(bytes.toByteArray(),StandardCharsets.UTF_8);
                 }
-                web.loadDataWithBaseURL(NavigationPolicy.view(route),html,"text/html","UTF-8",null);
+                web.loadDataWithBaseURL(panelUrl(route),html,"text/html","UTF-8",null);
             } catch(IOException failed) { showError(); }
-        } else web.loadUrl(NavigationPolicy.view(route));
+        } else web.loadUrl(panelUrl(route));
     }
     private void applyPhoneRoute() {
         String route=org.json.JSONObject.quote(currentRoute);
@@ -207,6 +237,20 @@ public final class MainActivity extends ComponentActivity {
         ((TextView)findViewById(R.id.errorDescription)).setText(R.string.engine_update_description);
         ((TextView)findViewById(R.id.retryPanel)).setText(R.string.engine_update_action);
         status.setText(R.string.engine_update_title);
+    }
+    private void openNeonLoginInBrowser() {
+        // Start a fresh browser sign-in at the fixed first-party URL. Never forward a WebView URL, account hint, or token.
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(NavigationPolicy.neonBrowserLogin()))
+                .addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (android.content.ActivityNotFoundException ignored) {
+            status.setText(R.string.no_browser);
+        }
+    }
+    private void openBookDocument(String document) {
+        if(!document.equals("dokumenty.html") && !document.equals("instrukcja.html"))return;
+        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://dominiksolorz.github.io/kamera/"+document).buildUpon().appendQueryParameter("lang", AppLanguage.current(this)).build())); }
+        catch(android.content.ActivityNotFoundException ignored) { status.setText(R.string.no_browser); }
     }
     private void openEngineUpdate() {
         android.content.pm.PackageInfo provider=WebView.getCurrentWebViewPackage();
@@ -225,12 +269,14 @@ public final class MainActivity extends ComponentActivity {
     private void selectTab(int selected) {
         for(int id:new int[]{R.id.navHome,R.id.navRecordings,R.id.navAccount}) {
             TextView tab=findViewById(id); boolean active=id==selected;
-            tab.setSelected(active); tab.setBackgroundResource(active?R.drawable.nav_active:0);
-            int tint=Color.parseColor(active?"#51EAE2":"#B6CDD8");
+            tab.setSelected(active);
+            if (active && NativeBook.isWinter(java.util.Calendar.getInstance())) tab.setBackground(WinterFrame.panel(this, true));
+            else tab.setBackgroundResource(active ? R.drawable.nav_active : 0);
+            int tint=getColor(active?R.color.hs_gilt:R.color.hs_text_muted);
             tab.setTextColor(tint); tab.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(tint));
         }
     }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("native.home",showingHome); state.putString("native.route",currentRoute); web.saveState(state); super.onSaveInstanceState(state); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("native.locale", getResources().getConfiguration().getLocales().get(0).getLanguage()); state.putBoolean("native.home",showingHome); state.putString("native.route",currentRoute); state.putInt("native.book.page",book.page()); web.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onPause() { if(updater!=null)updater.pause(); if(!showingHome) web.setVisibility(View.INVISIBLE); web.onPause(); background=true; super.onPause(); }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -246,5 +292,5 @@ public final class MainActivity extends ComponentActivity {
             background = false;
         }
     }
-    @Override protected void onDestroy() { if(updater!=null)updater.close(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if(updater!=null)updater.close(); if(book!=null)book.dispose(); web.destroy(); super.onDestroy(); }
 }

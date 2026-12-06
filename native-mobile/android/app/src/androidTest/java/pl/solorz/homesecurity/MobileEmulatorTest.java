@@ -127,7 +127,7 @@ public class MobileEmulatorTest {
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
             control("navAccount").click();
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='menu'")),20000);
-            assertEquals("true",js(scenario,"typeof window.hsMobileBack==='function' && location.origin==='https://dominiksolorz.github.io' && location.pathname.startsWith('/kamera/')"));
+            assertEquals("true",js(scenario,"typeof window.hsMobileBack==='function' && location.origin==='https://dominiksolorz.github.io' && location.pathname.startsWith('/kamera/') && new URLSearchParams(location.search).get('lang')==='en'"));
             // Exercise the same native callback registered for Android back without depending on emulator key injection.
             scenario.onActivity(a->a.getOnBackPressedDispatcher().onBackPressed());
             waitFor(()->"true".equals(js(scenario,"document.body.dataset.mobileView==='home'")),20000);
@@ -205,7 +205,7 @@ public class MobileEmulatorTest {
                         assertTrue("Navigation stays on screen",root.contains(rect));
                     }
                 });
-                capture(scenario,"08-tablet-cyan-interface");
+                capture(scenario,"08-tablet-graphite-interface");
                 control("refreshPanel").click();
                 if(supportedEngine())waitFor(()->visible(scenario,R.id.ownerWeb),10000);
                 else assertUpdateScreen(scenario);
@@ -217,4 +217,123 @@ public class MobileEmulatorTest {
             device.executeShellCommand("settings put system font_scale 1.0");
         }
     }
+    private boolean swipeBook(ActivityScenario<MainActivity> scenario, boolean left) {
+        Rect rect = new Rect();
+        scenario.onActivity(a -> assertTrue(a.findViewById(R.id.nativeBookStage).getGlobalVisibleRect(rect)));
+        int inset = rect.width() / 4;
+        int from = left ? rect.right - inset : rect.left + inset;
+        int to = left ? rect.left + inset : rect.right - inset;
+        return device.swipe(from, rect.centerY(), to, rect.centerY(), 20);
+    }
+
+    private void waitForBookLeaf(ActivityScenario<MainActivity> scenario, boolean moving) throws Exception {
+        waitFor(() -> {
+            AtomicBoolean matches = new AtomicBoolean();
+            scenario.onActivity(a -> matches.set(("book-turn".equals(
+                    a.findViewById(R.id.nativeBookStage).getTag())) == moving));
+            return matches.get();
+        }, 8000);
+    }
+
+    private void captureBookTurn(ActivityScenario<MainActivity> scenario, int button, String name) throws Exception {
+        scenario.onActivity(a -> {
+            View stage = a.findViewById(R.id.nativeBookStage);
+            assertTrue(stage.getWidth() > 0 && stage.getHeight() > 0);
+            assertTrue(a.findViewById(button).performClick());
+            assertEquals("book-turn", stage.getTag());
+            Object state = stage.getTag(R.id.nativeBookStage);
+            assertTrue("A real leaf animator must start", state instanceof android.animation.ValueAnimator);
+            android.animation.ValueAnimator animation = (android.animation.ValueAnimator) state;
+            animation.setCurrentPlayTime(650);
+            animation.pause();
+        });
+        capture(scenario, name);
+        scenario.onActivity(a -> {
+            Object state = a.findViewById(R.id.nativeBookStage).getTag(R.id.nativeBookStage);
+            assertTrue(state instanceof android.animation.ValueAnimator);
+            ((android.animation.ValueAnimator) state).resume();
+        });
+    }
+
+    @Test public void g_nativeBookTurnsAndKeepsDirectMonitoring() throws Exception {
+        final String oldScale = device.executeShellCommand("settings get global animator_duration_scale").trim();
+        device.executeShellCommand("settings put global animator_duration_scale 1");
+        try (ActivityScenario<MainActivity> scenario = launch(true)) {
+            java.util.GregorianCalendar january = new java.util.GregorianCalendar(2026, 0, 10);
+            java.util.GregorianCalendar december = new java.util.GregorianCalendar(2026, 11, 10);
+            assertFalse(NativeBook.isWinter(january));
+            assertTrue(NativeBook.isWinter(december));
+            assertEquals(NativeBook.isWinter(java.util.Calendar.getInstance()),
+                    visible(scenario,R.id.nativeBookWinterArt));
+            assertTrue(visible(scenario,R.id.nativeBookCover));
+            assertFalse(visible(scenario,R.id.nativeBookReader));
+            assertTrue(visible(scenario,R.id.navHome));
+            capture(scenario,"09-native-book-cover");
+            waitFor(android.animation.ValueAnimator::areAnimatorsEnabled,8000);
+            captureBookTurn(scenario,R.id.nativeBookOpen,"09b-native-book-opening-frame");
+            waitForBookLeaf(scenario,false);
+            assertTrue(visible(scenario,R.id.nativeBookReader));
+            scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,1,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
+            assertFalse("No duplicate monitoring card below the open book",visible(scenario,R.id.liveCard));
+            scenario.onActivity(a -> {
+                View controls = a.findViewById(R.id.nativeBookControls);
+                assertSame("Controls are outside the animated snapshot stage",
+                        a.findViewById(R.id.nativeBookStage).getParent(), controls.getParent());
+                assertEquals(a.getString(R.string.book_close), ((android.widget.Button) a.findViewById(R.id.nativeBookClose)).getText().toString());
+            });
+            assertEquals(NativeBook.isWinter(java.util.Calendar.getInstance()),
+                    visible(scenario,R.id.nativeBookChapterArt));
+            assertTrue("Bottom monitoring route stays visible",visible(scenario,R.id.navHome));
+            capture(scenario,"10-native-book-paper");
+            captureBookTurn(scenario,R.id.nativeBookNext,"10b-native-book-turn-frame");
+            waitForBookLeaf(scenario,false);
+            scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,2,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
+            capture(scenario,"11-native-book-monitoring-chapter");
+            assertTrue(swipeBook(scenario, true));
+            waitForBookLeaf(scenario,false);
+            scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,3,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
+            capture(scenario,"11b-native-book-private-chapter-after-swipe");
+            assertTrue(swipeBook(scenario, false));
+            waitForBookLeaf(scenario,false);
+            scenario.onActivity(a->assertEquals(a.getString(R.string.book_counter,2,4),((android.widget.TextView)a.findViewById(R.id.nativeBookCounter)).getText().toString()));
+            control("nativeBookPrev").click();
+            waitForBookLeaf(scenario,false);
+            waitFor(()->!visible(scenario,R.id.nativeBookAction),8000);
+            control("nativeBookClose").click();
+            waitForBookLeaf(scenario,false);
+            waitFor(()->visible(scenario,R.id.nativeBookCover),8000);
+            control("navHome").click();
+            if(supportedEngine())waitFor(()->visible(scenario,R.id.ownerWeb),8000);
+            else assertUpdateScreen(scenario);
+            assertFalse("Direct navigation must not require opening the book",visible(scenario,R.id.homeScreen));
+        } finally {
+            if (oldScale.matches("[0-9]+([.][0-9]+)?")) {
+                device.executeShellCommand("settings put global animator_duration_scale " + oldScale);
+            } else {
+                device.executeShellCommand("settings delete global animator_duration_scale");
+            }
+        }
+    }
+
+    @Test public void h_nativeLanguageChangesAllMainControlsAndPersists() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = launch(true)) {
+            assertEquals("EN", control("nativeLanguage").getText());
+            assertEquals("Recordings", control("navRecordings").getText());
+            control("nativeLanguage").click();
+            device.wait(Until.findObject(By.text("Polski")), 5000).click();
+            waitFor(() -> "PL".equals(control("nativeLanguage").getText()), 8000);
+            assertEquals("Nagrania", control("navRecordings").getText());
+            assertEquals("Więcej", control("navAccount").getText());
+            scenario.recreate();
+            assertEquals("PL", control("nativeLanguage").getText());
+            capture(scenario, "12-native-language-polish");
+            control("nativeLanguage").click();
+            device.wait(Until.findObject(By.text("English")), 5000).click();
+            waitFor(() -> "EN".equals(control("nativeLanguage").getText()), 8000);
+            assertEquals("Recordings", control("navRecordings").getText());
+            assertEquals("More", control("navAccount").getText());
+            capture(scenario, "13-native-language-english");
+        }
+    }
+
 }

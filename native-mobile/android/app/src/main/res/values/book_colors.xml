@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hs_graphite">#141116</color>
+    <color name="hs_toolbar">#1D171F</color>
+    <color name="hs_surface">#271F28</color>
+    <color name="hs_surface_raised">#382630</color>
+    <color name="hs_surface_border">#6D4D4A</color>
+    <color name="hs_wine">#542D3C</color>
+    <color name="hs_red">#D85D68</color>
+    <color name="hs_gilt">#E7B878</color>
+    <color name="hs_gilt_focus">#FFE0AA</color>
+    <color name="hs_text">#F8F1EB</color>
+    <color name="hs_text_muted">#D4C1BA</color>
+    <color name="hs_ink">#34232D</color>
+    <color name="hs_ink_soft">#614953</color>
+    <color name="hs_paper">#FFF7E5</color>
+    <color name="hs_paper_edge">#C5A276</color>
+    <color name="hs_paper_shadow">#8C6355</color>
+</resources>

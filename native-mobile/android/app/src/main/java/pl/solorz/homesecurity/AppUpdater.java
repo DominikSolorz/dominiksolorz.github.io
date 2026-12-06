@@ -55,11 +55,11 @@ public final class AppUpdater {
             String message = null;
             try {
                 offer = UpdateFeed.check(activity.getPackageName(), BuildConfig.VERSION_CODE);
-                if (offer == null) message = "Masz aktualną wersję aplikacji.";
+                if (offer == null) message = activity.getString(R.string.update_latest);
             } catch (UpdateFeed.Disabled disabled) {
-                message = "Kanał aktualizacji APK nie jest jeszcze uruchomiony.";
+                message = activity.getString(R.string.update_disabled);
             } catch (Exception failure) {
-                message = "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie po połączeniu z internetem.";
+                message = activity.getString(R.string.update_check_failed);
             }
             UpdateFeed.Offer result = offer;
             String notice = message;
@@ -88,10 +88,10 @@ public final class AppUpdater {
         }
         if (dialog != null || (!manual && offered == offer.version)) return;
         offered = offer.version;
-        dialog = new AlertDialog.Builder(activity).setTitle("Aktualizacja HOME SECURITY " + offer.name)
-            .setMessage("Pobrać nową wersję aplikacji? Plik i podpis zostaną sprawdzone. Android poprosi o potwierdzenie instalacji. Dane aplikacji pozostaną zachowane.")
-            .setNegativeButton("Później", (d, w) -> dialog = null)
-            .setPositiveButton("Pobierz i zainstaluj", (d, w) -> {
+        dialog = new AlertDialog.Builder(activity).setTitle(activity.getString(R.string.update_title, offer.name))
+            .setMessage(activity.getString(R.string.update_prompt))
+            .setNegativeButton(activity.getString(R.string.update_later), (d, w) -> dialog = null)
+            .setPositiveButton(activity.getString(R.string.update_install), (d, w) -> {
                 dialog = null;
                 download(offer.url, offer.sha256, offer.size, offer.version);
             }).show();
@@ -113,7 +113,7 @@ public final class AppUpdater {
     }
     private void download(String url,String hash,long size,long version){
         if(closed||!busy.compareAndSet(false,true))return;
-        message("Pobieranie aktualizacji…");
+        message(activity.getString(R.string.update_downloading));
         worker.execute(()->{
             File temp=null;
             try{
@@ -136,20 +136,20 @@ public final class AppUpdater {
                     throw new IOException("package or signing certificate");
                 File verified=temp;
                 ui.post(()->{if(!closed){ready=verified;if(resumed)installReady();}});
-            }catch(Exception failed){if(temp!=null)temp.delete();ui.post(()->message("Aktualizacja nie przeszła sprawdzania lub pobieranie się nie udało. Obecna aplikacja działa dalej."));}
+            }catch(Exception failed){if(temp!=null)temp.delete();ui.post(()->message(activity.getString(R.string.update_failed)));}
             finally{busy.set(false);}
         });
     }
     private void installReady(){
         if(ready==null||!resumed||closed||dialog!=null)return;
         if(!activity.getPackageManager().canRequestPackageInstalls()){
-            dialog=new AlertDialog.Builder(activity).setTitle("Zezwolenie na aktualizacje APK")
-                .setMessage("Android wymaga zezwolenia tej aplikacji na instalację aktualizacji. Po zmianie ustawienia wróć tutaj, aby potwierdzić instalację.")
-                .setNegativeButton("Później",(d,w)->dialog=null)
-                .setPositiveButton("Otwórz ustawienia",(d,w)->{
+            dialog=new AlertDialog.Builder(activity).setTitle(activity.getString(R.string.update_permission_title))
+                .setMessage(activity.getString(R.string.update_permission))
+                .setNegativeButton(activity.getString(R.string.update_later),(d,w)->dialog=null)
+                .setPositiveButton(activity.getString(R.string.update_settings),(d,w)->{
                     dialog=null;
                     try{activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.getPackageName())));}
-                    catch(android.content.ActivityNotFoundException e){message("Otwórz ustawienia instalowania aplikacji w Androidzie.");}
+                    catch(android.content.ActivityNotFoundException e){message(activity.getString(R.string.update_settings_missing));}
                 }).show();
             return;
         }
@@ -158,6 +158,6 @@ public final class AppUpdater {
             Intent intent=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(intent);ready=null;
-        }catch(RuntimeException failed){message("Nie udało się otworzyć instalatora Androida.");}
+        }catch(RuntimeException failed){message(activity.getString(R.string.update_installer_failed));}
     }
 }
