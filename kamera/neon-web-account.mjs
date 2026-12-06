@@ -7,10 +7,10 @@ export function isNeonAccountRoute(search, userAgent = "") {
   const params = new URLSearchParams(search);
   if (params.has("odbiorca")) return false;
   if (params.has("konto")) return params.get("konto") === "neon";
-  // Keep the legacy sign-up and recovery routes separate from owner login.
+  // Keep legacy password recovery separate from Google account entry.
   if (params.has("code") || params.has("access_token")) return false;
   const auth = params.get("auth");
-  if (auth !== null) return auth === "login";
+  if (auth !== null) return auth === "login" || auth === "register";
   return ["owner", "wlasciciel"].includes(params.get("panel"));
 }
 
