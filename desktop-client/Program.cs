@@ -487,6 +487,24 @@ internal static class Program
             finally { startupProbeBusy = false; }
         }
 
+        private async Task<T> RetryWebViewStartupTimeoutAsync<T>(Func<Task<T>> initialize, string stage)
+        {
+            const int webViewTimeout = unchecked((int)0x800705B4);
+            try { return await initialize(); }
+            catch (Exception error) when (!IsDisposed &&
+                (error.HResult == webViewTimeout ||
+                 error is System.ComponentModel.Win32Exception { NativeErrorCode: 1460 }))
+            {
+                // Retry only once, only after an attempt completed with Windows ERROR_TIMEOUT.
+                // Keep the existing WebView profile and never restart Windows or the recorder.
+                WriteDiagnostic("startup-view-retry", new { stage, code = "0x800705B4" });
+                startupStatus.Text = "Uruchomienie panelu trwało zbyt długo. Ponawiam próbę…";
+                await Task.Delay(750);
+                if (IsDisposed) throw;
+                return await initialize();
+            }
+        }
+
         private async Task StartPanelAsync()
         {
             var dataPath = Path.Combine(
@@ -494,8 +512,13 @@ internal static class Program
             // Komputer-kamera zwykle stoi bez obsługi: głos z telefonu (rozmowa)
             // musi zabrzmieć bez klikania w okno. Dotyczy tylko tego okna programu.
             var environmentOptions = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
-            var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: dataPath, options: environmentOptions);
-            await webView.EnsureCoreWebView2Async(environment);
+            var environment = await RetryWebViewStartupTimeoutAsync(
+                () => CoreWebView2Environment.CreateAsync(userDataFolder: dataPath, options: environmentOptions), "environment");
+            await RetryWebViewStartupTimeoutAsync(async () =>
+            {
+                await webView.EnsureCoreWebView2Async(environment);
+                return true;
+            }, "controller");
             // Only the existing strict read-only protocol is exposed. Media and
             // secrets remain inaccessible to arbitrary page messages.
             agentRuntime.StartMonitoring();
