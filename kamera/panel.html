@@ -551,7 +551,7 @@ html:not(.hsLight):not(.policeCommand):not(.usMilitary) body:not(.hsLight) #auth
     // strona: strona główna → logowanie → start → PIN → pulpit.
     if (isReceiver) openPanel();
     else if (authRoute || ownerEntry || mobileAccountEntry) {
-      if (document.documentElement.dataset.clientRuntime === "windows" &&
+      if (document.documentElement.dataset?.clientRuntime === "windows" &&
           !window.__hsDesktopOAuthReturning && !p.has("code") && !p.has("error")) {
         const status = document.getElementById("hsPanelEntryStatus");
         const title = document.getElementById("hsPanelEntryTitle");
