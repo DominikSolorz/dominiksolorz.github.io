@@ -92,6 +92,44 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Cannot restore the source dependency lock'}
           node scripts/desktop-release.mjs finish
           if($LASTEXITCODE -ne 0){throw 'Manifest generation failed'}
+      - name: Test installer without touching running recorders
+        if: steps.plan.outputs.changed == 'true'
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $setup=(Resolve-Path "kamera/downloads/HOME-SECURITY-Desktop-Setup-$env:RELEASE_VERSION.exe").Path
+          $proof=Join-Path $env:RUNNER_TEMP 'home-security-setup-probe'
+          $target=Join-Path $proof 'clean-install'
+          $app=Join-Path $target 'HomeSecurityDesktop.exe'
+          New-Item -ItemType Directory -Force $proof | Out-Null
+          $stub=Join-Path $proof 'HomeSecurityDesktop.exe'
+          Copy-Item (Join-Path $env:SystemRoot 'System32\PING.EXE') $stub
+          $blocker=Start-Process -FilePath $stub -ArgumentList @('-t','127.0.0.1') -WindowStyle Hidden -PassThru
+          function Run-Setup([string]$logName) {
+            $log = Join-Path $proof $logName
+            $argsForSetup=@('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="' + $target + '"'),('/LOG="' + $log + '"'))
+            $proc=Start-Process -FilePath $setup -ArgumentList $argsForSetup -PassThru
+            if(-not $proc.WaitForExit(90000)){throw "Installer probe timed out: $logName"}
+            return $proc.ExitCode
+          }
+          try {
+            if ($blocker.HasExited) { throw 'Fixture process did not start' }
+            if ((Run-Setup 'busy.log') -ne 7) { throw 'Installer did not safely block before writing files while a recorder process runs' }
+            if ($blocker.HasExited -or (Test-Path $app)) { throw 'Busy installer changed the fixture or application files' }
+            if (-not (Select-String -Quiet -SimpleMatch 'Installation paused because HOME SECURITY Desktop is running.' (Join-Path $proof 'busy.log'))) {
+              throw 'Busy installation did not hit the recorder guard'
+            }
+          } finally {
+            if (-not $blocker.HasExited) { $blocker.Kill(); $blocker.WaitForExit() }
+          }
+          if ((Run-Setup 'clean.log') -ne 0) { throw 'Clean installation did not complete' }
+          if (-not (Test-Path $app)) { throw 'Installed application is missing' }
+          if ((Get-Item $app).VersionInfo.ProductVersion -notlike "$env:RELEASE_VERSION*") { throw 'Installed version does not match the release' }
+          $panel=Get-Content -Raw (Join-Path $target 'Panel\panel.html')
+          if (-not $panel.Contains('panel-guide.mjs?v=7')) { throw 'Installed panel is missing the corrected login runtime' }
+          if (Get-Process -Name HomeSecurityDesktop -ErrorAction SilentlyContinue) { throw 'A silent install unexpectedly launched HOME SECURITY' }
       - name: Verify recording storage in isolated real WebView2
         if: steps.plan.outputs.changed == 'true'
         shell: pwsh

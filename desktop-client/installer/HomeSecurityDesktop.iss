@@ -22,6 +22,8 @@ DisableDirPage=no
 UsePreviousAppDir=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+CloseApplications=no
+RestartApplications=no
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\installer-output
 OutputBaseFilename=HOME-SECURITY-Desktop-Setup-{#AppVersion}
@@ -49,9 +51,35 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "
 Name: "desktopicon"; Description: "Utwórz skrót na pulpicie"; GroupDescription: "Skróty:"; Flags: unchecked
 
 [Run]
-Filename: "{app}\{#AppExeName}"; Description: "Uruchom {#AppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Description: "Uruchom {#AppName}"; Flags: nowait postinstall skipifsilent unchecked
 
 [Code]
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ExitCode, I: Integer;
+  Output: TExecOutput;
+begin
+  // Check only, never close the desktop process or restart the recorder.
+  NeedsRestart := False;
+  Result := 'Nie udało się sprawdzić, czy HOME SECURITY Desktop jest zamknięty. Instalacja nie zmieniła plików.';
+  try
+    if not ExecAndCaptureOutput(ExpandConstant('{sys}\tasklist.exe'),
+      '/FO CSV /NH /FI "IMAGENAME eq HomeSecurityDesktop.exe"',
+      '', SW_HIDE, ewWaitUntilTerminated, ExitCode, Output) then Exit;
+    if (ExitCode <> 0) or Output.Error or (GetArrayLength(Output.StdOut) = 0) then Exit;
+    for I := 0 to GetArrayLength(Output.StdOut) - 1 do
+      if Pos('"homesecuritydesktop.exe",', Lowercase(Trim(Output.StdOut[I]))) = 1 then
+      begin
+        Log('Installation paused because HOME SECURITY Desktop is running.');
+        Result := 'HOME SECURITY Desktop jest uruchomiony. Zakończ nagrywanie, poczekaj na zapis, zamknij program normalnie i uruchom instalator ponownie.';
+        Exit;
+      end;
+    Result := '';
+  except
+    Log(GetExceptionMessage);
+  end;
+end;
+
 procedure InitializeWizard;
 begin
   WizardForm.Font.Name := 'Segoe UI';
