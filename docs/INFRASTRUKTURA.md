@@ -33,6 +33,8 @@ W tej kontroli nie instalowano paczek i nie sprawdzano PIN-u ani odbioru z innej
 
 ## 3. Jeśli Cloudflare ma przejąć serwer
 
+**Dwa osobne podglądy:** istniejący projekt **Cloudflare Pages** `home-security-preview.pages.dev` to kopia informacyjna. Cloudflare nazywa jej aktywny kanał „production”, ale te słowa odnoszą się wyłącznie do projektu podglądowego bez podpiętej domeny produkcyjnej HOME SECURITY. [PR #338](https://github.com/DominikSolorz/dominiksolorz.github.io/pull/338) przygotowuje inny, lokalny podgląd **Cloudflare Workers**. Nie publikuje Workera i nie korzysta z istniejącego projektu Pages.
+
 1. Wykorzystać istniejący adres testowy Cloudflare bez zmiany DNS i bez zastępowania publicznego GitHub Pages. Ustalić, które funkcje mają działać w Workerze; nie przenosić automatycznie tożsamości, baz ani całej zawartości repozytorium.
 2. Rozdzielić publiczny frontend od API. Worker ma używać tylko uprawnień potrzebnych do konkretnej operacji. Poświadczenia serwerowe trzymać w sekretach środowiska; nie kopiować ich do JavaScriptu strony, GitHuba, APK ani instalatora. Ścieżki Neon i Supabase mają pozostać jawnie rozdzielone, bez kopiowania sesji i bez zapisywania tych samych danych do obu baz domyślnie.
 3. Na danych testowych sprawdzić osobno: WWW i dokumenty przy niedostępnej bazie, przekierowanie Google i powrót do właściwej domeny, PIN i uprawnienia odbiorcy, odbiór obrazu z Windows z innej sieci, oraz linki aktualizacji. Dla nowej domeny osobno zweryfikować App Links przed zmianą adresu w Androidzie.
