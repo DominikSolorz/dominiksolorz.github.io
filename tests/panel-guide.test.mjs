@@ -26,8 +26,8 @@ test('public book chapters hand off to real account screens, not a bypass or pri
   assert.ok(page.includes('panel.html?auth=register&amp;konto=neon&amp;prowadzenie=1'));
  }
  for(const page of [alias,index])assert.doesNotMatch(page,/src="panel-guide/);
- assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=6"[\s\S]*<\/template>/);
- assert.ok(sw.includes('./panel-guide.mjs?v=6'));
+ assert.match(panel,/<template id="panelRuntime">[\s\S]*src="panel-guide\.mjs\?v=7"[\s\S]*<\/template>/);
+ assert.ok(sw.includes('./panel-guide.mjs?v=7'));
  assert.doesNotMatch(module,/__openSecurePanel|__ensureAccountReady|fetch\(|getUserMedia|\.submit\(|getMappedNeonUser/);
 });
 
@@ -91,4 +91,10 @@ test('the public welcome follows the reading order, with independent legal links
  const law=home.slice(ids[2],ids[3]);
  for(const page of ['polityka-prywatnosci','rodo','regulamin','zasady-korzystania','instrukcja'])assert.ok(law.includes('href="'+page+'.html"'));
  assert.match(home.slice(ids[3]), /auth=register&amp;konto=neon&amp;prowadzenie=1/);
+});
+
+test('account guidance observes hidden changes without repeatedly writing unchanged state',async()=>{
+ const source=await readFile(new URL('../kamera/panel-guide.mjs',import.meta.url),'utf8');
+ assert.match(source,/const hideBackToChoice=!requested\|\|viewer;\s*if\(backToChoice\.hidden!==hideBackToChoice\)backToChoice\.hidden=hideBackToChoice;/);
+ assert.doesNotMatch(source,/backToChoice\.hidden=!requested\|\|viewer/);
 });

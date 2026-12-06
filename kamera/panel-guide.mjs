@@ -242,7 +242,9 @@ if(typeof document!=='undefined'){
      early.p.textContent=invite?'Jak uzyskać dostęp do HOME SECURITY.':key==='login'&&!auth.querySelector('#loginForm:not([hidden])')?'Potwierdź powiązane konto w Google, a potem wpisz PIN.':text;
     }
     accountCard?.toggleAttribute('data-hs-account-book',requested&&!viewer);
-    backToChoice.hidden=!requested||viewer;
+    // Changing a reflected attribute to the same value still notifies the auth observer.
+    const hideBackToChoice=!requested||viewer;
+    if(backToChoice.hidden!==hideBackToChoice)backToChoice.hidden=hideBackToChoice;
    }
    entry.hidden=!(state==='panel'||state==='viewer');
    intro.hidden=true;
