@@ -3,7 +3,7 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js?v=34";
 import { deriveKey, b64 } from "./pin.js?v=14";
 import { desktopGoogleCode, desktopNeonVerifier, beginDesktopNeonAuthorization } from './desktop-oauth.mjs?v=3';
 import { unlockSecurity, rotatedSecurity } from './account-security.mjs?v=1';
-import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser, withinNeonDeadline } from "./neon-web-account.mjs?v=2";
+import { isNeonAccountRoute, createNeonWebAccountClient, getMappedNeonUser, withinNeonDeadline } from "./neon-web-account.mjs?v=3";
 
 import { recentAccounts } from "./recent-accounts.mjs?v=1";
 
@@ -123,6 +123,38 @@ const callbackUrl = () => new URL(usesNeonAccounts ? "./panel.html?auth=login&ko
 const postCode = value => /^\d{2}-\d{3}$/.test(value);
 let pendingConfirmationEmail = "";
 const ENTRY_TICKET = "hs-device-entry-v1";
+const GOOGLE_REGISTRATION = "hs-google-registration-v1";
+const registrationParams = new URLSearchParams(location.search);
+const registrationRoute = registrationParams.get("auth") === "register";
+const returnedRegistration = registrationParams.get("registration");
+let googleEnrollment;
+
+function rememberGoogleRegistration() {
+  try {
+    const id = crypto.randomUUID();
+    sessionStorage.setItem(GOOGLE_REGISTRATION, JSON.stringify({ id, started: Date.now() }));
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+function clearGoogleRegistration() {
+  try { sessionStorage.removeItem(GOOGLE_REGISTRATION); } catch { /* storage blocked */ }
+}
+
+function takeGoogleRegistration() {
+  if (!returnedRegistration) return false;
+  try {
+    const attempt = JSON.parse(sessionStorage.getItem(GOOGLE_REGISTRATION) || "null");
+    if (attempt?.id !== returnedRegistration) return false;
+    clearGoogleRegistration();
+    const age = Date.now() - attempt.started;
+    return age >= 0 && age < 10 * 60 * 1000;
+  } catch {
+    return false;
+  }
+}
 const recoveryReturn = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
 let returnedWithEmailToken = !recoveryReturn && location.hash.includes("access_token");
 let recoveryUntil = 0, recoveryUserId = null, resetBusy = false;
@@ -137,6 +169,16 @@ async function signInWithGoogle(email = "") {
   if (native && window.__HOME_SECURITY_ACCOUNT_OAUTH__ !== true) {
     message("Zaktualizuj HOME SECURITY Desktop, aby zalogować się przez Google.", true);
     return;
+  }
+  const redirect = new URL(callbackUrl());
+  if (usesNeonAccounts && !native) {
+    clearGoogleRegistration();
+    const registration = registrationRoute ? rememberGoogleRegistration() : null;
+    if (registrationRoute && !registration) {
+      message("Przeglądarka zablokowała zapis sesji rejestracji. Zezwól na zapisywanie danych witryny i spróbuj ponownie.", true);
+      return;
+    }
+    if (registration) redirect.searchParams.set("registration", registration);
   }
   saveGoogleChoice(email);
   googleLoginPending = true;
@@ -166,7 +208,7 @@ async function signInWithGoogle(email = "") {
     }
     const { data, error } = await accountClient.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: callbackUrl(), scopes: "openid email profile", queryParams: email && !native ? { login_hint: email } : { prompt: "select_account" }, skipBrowserRedirect: native },
+      options: { redirectTo: redirect.href, scopes: "openid email profile", queryParams: email && !native ? { login_hint: email } : { prompt: "select_account" }, skipBrowserRedirect: native },
     });
     if (error) throw error;
     if (native) {
@@ -176,7 +218,7 @@ async function signInWithGoogle(email = "") {
       if (!result.data?.user || !result.data?.session) throw new Error('Nie potwierdzono sesji konta Google.');
       await continueWithSession(result.data.user);
     }
-  } catch (error) { saveGoogleChoice(); message(explainAuthError(error), true); }
+  } catch (error) { clearGoogleRegistration(); saveGoogleChoice(); message(explainAuthError(error), true); }
   finally {
     googleLoginPending = false;
     googleLoginController = null;
@@ -226,7 +268,17 @@ export async function currentAccountUser() {
     if (error) throw error;
     const googleIdentity = user?.identities?.some(identity => identity.provider === "google");
     if (googleIdentity && !user.email_confirmed_at) throw new Error("Adres e-mail konta Google nie został potwierdzony przez usługę logowania.");
-    return usesNeonAccounts ? getMappedNeonUser(accountClient, user) : user || null;
+    if (!usesNeonAccounts) return user || null;
+    const expectedEmail = requestedGoogleEmail();
+    const matchesChoice = !expectedEmail || expectedEmail.toLowerCase() === (user?.email || "").toLowerCase();
+    if (user && matchesChoice && takeGoogleRegistration()) {
+      googleEnrollment = accountClient.rpc("enroll_google_account");
+    }
+    if (googleEnrollment) {
+      const { error: enrollmentError } = await googleEnrollment;
+      if (enrollmentError) throw enrollmentError;
+    }
+    return getMappedNeonUser(accountClient, user);
   });
 }
 export async function accessRoleForCurrentUser() {
