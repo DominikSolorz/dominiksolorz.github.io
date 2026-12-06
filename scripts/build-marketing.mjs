@@ -11,6 +11,8 @@ const publicOrigin=origin; // Reliable, tested GitHub Pages release.
 const publicBuild=JSON.parse(await read(camera,'version.json')).version;
 const currentDesktopRelease=process.env.HOME_SECURITY_DESKTOP_RELEASE||JSON.parse(await read(camera,'desktop-update.json')).version;
 async function emit(name,html){
+  // Inline source assets can be checked out as CRLF on Windows.
+  html=normalize(html);
   const file=new URL(name,camera);
   if(check){if(normalize(await readFile(file,'utf8'))!==html)throw new Error('Outdated generated marketing page: '+name);}
   else{await mkdir(new URL('./',file),{recursive:true});await writeFile(file,html);}
