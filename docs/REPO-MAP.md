@@ -15,7 +15,8 @@ Obowiązują pełne ścieżki od katalogu głównego. Ten dokument opisuje przez
 | Desktop Windows | `desktop-client/Program.cs`, `desktop-client/HomeSecurityDesktop.csproj`, `desktop-client/BundledPanel.cs`, `desktop-client/installer/` | okno WinForms/WebView2, instalacja, aktualizacje |
 | Agent komputera i komunikacja | `agent/`, `agent-client/`, `agent-contracts/`, `agent-tests/` | lokalne zadania i nagrywanie, kontrakty IPC |
 | Google Drive | `drive-sync/`, `agent/DriveUploadQueue.cs`, `agent/GoogleDriveApi.cs` | synchronizacja nagrań i uprawnienia |
-| Natywne prototypy mobilne | `native-mobile/android/`, `native-mobile/ios/` | aplikacje natywne, NIE zwykła PWA |
+| Android APK | `native-mobile/android/`, `.github/workflows/android-release.yml` | projekt natywny i podpisany pakiet wydania |
+| iPhone/iPad | `kamera/panel.html`, `kamera/mobile.js`, `kamera/manifest.webmanifest`, `kamera/sw.js` | kanał WWW/PWA. Kod w `native-mobile/ios/` jest odrębnym prototypem |
 | Neon: baza konta i sygnalizacja | [neon/migrations](../neon/README.md), `kamera/neon-web-account.mjs`, `kamera/core/neon-signal-client.mjs` | schemat konta, uwierzytelnianie właściciela i sygnalizacja |
 | Supabase: zgodność historyczna | `supabase/migrations/`, `supabase/functions/` | tylko utrzymanie starszej ścieżki, nie podstawowe wdrożenie Neon |
 | Osobna witryna informacyjna Vercel | `hosting/public-site/`, `vercel.json` | tylko statyczna publiczna prezentacja |

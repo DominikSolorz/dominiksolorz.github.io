@@ -25,6 +25,17 @@ Aktualne numery odczytuj z publicznych manifestów i porównuj z faktycznym link
 
 Czytaj statusy w tej kolejności: **kod scalony → testy i budowa → udane wdrożenie → adres lub plik faktycznie publiczny → instalacja albo logowanie na urządzeniu**. Przy błędzie zachowaj numer uruchomienia, commit i ostatni nieudany etap. Nie usuwaj działającego wdrożenia ani pakietu używanego do powrotu.
 
+## Test i powrót dla każdego kanału
+
+| Kanał | Środowisko testowe | Powrót |
+| --- | --- | --- |
+| WWW | Generator i testy w GitHub Actions, potem izolowana kopia Cloudflare. | Cofnij konkretną zmianę na `main` i przeprowadź cykl Pages. Potwierdź stronę po wdrożeniu. |
+| Panel i iPhone/PWA | Panel w przeglądarce oraz Safari na fizycznym iPhonie. Sprawdź logowanie, PIN, odbiór i aktualizację service workera. | Wdróż przywrócony kod Pages, a następnie sprawdź wersję i odświeżenie cache na urządzeniu. |
+| Windows | GitHub Actions z instalacją testową oraz osobne urządzenie Windows bez aktywnego nagrywania. | Użyj zweryfikowanego poprzedniego pakietu zgodnie z [polityką aktualizacji](UPDATE-POLICY.md). Zachowaj istniejące EXE i ZIP. |
+| Android APK | Emulator do testów interfejsu oraz fizyczny Android do aktualizacji, Google i PIN-u. | Przy regresji wydaj poprawioną paczkę z wyższym numerem kompilacji, podpisaną tym samym kluczem. Starszy APK może nie zainstalować się na nowszej wersji. |
+| Vercel | Podgląd z integracji GitHub i osobna kontrola publicznej prezentacji. | Przywróć poprzednie sprawdzone wdrożenie kopii w Vercel. |
+| Cloudflare | Oddzielna [kopia publicznych podstron](https://home-security-preview.pages.dev/kamera/). | Przywróć poprzednie wdrożenie kopii w Cloudflare. Kanał publiczny GitHub Pages działa pod osobnym adresem. |
+
 ## Jak potwierdzić publikację
 
 1. **Windows:** porównaj [manifest aktualizacji](https://dominiksolorz.github.io/kamera/desktop-update.json) z linkiem EXE na stronie Pobierz. Sprawdź pobranie obu plików (EXE i ZIP) i ich SHA-256 z manifestu.

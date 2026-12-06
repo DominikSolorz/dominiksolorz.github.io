@@ -9,6 +9,8 @@ To repozytorium zawiera cały system monitoringu HOME SECURITY: aplikację Windo
 
 **Zacznij tutaj:** [Instrukcja HOME SECURITY od A do Z](docs/INSTRUKCJA-A-Z.md) obejmuje uruchomienie kamery, podgląd telefonu, konfigurację Neon oraz publikację i testy.
 
+**Publiczne wydania, środowiska testowe i powrót:** [Mapa kanałów](docs/RELEASE-MAP.md#test-i-powrót-dla-każdego-kanału).
+
 **Gdzie działa serwer i gdzie są bazy:** [Mapa infrastruktury: GitHub Pages, Cloudflare, Neon, Supabase](docs/INFRASTRUKTURA.md).
 
 ## Numerowany spis projektu

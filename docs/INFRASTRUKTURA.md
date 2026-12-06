@@ -13,6 +13,17 @@ Stan sprawdzenia: **6 grudnia 2026 r.** Ta mapa opisuje aktualny układ i osobno
 | **Supabase** | Druga, starsza usługa bazy i logowania. Nadal występuje w kodzie ścieżek zgodności, w publicznym Android APK 0.3.7 jako starsza ścieżka konta oraz w kodzie funkcji kontaktu i pomocy. Obecność kodu nie dowodzi, że każda funkcja jest dziś wdrożona lub sprawna. Nie jest automatycznym przełącznikiem awaryjnym dla kont Neon. | [Wybór usługi logowania](../kamera/auth.js), [migracje Supabase](../supabase/migrations), [funkcje](../supabase/functions). |
 | **Vercel** | Oddzielna kopia informacyjna. Nie jest publicznym adresem panelu, dostawcą logowania ani bazą. Utrzymanie tej kopii jest niezależne od decyzji o Cloudflare. | [Kod budowania kopii](../hosting/public-site/README.md), [konfiguracja](../vercel.json). |
 
+### Wyniki kontroli publicznych adresów z 6 grudnia 2026 r.
+
+- [GitHub Pages](https://dominiksolorz.github.io/kamera/) odpowiada HTTP 200 dla WWW, panelu, service workera i manifestu PWA. [Manifest wersji](https://dominiksolorz.github.io/kamera/version.json) podaje **306**. Publikacja Pages z `main` zakończyła się powodzeniem w [uruchomieniu 47592380910](https://github.com/DominikSolorz/dominiksolorz.github.io/actions/runs/47592380910).
+- [Windows](https://dominiksolorz.github.io/kamera/desktop-update.json) **1.4.170**. Pobrany EXE z odnośnika na stronie i ZIP z manifestu mają zgodne sumy SHA-256. EXE nie ma Authenticode. [Uruchomienie wydania Windows](https://github.com/DominikSolorz/dominiksolorz.github.io/actions/runs/47628070143).
+- [Android](https://dominiksolorz.github.io/kamera/android-update.json) **0.3.7**, kod **3014**, pakiet `pl.solorz.homesecurity`. SHA-256 pobranego APK i certyfikat podpisu zgadzają się z manifestem. Certyfikat zgadza się też z [Android App Links](https://dominiksolorz.github.io/.well-known/assetlinks.json). [Uruchomienie wydania Androida](https://github.com/DominikSolorz/dominiksolorz.github.io/actions/runs/47434954980).
+- [Vercel](https://home-security-dominik-solorz.vercel.app/kamera/) odpowiada HTTP 200. Jego [manifest wersji](https://home-security-dominik-solorz.vercel.app/kamera/version.json) podaje **245**, odrębnie od GitHub Pages.
+- [Cloudflare Pages](https://home-security-preview.pages.dev/kamera/) odpowiada HTTP 200 i ma nagłówek `X-Robots-Tag: noindex, nofollow`. To kopia publicznych podstron. Wejście do panelu i pliki aktualizacji kieruje na GitHub Pages. Neon odrzuca inicjację logowania z origin tej kopii (HTTP 403). Podgląd nie korzysta z osobnych danych testowych konta, dlatego na nim sprawdzamy tylko publiczny frontend.
+- Neon przyjmuje rozpoczęcie Google OAuth z obecnego adresu GitHub Pages. Publiczne `kamera/app.js` używa modułu sygnalizacji Neon. Supabase Management API raportuje projekt starszej ścieżki jako `ACTIVE_HEALTHY`. Te pomiary nie potwierdzają pełnej sesji użytkownika ani transmisji obrazu.
+
+W tej kontroli nie instalowano paczek i nie sprawdzano PIN-u ani odbioru z innej sieci na fizycznych urządzeniach.
+
 ## 2. Jak przebiega korzystanie z systemu
 
 1. **WWW i telefon w przeglądarce:** użytkownik pobiera stronę z GitHub Pages. Publiczne strony prawne nie potrzebują sesji Neon ani Supabase. Przejście do panelu uruchamia właściwą ścieżkę konta; otwarcie formularza nie oznacza jeszcze udanego logowania ani dostępu do nagrań.
@@ -22,7 +33,7 @@ Stan sprawdzenia: **6 grudnia 2026 r.** Ta mapa opisuje aktualny układ i osobno
 
 ## 3. Jeśli Cloudflare ma przejąć serwer
 
-1. Utworzyć osobny adres testowy Cloudflare, bez zmiany DNS i bez zastępowania publicznego GitHub Pages. Ustalić, które funkcje mają działać w Workerze; nie przenosić automatycznie tożsamości, baz ani całej zawartości repozytorium.
+1. Wykorzystać istniejący adres testowy Cloudflare bez zmiany DNS i bez zastępowania publicznego GitHub Pages. Ustalić, które funkcje mają działać w Workerze; nie przenosić automatycznie tożsamości, baz ani całej zawartości repozytorium.
 2. Rozdzielić publiczny frontend od API. Worker ma używać tylko uprawnień potrzebnych do konkretnej operacji. Poświadczenia serwerowe trzymać w sekretach środowiska; nie kopiować ich do JavaScriptu strony, GitHuba, APK ani instalatora. Ścieżki Neon i Supabase mają pozostać jawnie rozdzielone, bez kopiowania sesji i bez zapisywania tych samych danych do obu baz domyślnie.
 3. Na danych testowych sprawdzić osobno: WWW i dokumenty przy niedostępnej bazie, przekierowanie Google i powrót do właściwej domeny, PIN i uprawnienia odbiorcy, odbiór obrazu z Windows z innej sieci, oraz linki aktualizacji. Dla nowej domeny osobno zweryfikować App Links przed zmianą adresu w Androidzie.
 4. Dopiero po tych próbach ustalić, co przełączyć produkcyjnie i jak wrócić do poprzedniego adresu. Nie zatrzymywać nagrywania ani nie wymuszać ponownej instalacji programu.
