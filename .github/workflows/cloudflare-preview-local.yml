@@ -1,0 +1,72 @@
+name: Cloudflare | Lokalny test podglądu HOME SECURITY
+
+on:
+  pull_request:
+    paths:
+      - 'hosting/cloudflare-preview/**'
+      - '.github/workflows/cloudflare-preview-local.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Worker preview without Cloudflare credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: hosting/cloudflare-preview
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: hosting/cloudflare-preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Verify that the build cannot expose a Cloudflare route
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { readdirSync } from 'node:fs';
+          const path = '.cloudflare/output/v1/workers';
+          const workers = readdirSync(path);
+          assert.deepEqual(workers, ['default']);
+          const config = JSON.parse(readFileSync(path + '/default/worker.config.json', 'utf8'));
+          assert.equal(config.name, 'home-security-isolated-preview');
+          assert.equal(config.workersDev, false);
+          assert.equal(config.previewUrls, false);
+          for (const key of ['routes', 'domains', 'bindings', 'triggers', 'env']) {
+            assert.equal(config[key], undefined, key);
+          }
+          JS
+      - name: Smoke test local Cloudflare runtime on loopback
+        run: |
+          set -euo pipefail
+          log="$(mktemp)"
+          base="http://127.0.0.1:8876"
+          npm run dev -- --port 8876 --strictPort >"$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          checks_ready=false
+          for i in {1..30}; do
+            if curl --silent --fail --max-time 2 "$base/healthz" >health.json; then
+              checks_ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [[ "$checks_ready" != true ]]; then
+            cat "$log"
+            exit 1
+          fi
+          node -e 'const a=require("./health.json"); if(a.environment!=="isolated-preview"||a.data!=="none"||a.production!==false) process.exit(1)'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/")" = 200
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/kamera/panel.html")" = 404
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/sw.js")" = 404
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$base/healthz")" = 405
