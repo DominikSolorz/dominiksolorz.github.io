@@ -7,9 +7,23 @@ Aktualne numery odczytuj z publicznych manifestów i porównuj z faktycznym link
 | HOME SECURITY na Windows | `kamera/desktop-update.json` i `desktop-client/Program.cs` | `.github/workflows/desktop-scheduled-release.yml`, `scripts/desktop-release.mjs` | `kamera/pobierz.html`, `kamera/downloads/HOME-SECURITY-Desktop-Setup-<wersja>.exe` |
 | ZIP natywnej aktualizacji / rollback | `kamera/desktop-update.json` (`packageUrl`, `sha256`) | wyżej wskazany pipeline | `kamera/updates/HomeSecurityDesktop-<wersja>-win-x64.zip` |
 | Prywatny panel + PWA na telefon | `kamera/version.json`; odpowiadające odniesienia w `kamera/panel.html`, `kamera/sw.js`, `kamera/app.js` | `.github/workflows/pages.yml` | https://dominiksolorz.github.io/kamera/panel.html |
-| Natywny APK Android | [Publiczny manifest Android](https://dominiksolorz.github.io/kamera/android-update.json) | [GitHub Actions Android](../.github/workflows/android-release.yml) | [GitHub Releases](https://github.com/DominikSolorz/dominiksolorz.github.io/releases). APK 0.3.5 korzysta ze starszego logowania, bez Neon. |
+| Natywny APK Android | [Publiczny manifest Android](https://dominiksolorz.github.io/kamera/android-update.json) | [GitHub Actions Android](../.github/workflows/android-release.yml) | [GitHub Releases](https://github.com/DominikSolorz/dominiksolorz.github.io/releases). Do konta Neon użyj panelu WWW, dopóki bieżący podpisany APK nie ma potwierdzonej obsługi tego logowania. |
 | Publiczne podstrony w GitHub Pages | `kamera/index.html`, generator `scripts/build-marketing.mjs` | `.github/workflows/pages.yml` | https://dominiksolorz.github.io/kamera/ |
 | Osobna kopia publicznej witryny Vercel | `hosting/public-site/release.json` | `hosting/public-site/vercel-build.mjs`, `vercel.json` | https://home-security-dominik-solorz.vercel.app |
+
+## Gdzie sprawdzić wdrożenia i ich stan
+
+| Kanał | Kiedy startuje | Gdzie sprawdzić wynik |
+| --- | --- | --- |
+| **WWW / panel / PWA – produkcja** | Push do `main` lub ręczne uruchomienie `pages.yml`. | [GitHub Actions – Pages](https://github.com/DominikSolorz/dominiksolorz.github.io/actions/workflows/pages.yml): dla właściwego commita sprawdź `verify-frontend`, `verify-desktop` i `deploy`. Następnie sprawdź publiczny adres; samo scalone PR nie wystarczy. |
+| **Windows – stabilne wydanie** | Zmiana plików aplikacji na `main`, harmonogram lub uruchomienie ręczne. Brak zmian w pakiecie nie tworzy duplikatu. | [GitHub Actions – Windows](https://github.com/DominikSolorz/dominiksolorz.github.io/actions/workflows/desktop-scheduled-release.yml): zbudowanie, test instalatora i startu, publikacja oraz potwierdzenie publicznego EXE i ZIP. Dostępność pliku nie oznacza instalacji na urządzeniu. |
+| **Android – podpisany APK** | Zmiana ścieżek Androida na `main` lub uruchomienie ręczne. | [GitHub Actions – Android](https://github.com/DominikSolorz/dominiksolorz.github.io/actions/workflows/android-release.yml) → [Releases](https://github.com/DominikSolorz/dominiksolorz.github.io/releases) → publiczny manifest i pobieranie. Paczki debug, emulator i prywatne podglądy nie są kanałem produkcyjnym. |
+| **Podglądy** | Osobne workflow testowe lub integracja Vercel z PR. | [Wykaz workflow](../.github/workflows/README.md). Podgląd nie podmienia publicznego wydania. Dla iPhone'a publiczny kanał opisany tutaj to WWW/PWA, nie dystrybucja podpisanego IPA. |
+| **Vercel – kopia informacyjna** | Integracja Vercel z repozytorium. | Sprawdź stan i log budowania w Vercel oraz treść pod publicznym adresem. Błąd kopii nie oznacza nieudanego wdrożenia GitHub Pages. |
+| **Cloudflare – plan** | Brak produkcyjnego workflow w tym repozytorium. | [Mapa infrastruktury](INFRASTRUKTURA.md#3-jeśli-cloudflare-ma-przejąć-serwer). Najpierw osobny podgląd; żadnego przełączania produkcji na podstawie samego PR. |
+| **Neon / Supabase – migracje** | Zmiany SQL są osobne od publikacji strony i aplikacji. | [Neon](../neon/README.md) i [Supabase](../supabase/migrations). Sprawdź środowisko i wynik migracji; nie ponawiaj na produkcji tylko dlatego, że WWW lub kopia Vercel nie wstała. |
+
+Czytaj statusy w tej kolejności: **kod scalony → testy i budowa → udane wdrożenie → adres lub plik faktycznie publiczny → instalacja albo logowanie na urządzeniu**. Przy błędzie zachowaj numer uruchomienia, commit i ostatni nieudany etap. Nie usuwaj działającego wdrożenia ani pakietu używanego do powrotu.
 
 ## Jak potwierdzić publikację
 
@@ -22,7 +36,7 @@ Aktualne numery odczytuj z publicznych manifestów i porównuj z faktycznym link
 
 1. `main` zawiera kod i wersje zatwierdzone w repozytorium. Nie każdy commit jest instalatorem użytkownika.
 2. Automatyczne tworzenie natywnego wydania i sprawdzanie dostępności przez zainstalowany program to dwie osobne rzeczy. Workflow może być uruchamiany cyklicznie, lecz Windows sprawdza manifest przy starcie, co 10 minut i po aktywacji okna.
-3. Użytkownik wybiera „Zaktualizuj”. Pakiet jest pobierany i sprawdzany (SHA-256), nagranie bezpiecznie domykane, instalator uruchamiany; program wznawia pracę po aktualizacji. Starszy program może wymagać jednorazowego ręcznego restartu po pierwszym przejściu.
+3. Użytkownik wybiera „Zaktualizuj”. Pakiet jest pobierany i sprawdzany (SHA-256), przed ręczną instalacją EXE zakończ nagrywanie i zamknij program. Stabilny instalator nie zamyka sam działającego HOME SECURITY.
 4. Nie kasuj nieużywanych na pierwszy rzut oka plików archiwalnych ZIP/EXE. Mogą być potrzebne do powrotu do poprzedniej wersji.
 5. PWA i instalator mają różne numery. Aktualizacja plików PWA **nie dowodzi**, że na komputerze zainstalowano najnowszą wersję EXE.
 6. Vercel służy tylko publicznej prezentacji. Nie jest automatycznie takim samym wdrożeniem jak GitHub Pages; prywatne konta i kamery nie są kopiowane na Vercel.
