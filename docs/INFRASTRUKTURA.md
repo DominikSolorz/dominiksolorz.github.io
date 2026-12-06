@@ -28,3 +28,4 @@ Stan sprawdzenia: **6 grudnia 2026 r.** Ta mapa opisuje aktualny układ i osobno
 4. Dopiero po tych próbach ustalić, co przełączyć produkcyjnie i jak wrócić do poprzedniego adresu. Nie zatrzymywać nagrywania ani nie wymuszać ponownej instalacji programu.
 
 Do szybkiej diagnozy: **brak strony** → GitHub Pages (lub Cloudflare po przełączeniu); **nie wchodzi Google/PIN** → ścieżka konta i panel; **konto działa, nie ma obrazu** → nadajnik Windows i sygnalizacja/WebRTC; **brak pliku nagrania** → zapis lokalny lub skonfigurowana synchronizacja. Te awarie nie muszą mieć tej samej przyczyny.
+**Gdzie sprawdzić konkretne wdrożenie?** [Mapa wydań i stan publikacji](RELEASE-MAP.md#gdzie-sprawdzić-wdrożenia-i-ich-stan).
