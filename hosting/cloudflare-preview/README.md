@@ -16,6 +16,8 @@ npm run dev -- --port 8876
 
 Otwórz `http://127.0.0.1:8876/` lub sprawdź `curl -fsS http://127.0.0.1:8876/healthz`. Sprawdzenie `/healthz` dotyczy tylko podglądu; nie odpytuje innych usług. Strony panelu, pliki aktualizacji, logowanie i API nie są serwowane: `/kamera/panel.html` zwraca 404, a `POST /healthz` zwraca 405.
 
+Na GitHubie [kontrola podglądu](../../.github/workflows/cloudflare-preview-local.yml) uruchamia testy, kompilację i próbne zapytania do lokalnego Workera przy zmianach w tym katalogu. Nie pobiera sekretów ani nie publikuje wersji.
+
 ## Granice tego etapu
 
 - Worker nie importuje kodu panelu ani plików z innych części repozytorium. Nie łączy się z Neon, Supabase, Vercel, Google, kamerą ani magazynem nagrań. Nie przyjmuje formularzy i nie tworzy sesji.
