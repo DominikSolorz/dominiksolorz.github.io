@@ -8,6 +8,7 @@
 | Jak wygląda i skąd ładuje się panel? | [Jeden arkusz CSS panelu](PANEL-CSS.md) |
 | Gdzie są wersje i instalatory? | [Mapa wydań](RELEASE-MAP.md) i [polityka aktualizacji](UPDATE-POLICY.md) |
 | Co sprawdzić przed scaleniem? | [Mapa testów](../tests/README.md) |
+| Gdzie działa strona, serwer i bazy? | [Mapa infrastruktury](INFRASTRUKTURA.md) |
 | Jak skonfigurować konto i bazę? | [Neon](../neon/README.md) |
 | Co jest publiczne na Vercelu? | [Osobna strona informacyjna](../hosting/public-site/README.md) |
 
