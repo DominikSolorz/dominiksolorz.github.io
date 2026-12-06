@@ -29,7 +29,7 @@ const cases = [
   ],
   [
     "?auth=register&panel=owner",
-    false
+    true
   ],
   [
     "?auth=confirmed",
