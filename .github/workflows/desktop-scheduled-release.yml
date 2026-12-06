@@ -130,6 +130,34 @@ jobs:
           $panel=Get-Content -Raw (Join-Path $target 'Panel\panel.html')
           if (-not $panel.Contains('panel-guide.mjs?v=7')) { throw 'Installed panel is missing the corrected login runtime' }
           if (Get-Process -Name HomeSecurityDesktop -ErrorAction SilentlyContinue) { throw 'A silent install unexpectedly launched HOME SECURITY' }
+      - name: Start clean installed desktop and wait for its normal startup screen
+        if: steps.plan.outputs.changed == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=Join-Path $env:RUNNER_TEMP 'home-security-setup-probe\clean-install\HomeSecurityDesktop.exe'
+          $diag=Join-Path $env:LOCALAPPDATA 'HomeSecurityDesktop\Diagnostics\events.ndjson'
+          $app=Start-Process -FilePath $exe -PassThru
+          try {
+            $until=(Get-Date).AddSeconds(65)
+            $ready=$false
+            do {
+              if ($app.HasExited) { throw 'Installed application exited before presenting its startup screen' }
+              if (Test-Path $diag) {
+                foreach($line in (Get-Content $diag -Tail 40)) {
+                  try { $event=$line | ConvertFrom-Json } catch { continue }
+                  if ($event.kind -eq 'startup-view-ready' -and $event.detail.process -eq $app.Id) { $ready=$true; break }
+                }
+              }
+              if (-not $ready) { Start-Sleep -Milliseconds 500 }
+            } while (-not $ready -and (Get-Date) -lt $until)
+            if (-not $ready) { throw 'Normal installed desktop never presented the welcome, sign-in or an actionable startup screen' }
+          } finally {
+            if (-not $app.HasExited) {
+              $null=$app.CloseMainWindow()
+              if (-not $app.WaitForExit(6000)) { $app.Kill(); $app.WaitForExit() }
+            }
+          }
       - name: Verify recording storage in isolated real WebView2
         if: steps.plan.outputs.changed == 'true'
         shell: pwsh

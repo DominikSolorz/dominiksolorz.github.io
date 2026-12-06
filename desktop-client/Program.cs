@@ -288,6 +288,13 @@ internal static class Program
     private sealed class HomeSecurityWindow : Form
     {
         private readonly WebView2 webView = new() { Dock = DockStyle.Fill };
+        private readonly Panel startupNotice = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(18, 23, 21) };
+        private readonly Label startupStatus = new() { Dock = DockStyle.Fill, ForeColor = Color.FromArgb(255, 244, 219), TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 13F), Text = "Uruchamianie HOME SECURITY…" };
+        private readonly Button startupWeb = new() { Dock = DockStyle.Bottom, Height = 50, Text = "Otwórz logowanie w przeglądarce", Visible = false };
+        private readonly System.Windows.Forms.Timer startupWatch = new() { Interval = 750 };
+        private readonly Stopwatch startupElapsed = new();
+        private bool startupProbeBusy;
+        private const string BrowserLoginUrl = "https://dominiksolorz.github.io/kamera/panel.html?auth=login&konto=neon";
         private readonly Panel updateBar = new() { Dock = DockStyle.Top, Height = 56, Visible = false, BackColor = Color.FromArgb(19, 27, 47) };
         private readonly Label updateInfo = new() { ForeColor = Color.FromArgb(229, 235, 249), AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9F) };
         private readonly Button checkUpdateButton = new() { AutoSize = true, Height = 36, FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(46, 60, 96), Text = "Sprawdź aktualizacje", UseVisualStyleBackColor = false };
@@ -403,12 +410,81 @@ internal static class Program
             updateBar.Resize += (_, _) => LayoutUpdateCenter();
             updateButton.FlatAppearance.BorderColor = Color.FromArgb(255, 112, 128);
             updateButton.Click += async (_, _) => await ConfirmAndInstallUpdateAsync();
+            startupNotice.Controls.Add(startupStatus);
+            startupNotice.Controls.Add(startupWeb);
             Controls.Add(webView);
+            Controls.Add(startupNotice);
             Controls.Add(updateBar);
-            Shown += async (_, _) => await StartPanelAsync();
+            startupNotice.BringToFront();
+            startupWeb.Click += (_, _) =>
+            {
+                try { Process.Start(new ProcessStartInfo(BrowserLoginUrl) { UseShellExecute = true }); }
+                catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException)
+                {
+                    startupStatus.Text = "Nie udało się otworzyć przeglądarki. Użyj oficjalnej strony HOME SECURITY.";
+                }
+            };
+            startupWatch.Tick += async (_, _) => await CheckStartupViewAsync();
+            FormClosed += (_, _) => startupWatch.Dispose();
+            Shown += async (_, _) =>
+            {
+                startupElapsed.Start();
+                startupWatch.Start();
+                try { await StartPanelAsync(); }
+                catch (Exception error)
+                {
+                    if (IsDisposed) return;
+                    startupWatch.Stop();
+                    startupStatus.Text = "Nie udało się uruchomić okna HOME SECURITY. Możesz otworzyć logowanie w przeglądarce.";
+                    startupWeb.Visible = true;
+                    WriteDiagnostic("startup-view-failed", new { error = error.GetType().Name });
+                }
+            };
             KeyDown += (_, e) => { if (e.KeyCode == Keys.F11) ToggleFullScreen(); };
             PublishUpdateState("none", "Sprawdzam przy uruchomieniu, co 10 minut i po powrocie do okna. Pobieranie tylko za zgodą.");
             WriteDiagnostic("desktop-start", new { version = DesktopVersion, process = Environment.ProcessId });
+        }
+
+        private async Task CheckStartupViewAsync()
+        {
+            if (IsDisposed || !startupNotice.Visible) return;
+            if (startupElapsed.Elapsed > TimeSpan.FromSeconds(15))
+            {
+                startupStatus.Text = "Panel HOME SECURITY jeszcze się nie otworzył. Możesz zaczekać albo otworzyć logowanie w przeglądarce.";
+                startupWeb.Visible = true;
+            }
+            if (startupElapsed.Elapsed > TimeSpan.FromMinutes(1))
+            {
+                startupWatch.Stop();
+                WriteDiagnostic("startup-view-timeout", new { process = Environment.ProcessId });
+                return;
+            }
+            if (startupProbeBusy || webView.CoreWebView2 is not { } core) return;
+            if (!Uri.TryCreate(core.Source, UriKind.Absolute, out var source) ||
+                !string.Equals(source.Host, PublicHost, StringComparison.OrdinalIgnoreCase)) return;
+            startupProbeBusy = true;
+            try
+            {
+                // Inspect visibility only; never read account details, camera output or PIN data.
+                const string probe = """
+                    (() => ['publicHome','authDialog','lock','app','bootError','hsPanelEntryStatus'].some(id => {
+                        const node = document.getElementById(id);
+                        return node && !node.hidden && node.getClientRects().length > 0;
+                    }))()
+                    """;
+                var ready = await core.ExecuteScriptAsync(probe).WaitAsync(TimeSpan.FromSeconds(2));
+                if (!IsDisposed && ready == "true")
+                {
+                    startupWatch.Stop();
+                    startupNotice.Visible = false;
+                    WriteDiagnostic("startup-view-ready", new { process = Environment.ProcessId, version = DesktopVersion });
+                }
+            }
+            catch (Exception error) when (error is TimeoutException or InvalidOperationException or System.Runtime.InteropServices.COMException)
+            {
+                // The native notice remains available even if the embedded renderer is not responding.
+            }
+            finally { startupProbeBusy = false; }
         }
 
         private async Task StartPanelAsync()
@@ -569,10 +645,10 @@ internal static class Program
 
                 // Usuwamy wyłącznie pamięć powłoki strony i service worker.
                 // Sesja użytkownika, PIN i pozostałe ustawienia nie są kasowane.
-                await webView.CoreWebView2.CallDevToolsProtocolMethodAsync("Network.clearBrowserCache", "{}");
+                await webView.CoreWebView2.CallDevToolsProtocolMethodAsync("Network.clearBrowserCache", "{}").WaitAsync(TimeSpan.FromSeconds(4));
                 await webView.CoreWebView2.CallDevToolsProtocolMethodAsync(
                     "Storage.clearDataForOrigin",
-                    "{\"origin\":\"https://dominiksolorz.github.io\",\"storageTypes\":\"cache_storage,service_workers\"}");
+                    "{\"origin\":\"https://dominiksolorz.github.io\",\"storageTypes\":\"cache_storage,service_workers\"}").WaitAsync(TimeSpan.FromSeconds(4));
                 Directory.CreateDirectory(DataRoot);
                 File.WriteAllText(WebShellMarkerPath, installedShell);
                 WriteDiagnostic("web-shell-cache-cleared", new { build = WebPanelBuild });
