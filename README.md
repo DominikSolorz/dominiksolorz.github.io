@@ -15,7 +15,7 @@ To repozytorium zawiera cały system monitoringu HOME SECURITY: aplikację Windo
 
 ## Numerowany spis projektu
 
-[**Otwórz numerowany katalog plików**](docs/KATALOG-PLIKOW.md). Numery służą do nawigacji. Katalog to spis z ostatniego wygenerowania; nowsze pliki sprawdzaj w [mapie źródeł](docs/REPO-MAP.md) i drzewie Git.
+[**Otwórz numerowany katalog plików**](docs/KATALOG-PLIKOW.md). Numery służą do nawigacji. Spis wygenerowano 6 grudnia 2026 r. z drzewa tej gałęzi: obejmuje 1170 śledzonych plików, bez plików lokalnych lub zmian z innych gałęzi. Do pracy według kanału użyj [mapy źródeł](docs/REPO-MAP.md).
 
 | Nr | Dział | Punkt wejścia |
 | --- | --- | --- |
