@@ -105,7 +105,10 @@ public final class MainActivity extends ComponentActivity {
                 if(NavigationPolicy.isPanel(url)) return false;
                 if(request.getUrl().getPath()!=null && request.getUrl().getPath().contains("/auth/")) {
                     new AlertDialog.Builder(MainActivity.this).setTitle(R.string.login_title)
-                        .setMessage(R.string.login_notice).setPositiveButton(R.string.understood,null).show(); return true;
+                        .setMessage(R.string.login_notice)
+                        .setPositiveButton(R.string.login_open_neon_browser, (dialog, button) -> openNeonLoginInBrowser())
+                        .setNegativeButton(R.string.understood, null).show();
+                    return true;
                 }
                 if(request.hasGesture() && NavigationPolicy.isExternalHttps(url)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
@@ -234,6 +237,15 @@ public final class MainActivity extends ComponentActivity {
         ((TextView)findViewById(R.id.errorDescription)).setText(R.string.engine_update_description);
         ((TextView)findViewById(R.id.retryPanel)).setText(R.string.engine_update_action);
         status.setText(R.string.engine_update_title);
+    }
+    private void openNeonLoginInBrowser() {
+        // Start a fresh browser sign-in at the fixed first-party URL. Never forward a WebView URL, account hint, or token.
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(NavigationPolicy.neonBrowserLogin()))
+                .addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (android.content.ActivityNotFoundException ignored) {
+            status.setText(R.string.no_browser);
+        }
     }
     private void openBookDocument(String document) {
         if(!document.equals("dokumenty.html") && !document.equals("instrukcja.html"))return;

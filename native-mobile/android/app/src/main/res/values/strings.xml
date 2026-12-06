@@ -27,7 +27,8 @@
     <string name="retry">Try again</string>
     <string name="go_home">Back to home</string>
     <string name="login_title">Sign in to the app</string>
-    <string name="login_notice">In this test version, use your email, password and PIN. Google sign-in still requires a secure return to the app.</string>
+    <string name="login_notice">For a Neon account, open the secure sign-in page in your browser. This version cannot return from Google sign-in to the app.</string>
+    <string name="login_open_neon_browser">Open Neon sign-in in browser</string>
     <string name="understood">Got it</string>
     <string name="no_browser">No browser is available to open this link.</string>
     <string name="returned">Back in the dashboard. Check the connection status.</string>

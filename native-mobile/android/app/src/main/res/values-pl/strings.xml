@@ -27,7 +27,8 @@
     <string name="retry">Spróbuj ponownie</string>
     <string name="go_home">Wróć do domu</string>
     <string name="login_title">Logowanie w aplikacji</string>
-    <string name="login_notice">W tej wersji testowej użyj e-maila, hasła i PIN-u. Logowanie Google wymaga jeszcze bezpiecznego powrotu do aplikacji.</string>
+    <string name="login_notice">Jeśli korzystasz z konta Neon, otwórz bezpieczne logowanie w przeglądarce. Ta wersja nie obsługuje powrotu z Google do aplikacji.</string>
+    <string name="login_open_neon_browser">Otwórz logowanie Neon w przeglądarce</string>
     <string name="understood">Rozumiem</string>
     <string name="no_browser">Brak przeglądarki do otwarcia odnośnika.</string>
     <string name="returned">Wrócono do panelu. Sprawdź stan połączenia.</string>

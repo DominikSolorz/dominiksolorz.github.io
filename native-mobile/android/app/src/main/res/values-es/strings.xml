@@ -27,7 +27,8 @@
     <string name="retry">Volver a intentar</string>
     <string name="go_home">Volver al inicio</string>
     <string name="login_title">Iniciar sesión en la aplicación</string>
-    <string name="login_notice">En esta versión de prueba, usa tu correo electrónico, contraseña y PIN. El inicio de sesión con Google aún requiere un retorno seguro a la aplicación.</string>
+    <string name="login_notice">Para usar una cuenta de Neon, abre el inicio de sesión seguro en el navegador. Esta versión no puede volver a la aplicación tras iniciar sesión con Google.</string>
+    <string name="login_open_neon_browser">Abrir el acceso a Neon en el navegador</string>
     <string name="understood">Entendido</string>
     <string name="no_browser">No hay un navegador disponible para abrir este enlace.</string>
     <string name="returned">Has vuelto al panel. Comprueba el estado de la conexión.</string>

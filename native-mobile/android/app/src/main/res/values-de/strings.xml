@@ -27,7 +27,8 @@
     <string name="retry">Erneut versuchen</string>
     <string name="go_home">Zurück zur Startseite</string>
     <string name="login_title">In der App anmelden</string>
-    <string name="login_notice">Melde dich in dieser Testversion mit E-Mail-Adresse, Passwort und PIN an. Die Google-Anmeldung erfordert noch eine sichere Rückkehr zur App.</string>
+    <string name="login_notice">Öffne für ein Neon-Konto die sichere Anmeldung im Browser. Diese Version unterstützt die Rückkehr von Google in die App nicht.</string>
+    <string name="login_open_neon_browser">Neon-Anmeldung im Browser öffnen</string>
     <string name="understood">Verstanden</string>
     <string name="no_browser">Kein Browser zum Öffnen dieses Links verfügbar.</string>
     <string name="returned">Wieder im Bereich. Prüfe den Verbindungsstatus.</string>

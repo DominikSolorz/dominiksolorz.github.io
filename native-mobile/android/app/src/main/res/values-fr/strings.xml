@@ -27,7 +27,8 @@
     <string name="retry">Réessayer</string>
     <string name="go_home">Retour à l’accueil</string>
     <string name="login_title">Se connecter dans l’application</string>
-    <string name="login_notice">Dans cette version de test, utilisez votre adresse e-mail, votre mot de passe et votre code PIN. La connexion Google nécessite encore un retour sécurisé dans l’application.</string>
+    <string name="login_notice">Pour un compte Neon, ouvrez la connexion sécurisée dans le navigateur. Cette version ne peut pas revenir à l’application après la connexion avec Google.</string>
+    <string name="login_open_neon_browser">Ouvrir la connexion Neon dans le navigateur</string>
     <string name="understood">Compris</string>
     <string name="no_browser">Aucun navigateur disponible pour ouvrir ce lien.</string>
     <string name="returned">De retour dans votre espace. Vérifiez la connexion.</string>

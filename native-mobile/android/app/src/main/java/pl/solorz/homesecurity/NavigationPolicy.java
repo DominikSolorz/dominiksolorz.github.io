@@ -19,6 +19,9 @@ public final class NavigationPolicy {
             throw new IllegalArgumentException("Unknown panel view");
         return ORIGIN + "/kamera/panel.html?auth=login&panel=owner&ui=phone&mobileView=" + name;
     }
+    public static String neonBrowserLogin() {
+        return ORIGIN + "/kamera/panel.html?auth=login&konto=neon&ui=phone";
+    }
     public static boolean isExternalHttps(String value) {
         try {
             URI uri = new URI(value);

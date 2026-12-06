@@ -27,7 +27,8 @@
     <string name="retry">Спробувати ще раз</string>
     <string name="go_home">На головну</string>
     <string name="login_title">Вхід у застосунок</string>
-    <string name="login_notice">У цій тестовій версії використовуйте електронну пошту, пароль і PIN-код. Для входу через Google ще потрібне безпечне повернення до застосунку.</string>
+    <string name="login_notice">Для облікового запису Neon відкрийте безпечний вхід у браузері. Ця версія не підтримує повернення з Google до застосунку.</string>
+    <string name="login_open_neon_browser">Відкрити вхід Neon у браузері</string>
     <string name="understood">Зрозуміло</string>
     <string name="no_browser">Немає браузера для відкриття посилання.</string>
     <string name="returned">Ви повернулися до панелі. Перевірте стан підключення.</string>
