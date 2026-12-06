@@ -17,7 +17,7 @@ Obowiązują pełne ścieżki od katalogu głównego. Ten dokument opisuje przez
 | Google Drive | `drive-sync/`, `agent/DriveUploadQueue.cs`, `agent/GoogleDriveApi.cs` | synchronizacja nagrań i uprawnienia |
 | Android APK | `native-mobile/android/`, `.github/workflows/android-release.yml` | projekt natywny i podpisany pakiet wydania |
 | iPhone/iPad | `kamera/panel.html`, `kamera/mobile.js`, `kamera/manifest.webmanifest`, `kamera/sw.js` | kanał WWW/PWA. Kod w `native-mobile/ios/` jest odrębnym prototypem |
-| Neon: baza konta i sygnalizacja | [neon/migrations](../neon/README.md), `kamera/neon-web-account.mjs`, `kamera/core/neon-signal-client.mjs` | schemat konta, uwierzytelnianie właściciela i sygnalizacja |
+| Neon: baza konta i sygnalizacja | [migracje Neon](../neon/migrations) i [kolejność odtwarzania](../neon/README.md), `kamera/neon-web-account.mjs`, `kamera/core/neon-signal-client.mjs` | schemat konta, uwierzytelnianie właściciela i sygnalizacja |
 | Supabase: zgodność historyczna | `supabase/migrations/`, `supabase/functions/` | tylko utrzymanie starszej ścieżki, nie podstawowe wdrożenie Neon |
 | Osobna witryna informacyjna Vercel | `hosting/public-site/`, `vercel.json` | tylko statyczna publiczna prezentacja |
 | Publikacja i testy | `.github/workflows/`, `scripts/`, `tests/`, `kamera/tests/` | walidacja, wydania, CI |
@@ -33,6 +33,16 @@ Obowiązują pełne ścieżki od katalogu głównego. Ten dokument opisuje przez
 | Źródła aplikacji | `desktop-client/`, `kamera/`, `agent/`, `neon/` | Jedno źródło. Katalogi `aplikacja-desktopowa/`, `aplikacja-mobilna/` i `strona-www/` są drogowskazami. |
 | Paczki instalatora i aktualizacji | `kamera/downloads/`, `kamera/updates/` | Tworzy je workflow. Nie przenoś ich przy porządkowaniu. |
 | Testy i dokumentacja | [tests/](../tests/README.md), [docs/](README.md) | Trzymaj instrukcje i testy osobno od kodu publikowanego na stronie. |
+
+**Aktualny indeks kanałów:** odsyłacze poniżej prowadzą do materiałów utrzymywanych dla danego kanału, niezależnie od daty wygenerowania pełnego katalogu.
+
+- **WWW / iPhone i PWA:** [proces budowania i publikacji Pages](../.github/workflows/pages.yml), [manifest przeglądarkowy PWA](../kamera/manifest.webmanifest).
+- **Windows:** [wydanie EXE i ZIP](../.github/workflows/desktop-scheduled-release.yml), [manifest aktualizatora](../kamera/desktop-update.json).
+- **Android:** [wydanie podpisanego APK](../.github/workflows/android-release.yml), [manifest APK](../kamera/android-update.json).
+- **Vercel / Cloudflare:** [instrukcja budowania witryny Vercel](../hosting/public-site/README.md), [plan i granice kopii Cloudflare](INFRASTRUKTURA.md#3-jeśli-cloudflare-ma-przejąć-serwer).
+- **Neon / Supabase:** [kolejność migracji Neon](../neon/README.md), [starsze migracje Supabase](../supabase/migrations).
+
+Mapy uzupełniają się: [katalog plików](KATALOG-PLIKOW.md) daje dokładną ścieżkę, [mapa wydań](RELEASE-MAP.md) wskazuje proces budowy, test, publiczny numer i powrót, a [mapa infrastruktury](INFRASTRUKTURA.md) odróżnia publiczną stronę od usług kont i podglądu Cloudflare.
 
 ## Własne nazwy a kolizje
 

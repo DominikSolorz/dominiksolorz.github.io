@@ -1,6 +1,6 @@
 # HOME SECURITY: mapa infrastruktury
 
-Stan sprawdzenia: **6 grudnia 2026 r.** Ta mapa opisuje aktualny układ i osobno plan dla Cloudflare. Nie jest poleceniem migracji ani wdrożenia.
+Stan sprawdzenia: **6 grudnia 2026 r.** Ta mapa opisuje aktualny układ i osobno plan dla Cloudflare. **Nie przełączono produkcji na Cloudflare:** publiczny adres GitHub Pages, adresy logowania, kanały instalatorów i obie bazy pozostają odrębne. Ta dokumentacja nie uruchamia migracji ani wdrożenia.
 
 ## 1. Gdzie co działa
 
@@ -19,7 +19,7 @@ Stan sprawdzenia: **6 grudnia 2026 r.** Ta mapa opisuje aktualny układ i osobno
 - [Windows](https://dominiksolorz.github.io/kamera/desktop-update.json) **1.4.170**. Pobrany EXE z odnośnika na stronie i ZIP z manifestu mają zgodne sumy SHA-256. EXE nie ma Authenticode. [Uruchomienie wydania Windows](https://github.com/DominikSolorz/dominiksolorz.github.io/actions/runs/47628070143).
 - [Android](https://dominiksolorz.github.io/kamera/android-update.json) **0.3.7**, kod **3014**, pakiet `pl.solorz.homesecurity`. SHA-256 pobranego APK i certyfikat podpisu zgadzają się z manifestem. Certyfikat zgadza się też z [Android App Links](https://dominiksolorz.github.io/.well-known/assetlinks.json). [Uruchomienie wydania Androida](https://github.com/DominikSolorz/dominiksolorz.github.io/actions/runs/47434954980).
 - [Vercel](https://home-security-dominik-solorz.vercel.app/kamera/) odpowiada HTTP 200. Jego [manifest wersji](https://home-security-dominik-solorz.vercel.app/kamera/version.json) podaje **245**, odrębnie od GitHub Pages.
-- [Cloudflare Pages](https://home-security-preview.pages.dev/kamera/) odpowiada HTTP 200 i ma nagłówek `X-Robots-Tag: noindex, nofollow`. To kopia publicznych podstron. Wejście do panelu i pliki aktualizacji kieruje na GitHub Pages. Neon odrzuca inicjację logowania z origin tej kopii (HTTP 403). Podgląd nie korzysta z osobnych danych testowych konta, dlatego na nim sprawdzamy tylko publiczny frontend.
+- [Cloudflare Pages](https://home-security-preview.pages.dev/kamera/) odpowiada HTTP 200 i ma nagłówek `X-Robots-Tag: noindex, nofollow`. To kopia publicznych podstron. Wejście do panelu i pliki aktualizacji kieruje na GitHub Pages. Neon odrzuca inicjację logowania z origin tej kopii (HTTP 403). Podgląd nie korzysta z osobnych danych testowych konta, dlatego na nim sprawdzamy tylko publiczny frontend. Nagłówek noindex ogranicza indeksowanie, ale nie jest kontrolą dostępu: do kopii nie dodajemy prywatnego panelu, danych ani sekretów.
 - Neon przyjmuje rozpoczęcie Google OAuth z obecnego adresu GitHub Pages. Publiczne `kamera/app.js` używa modułu sygnalizacji Neon. Supabase Management API raportuje projekt starszej ścieżki jako `ACTIVE_HEALTHY`. Te pomiary nie potwierdzają pełnej sesji użytkownika ani transmisji obrazu.
 
 W tej kontroli nie instalowano paczek i nie sprawdzano PIN-u ani odbioru z innej sieci na fizycznych urządzeniach.

@@ -7,9 +7,11 @@ Aktualne numery odczytuj z publicznych manifestów i porównuj z faktycznym link
 | HOME SECURITY na Windows | `kamera/desktop-update.json` i `desktop-client/Program.cs` | `.github/workflows/desktop-scheduled-release.yml`, `scripts/desktop-release.mjs` | `kamera/pobierz.html`, `kamera/downloads/HOME-SECURITY-Desktop-Setup-<wersja>.exe` |
 | ZIP natywnej aktualizacji / rollback | `kamera/desktop-update.json` (`packageUrl`, `sha256`) | wyżej wskazany pipeline | `kamera/updates/HomeSecurityDesktop-<wersja>-win-x64.zip` |
 | Prywatny panel + PWA na telefon | `kamera/version.json`; odpowiadające odniesienia w `kamera/panel.html`, `kamera/sw.js`, `kamera/app.js` | `.github/workflows/pages.yml` | https://dominiksolorz.github.io/kamera/panel.html |
-| Natywny APK Android | [Publiczny manifest Android](https://dominiksolorz.github.io/kamera/android-update.json) | [GitHub Actions Android](../.github/workflows/android-release.yml) | [GitHub Releases](https://github.com/DominikSolorz/dominiksolorz.github.io/releases). Do konta Neon użyj panelu WWW, dopóki bieżący podpisany APK nie ma potwierdzonej obsługi tego logowania. |
-| Publiczne podstrony w GitHub Pages | `kamera/index.html`, generator `scripts/build-marketing.mjs` | `.github/workflows/pages.yml` | https://dominiksolorz.github.io/kamera/ |
-| Osobna kopia publicznej witryny Vercel | `hosting/public-site/release.json` | `hosting/public-site/vercel-build.mjs`, `vercel.json` | https://home-security-dominik-solorz.vercel.app |
+| Natywny APK Android | `versionName`, `versionCode`, SHA-256 i certyfikat w [publicznym manifeście Android](https://dominiksolorz.github.io/kamera/android-update.json) | `native-mobile/android/` → [GitHub Actions Android](../.github/workflows/android-release.yml): testy jednostkowe, lint, podpisanie, weryfikacja i próba aktualizacji | [GitHub Releases](https://github.com/DominikSolorz/dominiksolorz.github.io/releases). Do konta Neon użyj panelu WWW, dopóki bieżący podpisany APK nie ma potwierdzonej obsługi tego logowania. |
+| Publiczne podstrony w GitHub Pages | SHA wdrożenia w Pages; numer `kamera/version.json` dotyczy panelu/PWA, nie każdej zmiany treści WWW | szablony `design/marketing/`, `scripts/build-marketing.mjs`, `.github/workflows/pages.yml` | https://dominiksolorz.github.io/kamera/ |
+| Osobna kopia publicznej witryny Vercel | `hosting/public-site/release.json` i identyfikator wdrożenia Vercel | `hosting/public-site/vercel-build.mjs`, `vercel.json` | https://home-security-dominik-solorz.vercel.app |
+| Neon: konto i sygnalizacja | SHA źródła i lista migracji rzeczywiście zastosowanych na wskazanej gałęzi bazy; bez wspólnego numeru z aplikacją | [Migracje Neon](../neon/README.md), klient konta i sygnalizacji | Oddzielna baza; użytkownik wchodzi przez panel WWW, nie przez adres bazy. |
+| Supabase: ścieżka starsza | SHA źródła, historia zastosowanych migracji i wersje faktycznie wdrożonych funkcji | [Migracje Supabase](../supabase/migrations), [funkcje](../supabase/functions) | Wyłącznie dla istniejących integracji zgodności; nie zastępuje Neon. |
 
 ## Gdzie sprawdzić wdrożenia i ich stan
 
@@ -34,7 +36,15 @@ Czytaj statusy w tej kolejności: **kod scalony → testy i budowa → udane wdr
 | Windows | GitHub Actions z instalacją testową oraz osobne urządzenie Windows bez aktywnego nagrywania. | Użyj zweryfikowanego poprzedniego pakietu zgodnie z [polityką aktualizacji](UPDATE-POLICY.md). Zachowaj istniejące EXE i ZIP. |
 | Android APK | Emulator do testów interfejsu oraz fizyczny Android do aktualizacji, Google i PIN-u. | Przy regresji wydaj poprawioną paczkę z wyższym numerem kompilacji, podpisaną tym samym kluczem. Starszy APK może nie zainstalować się na nowszej wersji. |
 | Vercel | Podgląd z integracji GitHub i osobna kontrola publicznej prezentacji. | Przywróć poprzednie sprawdzone wdrożenie kopii w Vercel. |
+| Neon | Oddzielna gałąź testowa z danymi testowymi: przećwicz migracje w kolejności z instrukcji i sprawdź Google/PIN, uprawnienia i sygnalizację. | Przed migracją ustal punkt odtworzenia. Przy regresji najpierw sprawdź zgodność poprzedniego klienta ze schematem; naprawę SQL lub odtworzenie przećwicz na osobnej gałęzi. Nie uruchamiaj automatycznie operacji usuwających dane. |
+| Supabase | Oddzielne środowisko testowe ze starszą ścieżką logowania i testowymi funkcjami kontaktu/pomocy; bez wysyłania do prawdziwych odbiorców. | Zachowaj ostatnią działającą wersję funkcji i punkt odtworzenia bazy. Powrót funkcji i powrót schematu to osobne decyzje; awaria Neon nie uzasadnia przepięcia produkcji na Supabase. |
 | Cloudflare | Oddzielna [kopia publicznych podstron](https://home-security-preview.pages.dev/kamera/). | Przywróć poprzednie wdrożenie kopii w Cloudflare. Kanał publiczny GitHub Pages działa pod osobnym adresem. |
+
+## Co jest testem, a co produkcją
+
+- Makieta, emulator, podpisany artefakt z testu ani adres Preview nie zastępują publicznego wydania. Podpis potwierdza pochodzenie pakietu, ale nie logowanie ani działanie kamery.
+- Przy prywatnym panelu za dowód działania uznaj dopiero test na właściwym urządzeniu: Google → PIN → odbiór obrazu z Windows w innej sieci → odtworzenie nagrania z właściwymi uprawnieniami. Sprawdź równolegle, że licznik REC na Windows biegnie i że odbiornik nie przejął roli nadajnika. Brak takiego testu zapisuj jako „niepotwierdzone”, także po publikacji.
+- Do protokołu wpisz datę, kanał, commit lub ID wdrożenia, wersję lub wykaz migracji, zakres testu i ostatnią sprawdzoną wersję do przywrócenia. Nie wpisuj PIN-ów, kluczy ani danych testowanych osób.
 
 ## Jak potwierdzić publikację
 
